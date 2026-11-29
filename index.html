@@ -26418,7 +26418,9 @@ const glName = t => GLOSS_NAME[t] || t;
 // 다른 말 속에 섞인 용어를 잘못 잡지 않도록, 찾기는 하되 밑줄은 긋지 않는 말
 const GLOSS_SKIP = new Set(["후유증"]);
 const GLOSS_TERMS = [...Object.keys(GLOSSARY), ...GLOSS_SKIP].sort((a, b) => b.length - a.length);
-const GLOSS_RE = new RegExp(GLOSS_TERMS.map(t => { const e = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); return /^[A-Za-z0-9]+$/.test(t) ? `(?<![A-Za-z])${e}(?![A-Za-z])` : e; }).join("|"), "g");
+const GLOSS_RE = new RegExp(GLOSS_TERMS.map(t => { const e = t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); return /^[A-Za-z0-9]+$/.test(t) ? `${e}(?![A-Za-z])` : e; }).join("|"), "g");
+// 영어 용어 앞에 다른 영어 글자가 붙어 있으면 용어가 아니다(예전 아이폰이 정규식 뒤돌아보기를 몰라 여기서 따로 본다)
+const glossMid = (txt, m, i) => /^[A-Za-z0-9]+$/.test(m) && i > 0 && /[A-Za-z]/.test(txt[i - 1]);
 function glossLoad() { try { return new Set(JSON.parse(localStorage.getItem(GLOSS_KEY)) || []); } catch (e) { return new Set(); } }
 function glossAdd(t) { const v = glossLoad(); if (v.has(t)) return false; v.add(t); try { localStorage.setItem(GLOSS_KEY, JSON.stringify([...v])); } catch (e) {} return true; }
 // 글자 노드 안의 용어를 <span class="term">으로 감싼다. 버튼·입력칸·이미 감싼 곳은 건너뛴다
@@ -26437,7 +26439,7 @@ function termify(root) {
     const txt = n.nodeValue, frag = document.createDocumentFragment(); let last = 0;
     GLOSS_RE.lastIndex = 0;
     txt.replace(GLOSS_RE, (m, i) => {
-      if (shown.has(m) || GLOSS_SKIP.has(m)) return m;
+      if (shown.has(m) || GLOSS_SKIP.has(m) || glossMid(txt, m, i)) return m;
       shown.add(m);
       if (i > last) frag.appendChild(document.createTextNode(txt.slice(last, i)));
       const sp = document.createElement("span"); sp.className = "term" + (seen.has(m) ? " seen" : ""); sp.dataset.term = m; sp.textContent = m; frag.appendChild(sp);
@@ -29427,7 +29429,7 @@ const opsDoomRate = () => {
 const opsRecBack = r => r.verdict !== "honest" && !r.keep && (r.fixed || r.right ? !!BY_ID[r.id].doomed : !!r.recWrong);
 const REC_BACK = "이기기 어려운 사건이라 돌려보내는 게 좋겠습니다.";
 // 지는 사건의 이유(사건 데이터의 doomedNote를 보고서 말투로)
-const doomTxt = c => !c || !c.doomedNote ? "" : String(c.doomedNote).split(/(?<=[.!?])\s+/).map(x => {
+const doomTxt = c => !c || !c.doomedNote ? "" : String(c.doomedNote).replace(/([.!?])\s+/g, "$1\u0000").split("\u0000").map(x => {
   const t = x.replace(/[.!?]\s*$/, "");
   return /아니다$/.test(t) ? t.replace(/아니다$/, "아닙니다") : /각하다$/.test(t) ? t.replace(/각하다$/, "각하입니다") : formal(t);
 }).join(". ") + ".";

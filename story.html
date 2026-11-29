@@ -779,7 +779,7 @@ function pageText(el, txt) {
   if (hOf(txt) > lim) {
     // 문장 단위로 자른다. 한 문장이 6줄을 넘을 때만 그 문장을 낱말 단위로 나눈다
     let toks = [];
-    txt.split(/(?<=[.?!…]['"’”」)]?)\s+/).forEach(t => { if (hOf(t) <= lim) toks.push(t); else toks.push(...t.split(/\s+/)); });
+    txt.replace(/([.?!…]['"’”」)]?)\s+/g, "$1\u0000").split("\u0000").forEach(t => { if (hOf(t) <= lim) toks.push(t); else toks.push(...t.split(/\s+/)); });
     const n = toks.length, memo = {};
     const H = (a, b) => memo[a + "," + b] ?? (memo[a + "," + b] = hOf(toks.slice(a, b).join(" ")));
     // 가장 적은 화면 수로, 그 안에서 화면마다 줄 수가 고르게(가장 긴 화면이 가장 짧게) 나눈다
