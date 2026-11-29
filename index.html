@@ -25369,17 +25369,47 @@ const TRACKS = {
 let soundOn = true;
 try { soundOn = localStorage.getItem(KEY + "-snd") !== "off"; } catch (e) {}
 let audio = null, audioMode = null;
+// 11-29 작가: 곡이 바뀔 때 앞 곡은 서서히 작아지며 끝나고, 새 곡은 작게 시작해 서서히 커진다.
+// 아이폰은 audio.volume을 바꿀 수 없어서 Web Audio의 GainNode로 크기를 조절한다(안 되는 브라우저는 volume으로)
+let musicCtx = null;
+function musicGain(a) {
+  try {
+    musicCtx = musicCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (musicCtx.state === "suspended") musicCtx.resume().catch(() => {});
+    const g = musicCtx.createGain(); g.gain.value = 0;
+    musicCtx.createMediaElementSource(a).connect(g).connect(musicCtx.destination);
+    a._g = g;
+  } catch (e) { a._g = null; }
+}
+// a의 크기를 to(0~1)로 ms 동안 바꾼다. wait만큼 기다렸다가 시작한다
+function musicRamp(a, to, ms, wait = 0) {
+  if (a._g && musicCtx) {
+    const g = a._g.gain, t = musicCtx.currentTime;
+    g.cancelScheduledValues(t); g.setValueAtTime(g.value, t);
+    if (wait) g.setValueAtTime(g.value, t + wait / 1000);
+    g.linearRampToValueAtTime(to, t + (wait + ms) / 1000);
+    return;
+  }
+  clearInterval(a._fx);
+  const from = a._v == null ? 1 : a._v, t0 = performance.now() + wait;
+  a._fx = setInterval(() => { const k = Math.max(0, Math.min(1, (performance.now() - t0) / ms)); a._v = from + (to - from) * k; a.volume = 0.35 * a._v; if (k >= 1) clearInterval(a._fx); }, 50);
+}
+// 앞 곡을 1.2초 동안 줄이고 멈춘다
+function musicFadeOut(a) { if (!a) return; musicRamp(a, 0, 1200); setTimeout(() => a.pause(), 1300); }
 function music(mode) {
   // 종류는 달라도 같은 곡 하나를 쓰면(예: 남주 2장 테마와 슬픈 장면 모두 Empty Chair) 끊지 않고 이어서 튼다
   const one = TRACKS[mode] && TRACKS[mode].length === 1 ? TRACKS[mode][0] : null;
   if (one && audio && !audio.ended && decodeURI(audio.src).endsWith(one)) { audioMode = mode; if (soundOn && audio.paused) audio.play().catch(() => {}); return; }
   if (mode === audioMode && audio) { if (soundOn && audio.paused) audio.play().catch(() => {}); return; }
   audioMode = mode;
-  if (audio) { audio.pause(); audio = null; }
+  if (audio) { musicFadeOut(audio); audio = null; }
   if (!soundOn) return;
   const list = TRACKS[mode]; if (!list.length) return;
   audio = new Audio(list[Math.floor(Math.random() * list.length)]);
   audio.volume = 0.35;
+  // 새 곡은 소리 없이 바로 틀어 두고(휴대폰은 터치 순간에 틀어야 소리가 난다), 앞 곡이 줄어드는 동안 기다렸다가 2초 동안 키운다
+  musicGain(audio); audio._v = 0; if (!audio._g) audio.volume = 0;
+  musicRamp(audio, 1, 2000, 700);
   audio.addEventListener("ended", () => { const m = audioMode; audioMode = null; music(m); });
   // 인터넷이 잠깐 끊겨 곡을 못 받으면 2초 뒤 같은 곡을 다시 받는다(세 번까지). 소리가 나기 시작하면 횟수를 되돌린다
   audio.addEventListener("playing", () => { musicRetry = 0; });
@@ -25388,7 +25418,7 @@ function music(mode) {
 }
 let musicRetry = 0;
 // 브라우저는 첫 터치 전에는 소리를 막으므로, 첫 터치 때 다시 튼다
-document.addEventListener("pointerdown", () => { if (soundOn && audio && audio.paused) audio.play().catch(() => {}); });
+document.addEventListener("pointerdown", () => { if (musicCtx && musicCtx.state === "suspended") musicCtx.resume().catch(() => {}); if (soundOn && audio && audio.paused) audio.play().catch(() => {}); });
 const sndBtn = () => `<button class="snd" aria-pressed="${soundOn}">${soundOn ? "♪ 음악 켬" : "♪ 음악 끔"}</button>`;
 function toggleSound() {
   soundOn = !soundOn;
@@ -27404,8 +27434,8 @@ const STAFF_PICKS = {
     { id: "yoon", face: "manager_female_40s", name: "윤경숙", pay: 500, desc: "큰 사건 손님 +1" },
     { id: "jo", face: "manager_male_30s", name: "조현태", pay: 400, desc: "손님 +1~3" }],
   sec: [
-    { id: "han", face: "secretary_female_20s_01", name: "한지수", pay: 350, desc: "의뢰인 형편 귀띔" },
-    { id: "oh", face: "secretary_female_20s_02", name: "오다은", pay: 350, desc: "의뢰인 표정 귀띔" },
+    { id: "han", face: "secretary_female_20s_01", name: "한지수", pay: 350, desc: "의뢰인 형편 짐작" },
+    { id: "oh", face: "secretary_female_20s_02", name: "오다은", pay: 350, desc: "의뢰인 신빙성 짐작" },
     { id: "moon", face: "secretary_male_30s", name: "문태윤", pay: 400, desc: "떠나려는 의뢰인 한 번 붙잡기" }],
   assoc: [
     { id: "seo", face: "lawyer_male_30s", name: "서도현", pay: 700, desc: "수임 +3" },
@@ -28307,17 +28337,29 @@ const opsSeats = () => {
 };
 // 운영 모드에서 직원이 하는 일(사무장의 손님 늘리기는 운영 모드에 없음)
 const OPS_CREW_DESC = {
-  kang: "재판 서류 보조 한 달 10건(보조 못 받은 사건은 업무 실수가 날 수 있음)",
+  kang: "재판 서류 보조 한 달 10건",
   yoon: "재판 서류 보조 한 달 8건 · 독촉 성공률 30% → 60%",
   jo: "재판 서류 보조 한 달 8건 · 지급명령 신청 비용 50만 → 25만",
-  han: "의뢰인 형편 귀띔(내 상담 · 보고서 한 달 6건)",
-  oh: "의뢰인 표정 귀띔(내 상담 · 보고서 한 달 6건, 가끔 틀림)",
+  han: "의뢰인 형편 짐작 · 내 상담과 보고서 한 달 6건",
+  oh: "의뢰인 신빙성 짐작 · 내 상담과 보고서 한 달 6건",
   moon: "수임료가 비싸다며 떠나려는 의뢰인 붙잡기(내 상담 · 보고서 한 달 6건)",
   ma: "내 사건 증거 하나 뒷조사 · 보고서 조사 의뢰 한 달 4건",
   yu: "내 사건 디지털 증거 모두 감정 · 보고서 조사 의뢰 한 달 4건",
   ha: "상대 반박 하나 미리 파악 · 보고서 조사 의뢰 한 달 4건"
 };
 const opsCrewDesc = p => OPS_CREW_DESC[p.id] || p.desc;
+// 직원 뽑기 화면에 쓰는 짧은 설명(자세한 것은 얼굴을 누르면 OPS_CREW_DESC로)
+const OPS_CREW_SHORT = {
+  kang: "서류 보조 한 달 10건",
+  yoon: "서류 보조 한 달 8건 · 독촉 성공률 60%",
+  jo: "서류 보조 한 달 8건 · 지급명령 비용 25만 원",
+  han: "의뢰인 형편 짐작",
+  oh: "의뢰인 신빙성 짐작",
+  moon: "떠나려는 의뢰인을 한 번 붙잡음",
+  ma: "내 사건 증거 하나 뒷조사",
+  yu: "내 사건 디지털 증거 모두 감정",
+  ha: "상대 반박 하나 미리 파악"
+};
 // 고용 변호사 보고서 적중 기록
 const opsAccTxt = a => a && a.rpt && a.rpt.n ? `보고서 적중 ${a.rpt.ok}/${a.rpt.n} (${Math.round(a.rpt.ok / a.rpt.n * 100)}%)` : "보고서 적중 기록 없음";
 // 얼굴을 누르면 자세한 내용(고용 변호사·직원)
@@ -28333,7 +28375,7 @@ function opsPersonPop(key) {
     const p = pickPerson(k, id); if (!p) return;
     const role = CREW_ROLE[k];
     face = `assets/staff/${p.face}.webp`; name = `${esc(p.name)} <small>${role}</small>`;
-    rows = [esc(opsCrewDesc(p)), `월급 ${won(crewPay(p))}`];
+    rows = [esc(opsCrewDesc(p)), ...(k === "mgr" ? ["사무장 보조를 못 받은 사건은 업무 실수가 날 수 있습니다."] : []), `월급 ${won(crewPay(p))}`];
   }
   const ov = document.createElement("div"); ov.className = "staff-pop";
   ov.innerHTML = `<div class="sp-card"><div class="sp-face"><img src="${face}" alt=""></div><div class="sp-name">${name}</div>${rows.map(r => `<div class="sp-row">${r}</div>`).join("")}
@@ -30098,13 +30140,15 @@ function opsAssocScr(pickMode) {
 }
 function opsCrewScr() {
   const cap = CREW_CAP[S.office || 0];
-  const load = { mgr: "재판 서류 보조(보조 못 받은 사건은 업무 실수 위험)", sec: "1명당 보고서 한 달 6건 귀띔", inv: "1명당 보고서 조사 의뢰 한 달 4건" };
-  const sec = k => `<div class="pn"><div class="k-sec">${CREW_ROLE[k]} · ${load[k]}</div>${STAFF_PICKS[k].map(p => {
+  // 11-29 작가: 얼굴을 보여 주고 설명은 짧게. 자세한 내용은 얼굴을 누르면 나온다
+  const load = { mgr: "재판 서류 보조 · 보조를 못 받은 사건은 실수가 날 수 있음", sec: "1명당 보고서 한 달 6건 귀띔", inv: "1명당 보고서 조사 한 달 4건" };
+  const sec = k => `<div class="pn"><div class="k-sec">${CREW_ROLE[k]} · ${load[k]}</div><div class="stack">${STAFF_PICKS[k].map(p => {
       const on_ = crewOf(k).includes(p.id);
-      return `<div class="k-due"><span><b>${esc(p.name)}</b> <span class="note">${esc(opsCrewDesc(p))} · 월 ${won(crewPay(p))}</span></span>
-        <button class="mini ${on_ ? "" : "gold"}" data-crew="${k}:${p.id}">${on_ ? "내보내기" : "뽑기"}</button></div>`;
-    }).join("")}</div>`;
-  show(`<h2>직원 ${crewCount()} / ${cap}</h2><div class="note">뽑으면 이번 달 월급부터 나가고, 내보내도 이번 달 월급은 냅니다.</div>${["mgr", "sec", "inv"].map(sec).join("")}`, `<button class="btn primary" id="cBack">돌아가기</button>`);
+      return `<div class="staff-row on"><div class="sf" data-op="c:${k}:${p.id}"><img src="assets/staff/${p.face}.webp" alt=""></div><div>
+        <div class="pn-top"><span><b>${esc(p.name)}</b> · 월 ${won(crewPay(p))}</span><button class="mini ${on_ ? "" : "gold"}" data-crew="${k}:${p.id}">${on_ ? "내보내기" : "뽑기"}</button></div>
+        <div class="note">${esc(OPS_CREW_SHORT[p.id] || opsCrewDesc(p))}</div></div></div>`;
+    }).join("")}</div></div>`;
+  show(`<h2>직원 ${crewCount()} / ${cap}</h2><div class="note">뽑은 달부터 월급이 나갑니다. 얼굴을 누르면 자세히 볼 수 있습니다.</div>${["mgr", "sec", "inv"].map(sec).join("")}`, `<button class="btn primary" id="cBack">돌아가기</button>`);
   on("[data-crew]", e => {
     const [k, id] = e.currentTarget.dataset.crew.split(":");
     S.crew = S.crew || { mgr: [], sec: [], inv: [] }; S.crew[k] = S.crew[k] || [];
