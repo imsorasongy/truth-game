@@ -364,6 +364,22 @@ html[data-scene^="end"] #backdrop::after { background: linear-gradient(180deg, #
 .ev-ico { width: 17px; height: 17px; vertical-align: -3px; margin-right: 6px; fill: none; stroke: #6b5a44; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .me-row { display: flex; justify-content: flex-end; align-items: flex-end; gap: 6px; }
 .me-row .bubble.me { max-width: 80%; }
+.kscene { position: fixed; inset: 0; z-index: 30; background: center / cover no-repeat; display: flex; justify-content: center; cursor: pointer; animation: fadein .9s; }
+.kscene.out { animation: fadeout .9s forwards; pointer-events: none; }
+.ks-col { position: relative; width: min(100%, 520px); padding: calc(70px + env(safe-area-inset-top, 0px)) 14px 0; display: flex; flex-direction: column; gap: 8px; }
+.ks-stage { display: flex; justify-content: center; }
+.ks-stage img.who { --sz: calc(max(170px, min(230px, 60vw)) * .75); width: var(--sz); height: var(--sz); object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 10px 18px #000c); -webkit-mask-image: linear-gradient(#000 78%, transparent 100%); mask-image: linear-gradient(#000 78%, transparent 100%); }
+.ks-say { background: #140d09ee; border: 1.5px solid var(--brass); border-radius: 12px; padding: 11px 14px; }
+.ks-say .n { font-size: calc(13px * var(--pcf)); color: var(--brass); }
+.ks-say p { margin: 0; font-family: var(--f-doc); font-size: calc(17.5px * var(--pcf)); line-height: 1.7; color: #f3e9da; }
+.ks-say.ks-narr { border-color: #c9a24a66; }
+.ks-say.ks-narr p { color: #e6d9c2; }
+.ks-hint { text-align: center; font-size: calc(12.5px * var(--pcf)); color: #b9a88a; }
+html.pc .ks-col { width: min(100%, 980px); padding-top: 90px; }
+html.pc .ks-stage img.who { --sz: min(52vh, 520px); }
+html.pc .ks-say .n { font-size: calc(16px * var(--pcf)); margin-bottom: 4px; }
+html.pc .ks-say p { font-size: calc(21px * var(--pcf)); line-height: 1.75; }
+.bubble.narr { background: #0d0806cc; color: #d8c6a2; font-style: italic; text-align: center; }
 .me-ava { width: 30px; height: 30px; flex: none; background: #ddd; }
 .scale-box { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .scale { width: min(260px, 70vw); height: auto; }
@@ -412,7 +428,7 @@ html[data-scene^="end"] #backdrop::after { background: linear-gradient(180deg, #
 @keyframes fadeout { to { opacity: 0; } }
 .cover.end-cover { min-height: 100%; justify-content: flex-end; gap: 14px; padding-top: 52vh; }
 .cover.end-cover h1 { font-size: clamp(36px, 10vw, 56px); }
-.tutb { position: fixed; left: 10px; right: 10px; z-index: 22; display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; background: #1d140ef7; border: 1.5px solid var(--brass); border-radius: 12px; padding: 12px 14px; box-shadow: 0 6px 18px #000b; animation: fadein .3s; max-width: 520px; margin: 0 auto; }
+.tutb { position: fixed; left: 10px; right: 10px; z-index: 22; display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; background: #1d140e; border: 1.5px solid var(--brass); border-radius: 12px; padding: 12px 14px; box-shadow: 0 6px 18px #000b; animation: fadein .3s; max-width: 520px; margin: 0 auto; }
 .tutb .ava { width: 52px; height: 52px; border-radius: 50%; overflow: hidden; border: 2px solid var(--brass); background: #ddd; }
 .tutb .ava img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; display: block; }
 .tutb .tn { font-size: calc(13px * var(--pcf)); color: var(--brass); margin-bottom: 2px; }
@@ -432,6 +448,7 @@ html[data-scene^="end"] #backdrop::after { background: linear-gradient(180deg, #
 @keyframes tutshake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 .field.need input { border-color: var(--lose) !important; box-shadow: 0 0 0 2px #c0503a55; }
 .tut-dim { opacity: .35; filter: grayscale(.5); transition: opacity .2s; }
+.tut-wrong { outline: 2px solid #c0573f !important; outline-offset: 2px; }
 .tut-glow { position: relative; animation: tutglow 1.3s ease-in-out infinite; border-radius: 8px; }
 @keyframes tutglow { 0%, 100% { box-shadow: 0 0 0 2px #e8c36a, 0 0 10px 2px #e8c36a66; } 50% { box-shadow: 0 0 0 3px #ffe08a, 0 0 22px 6px #ffd76a99; } }
 .cutin { position: fixed; inset: 0; z-index: 25; display: flex; align-items: center; pointer-events: none; }
@@ -18332,7 +18349,7 @@ window.CASES.push(
     { q: "아버지 재산은 뭐가 있었어요?", a: "예금 1천 정도요. 하나도 안 건드리고 그대로 뒀어요." }
   ],
   evidence: [
-    { id: "e1", name: "1심 판결문", desc: "피고는 상속채무를 알 수 있었으므로 특별한정승인은 효력이 없다", detail: "판결 이유에 대출일 2020. 3., 망인의 마지막 상환일 2022. 3.이 적혀 있다. 소멸시효는 나오지 않는다.", value: 2 },
+    { id: "e1", name: "1심 판결문", desc: "피고는 상속채무를 알 수 있었으므로 특별한정승인은 효력이 없다", detail: "판결 이유에 대출일 2020. 3., 만기 2021. 3., 망인의 마지막 상환일 2022. 3.이 적혀 있다. 소멸시효는 나오지 않는다.", value: 2 },
     { id: "e2", name: "피고 진술서", desc: "\"아버지 빚은 소장을 받고 처음 알았다\"", detail: "진술서에 장례 뒤 한 달 동안 아버지 집 우편함을 매일 비웠다고 적혀 있다.", value: -3 },
     { id: "e3", name: "상속재산 잔고 증명", desc: "망인 예금 10,000,000원", detail: "사망 뒤 출금 기록이 없다.", value: 1 },
     { id: "e4", name: "동생 확인서", desc: "\"형은 아버지 빚 얘기를 들은 적 없다\"", detail: "동생의 상속포기 신고일이 장례 한 달 뒤다.", value: -2 }
@@ -21039,7 +21056,7 @@ window.CASES.push(
   evidence: [
     { id: "e1", name: "디지털 포렌식 보고서", desc: "사건 시간대 사진·영상 0건", detail: "삭제 파일 복구 항목도 '해당 시간대 없음'이다.", value: 2 },
     { id: "e2", name: "통화 기록", desc: "사건 시각 영상통화 6분 12초", detail: "상대 번호는 의뢰인 아내 휴대폰이다.", value: 1 },
-    { id: "e3", name: "지하철 CCTV 캡처", desc: "의뢰인이 휴대폰을 가슴 높이로 든 모습", detail: "휴대폰 화면이 의뢰인 얼굴 쪽을 향해 있고, 의뢰인이 화면을 보며 웃고 있다. 영상통화 중에는 화면 쪽 전면 카메라가 켜지고 뒷면 카메라는 꺼진다.", value: 1 },
+    { id: "e3", name: "지하철 CCTV 캡처", desc: "의뢰인이 휴대폰을 가슴 높이로 든 모습", detail: "휴대폰 화면이 의뢰인 얼굴 쪽을 향해 있고, 의뢰인이 화면을 보며 웃고 있다.", value: 1 },
     { id: "e4", name: "회사 동료 탄원서", desc: "\"성실하고 가정적인 사람입니다\"", detail: "동료 6명이 서명했다.", value: 0 }
   ],
   suspicions: ["휴대폰을 하나 더 갖고 있었다", "사진을 클라우드로 옮겨 놓았다", "예전에도 비슷한 신고를 당했다"],
@@ -22636,12 +22653,12 @@ window.MIRROR = {"a02":{"mirror":1},
 window.CASE_NOTES = {
 "a01": {
   sum: "최동훈 씨는 전 직장 동료에게 800만 원을 빌려줬지만, 갚기로 한 날이 1년 넘게 지나도록 돌려받지 못했습니다. 동료는 같이 장사하려고 받은 투자금이라고 맞섰습니다. 계좌이체 메모와 \"6월 말까지 꼭 갚을게\"라는 카톡으로 빌려준 돈이라는 점을 증명해 이겼습니다.",
-  laws: ["민법 제598조(소비대차): 당사자 한쪽이 돈의 소유권을 상대방에게 넘기고, 상대방은 같은 액수를 돌려주기로 약정하는 계약입니다.", "민법 제603조 제1항(반환시기): 빌린 사람은 약정한 시기에 빌린 돈을 돌려줘야 합니다.", "소송촉진 등에 관한 특례법 제3조: 소장이 송달된 다음 날부터는 연 12%의 지연손해금이 붙습니다. 다만 피고가 채무가 있는지나 그 범위를 다툰 것이 타당하다고 인정되는 기간에는 연 12%를 적용하지 않습니다(제2항)."],
+  laws: ["민법 제598조(소비대차): 당사자 한쪽이 돈의 소유권을 상대방에게 넘기고, 상대방은 같은 액수를 돌려주기로 약정하는 계약입니다.", "민법 제603조 제1항(반환시기): 빌린 사람은 약정한 시기에 빌린 돈을 돌려줘야 합니다.", "소송촉진 등에 관한 특례법 제3조: 소장이 송달된 다음 날부터는 대통령령으로 정한 연 12%의 지연손해금이 붙습니다. 다만 피고가 채무가 있는지나 그 범위를 다툰 것이 타당하다고 인정되는 기간에는 연 12%를 적용하지 않습니다(제2항)."],
   note: "돈을 빌려줬다는 사실은 돈을 돌려달라는 쪽이 증명해야 합니다. 차용증이 없어도 송금 기록, 메모, 갚겠다는 메시지처럼 빌린 사실을 인정한 자료가 있으면 충분합니다. 반대로 이미 갚았다는 사실은 갚았다고 주장하는 쪽이 증명해야 하므로, 이체 기록도 영수증도 없는 현금 변제 주장은 받아들여지지 않습니다."
 },
 "a02": {
   sum: "정미경 씨는 동네 마트에 사과 1,500만 원어치를 납품했는데 석 달째 대금을 받지 못했습니다. 마트는 물러 터진 사과 박스 사진과 폐기업체 확인서를 내며, 상한 사과 값까지 청구하고 있다고 맞섰습니다. 창고 고장으로 상한 마지막 300박스 값 500만 원을 빼고 나머지 1,000만 원을 받았습니다.",
-  laws: ["민법 제568조 제1항(매매의 효력): 매수인은 매도인에게 물건 대금을 지급해야 합니다.", "민법 제580조 제1항(매도인의 하자담보책임): 판 물건에 하자가 있으면 매도인은 그 하자에 대해 책임을 집니다.", "소송촉진 등에 관한 특례법 제3조: 소장이 송달된 다음 날부터는 연 12%의 지연손해금이 붙습니다."],
+  laws: ["민법 제568조 제1항(매매의 효력): 매수인은 매도인에게 물건 대금을 지급해야 합니다.", "민법 제580조 제1항(매도인의 하자담보책임): 판 물건에 하자가 있으면 매도인은 그 하자에 대해 책임을 집니다.", "소송촉진 등에 관한 특례법 제3조: 소장이 송달된 다음 날부터는 대통령령으로 정한 연 12%의 지연손해금이 붙습니다."],
   note: "물건을 받은 사람은 약정한 대금을 줘야 하고, 마트 사장이 '이번 달 말에 정리할게요'라고 보낸 문자는 대금을 줄 의무를 인정한 자료가 됩니다. 다만 납품한 물건에 하자가 있으면 매도인은 그 하자에 대해 책임을 지므로, 상해서 폐기된 부분의 값은 대금에서 빠집니다. 마지막 300박스가 상했으므로 그 값 500만 원을 뺀 1,000만 원만 인정됐습니다."
 },
 "a03": {
@@ -22652,7 +22669,7 @@ window.CASE_NOTES = {
 "a04": {
   sum: "퇴직 공무원 한정수 씨는 처남이 대부업체에서 빌린 5,000만 원을 보증했다는 이유로 소송을 당했지만, 보증을 선 적이 없었습니다. 대부업체는 한정수 씨가 직원 앞에서 직접 서명했고, 그게 아니라도 처남에게 대리권을 준 것으로 믿을 만했다고 주장했습니다. 보증서의 서명이 처남이 한정수 씨 몰래 쓴 것이라는 점을 보여 청구를 막았습니다.",
   laws: ["민법 제428조의2 제1항(보증의 방식): 보증은 보증인의 기명날인이나 서명이 있는 서면으로 해야 효력이 생깁니다.", "민사소송법 제357조(사문서의 진정의 증명): 사문서는 그것이 진정한 것임을 증명해야 합니다.", "민법 제130조(무권대리): 대리권 없는 사람이 남을 대리해 맺은 계약은 본인이 추인하지 않으면 본인에게 효력이 없습니다."],
-  note: "보증서를 근거로 돈을 청구하는 쪽은 그 서명이 보증인 본인의 것이라는 점을 증명해야 합니다. 서명 글씨가 처남 글씨와 같고, 작성일 전후로 한정수 씨가 외국에 있었으며, 처남이 자기가 이름을 썼다고 인정한 문자도 있어 한정수 씨가 서명했다는 증명이 되지 않았습니다. 한정수 씨가 처남에게 보증을 서도록 맡긴 적도 없으므로, 처남이 한 서명은 한정수 씨에게 효력이 없습니다. 보증 서면의 서명은 보증인이 직접 써야 하므로, 처남이 대리권을 가졌다고 믿을 만했더라도 처남이 대신 쓴 서명으로는 보증의 효력이 생기지 않습니다."
+  note: "보증서를 근거로 돈을 청구하는 쪽은 그 서명이 보증인 본인의 것이라는 점을 증명해야 합니다. 서명 글씨가 처남 글씨와 같고, 작성일 전후로 한정수 씨가 외국에 있었으며, 처남이 자기가 이름을 썼다고 인정한 문자도 있어 한정수 씨가 서명했다는 증명이 되지 않았습니다. 한정수 씨가 처남에게 보증을 서도록 맡긴 적도 없으므로, 처남이 한 서명은 한정수 씨에게 효력이 없습니다. 보증 서면의 서명은 보증인이 직접 자기 이름을 써야 하므로, 처남이 한정수 씨 이름을 대신 쓴 것은 한정수 씨의 서명이 되지 않습니다. 이름을 적고 도장을 찍는 기명날인은 보증인의 뜻에 따라 다른 사람이 대신할 수도 있지만, 한정수 씨는 처남에게 그런 권한을 준 적이 없습니다."
 },
 "a05": {
   sum: "프리랜서 디자이너 오세진 씨는 계좌번호를 잘못 눌러 모르는 사람에게 700만 원을 보냈다며 돌려달라고 소송을 냈습니다. 피고는 오세진 씨가 코인 리딩방 단톡방에 '투자금 700 입금했습니다'라고 쓴 캡처를 내며, 투자하려고 스스로 보낸 돈이라고 맞섰습니다. 피고에게 속아 송금한 것이므로 이를 취소하고 돌려받겠다고 주장해 700만 원 전액을 받았습니다.",
@@ -22867,7 +22884,7 @@ window.CASE_NOTES = {
 "c15": {
   sum: "벼농사를 짓는 박정수 씨는 15년 동안 어머니를 모셨다며, 동생들과 상속재산을 똑같이 나눌 수 없고 기여분 50%를 인정해 달라고 청구했습니다. 동생들은 박정수 씨가 어머니 통장에서 2억 원을 빼 딸 아파트 중도금을 낸 거래내역을 냈습니다. 2억 원은 생전 증여로 공제하되 부양 기여분은 따로 인정해야 한다는 점을 주장해 기여분 30%를 인정받았고, 상속재산을 박정수 씨가 갖는 대신 동생들에게 각 3억 원을 주는 것으로 분할됐습니다.",
   laws: ["민법 제1008조의2 제1항(기여분): 상당한 기간 함께 살며 간호하는 등 피상속인을 특별히 부양한 상속인은 기여분을 인정받습니다.", "민법 제1008조(특별수익자의 상속분): 피상속인에게서 재산을 증여받은 상속인은 그 증여받은 재산이 자기 상속분에 못 미치는 부분의 한도에서만 상속분이 있습니다."],
-  note: "기여분은 자녀로서 통상 기대되는 정도를 넘어 특별히 부양한 경우에 인정됩니다. 15년 동안 같은 주소에서 어머니를 모시며 농사를 짓고 병원비를 낸 것은 특별한 부양으로 인정됐습니다. 다만 어머니 통장에서 가져간 2억 원은 생전 증여로 보아 박정수 씨가 상속분을 미리 받은 것으로 계산하므로, 기여분과 함께 정산해 동생들에게 줄 돈이 정해졌습니다."
+  note: "기여분은 자녀로서 통상 기대되는 정도를 넘어 특별히 부양한 경우에 인정됩니다. 15년 동안 같은 주소에서 어머니를 모시며 농사를 짓고 병원비를 낸 것은 특별한 부양으로 인정됐습니다. 어머니 통장에서 가져간 2억 원은 박정수 씨가 어머니가 쓰라고 해서 옮긴 돈이라고 스스로 인정했고, 박정수 씨가 직접 옮겨 자기 딸 아파트 중도금으로 쓴 것이어서 박정수 씨가 받은 것과 같다고 보았습니다. 그래서 박정수 씨가 상속분을 미리 받은 생전 증여로 계산하고, 기여분과 함께 정산해 동생들에게 줄 돈을 정했습니다."
 },
 "c16": {
   sum: "오토바이 배달기사 이재훈 씨는 교차로에서 신호를 어긴 SUV에 받혀 영구 장해를 입었는데, 보험사는 과속을 이유로 과실 40%를 빼겠다고 했습니다. 보험사는 재판에서도 오토바이가 과속했고 교차로에서 좌우를 살피지 않았다고 주장했습니다. 사고 직전 오토바이 속도가 시속 28km였다는 도로교통공단 분석서와 CCTV로 SUV의 신호위반이 유일한 원인이라는 점을 보여 3억 2,000만 원을 받았습니다.",
@@ -22892,7 +22909,7 @@ window.CASE_NOTES = {
 "d04": {
   sum: "입주자대표회장 오병철 씨는 입주 2년 된 아파트의 지하 주차장 누수와 세대 벽 곰팡이를, 아파트를 지어 분양한 건설사가 고쳐 주지 않는다며 찾아왔습니다. 건설사는 하자를 보수할 책임만 질 뿐 보수비를 돈으로 물어 줄 의무는 없고, 곰팡이는 입주민이 환기를 하지 않아 생긴 결로라고 맞섰습니다. 담보책임기간 안에 하자를 알리고 보수를 요구했다는 점을 공문 7건으로 보여 보수비 상당액 21억 원을 배상받았습니다.",
   laws: ["집합건물의 소유 및 관리에 관한 법률 제9조 제1항: 건물을 분양한 자와 시공자는 구분소유자에게 담보책임을 지고, 그 책임에는 민법의 수급인 담보책임 규정이 준용됩니다.", "집합건물의 소유 및 관리에 관한 법률 제9조 제3항: 분양자가 아닌 시공자는 분양자가 파산했거나 무자력인 경우 등에만 보수를 대신하는 손해배상 책임을 집니다.", "민법 제667조 제2항(수급인의 담보책임): 도급인은 하자 보수를 대신해, 또는 보수와 함께 손해배상을 청구할 수 있습니다."],
-  note: "아파트를 직접 지어 분양한 회사는 분양자로서 하자를 고쳐 줄 책임뿐 아니라 보수를 대신하는 손해배상 책임도 집니다. 분양자가 아닌 시공자는 분양자가 파산했거나 무자력인 경우 등에만 손해배상 책임을 집니다. 이 사건 피고는 아파트를 지어 직접 분양한 회사이므로, 담보책임기간 안에 하자를 알렸는데도 피고가 보수를 하지 않으면 보수비 상당액을 돈으로 청구할 수 있습니다. 감정서에 곰팡이 원인이 '외벽 단열재 누락으로 인한 결로'이고 '생활 습관과 무관'하다고 적혀 있어, 환기를 하지 않아 생긴 결로라는 주장은 받아들여지지 않았습니다."
+  note: "아파트를 직접 지어 분양한 회사는 분양자로서 하자를 고쳐 줄 책임뿐 아니라 보수를 대신하는 손해배상 책임도 집니다. 분양자가 아닌 시공자는 분양자가 파산했거나 무자력인 경우 등에만 하자 보수를 갈음하는 손해배상 책임을 집니다. 이 사건 피고는 아파트를 지어 직접 분양한 회사이므로, 담보책임기간 안에 하자를 알렸는데도 피고가 보수를 하지 않으면 보수비 상당액을 돈으로 청구할 수 있습니다. 감정서에 곰팡이 원인이 '외벽 단열재 누락으로 인한 결로'이고 '생활 습관과 무관'하다고 적혀 있어, 환기를 하지 않아 생긴 결로라는 주장은 받아들여지지 않았습니다."
 },
 "d05": {
   sum: "배종만 씨는 30억 원짜리 공장 매매를 소개해 성사시켰는데, 매도인이 약정한 소개비를 다 주지 않는다며 소송을 냈습니다. 배종만 씨는 약정서 사본을 들어 1억 원을 주장했고, 매도인은 원본에 3천만 원이라고 적혀 있다고 맞섰습니다. 매매계약서의 '중개인 배종만 입회' 기재와 매도인의 감사 메시지로 소개 사실을 증명해, 약정된 3천만 원과 매매계약 다음 날부터의 지연이자를 받았습니다.",
@@ -23760,7 +23777,7 @@ window.CASE_NOTES = {
   note: "지급제시 기간을 넘기면 배서인 같은 상환의무자에게는 청구할 수 없게 되지만, 약속어음을 발행한 사람은 주된 채무자라서 만기부터 3년의 시효가 끝날 때까지 어음금을 갚아야 합니다. 거래처는 신동철 씨와 직접 거래한 당사자라 물건 하자를 항변으로 내세울 수는 있었습니다. 그러나 자재과장이 '수량·외관 이상 없음'으로 검수했고 부도 전에는 하자 이야기가 없었으므로 그 항변은 받아들여지지 않았습니다."
 },
 "m01": {
-  sum: "택배 상하차 일을 하는 박태민 씨는 친구와 함께 공사장 구리선을 훔쳤다는 특수절도 혐의로 기소됐습니다. 검사는 피고인이 펜스를 넘어 따라 들어와 함께 구리선을 실었다는 공범의 진술을 냈습니다. 변호인은 피고인이 범행이 끝난 뒤 친구 창고에서 짐을 옮겼을 뿐 공사장 절취 현장에는 없었다고 주장했고, 공범의 진술 말고는 피고인이 공사장에 있었다는 증거가 없어 무죄를 받았습니다.",
+  sum: "택배 상하차 일을 하는 박태민 씨는 친구와 함께 공사장 구리선을 훔쳤다는 특수절도 혐의로 기소됐습니다. 박태민 씨는 처음에 그날 밤 집에서 게임만 했다고 했지만, 게임 접속 기록과 친구와 주고받은 카톡으로 새벽에 친구 창고에 간 사실이 드러났습니다. 검사는 피고인이 펜스를 넘어 따라 들어와 함께 구리선을 실었다는 공범의 진술을 냈습니다. 변호인은 피고인이 범행이 끝난 뒤 친구 창고에서 짐을 옮겼을 뿐 공사장 절취 현장에는 없었다고 주장했고, 공범의 진술 말고는 피고인이 공사장에 있었다는 증거가 없어 무죄를 받았습니다.",
   laws: ["형법 제331조 제2항(특수절도): 흉기를 휴대하거나 2명 이상이 합동해 남의 재물을 훔치면 1년 이상 10년 이하의 징역으로 처벌합니다.", "형법 제362조 제1항(장물의 취득, 알선 등): 장물을 취득, 양도, 운반 또는 보관한 사람은 7년 이하의 징역 또는 1천500만 원 이하의 벌금으로 처벌합니다.", "형사소송법 제298조 제1항(공소장의 변경): 검사는 법원의 허가를 얻어 공소장에 적은 공소사실이나 적용법조를 추가, 철회, 변경할 수 있습니다."],
   note: "2명 이상이 합동해 훔쳤다고 하려면 범행 현장에서 시간적·장소적으로 서로 협력한 관계가 있어야 합니다. 절취가 끝난 뒤 다른 장소에서 훔친 물건을 옮기는 일을 거든 것은 절도를 함께 실행한 것이 아니고, 장물운반죄가 문제될 수 있을 뿐입니다. 이 사건에서 검사는 공소장을 장물운반으로 바꾸지 않았으므로, 기소된 특수절도에 대해서는 무죄가 선고됐습니다."
 },
@@ -24317,7 +24334,7 @@ window.CASE_NOTES = {
 "q17": {
   sum: "차영환 씨는 이혼하면서 아내에게 아파트를 재산분할로 넘긴 일로 강제집행면탈죄로 기소됐습니다. 검사는 차영환 씨가 2억 원 대여금 소장을 받은 지 7주 만에 이혼했고, 그 뒤에도 그 아파트에서 아내와 살며 관리비를 자기 카드로 냈다는 자료를 냈습니다. 강제집행을 피하려고 서류상으로만 이혼하고 하나뿐인 재산을 넘긴 것이어서 무죄를 받을 수 없는 사건입니다.",
   laws: ["형법 제327조(강제집행면탈): 강제집행을 면할 목적으로 재산을 은닉, 손괴, 허위양도하거나 허위의 채무를 부담해 채권자를 해하면 3년 이하의 징역 또는 1천만 원 이하의 벌금으로 처벌합니다."],
-  note: "강제집행면탈죄는 채권자가 아직 판결을 받지 않았더라도, 소송을 내는 등 강제집행을 받을 우려가 있는 상태에서 재산을 빼돌리면 성립합니다. 실제 이혼에 따른 재산분할이라면 허위양도가 아니지만, 이혼은 서류로만 하고 실제로는 함께 살면서 재산 명의만 배우자에게 옮겼다면 허위양도로 봅니다. 차영환 씨는 소장을 받은 지 7주 만에 이혼하고 그 집에서 계속 살았으므로 면탈할 목적이 인정됩니다."
+  note: "강제집행면탈죄는 채권자가 아직 판결을 받지 않았더라도, 소송을 내는 등 강제집행을 받을 우려가 있는 상태에서 재산을 빼돌리면 성립합니다. 허위양도는 실제로 재산을 넘길 뜻 없이 겉으로만 명의를 옮기는 것을 말합니다. 위장 이혼이라는 사정만으로 바로 허위양도가 되는 것은 아니지만, 차영환 씨는 명의를 넘긴 뒤에도 그 아파트에 살면서 관리비를 자기 카드로 내고 자기 트럭을 주차 등록해 두어, 아파트를 실제로 넘길 뜻이 없었다는 점이 인정됐습니다. 소장을 받은 지 7주 만에 이렇게 명의를 옮겼으므로 강제집행을 면할 목적도 인정됩니다."
 },
 "q18": {
   sum: "우진혁 씨는 면허정지 중에 렌터카를 빌리면서 형의 운전면허증을 냈다는 이유로 공문서부정행사로 기소됐습니다. 우진혁 씨는 직원이 지갑에서 꺼낸 것이라고 했지만, 카운터 CCTV에는 우진혁 씨가 형 면허증을 직접 꺼내 직원에게 건네는 장면이 담겨 있었고, 직원도 우진혁 씨가 '우진석입니다'라고 이름을 말했다고 진술했습니다. 남의 면허증을 자기 것처럼 내민 사실이 영상으로 남아 있어 무죄를 받을 수 없는 사건입니다.",
@@ -24536,7 +24553,7 @@ window.CASE_NOTES = {
 },
 "t01": {
   sum: "지광석 씨는 아파트 주차장에 세워 둔 차 위로 외벽 타일이 떨어져 지붕이 찌그러졌지만, 1심은 강풍 때문이라 관리 책임이 없다며 기각했습니다. 피고는 그날 강풍주의보가 내렸고, 보수 공사는 예산을 세워 차례로 진행하던 중이었다고 했습니다. 사고 반년 전 안전점검 보고서에 그 동의 타일 들뜸이 적혀 있었는데도 고치지 않았다는 점을 증명해 수리비 1,200만 원과 중고차 시세 하락 손해 600만 원을 합한 1,800만 원과 지연손해금을 받았습니다.",
-  laws: ["민법 제758조 제1항(공작물등의 점유자, 소유자의 책임): 건물 같은 공작물의 설치나 보존에 하자가 있어 남에게 손해를 입히면 점유자가 배상하고, 점유자가 손해를 막는 데 필요한 주의를 다했으면 소유자가 배상합니다.", "소송촉진 등에 관한 특례법 제3조: 돈을 지급하라는 판결을 선고할 때 소장이 송달된 다음 날부터는 연 12%의 지연손해금이 붙습니다. 다만 채무자가 이행의무가 있는지나 그 범위를 다투는 것이 타당한 기간에는 이 이율을 적용하지 않습니다."],
+  laws: ["민법 제758조 제1항(공작물등의 점유자, 소유자의 책임): 건물 같은 공작물의 설치나 보존에 하자가 있어 남에게 손해를 입히면 점유자가 배상하고, 점유자가 손해를 막는 데 필요한 주의를 다했으면 소유자가 배상합니다.", "소송촉진 등에 관한 특례법 제3조: 돈을 지급하라는 판결을 선고할 때 소장이 송달된 다음 날부터는 대통령령으로 정한 연 12%의 지연손해금이 붙습니다. 다만 채무자가 이행의무가 있는지나 그 범위를 다투는 것이 타당한 기간에는 이 이율을 적용하지 않습니다."],
   note: "공작물의 보존에 하자가 있다는 것은 그 물건이 통상 갖춰야 할 안전성을 갖추지 못한 상태를 말합니다. 안전점검 보고서로 타일이 들뜬 사실을 반년 전에 알았는데 보수하지 않았다면 보존상 하자가 있습니다. 사고 날 순간풍속은 초속 14m로 같은 달 초속 20m가 넘은 날보다 약했으므로, 강풍 때문에 피할 수 없었던 사고라고 볼 수 없습니다."
 },
 "t02": {
@@ -24647,7 +24664,7 @@ window.CASE_NOTES = {
 "u03": {
   sum: "석재윤 씨는 아버지가 돌아가신 뒤 저축은행에서 아버지 대출금 4천만 원을 갚으라는 소송을 당했습니다. 석재윤 씨는 소장을 받고서야 빚을 알아 특별한정승인을 했다고 했지만, 1심은 빚을 알 수 있었다며 전부 갚으라고 했습니다. 항소심에서 그 대출금은 아버지의 마지막 상환일부터 5년이 지나 소멸시효가 끝났다는 점이 받아들여져 은행의 청구가 기각됐습니다.",
   laws: ["민법 제1019조 제3항: 상속인이 중대한 과실 없이 상속채무가 상속재산보다 많다는 사실을 모르고 기간 안에 한정승인을 하지 못했다면, 그 사실을 안 날부터 3개월 안에 한정승인을 할 수 있습니다.", "상법 제64조(상사시효): 상행위로 생긴 채권은 5년 동안 행사하지 않으면 소멸시효가 완성됩니다."],
-  note: "특별한정승인은 상속인이 중대한 과실 없이 빚이 더 많다는 사실을 몰랐을 때만 할 수 있으므로, 장례 직후 독촉장을 받았다면 효력을 인정받기 어렵습니다. 그러나 상속인은 아버지의 빚을 그대로 물려받으므로, 그 빚에 대해 아버지가 주장할 수 있었던 소멸시효도 그대로 주장할 수 있습니다. 저축은행 대출금은 상행위로 생긴 채권이어서 5년의 소멸시효가 적용되고, 5년이 지나 소송이 들어왔다면 갚을 의무가 없습니다."
+  note: "특별한정승인은 상속인이 중대한 과실 없이 빚이 더 많다는 사실을 몰랐을 때만 할 수 있으므로, 장례 직후 독촉장을 받았다면 효력을 인정받기 어렵습니다. 그러나 상속인은 아버지의 빚을 그대로 물려받으므로, 그 빚에 대해 아버지가 주장할 수 있었던 소멸시효도 그대로 주장할 수 있습니다. 저축은행 대출금은 상행위로 생긴 채권이어서 5년의 소멸시효가 적용됩니다. 아버지가 2022년 3월에 마지막으로 갚은 것은 빚을 인정한 것이어서 시효는 그때부터 새로 진행합니다. 이미 갚을 기한이 지난 대출금이었고 그 뒤로 시효를 멈출 일이 없었으므로, 그때부터 5년이 지나 들어온 소송에서는 갚을 의무가 없습니다."
 },
 "u04": {
   sum: "도나경 씨는 반려견 보리가 초등학교 앞 골목에서 차에 치여 죽었는데, 1심은 개가 목줄 없이 도로로 뛰어든 사고라며 청구를 받아들이지 않았습니다. 운전자는 제한속도를 지켰다고 했지만, 1심 감정인의 블랙박스 분석으로 어린이보호구역에서 시속 48km로 달린 사실이 확인됐습니다. 항소심에서 목줄을 하지 않은 원고 쪽 잘못이 있더라도 운전자의 과속 과실이 있으므로 일부는 배상해야 한다는 점이 받아들여져 200만 원을 받았습니다.",
@@ -24691,7 +24708,7 @@ window.CASE_NOTES = {
 },
 "u12": {
   sum: "웹툰 작가 곽준영 씨는 연재를 마치고 받은 정산서에서 3천만 원이 빠진 것을 알았습니다. 회사는 곽준영 씨가 연재를 세 번 펑크 내 계약을 어겼으므로 MG를 돌려받았다고 맞섰습니다. 회사가 보낸 회차별 매출표로 MG 4천만 원이 58화에서 모두 회수된 사실을 보이고, 세 번의 휴재 중 두 번은 회사가 승인했고 한 번은 다음 주에 두 화를 올려 메웠다는 점을 들어 3천만 원을 받았습니다.",
-  laws: ["소송촉진 등에 관한 특례법 제3조: 돈을 지급하라는 판결을 선고할 때 소장이 송달된 다음 날부터는 연 12%의 지연손해금이 붙습니다. 다만 채무자가 이행의무가 있는지나 그 범위를 다투는 것이 타당한 기간에는 이 이율을 적용하지 않습니다."],
+  laws: ["소송촉진 등에 관한 특례법 제3조: 돈을 지급하라는 판결을 선고할 때 소장이 송달된 다음 날부터는 대통령령으로 정한 연 12%의 지연손해금이 붙습니다. 다만 채무자가 이행의무가 있는지나 그 범위를 다투는 것이 타당한 기간에는 이 이율을 적용하지 않습니다."],
   note: "MG는 작가에게 미리 보장해 주는 최소 수익으로, 작품 수익에서 먼저 공제해 회수하고 그 뒤의 수익은 계약에서 정한 비율대로 작가에게 줘야 합니다. 회사가 'MG 반환' 조항을 근거로 돈을 빼려면 작가가 계약을 어겼다는 사실을 회사가 증명해야 합니다. 회사가 승인한 정기 휴재와 다음 주에 곧바로 메운 한 번의 휴재는 MG를 돌려받을 만한 계약 위반으로 보기 어렵습니다."
 },
 "u13": {
@@ -24711,7 +24728,7 @@ window.CASE_NOTES = {
 },
 "u16": {
   sum: "노은정 씨는 콘서트 VIP석 네 장을 88만 원에 샀는데, 바로 앞에 선 음향 장비 기둥이 무대 왼쪽 절반을 가렸습니다. 주최 측은 안전 때문에 장비 위치가 공연 직전에 바뀌었고, 노은정 씨가 공연을 끝까지 봤다고 맞섰습니다. 주최 측이 무대가 보이는 VIP석을 제공할 의무를 다하지 못했다는 점을 주장해 표값 88만 원 전부를 돌려받았습니다.",
-  laws: ["민법 제390조(채무불이행과 손해배상): 채무자가 채무의 내용에 따른 이행을 하지 않으면 채권자는 손해배상을 청구할 수 있습니다.", "소송촉진 등에 관한 특례법 제3조: 돈을 지급하라는 판결을 선고할 때 소장이 송달된 다음 날부터는 연 12%의 지연손해금이 붙습니다. 다만 채무자가 이행의무가 있는지나 그 범위를 다투는 것이 타당한 기간에는 이 이율을 적용하지 않습니다."],
+  laws: ["민법 제390조(채무불이행과 손해배상): 채무자가 채무의 내용에 따른 이행을 하지 않으면 채권자는 손해배상을 청구할 수 있습니다.", "소송촉진 등에 관한 특례법 제3조: 돈을 지급하라는 판결을 선고할 때 소장이 송달된 다음 날부터는 대통령령으로 정한 연 12%의 지연손해금이 붙습니다. 다만 채무자가 이행의무가 있는지나 그 범위를 다투는 것이 타당한 기간에는 이 이율을 적용하지 않습니다."],
   note: "VIP석을 판 주최 측은 그 값에 맞게 무대를 볼 수 있는 자리를 제공할 의무를 집니다. 주최 측은 시야 제한석을 같은 구역 VIP보다 40% 싸게 따로 팔면서도, 노은정 씨 자리의 시야가 가린다는 사실은 알리지 않고 VIP 값을 받았습니다. 장비 위치를 바꾼 것은 주최 측의 사정이고 현장에서 자리를 바꿔 달라는 요청도 들어주지 않았으므로, 의무를 다하지 못한 책임은 주최 측에 있습니다."
 },
 "u17": {
@@ -24812,7 +24829,7 @@ window.CASE_NOTES = {
 "v16": {
   sum: "인쇄소를 운영하는 하성민 씨는 1년 넘게 윗집 층간소음에 시달리다 증거를 모으려 했는데, 윗집 대화를 몰래 녹음했다는 혐의로 통신비밀보호법 위반으로 기소됐습니다. 검사는 하성민 씨 집 천장에서 떼어 낸 녹음기와 거기서 나온 하성민 씨 지문을 냈습니다. 경찰 분석 결과 녹음된 것은 발소리와 물건 끄는 소리, 짧은 비명 한 번뿐이고 사람끼리 주고받는 말소리는 없었다는 점을 들어 무죄를 받았습니다.",
   laws: ["통신비밀보호법 제3조 제1항: 누구든지 법률에 의하지 않고는 공개되지 않은 타인 간의 대화를 녹음하거나 청취할 수 없습니다."],
-  note: "통신비밀보호법이 금지하는 것은 공개되지 않은 '타인 간의 대화'를 녹음하거나 청취하는 것입니다. 여기서 대화는 사람이 말로 생각을 주고받는 것을 말하므로, 사람의 목소리라도 비명처럼 상대방에게 뜻을 전하는 말이 아닌 소리는 원칙적으로 대화에 해당하지 않습니다. 녹음 파일에 발소리와 짧은 비명만 있고 말소리가 확인되지 않았으므로, 층간소음 증거를 모으려고 녹음기를 설치한 것만으로는 이 죄가 성립하지 않습니다."
+  note: "통신비밀보호법이 금지하는 것은 공개되지 않은 '타인 간의 대화'를 녹음하거나 청취하는 것입니다. 여기서 대화는 사람이 말로 생각을 주고받는 것을 말하므로, 사람의 목소리라도 비명처럼 상대방에게 뜻을 전하는 말이 아닌 소리는 원칙적으로 대화에 해당하지 않습니다. 녹음 파일에 발소리와 짧은 비명만 있고 말소리가 확인되지 않았으므로, 층간소음 증거를 모으려고 녹음기를 설치한 것만으로는 이 죄가 성립하지 않습니다. 이 죄는 미수범도 처벌하지만, 하성민 씨가 녹음기를 단 목적은 발소리 같은 층간소음을 모으는 것이었고 윗집 대화를 녹음하려 했다는 증거가 없어 미수로도 처벌되지 않았습니다."
 },
 "v17": {
   sum: "양돈 농장주 정만길 씨는 동네 개울에 검은 물이 흐른 일로 돼지 분뇨를 무단 배출했다는 혐의로 기소됐습니다. 검사는 정만길 씨 농장 저장조가 작년에 금이 가 군청에서 개선명령을 받았으니 이번에도 거기서 샌 것이라고 했습니다. 검은 물이 옆 퇴비공장 배수관 끝 바로 아래에서 흘러나왔고 유출된 날 앞뒤로 저장조 수위가 그대로였으며, 작년 균열은 보수를 마쳤고 개울물 성분도 퇴비공장 배출수와 같다는 점을 보여 무죄를 받았습니다.",
@@ -24962,7 +24979,7 @@ window.CASE_NOTES = {
 "x06": {
   sum: "이상우 씨는 지하철에서 앞에 앉은 여성의 다리를 휴대폰으로 찍었다는 혐의로 기소됐습니다. 피해자는 휴대폰 뒷면 렌즈가 자기 다리 쪽을 향하고 있었다고 진술했습니다. 포렌식에서 그 시간대 사진·영상이 삭제 파일까지 한 건도 나오지 않았고, 그 시각 가족과 영상통화 중이었다는 통화 기록을 보여 무죄를 받았습니다.",
   laws: ["성폭력범죄의 처벌 등에 관한 특례법 제14조 제1항: 카메라 등으로 성적 욕망이나 수치심을 일으킬 수 있는 다른 사람의 신체를 그 사람의 의사에 반해 촬영하면 처벌합니다.", "형사소송법 제307조 제2항: 범죄사실은 합리적인 의심이 없는 정도로 증명돼야 인정할 수 있습니다."],
-  note: "형사재판에서 유죄로 인정하려면 범죄사실이 합리적인 의심이 없을 정도로 증명돼야 하고, 그 증명책임은 검사에게 있습니다. 이 죄는 미수범도 처벌하므로 저장된 사진이 없어도 촬영을 시작했다면 처벌될 수 있지만, 영상통화 중에는 화면 쪽 카메라만 켜지고 뒷면 카메라는 꺼집니다. 그래서 피해자 진술만으로는 다리를 찍으려고 카메라를 작동시켰다는 점이 증명되지 않았습니다."
+  note: "형사재판에서 유죄로 인정하려면 범죄사실이 합리적인 의심이 없을 정도로 증명돼야 하고, 그 증명책임은 검사에게 있습니다. 이 죄는 미수범도 처벌하므로 저장된 사진이 없어도 촬영을 시작했다면 처벌될 수 있습니다. 그런데 CCTV에는 휴대폰 화면이 이상우 씨 얼굴 쪽을 향해 있고 이상우 씨가 화면을 보며 웃는 모습이 찍혀 있어, 그 시각 가족과 영상통화를 하고 있었다는 설명과 맞습니다. 포렌식에서도 그 시간대 사진·영상이 한 건도 나오지 않아, 피해자 진술만으로는 다리를 찍으려고 카메라를 작동시켰다는 점이 증명되지 않았습니다."
 },
 "x07": {
   sum: "김옥자 씨는 위암 진단을 받고 진단금 5천만 원을 청구했지만, 보험사는 4년 전 위염 진료를 알리지 않았다며 계약을 해지했습니다. 보험사는 가입 두 달 전 고혈압약 30일분을 처방받고도 '최근 3개월 투약' 문항에 '아니오'라고 적은 진료내역도 냈습니다. 4년 전 위염 외래는 질문표가 묻지 않은 사항이고, 고혈압은 알리지 않았지만 위암과 관계가 없다는 주치의 소견을 보여 진단금 5천만 원을 받았습니다.",
@@ -25944,7 +25961,7 @@ function storyStartAt(h, n) {
   const ov = document.createElement("div");
   ov.className = "staff-pop";
   ov.innerHTML = `<div class="sp-card"><div class="sp-name">튜토리얼</div><div class="sp-row">이미 해 본 튜토리얼 사건부터 다시 할까요?</div>
-    <div class="row2"><button class="btn ghost" id="tutAgain">다시 하기</button><button class="btn primary" id="tutSkip">건너뛰기</button></div></div>`;
+    <div class="row2"><button class="btn primary" id="tutAgain">다시 하기</button><button class="btn ghost" id="tutSkip">건너뛰기</button></div></div>`;
   document.body.appendChild(ov);
   ov.querySelector("#tutAgain").onclick = () => { ov.remove(); begin(true); };
   ov.querySelector("#tutSkip").onclick = () => { ov.remove(); begin(false); };
@@ -26110,7 +26127,7 @@ function screenCreate() {
     const ov = document.createElement("div");
     ov.className = "staff-pop";
     ov.innerHTML = `<div class="sp-card"><div class="sp-name">튜토리얼</div><div class="sp-row">이미 해 본 튜토리얼 사건부터 다시 할까요?</div>
-      <div class="row2"><button class="btn ghost" id="tutAgain">다시 하기</button><button class="btn primary" id="tutSkip">건너뛰기</button></div></div>`;
+      <div class="row2"><button class="btn primary" id="tutAgain">다시 하기</button><button class="btn ghost" id="tutSkip">건너뛰기</button></div></div>`;
     document.body.appendChild(ov);
     ov.querySelector("#tutAgain").onclick = () => { ov.remove(); begin(true); };
     ov.querySelector("#tutSkip").onclick = () => { ov.remove(); begin(false); };
@@ -26329,6 +26346,23 @@ function closeIfFull() {
 }
 function screenDayIntro() {
   if (isStory() && storyCheck(screenDayIntro)) return;
+  // 운영·스피드 모드 튜토리얼: 손님 목록 없이 교수 장면 뒤 바로 배수철 씨 상담으로
+  const tutIdx = tutKang() ? (S.today || []).findIndex(t => t.id === TUT_ID && t.status === "wait") : -1;
+  const tutGo = () => { S.idx = tutIdx; startCase(TUT_ID); };
+  if (tutIdx >= 0 && !S.kangMet) { S.kangMet = true; save(); return kangScene([
+    [null, "개업 첫날, 로스쿨 때 은사인 강도윤 교수님이 사무실에 찾아왔다."],
+    ["kang", "개업 축하한다. 사무실이 생각보다 넓구나."],
+    ["hero", "교수님, 와 주셔서 감사합니다. 차 한잔 드릴까요?"],
+    ["kang", "차는 됐다. 오늘 손님이 한 분 올 거다. 내가 자주 가는 분식집 사장님인데, 동창한테 빌려준 돈을 못 받고 있다더라."],
+    ["hero", "첫 손님을 교수님이 소개해 주셨네요."],
+    ["kang", "사건은 네가 맡아서 진행해라. 첫 상담이니 오늘은 내가 옆에서 도와주마."],
+    ["kang", "상담은 이 순서로 해라. 먼저 의뢰인이 가져온 서류를 다 읽어라. " + (isPC() ? "좀 이따 손님이 오면 화면 오른쪽 위에 '증거' 탭이 생길 텐데, 그걸 누르면 서류를 확인할 수 있다." : "좀 이따 손님이 오면 화면 아래에 '증거' 탭이 생길 텐데, 그걸 누르면 서류를 확인할 수 있다.")],
+    ["kang", "서류를 다 읽었으면 의뢰인에게 물어봐라. 질문은 세 번까지 할 수 있다. 서류에는 있는데 의뢰인이 말하지 않은 것, 의뢰인 말과 서류가 다른 것을 물어야 한다."],
+    ["kang", "그다음에 의뢰인이 진실을 말하는지, 숨기는 게 있는지, 거짓말을 하는지 판단해라. 숨기는 게 있다고 보면, 서류를 보여 주면서 따져 물어라."],
+    ["kang", "의뢰인은 자기한테 불리한 얘기를 먼저 꺼내지 않는다. 그래서 서류부터 읽으라는 거다."],
+    [null, "그때 사무실 문을 두드리는 소리가 났다."],
+    ["kang", "왔구나. 들어오시라고 해라."]], tutGo); }
+  if (tutIdx >= 0) return tutGo();
   if (!CASES.length) { show(`<h2>사건 자료가 없습니다</h2>`); return; }
   closeIfFull();
   const statusText = { done: "수임", refused: "돌려보냄", left: "떠남", full: "일정 꽉 참" };
@@ -26352,14 +26386,22 @@ function screenDayIntro() {
 `,
     monthDone() ? `<button class="btn primary" id="toEnd">이번 달 장부 보기</button>`
       : `<button class="btn ghost" id="closeMonth">남은 손님은 돌려보내고 달 마감</button>`);
-  on("[data-meet]", e => { S.idx = +e.currentTarget.dataset.meet; startCase(S.today[S.idx].id); });
-  tutSet(() => S.today[0] && S.today[0].id === TUT_ID && S.today[0].status === "wait" ? { t: "첫 손님이 왔다. <b>상담</b>을 눌러 이야기를 들어 보자.", sel: '[data-meet="0"]' } : null);
+  on("[data-meet]", e => {
+    const k = +e.currentTarget.dataset.meet;
+    // 튜토리얼을 하기로 했으면 배수철 씨 상담부터
+    if (tutWarn(S.today[k].id !== TUT_ID && S.today.some(t => t.id === TUT_ID && t.status === "wait"), TK("첫 상담은 배수철 씨부터 해라. 다른 손님은 그다음에 만나도 된다.", "첫 상담은 배수철 씨부터 하자. 다른 손님은 그다음에 만나면 된다."))) return;
+    S.idx = k; startCase(S.today[S.idx].id);
+  });
+  tutSet(() => S.today[0] && S.today[0].id === TUT_ID && S.today[0].status === "wait" ? { t: TK("첫 손님이 왔구나. 오늘은 네가 상담하고 나는 옆에서 듣기만 하마. 어떤 사건인지 들어 보자.", "첫 손님이 왔다. <b>상담</b>을 눌러 이야기를 들어 보자."), sel: '[data-meet="0"]' } : null);
   on("[data-skip]", e => {
-    const t = S.today[+e.currentTarget.dataset.skip]; t.status = "refused";
+    const t = S.today[+e.currentTarget.dataset.skip];
+    if (tutWarn(t.id === TUT_ID && tutKang(), "첫 손님이다. 돌려보내지 말고 이야기를 들어 봐라.")) return;
+    t.status = "refused";
     S.dayLog.push({ id: t.id, status: "refused", rep: 0, money: 0, res: null }); save(); screenDayIntro();
   });
   on("#toEnd", screenDayEnd);
   on("#closeMonth", () => {
+    if (tutWarn(tutKang() && S.today.some(t => t.id === TUT_ID && t.status === "wait"), "첫 손님이 아직 기다린다. 이야기를 들어 봐라.")) return;
     S.today.forEach(t => { if (t.status === "wait") { t.status = "refused"; S.dayLog.push({ id: t.id, status: "refused", rep: 0, money: 0, res: null }); } });
     save(); screenDayEnd();
   });
@@ -26486,16 +26528,43 @@ let tutScreen = null;
 const tutK = k => !!(C && C.tutK && C.tutK[k]);
 let tutMsg = null;
 function tutSet(fn) { tutScreen = fn; tutMsg = null; tutRefresh(); }
+// 운영·스피드 모드 튜토리얼은 강도윤 교수가 옆에서 가르친다(스토리 모드는 주인공 혼잣말 그대로)
+const tutKang = () => true;
+const TK = (a, b) => tutKang() ? a : b;
+// 같은 곳을 틀릴 때마다 한 단계씩 더 구체적으로
+const tutLad = (k, arr) => { C.tutMiss = C.tutMiss || {}; const n = C.tutMiss[k] = (C.tutMiss[k] || 0) + 1; return arr[Math.min(n, arr.length) - 1]; };
+const kangImg = f => "assets/story/cut/face-kang" + (f ? "_" + f : "") + ".webp";
 // 튜토리얼에서 잘못 고르면 넘어가지 않고 주인공이 짚어 준다. true를 돌려주면 막은 것
-function tutWarn(bad, text) { if (!bad || !tutOn()) return false; tutMsg = text; tutRefresh(); return true; }
+let tutLastEl = null;
+document.addEventListener("click", e => { tutLastEl = e.target.closest("button, label, .ev"); }, true);
+function tutWarn(bad, text) {
+  if (!bad || !tutOn()) return false;
+  // 운영·스피드 모드: 고른 것을 표시해 두고 교수가 짚는다
+  if (tutKang() && tutLastEl && document.contains(tutLastEl)) { document.querySelectorAll(".tut-wrong").forEach(x => x.classList.remove("tut-wrong")); tutLastEl.classList.add("tut-wrong"); }
+  tutMsg = text; tutRefresh(); return true;
+}
 let tutMarkT = 0;
+// 운영·스피드 모드: 한 번 보여 준 말은 다음에 아무 데나 누르면 사라지고 다시 나오지 않는다
+const tutGone = new Set();
+let tutShown = null;
+document.addEventListener("click", () => {
+  if (!tutKang() || !tutOn() || !tutShown) return;
+  const k = tutShown; tutShown = null;
+  if (k.warn) { tutMsg = null; return; }
+  tutGone.add(k.key);
+  if (k.tap && C) { C.tutK = C.tutK || {}; C.tutK[k.tap] = true; }
+}, true);
 function tutRefresh() {
   const old = document.getElementById("tutb");
-  const tip = (tutScreen && tutOn()) ? (tutMsg ? { t: tutMsg, tap: "warn" } : tutScreen()) : null;
+  const tip = (tutScreen && tutOn()) ? (tutMsg ? { t: tutMsg, tap: "warn", face: "serious" } : tutScreen()) : null;
   clearTimeout(tutMarkT);
-  if (!tip) { if (old) old.remove(); tutMarks(null); return; }
+  const gone = tip && tutKang() && tutGone.has(tip.t + "|" + (tip.tap || "") + "|" + (tip.face || "") + "|" + (tip.sel || ""));
+  if (!tip || gone) { if (old) old.remove(); tutMarks(null); tutShown = null; return; }
+  tutShown = { key: tip.t + "|" + (tip.tap || "") + "|" + (tip.face || "") + "|" + (tip.sel || ""), tap: tip.tap, warn: tip.tap === "warn" };
+  // 말 없이 누를 곳만 반짝일 때
+  if (!tip.t) { if (old) old.remove(); tutMarkT = setTimeout(() => tutMarks(tip), 60); return; }
   // 같은 말이면 말풍선을 그대로 둔다(다시 나타나는 연출 없이). 다른 말이면 글만 바꾼다
-  const key = tip.t + "|" + (tip.tap || "");
+  const key = tip.t + "|" + (tip.tap || "") + "|" + (tip.face || "");
   let b = old;
   if (!b) {
     b = document.createElement("div"); b.id = "tutb"; b.className = "tutb";
@@ -26504,11 +26573,11 @@ function tutRefresh() {
   if (b.dataset.key !== key) {
     const swap = !!old;
     b.dataset.key = key;
-    b.innerHTML = `<div class="ava"><img src="${heroOf().img}" alt=""></div><div class="tutb-body"><div class="tn">${esc((S && S.name) || heroOf().name)}</div><p>${tip.t}</p></div>${tip.tap ? `<button class="tutb-next">다음</button>` : ""}`;
+    b.innerHTML = `<div class="ava"><img src="${tutKang() ? kangImg(tip.face) : heroOf().img}" alt=""></div><div class="tutb-body"><div class="tn">${tutKang() ? "강도윤 교수" : esc((S && S.name) || heroOf().name)}</div><p>${tip.t}</p></div>${tip.tap && !tutKang() ? `<button class="tutb-next">다음</button>` : ""}`;
     if (swap) { const bd = b.querySelector(".tutb-body"); bd.classList.add("tutb-swap"); }
-    if (tip.tap) b.querySelector(".tutb-next").addEventListener("click", e => { e.stopPropagation(); if (tip.tap === "warn") tutMsg = null; else { C.tutK = C.tutK || {}; C.tutK[tip.tap] = true; } tutRefresh(); });
+    if (tip.tap && !tutKang()) b.querySelector(".tutb-next").addEventListener("click", e => { e.stopPropagation(); if (tip.tap === "warn") tutMsg = null; else { C.tutK = C.tutK || {}; C.tutK[tip.tap] = true; } tutRefresh(); });
   }
-  b.style.top = ((hud.getBoundingClientRect().bottom || 0) + 6) + "px";
+  if (tutKang()) tutBottom(b); else b.style.top = ((hud.getBoundingClientRect().bottom || 0) + 6) + "px";
   // 화면이 다 그려진 뒤에 반짝임·흐림을 맞춘다
   tutMarkT = setTimeout(() => { tutMarks(tip); if (tip.sel) tutPlace(true); else tutPlace(false); }, 60);
 }
@@ -26517,7 +26586,7 @@ function tutMarks(tip) {
   const glow = new Set(tip && tip.sel ? document.querySelectorAll(tip.sel) : []);
   const dim = new Set();
   // 지금 단계에서 누를 수 없는 버튼은 흐리게 한다(누를 수 있는 곳만 또렷하게). 증거·기록·음악은 언제나 됨
-  if (tip && (tip.sel || tip.tap)) {
+  if (tip && (tip.sel || tip.tap) && !tutKang()) {
     const okSel = [tip.tap ? null : tip.sel, tip.ok].filter(Boolean).join(", ");
     const oks = okSel ? [...document.querySelectorAll(okSel)] : [];
     document.querySelectorAll("#app button, #app .btn, #app [data-ev], #app [data-q], #dock button, #tabs button").forEach(el => {
@@ -26532,8 +26601,16 @@ function tutMarks(tip) {
   dim.forEach(el => el.classList.add("tut-dim"));
 }
 // 휴대폰: 안내창이 눌러야 할 곳을 가리면 화면 아래로 옮기고, 아래에서도 가리면 그곳이 안내창 바로 밑에 오게 스크롤한다
+// 운영·스피드 모드 휴대폰: 말풍선은 아래 버튼줄 바로 위
+function tutBottom(b) {
+  if (isPC()) return;
+  const lows = [...document.querySelectorAll("#dock, #tabs")].map(el => el.getBoundingClientRect()).filter(r => r.height > 0 && r.top > innerHeight / 2);
+  const floor = lows.length ? Math.min(...lows.map(r => r.top)) : innerHeight;
+  b.style.top = "auto"; b.style.bottom = (innerHeight - floor + 8) + "px";
+}
 function tutPlace(scroll) {
   const b = document.getElementById("tutb"); if (!b || isPC()) return;
+  if (tutKang()) return tutBottom(b);
   const gs = [...document.querySelectorAll(".tut-glow")].map(el => el.getBoundingClientRect()).filter(r => r.height > 0);
   b.style.bottom = ""; b.style.top = ((hud.getBoundingClientRect().bottom || 0) + 6) + "px";
   if (!gs.length) return;
@@ -26552,7 +26629,7 @@ addEventListener("scroll", () => { clearTimeout(tutPlaceT); tutPlaceT = setTimeo
 document.addEventListener("click", () => setTimeout(tutRefresh, 80), true);
 // 튜토리얼에서는 안내한 것만 누를 수 있다(입력칸·증거 보기·음악은 언제나 됨)
 document.addEventListener("click", e => {
-  if (!tutScreen || !tutOn()) return;
+  if (!tutScreen || !tutOn() || tutKang()) return;
   const tip = tutMsg ? { tap: "warn" } : tutScreen(); if (!tip || (!tip.sel && !tip.tap)) return;
   const t = e.target;
   if (t.closest("#tutb") || !t.closest("#app, #dock, #tabs")) return;
@@ -26675,7 +26752,7 @@ function screenConsult() {
       <div class="evlist">${c.evidence.map(e => evCard(e, { open: C.opened[e.id] })).join("")}</div>
     </div>`,
     // 튜토리얼에서는 질문을 다 한 뒤에야 판단 버튼을 보여 준다
-    c.id === TUT_ID && left > 0 ? "" : `<button class="btn primary" id="judge">판단 내리기</button>`);
+    c.id === TUT_ID && left > 0 && !tutKang() ? "" : `<button class="btn primary" id="judge">판단 내리기</button>`);
   // 넘겨 보기: 버튼, 화면 밀기, '사연 다시 보기'
   const flip = d => { const n = C.page + d; if (n < 0 || n >= pages.length) return; C.page = n; const y = window.scrollY; screenConsult(); window.scrollTo({ top: y }); };
   if (paged) {
@@ -26694,6 +26771,10 @@ function screenConsult() {
     const y = window.scrollY; screenConsult(); window.scrollTo({ top: y });
   });
   on("#judge", () => {
+    if (C.c.id === TUT_ID && tutKang()) { const un = C.c.evidence.filter(e => !(C.seen || {})[e.id] && !C.opened[e.id]).length;
+      const qLeft = (hired("jin") ? 4 : 3) - C.asked.length;
+      if (un === 0 && tutWarn(qLeft > 0, `의뢰인 얘기를 다 듣지도 않고 판단하면 안 된다. 질문을 아직 ${qLeft}번 더 할 수 있다. 서류와 의뢰인 말이 다른 데를 물어봐라.`)) return;
+      if (tutWarn(un > 0, `서류를 다 읽지도 않고 판단하면 안 된다. 아직 안 읽은 서류가 ${un}장 있다. ${isPC() ? "오른쪽 위 <b>증거</b> 탭을 눌러" : "화면 아래 <b>증거</b> 탭을 눌러"} 읽어 봐라.`)) return; }
     if (C.c.id === TUT_ID || C.judgeCnt) return screenJudge();
     C.judgeCnt = true; S.judgeN = (S.judgeN || 0) + 1; save();
     if (S.judgeN > 3 || Object.keys(C.seen || {}).length) return screenJudge();
@@ -26704,6 +26785,8 @@ function screenConsult() {
     ov.querySelector("#evSee").onclick = () => { ov.remove(); const tab = document.querySelector('#tabs [data-tab="ev"]'); if (tab && typeof showEv !== "undefined" && !showEv && !isPC()) tab.click(); };
     ov.querySelector("#evSkip").onclick = () => { ov.remove(); screenJudge(); };
   });
+  // 운영·스피드 모드: 상담 순서는 교수가 등장 대화에서 알려 준다. 상담 중에는 잘못했을 때만 짚는다
+  if (tutKang()) return tutSet(() => null);
   tutSet(() => {
     const opened = Object.values(C.opened).some(Boolean), drawer = typeof showEv !== "undefined";
     if (!opened && drawer && !showEv && !isPC()) return { t: "의뢰인이 가져온 증거부터 보자. 아래 <b>증거</b> 탭을 누르자.", sel: '#tabs [data-tab="ev"]' };
@@ -26733,12 +26816,13 @@ function screenJudge() {
     ${caseRefs()}`);
   on("[data-v]", e => {
     const v = e.currentTarget.dataset.v;
-    if (tutWarn(v === "honest", "잠깐. 통장에 200만 원이 들어온 줄이 있었는데, 의뢰인은 그 얘기를 안 했다.")) return;
+    if (tutWarn(v === "honest", v === "honest" && TK(tutLad("judge", ["그게 맞을까? 서류를 다시 생각해 봐라.", "그게 맞을까? 증거 탭으로 들어가서 통장 거래내역을 다시 읽어 봐라. 의뢰인이 사연에서 말하지 않은 게 있다.", "작년 6월에 동창 이름으로 들어온 200만 원을 의뢰인은 말하지 않았다. 말하지 않은 게 있으면 '숨기는 게 있다'다."]), "잠깐. 통장에 200만 원이 들어온 줄이 있었는데, 의뢰인은 그 얘기를 안 했다.")) || tutWarn(v === "liar" && tutKang(), v === "liar" && tutKang() && tutLad("judge", ["그게 맞을까? 서류를 다시 생각해 봐라.", "그게 맞을까? 증거 탭으로 들어가서 통장 거래내역을 다시 읽어 봐라. 의뢰인이 사연에서 말하지 않은 게 있다.", "작년 6월에 동창 이름으로 들어온 200만 원을 의뢰인은 말하지 않았다. 말하지 않은 게 있으면 '숨기는 게 있다'다."]))) return;
     if (v === "hiding") return screenSuspect();
     if (v === "liar") return screenLie();
     C.verdict = v; react();
   });
   on("#back", screenConsult);
+  if (tutKang()) return tutSet(() => ({ t: "이제 판단할 차례다. 의뢰인이 서류와 맞게 다 말했으면 <b>진실을 말하고 있다</b>, 말하지 않은 게 있으면 <b>숨기는 게 있다</b>, 서류와 다른 말을 했으면 <b>거짓말을 하고 있다</b>다. 배수철 씨는 어느 쪽이라고 보나?", sel: "[data-v]" }));
   tutSet(() => !tutK("j1")
     ? { t: "말과 증거가 다 맞으면 <b>진실</b>, 말하지 않은 게 있으면 <b>숨김</b>, 증거와 다른 말을 했으면 <b>거짓</b>.", tap: "j1" }
     : { t: "판단은 증거를 보고 한다. 통장 거래내역에는 작년 6월에 200만 원이 들어온 기록이 있다. 의뢰인은 상담에서 200만 원을 돌려받았다는 말을 하지 않았다. 증거에는 있는데 의뢰인이 말하지 않은 사실이므로 <b>숨기는 게 있다</b>를 누르자.", sel: '[data-v="hiding"]' });
@@ -26756,9 +26840,9 @@ function screenSuspect() {
     <div class="stack">${C.suspOrder.map(i => `<button class="btn" data-s="${i}">${esc(c.suspicions[i])}</button>`).join("")}</div>
     <button class="btn ghost" id="back">다시 생각하기</button>
     ${caseRefs()}`);
-  on("[data-s]", e => { if (tutWarn(+e.currentTarget.dataset.s !== c.hiddenIndex, "그건 증거 어디에도 없는 얘기다. 통장에 찍힌 돈을 떠올려 보자.")) return; C.verdict = "hiding"; C.susp = +e.currentTarget.dataset.s; react(); });
+  on("[data-s]", e => { if (tutWarn(+e.currentTarget.dataset.s !== c.hiddenIndex, +e.currentTarget.dataset.s !== c.hiddenIndex && TK(tutLad("susp", ["그게 맞을까? 그런 얘기가 서류 어디에 있는지 생각해 봐라.", "그게 맞을까? 증거 탭으로 들어가서 통장 거래내역을 다시 읽어 봐라.", "통장에 동창 이름으로 200만 원이 들어와 있다. 그 돈을 떠올려 봐라."]), "그건 증거 어디에도 없는 얘기다. 통장에 찍힌 돈을 떠올려 보자."))) return; C.verdict = "hiding"; C.susp = +e.currentTarget.dataset.s; react(); });
   on("#back", screenJudge);
-  tutSet(() => ({ t: "통장에 들어온 200만 원 얘기는 끝내 안 했다. <b>이미 일부를 돌려받았다</b>를 고르자.", sel: `[data-s="${c.hiddenIndex}"]` }));
+  tutSet(() => tutKang() ? { t: "숨기는 게 있다고 봤구나. 그럼 그게 뭔지도 짚을 수 있어야 한다. 서류에는 있는데 의뢰인이 말하지 않은 게 뭐였지?", sel: "[data-s]" } : ({ t: "통장에 들어온 200만 원 얘기는 끝내 안 했다. <b>이미 일부를 돌려받았다</b>를 고르자.", sel: `[data-s="${c.hiddenIndex}"]` }));
 }
 // 지금까지 들은 말인가: 처음 한 말(-1)이거나 이미 물어본 질문의 답에서 나온 말
 const lieHeard = (c, i) => { const s = (window.LIE_SRC[c.base || c.id] || [])[i]; return s == null || s < 0 || C.asked.includes(s); };
@@ -26809,12 +26893,12 @@ function screenDeny(kind, apply, step = 0) {
     ${caseRefs()}`, step ? "" : `<button class="btn primary" id="denyNext">다음</button>`);
   if (!step) {
     on("#denyNext", () => screenDeny(kind, apply, 1));
-    tutSet(() => ({ t: "순순히 털어놓을 줄 알았는데 발뺌한다. <b>다음</b>을 누르자.", sel: "#denyNext" }));
+    tutSet(() => ({ t: TK("", "순순히 털어놓을 줄 알았는데 발뺌한다. <b>다음</b>을 누르자."), sel: "#denyNext" }));
     return;
   }
   on("#press", () => screenProof(kind, apply));
-  on("#letgo", () => { C.reaction = { say: c.deny.say, note: "더 캐묻지 않았습니다." }; C.fxOnce = true; screenFee(); });
-  tutSet(() => ({ t: "통장 거래내역을 보여 주며 따져 보자. <b>증거를 들이밀며 추궁한다</b>를 누르자.", sel: "#press" }));
+  on("#letgo", () => { if (tutWarn(tutKang(), "그냥 넘어가면 재판에서 상대가 이 돈을 꺼낸다. 서류를 보여 줘라.")) return; C.reaction = { say: c.deny.say, note: "더 캐묻지 않았습니다." }; C.fxOnce = true; screenFee(); });
+  tutSet(() => ({ t: TK("의뢰인은 자기한테 불리한 이야기는 변호사한테도 끝까지 숨긴다. 순순히 인정하지 않으면 증거를 보여 주고 추궁해 보거라.", "통장 거래내역을 보여 주며 따져 보자. <b>증거를 들이밀며 추궁한다</b>를 누르자."), sel: "#press" }));
 }
 function screenProof(kind, apply) {
   const c = C.c;
@@ -26825,12 +26909,12 @@ function screenProof(kind, apply) {
     <button class="btn ghost" id="back">다시 생각하기</button>`);
   on("[data-pf]", e => {
     const id = e.currentTarget.dataset.pf;
-    if (tutWarn(!(c.deny.proof || []).includes(id), "이걸로는 못 따진다. 돈이 들어온 기록이 있는 증거를 들이밀자.")) return;
+    if (tutWarn(!(c.deny.proof || []).includes(id), !(c.deny.proof || []).includes(id) && TK(tutLad("pf", ["그 서류는 의뢰인이 숨기고 있는 사실과 관련이 없어 보이는구나. 의뢰인은 지금 친구한테 받은 돈이 한 푼도 없다고 버티고 있다.", "친구한테 돈을 받은 기록이 있는 서류를 찾아서 보여 주거라.", "통장 거래내역에 친구한테 돈을 받은 기록이 있지. 그걸 보여 주면 순순히 인정할 게다."]), "이걸로는 못 따진다. 돈이 들어온 기록이 있는 증거를 들이밀자."))) return;
     if ((c.deny.proof || []).includes(id)) return apply(c.confession, "증거를 들이밀자 털어놓았습니다.");
     C.reaction = { say: c.deny.fail || pick(LINES.denyHold), note: "의뢰인은 끝까지 부인합니다." }; C.fxOnce = true; screenFee();
   });
   on("#back", () => screenDeny(kind, apply, 1));
-  tutSet(() => ({ t: "작년 6월에 200만 원이 들어온 기록이 있었다. 그 증거를 고르자.", sel: '[data-pf="e2"]' }));
+  tutSet(() => tutKang() ? { t: "의뢰인은 한 푼도 안 받았다고 한다. 그 말과 맞지 않는 서류를 보여 줘라.", sel: "[data-pf]" } : ({ t: "작년 6월에 200만 원이 들어온 기록이 있었다. 그 증거를 고르자.", sel: '[data-pf="e2"]' }));
 }
 function react() {
   const c = C.c, t = c.truth, v = C.verdict;
@@ -26952,11 +27036,15 @@ function screenFee(extra) {
     document.getElementById("offer" + k).value = C["offer" + k].toLocaleString();
   });
   on("#propose", () => { sync(); if (tutWarn(C.offerF + C.offerB > (effStake(c) || Infinity), `${won(effStake(c))} 받자고 온 사람한테 이렇게 부르면 안 맡긴다.`)) return; propose(); });
-  tutSet(() => C.card && !tutK("f0") ? { t: "털어놓았다. 재판에 낼 카드가 하나 생겼다.", tap: "f0" }
+  if (tutKang()) tutSet(() => C.card && !tutK("f0") ? { t: "의뢰인이 숨기는 사실을 상담에서 먼저 알아 둬야, 재판에서 상대가 그걸 꺼내도 막을 수 있다. 털어놓은 사실은 재판에 낼 카드가 된다.", tap: "f0", face: "confident" }
+    : !tutK("f1") ? { t: "<b>착수금</b>은 맡을 때 받는 돈, <b>성공보수</b>는 이기면 받는 돈이다. 처음 금액은 시세에 네 명성을 얹은 값이다. 너무 비싸게 부르면 의뢰인이 떠난다.", tap: "f1", sel: ".feerow" }
+    : { t: "처음이니 오늘은 시세대로 불러 봐라.", sel: "#propose" });
+  else tutSet(() => C.card && !tutK("f0") ? { t: "털어놓았다. 재판에 낼 카드가 하나 생겼다.", tap: "f0" }
     : !tutK("f1") ? { t: "<b>착수금</b>은 맡을 때 받는 돈, <b>성공보수</b>는 이기면 받는 돈이다. 일부만 이기면 절반.", tap: "f1", sel: ".feerow" }
     : !tutK("f2") ? { t: "처음 금액은 시세에 내 명성을 얹은 값이다. 비싸면 의뢰인이 깎자고 하고, 너무 비싸면 그냥 떠난다.", tap: "f2" }
     : { t: "이대로 불러 보자. <b>이 금액으로 제시</b>를 누르자.", sel: "#propose" });
   on("#refuse", () => {
+    if (tutWarn(c.id === TUT_ID && tutKang(), "첫 손님이다. 돌려보내지 말고 맡아라.")) return;
     S.refused++;
     finishCase("refused", { rep: 0, money: 0 });
   });
@@ -26992,7 +27080,7 @@ function propose() {
     // 수임 건수는 사건을 마칠 때(finishCase) 함께 저장한다. 여기서 저장하면 재판 중 앱을 닫았다 열 때 같은 의뢰인이 다시 와서 건수가 두 번 세어진다
     S.taken = (S.taken || 0) + 1;
     on("#toTrial", screenTrial);
-    tutSet(() => ({ t: "계약했다. 이제 <b>재판 준비하기</b>를 누르자.", sel: "#toTrial" }));
+    tutSet(() => ({ t: TK("", "계약했다. 이제 <b>재판 준비하기</b>를 누르자."), sel: "#toTrial" }));
   } else if (!C.haggled && (overStake ? C.offerF + C.offerB <= effStake(c) : val <= ceil * 1.3)) {
     // 비싸면 의뢰인이 금액을 맞제안한다(마음속 상한보다 조금 낮게)
     C.haggled = true;
@@ -27090,18 +27178,25 @@ function screenTrial() {
     document.body.appendChild(d);
   }));
   document.querySelectorAll("[data-sub]").forEach(el => el.addEventListener("change", e => {
-    const id = e.target.dataset.sub; e.target.checked ? C.sub.add(id) : C.sub.delete(id);
+    const id = e.target.dataset.sub;
+    if (!e.target.checked && id !== "e4" && C.c.id === TUT_ID && tutKang() && !tutWarn(true, tutLad("sub", ["그 서류를 빼는 게 맞을까? 그 서류가 누구 주장에 맞는지 생각해 봐라.", "상대는 이 돈이 투자금이라고 주장할 거다. 그 주장에 맞는 서류를 찾아라.", "가게 장부에 '투자'라고 적혀 있다. 그걸 빼라."]))) {}
+    e.target.checked ? C.sub.add(id) : C.sub.delete(id);
     e.target.closest(".ev").classList.toggle("off", !e.target.checked); pleadSt(); riskTags();
   }));
   document.querySelectorAll("[data-arg]").forEach(el => el.addEventListener("change", e => {
     C.arg = e.target.dataset.arg; document.getElementById("plead").disabled = false; pleadSt(); riskTags();
+    if (C.c.id === TUT_ID && tutKang() && C.card && C.arg !== "a3") tutWarn(true, tutLad("arg", ["그 주장이 맞을까? 의뢰인이 털어놓은 사실을 생각해 봐라.", "그 주장이 맞을까? 의뢰인은 200만 원을 이미 받았다고 털어놓았다.", "받은 200만 원을 빼고 300만 원만 청구해라."]));
   }));
   document.querySelectorAll("[data-inv]").forEach(el => el.addEventListener("click", e => {
     e.preventDefault(); e.stopPropagation();
     C.inv = e.currentTarget.dataset.inv; const y = window.scrollY; screenTrial(); window.scrollTo({ top: y });
   }));
-  on("#plead", () => { if (tutWarn(C.sub.has("e4"), "가게 장부가 아직 들어가 있다. 빼고 가자.") || tutWarn(C.card && C.arg !== "a3", "200만 원 받은 걸 털어놓았는데 이렇게 말하면 바로 걸린다. 받은 돈을 뺀 주장으로 가자.")) return; if (isOps()) return opsSavePrep(); runTrial(); });
-  tutSet(() => !tutK("t1") ? { t: isPC() ? "체크된 증거만 재판에 나간다. 불리한 증거는 눌러서 빼면 된다." : "체크된 증거만 재판에 나간다. 불리한 증거는 눌러서 빼면 된다. 카드의 <b>ⓘ</b>를 누르면 자세한 내용이 나온다.", tap: "t1" }
+  on("#plead", () => { if (tutWarn(tutKang() && C.c.id === TUT_ID && ["e1", "k"].some(x => !C.sub.has(x)), "그대로 내도 될까? 우리 주장을 받쳐 주는 서류가 빠져 있다.") || tutWarn(C.sub.has("e4"), C.sub.has("e4") && TK(tutLad("sub", ["그대로 내도 될까? 우리한테 불리한 서류가 아직 들어가 있다.", "상대는 이 돈이 투자금이라고 주장할 거다. 그 주장에 맞는 서류를 찾아라.", "가게 장부에 '투자'라고 적혀 있다. 그걸 빼라."]), "가게 장부가 아직 들어가 있다. 빼고 가자.")) || tutWarn(C.card && C.arg !== "a3", C.card && C.arg !== "a3" && TK(tutLad("arg", ["그 주장이 맞을까? 의뢰인이 털어놓은 사실을 생각해 봐라.", "그 주장이 맞을까? 의뢰인은 200만 원을 이미 받았다고 털어놓았다.", "받은 200만 원을 빼고 300만 원만 청구해라."]), "200만 원 받은 걸 털어놓았는데 이렇게 말하면 바로 걸린다. 받은 돈을 뺀 주장으로 가자."))) return; if (isOps()) return opsSavePrep(); runTrial(); });
+  if (tutKang()) tutSet(() => !tutK("t1") ? { t: isPC() ? "체크된 서류만 재판에 나간다." : "체크된 서류만 재판에 나간다. ⓘ를 누르면 서류를 다시 읽을 수 있다.", tap: "t1" }
+    : C.sub.has("e4") ? { t: "재판에서 상대방은 이 돈을 빌려준 게 아니라고 주장할 수 있다. 우리가 낸 서류가 상대 주장에 도움이 되면 안 된다. 이 중에 우리한테 불리한 서류가 하나 있다. 찾아서 빼라.", sel: "label.ev", ok: "[data-inv]" }
+    : !C.arg || (C.card && C.arg !== "a3") ? { t: "이제 주장을 정할 차례다. 의뢰인이 상담에서 털어놓은 사실과 어긋나는 주장을 하면 재판에서 바로 걸린다. 얼마를 청구할지 골라라.", sel: ".arg" }
+    : { t: "", sel: "#plead" });
+  else tutSet(() => !tutK("t1") ? { t: isPC() ? "체크된 증거만 재판에 나간다. 불리한 증거는 눌러서 빼면 된다." : "체크된 증거만 재판에 나간다. 불리한 증거는 눌러서 빼면 된다. 카드의 <b>ⓘ</b>를 누르면 자세한 내용이 나온다.", tap: "t1" }
     : C.sub.has("e4") ? { t: isPC() ? "가게 장부에 '투자'라는 메모가 있다. 이 메모는 상대방 주장에 부합하므로 우리에게 불리한 증거다. <b>가게 장부</b>를 눌러 빼자." : "가게 장부의 <b>ⓘ</b>를 눌러 보면 '투자'라는 메모가 있다. 이 메모는 상대방 주장에 부합하므로 우리에게 불리한 증거다. <b>가게 장부</b>를 눌러 빼자.", sel: 'label.ev:has([data-sub="e4"])' }
     : !C.arg || (C.card && C.arg !== "a3") ? { t: C.card ? "200만 원은 이미 받았다. 그 돈을 뺀 주장을 고르자." : "주장을 하나 고르자.", sel: C.card ? 'label.arg:has([data-arg="a3"])' : ".arg" }
     : { t: "준비는 끝났다. <b>변론 시작</b>을 누르자.", sel: "#plead" });
@@ -27291,7 +27386,7 @@ function runTrial() {
   };
   const tapNext = e => { if (fast || busy || e.target.closest("button")) return; clearTimeout(timer); step(); };
   app.addEventListener("click", tapNext);
-  tutSet(() => ({ t: "상대가 반박하면 우리가 낸 증거나 주장으로 막는다. 화면을 누르면 빨리 넘어간다." }));
+  tutSet(() => ({ t: TK("재판은 네가 낸 서류와 주장으로 진행된다. 상대가 반박할 때 막을 서류가 있어야 한다. 가운데 막대가 오른쪽으로 갈수록 이기는 쪽이다. 화면을 누르면 빨리 넘어간다.", "상대가 반박하면 우리가 낸 증거나 주장으로 막는다. 화면을 누르면 빨리 넘어간다.") }));
   on("#skip", () => { fast = true; busy = false; clearTimeout(timer); document.querySelectorAll(".cutin, .flash").forEach(x => x.remove()); app.removeEventListener("click", tapNext); if (pend) { const p = pend; pend = null; p(); } else step(); });
   timer = setTimeout(step, fast ? 0 : 500);
 }
@@ -27376,7 +27471,7 @@ function verdict(score) {
   el.scrollIntoView({ block: "start", behavior: REDUCED ? "auto" : "smooth" });
   setDock(`<button class="btn primary" id="done">사무실로 돌아가기</button>`);
   on("#done", () => finishCase("done", { rep: repD, money: f + b, res }));
-  if (c.id === TUT_ID) tutSet(() => ({ t: "앞으로 맡을 사건도 같은 순서로 한다. 먼저 증거 카드를 눌러 자세한 내용을 읽는다. 의뢰인에게 질문하고, 의뢰인의 대답을 증거 내용과 맞춰 본다. 그다음에 의뢰인이 진실을 말하는지, 숨기는 것이 있는지, 거짓말을 하는지 판단한다." }));
+  if (c.id === TUT_ID && !tutKang()) tutSet(() => ({ t: "앞으로 맡을 사건도 같은 순서로 한다. 먼저 증거 카드를 눌러 자세한 내용을 읽는다. 의뢰인에게 질문하고, 의뢰인의 대답을 증거 내용과 맞춰 본다. 그다음에 의뢰인이 진실을 말하는지, 숨기는 것이 있는지, 거짓말을 하는지 판단한다." }));
 }
 
 // 판결 뒤 주인공의 첫마디 (의뢰인 유형 × 판결 × 간파 여부). 숨긴 사실·거짓말 내용을 사건 데이터에서 넣는다
@@ -27580,9 +27675,29 @@ function finishCase(status, d) {
 }
 // 튜토리얼을 마치면 주인공 한마디 → 암전 → 본 게임
 const TUTDONE_KEY = "lawyer-game-tutdone";
-// 이 기록이 생기기 전에 해 본 사람도 갤러리·상담 기록이 있으면 해 본 것으로
-const tutDoneBefore = () => { try { return localStorage.getItem(TUTDONE_KEY) === "1" || Object.keys(galLoad()).length > 0 || seenLoad().size > 0; } catch (e) { return false; } };
+// 튜토리얼을 끝까지 마친 사람만 해 본 것으로(다른 사건을 본 기록만으로는 묻지 않는다)
+const tutDoneBefore = () => { try { return localStorage.getItem(TUTDONE_KEY) === "1"; } catch (e) { return false; } };
+// 강도윤 교수 장면: 스토리 모드 대화와 같은 모양(사무실 배경, 대화 상대 얼굴, 아래 대사 상자). 화면을 누르면 다음 줄
+function kangScene(lines, next) {
+  const ov = document.createElement("div"); ov.className = "kscene";
+  ov.style.backgroundImage = `url("${sceneImage("office")}")`;
+  document.body.appendChild(ov);
+  let i = 0;
+  const put = () => {
+    const [w, t] = lines[i];
+    const n = w === "kang" ? "강도윤 교수" : w === "hero" ? esc(S.name || heroOf().name) + " 변호사" : "";
+    ov.innerHTML = `<div class="ks-col"><div class="ks-stage"><img class="who" src="${kangImg()}" alt=""></div>
+      <div class="ks-say ${n ? "" : "ks-narr"}">${n ? `<div class="n">${n}</div>` : ""}<p>${esc(t)}</p></div><div class="ks-hint">화면을 누르면 넘어갑니다</div></div>`;
+  };
+  put();
+  ov.onclick = () => {
+    if (++i < lines.length) return put();
+    ov.onclick = null; ov.classList.add("out");
+    next(); setTimeout(() => ov.remove(), 900);
+  };
+}
 function tutOutro(next) {
+  if (tutKang()) { try { localStorage.setItem(TUTDONE_KEY, "1"); } catch (e) {} return kangScene([["kang", "첫 사건 잘 끝냈다."], ["kang", "다음 사건도 같은 순서로 해라. 의뢰인이 가져온 서류를 읽고, 의뢰인에게 묻고, 의뢰인 말과 서류를 맞춰 본 다음에 판단하면 된다."], ["hero", "네, 교수님. 오늘 정말 감사했습니다."], ["kang", "밖에 손님이 더 와 계시더라. 나는 이만 가 보마."]], next); }
   try { localStorage.setItem(TUTDONE_KEY, "1"); } catch (e) {}
   const ov = document.createElement("div");
   ov.className = "endroll";
@@ -30199,6 +30314,8 @@ const hintLeft = () => hintUnlimited() ? "∞" : HINT_CARDS.filter(c => !hintSta
 const hintScreen = () => !C || !C.c ? null : app.querySelector("#talk") ? "consult" : app.querySelector(".arg.pick") ? "prep" : null;
 const hintCan = k => { const sc = hintScreen(); return k === "det" ? sc === "consult" : k === "mag" ? !!sc : k === "law" ? sc === "prep" : false; };
 function hintMenu() {
+  // 튜토리얼 중에는 힌트를 쓰지 않는다(탭도 비활성)
+  if (tutOn()) return;
   const st = hintState(), d = document.createElement("div");
   d.className = "k-dim hint-dim";
   const left = hintLeft();
@@ -30253,9 +30370,15 @@ function renderHud() {
     <div class="rk" style="display:flex;align-items:center;gap:8px"><span style="flex:1;min-width:0">${isOps() ? opsHudLine() : `${S.name ? esc(S.name) + " · " : ""}${esc(rankOf(S.rep))} · 승률 ${trials() ? winRate() + "%" : "—"}`}</span>${isPC() ? "" : '<button class="gmenu-b" type="button" style="flex:0 0 auto;border:1px solid var(--brass);background:#0b0806cc;color:var(--brass);border-radius:8px;font-size:calc(12px * var(--pcf));padding:3px 10px">≡ 메뉴</button>'}</div>`;
   hud.querySelectorAll(".gmenu-b").forEach(b => b.onclick = e => { e.stopPropagation(); gameMenu(); });
 }
+// 휴대폰: 증거·대화 기록 서랍이 열려 있을 때 서랍 밖(아래 탭 제외)을 누르면 닫힌다
+document.addEventListener("click", e => {
+  if (isPC() || (!showEv && !showLog)) return;
+  if (e.target.closest(".ev-drawer, .log-drawer, #tabs, #tutb, .staff-pop, .k-pop, .hud, #hud")) return;
+  showEv = showLog = false; app.classList.remove("show-ev", "show-logd"); renderTabs();
+}, true);
 function renderTabs() {
   const hasEv = !!app.querySelector(".ev-drawer"), hasTalk = !!app.querySelector(".log-drawer");
-  const items = (S && isOps() && !C && !hasEv && !hasTalk ? [] : [["ev", "증거", hasEv], ["log", "대화 기록", hasTalk]]).concat([["arc", "갤러리", !C], ["ofc", "사무실", !C && !!S], ["hint", "힌트 " + hintLeft(), true]]).concat(isPC() ? [["save", "저장", !!S], ["load", "불러오기", true], ["set", "설정", true]] : []);
+  const items = (S && isOps() && !C && !hasEv && !hasTalk ? [] : [["ev", "증거", hasEv], ["log", "대화 기록", hasTalk]]).concat([["arc", "갤러리", !C], ["ofc", "사무실", !C && !!S], ["hint", "힌트 " + hintLeft(), !tutOn()]]).concat(isPC() ? [["save", "저장", !!S], ["load", "불러오기", true], ["set", "설정", true]] : []);
   tabsEl.innerHTML = items.map(([k, l, ok]) => `<button title="${l}" class="tab ${ok ? "" : "off"} ${(k === "ev" && showEv) || (k === "log" && showLog) ? "on" : ""}" data-tab="${k}" ${ok ? "" : "disabled"}>${TAB_ICON[k]}<span>${l}</span></button>`).join("");
   tabsEl.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
     const k = b.dataset.tab;
