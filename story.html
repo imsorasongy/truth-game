@@ -36,6 +36,7 @@ html, body { height: 100%; }
 .pop-ico svg { width: 42px; height: 42px; fill: none; stroke: var(--brass); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .pop-btns { width: 100%; display: flex; flex-direction: column; gap: 6px; margin-top: 4px; position: sticky; bottom: -18px; background: #1f150f; padding: 8px 0 18px; margin-bottom: -18px; } /* 설명이 길어도 버튼은 창 아래에 늘 보인다 */
 .pop-btns .btn { text-align: center; border-left-width: 1px; }
+.pop-btns .btn.here { opacity: .45; cursor: default; } /* 이동 목록의 지금 있는 장소: 흐리게, 눌러도 반응 없음 */
 /* 오프닝 뒤 달력 */
 .calbox { flex: 1; display: flex; align-items: center; justify-content: center; }
 .cal-wrap { position: relative; width: min(290px, 76vw); aspect-ratio: 3 / 4; perspective: 1200px; }
@@ -446,7 +447,7 @@ const busy = () => $("fade").classList.contains("on");
 function popup({ k = "", t, body = "", pic = "", ico = "", btns = [["확인", null, "go"]] }) {
   const o = document.createElement("div");
   o.className = "pop";
-  o.innerHTML = `<div class="pop-card">${pic ? `<img class="pop-pic" src="${pic}" alt="" onerror="var n=this.nextElementSibling;if(n)n.hidden=false;this.remove()">` : ""}${ico ? `<div class="pop-ico" ${pic ? "hidden" : ""}>${ico}</div>` : ""}${k ? `<div class="pop-k">${k}</div>` : ""}<h3>${t}</h3>${body ? `<div class="pop-b">${body}</div>` : ""}<div class="pop-btns">${btns.map((b, i) => `<button class="btn ${b[2] || ""}" data-pb="${i}">${b[0]}</button>`).join("")}</div></div>`;
+  o.innerHTML = `<div class="pop-card">${pic ? `<img class="pop-pic" src="${pic}" alt="" onerror="var n=this.nextElementSibling;if(n)n.hidden=false;this.remove()">` : ""}${ico ? `<div class="pop-ico" ${pic ? "hidden" : ""}>${ico}</div>` : ""}${k ? `<div class="pop-k">${k}</div>` : ""}<h3>${t}</h3>${body ? `<div class="pop-b">${body}</div>` : ""}<div class="pop-btns">${btns.map((b, i) => `<button class="btn ${b[2] || ""}" data-pb="${i}"${/here/.test(b[2] || "") ? " disabled" : ""}>${b[0]}</button>`).join("")}</div></div>`;
   document.body.appendChild(o);
   o.querySelectorAll("[data-pb]").forEach(b => b.onclick = e => { e.stopPropagation(); o.remove(); const f = btns[+b.dataset.pb][1]; if (f) f(); });
   // 창 바깥을 누르면 닫는다: 아무 동작 없는 버튼(닫기·다시 고른다)이 있을 때만
@@ -1035,8 +1036,10 @@ function doTopic(it, who, back) {
 function moveMenu() {
   const c = G.c;
   if (G.hired && !G.trips && guideHas("g4")) return guide("g4", moveMenu);
-  const ids = ["_office", ...G.open.filter(id => c.places[id] && (c.places[id].round || 0) <= (G.round || 0) && !away(c.places[id]))].filter((id, i, a) => id !== G.loc && a.indexOf(id) === i);
-  const btns = ids.map(id => [G.P[id].n, () => goTo(id)]);
+  const ids = ["_office", ...G.open.filter(id => c.places[id] && (c.places[id].round || 0) <= (G.round || 0) && !away(c.places[id]))].filter((id, i, a) => a.indexOf(id) === i);
+  // 지금 있는 장소도 목록에 남겨 순서가 늘 같게 한다(흐린 버튼, 눌러도 반응 없음)
+  if (!ids.includes(G.loc) && G.P[G.loc]) ids.push(G.loc);
+  const btns = ids.map(id => id === G.loc ? [G.P[id].n, () => {}, "here"] : [G.P[id].n, () => goTo(id)]);
   if (G.round || c.truth === "skip" || G.judged) {
     const go = () => toTrial();
     btns.push([`법원으로 간다 · ${(curRound() && curRound().tt) || c.tt || "공판기일"}`, () => guideHas("g10") ? guide("g10", idle) : allFound() ? go() : popup({ k: "법원", t: "아직 찾을 것이 남아 있을지 모른다", body: "이대로 가면 찾지 못한 증거는 쓸 수 없다.", btns: [["그래도 간다", go, "go"], ["더 찾아본다", idle, "ghost"]] }), "go"]);
