@@ -230,9 +230,11 @@ html:not(.pc) #app:has(.arg.pick) .stack { gap: 6px; }
 .confirm-box { border: 1px solid var(--lose); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 
 /* ---- 장면 배경·예전 게임 그림 자원 ---- */
+html.story-open body { background: #000; }
+html.story-open #backdrop, html.story-open #hud, html.story-open #app, html.story-open #dock { visibility: hidden; }
 #backdrop { position: fixed; inset: 0; z-index: -1; background: var(--wood) center / cover no-repeat; }
 #backdrop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #140d09cc 0%, #140d09a6 30%, #140d09ee 70%, #140d09fa 100%); }
-html[data-scene="office"] #backdrop { background-image: url("assets/office-0-m.jpg"); }
+html[data-scene="office"] #backdrop { background-image: url("assets/office-0-m.webp"); }
 html[data-scene="court"] #backdrop { background-image: url("assets/court-2.webp"); }
 html[data-scene="court"] #backdrop::after { background: linear-gradient(180deg, #140d0955 0%, #140d0922 35%, #140d0988 65%, #140d09e6 100%); }
 .hud { background: #1b120dd9; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid #c9a24a40; }
@@ -272,8 +274,9 @@ html[data-scene="court"] #backdrop::after { background: linear-gradient(180deg, 
 .stamp.win, .stamp.partial, .stamp.lose { color: #c8322b; }
 .stamp-img { align-self: center; width: min(200px, 56vw); animation: stamp .35s cubic-bezier(.2,1.6,.5,1); filter: drop-shadow(0 4px 10px #000a); }
 .cover h1 { text-shadow: 0 4px 24px #000; }
-.title { position: fixed; inset: 0; z-index: 12; background: #0b0806; display: flex; align-items: center; justify-content: center; }
-.title-box { position: relative; height: 100%; aspect-ratio: 941 / 1672; max-width: 100%; max-height: 100%; }
+.title { position: fixed; inset: 0; z-index: 12; background: #0b0806; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.title-box { position: relative; height: 100%; aspect-ratio: 941 / 1672; max-height: 100%; flex: none; }
+@media (min-aspect-ratio: 941/1672) { .title-box { max-width: 100%; } }
 @supports (height: 100dvh) { .title-box { max-height: 100dvh; } }
 .title-box > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .hot { position: absolute; left: 26.6%; width: 46.8%; height: 4.7%; background: transparent; border: none; border-radius: 6px; cursor: pointer; }
@@ -290,7 +293,7 @@ html[data-scene="court"] #backdrop::after { background: linear-gradient(180deg, 
 .tbtn:focus-visible { outline: 2px solid #e5c47a; outline-offset: 2px; }
 @media (hover: hover) { .tbtn:hover { background: linear-gradient(#3a271b, #22160f); border-color: #d9b660; } }
 .tbtn:active { background: linear-gradient(#1a110c, #2e1e15); }
-.title-snd { position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); right: 10px; }
+.title-snd { position: absolute; top: calc(10px + env(safe-area-inset-top, 0px)); right: max(10px, calc((100cqw - 100vw) / 2 + 10px)); }
 .title-snd .snd { background: #0b0806aa; }
 .title-save { position: absolute; left: 0; right: 0; top: 92.2%; text-align: center; font-size: calc(10.5px * var(--pcf)); color: #cdb98f; text-shadow: 0 1px 3px #000; pointer-events: none; }
 .title-pop { position: absolute; left: 8%; right: 8%; bottom: 3%; max-height: 94%; overflow-y: auto; background: #1f150ff2; border: 1px solid var(--brass); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; text-align: center; box-shadow: 0 10px 30px #000; }
@@ -1311,7 +1314,7 @@ html.pc .log-line { font-size: calc(17px * var(--pcf)); }
 html.pc .log-line .who { font-size: calc(13px * var(--pcf)); }
 html.pc .feebox { font-size: calc(18px * var(--pcf)); }
 html.pc .court-head .tt { font-size: calc(21px * var(--pcf)); } html.pc .court-head .no { font-size: calc(15px * var(--pcf)); }
-html.pc .title-box.pc-title { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; aspect-ratio: auto; background: center / cover no-repeat url("assets/pc/title.jpg"); }
+html.pc .title-box.pc-title { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; aspect-ratio: auto; background: center / cover no-repeat url("assets/pc/title.webp"); }
 .pc-title::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 46%; background: linear-gradient(90deg, #0000, #0d0806d9 30%, #0d0806f2); pointer-events: none; }
 .pc-title .pc-logo { position: absolute; right: 6%; width: 34%; top: 22%; text-align: center; text-shadow: 0 3px 14px #000; z-index: 1; }
 .pc-title .pc-logo .ey { font-size: calc(20px * var(--pcf)); letter-spacing: .5em; color: #d8c08a; }
@@ -25177,14 +25180,14 @@ BY_ID[TUT_ID] = {
   questions: [
     { q: "빌려준 증거는 있으세요?", a: "계좌로 보냈죠. 차용증도 받아 놨고요." },
     { q: "중간에 받은 돈은 없어요?", a: "…뭐, 받았다고 할 것까진 없고요. 안 갚았다고 보시면 돼요." },
-    { q: "친구분은 뭐라고 해요?", a: "자기도 사정이 어렵대요. 그게 다예요." },
+    { q: "혹시 친구분에게 투자한 건 아닌가요?", a: "아닙니다. 오히려 투자하던 돈을 빼서 친구에게 빌려준 거예요." },
     { q: "언제 갚기로 했어요?", a: "작년 3월 말까지요. 차용증에 써 있어요." }
   ],
   evidence: [
     { id: "e1", name: "차용증", desc: "500만 원, 갚을 날 작년 3월 31일", detail: "동창 이름과 도장이 또렷하다.", value: 2 },
     { id: "e2", name: "통장 거래내역", desc: "작년 1월, 동창에게 500만 원 송금", detail: "같은 통장에 작년 6월, 동창 이름으로 200만 원이 들어온 줄이 있다.", value: 2 },
     { id: "e3", name: "카톡 대화", desc: "\"곧 갚을게, 미안하다\"", detail: "작년 5월 대화. 그 뒤로는 답이 없다.", value: 0 },
-    { id: "e4", name: "가게 장부", desc: "작년 1월 지출 기록", detail: "'동창 500 — 투자'라고 의뢰인 글씨로 적혀 있다.", value: -2 }
+    { id: "e4", name: "가게 장부", desc: "작년 1월 지출 기록", detail: "'동창 500 — 투자'라고 적혀 있다.", value: -2 }
   ],
   suspicions: ["이미 일부를 돌려받았다", "빌려준 게 아니라 같이 투자한 돈이다", "동창에게 따로 갚을 돈이 있다"],
   hiddenIndex: 0,
@@ -25457,20 +25460,20 @@ function toggleSound() {
 const heroKey = () => ((S || load() || {}).hero) || "m";
 function sceneImage(name) {
   if (name === "court") return "assets/court-2.webp";
-  if (name === "end-top") return `assets/end-top-${heroKey()}.jpg`;
-  if (name === "end-close") return `assets/end-close-${heroKey()}.jpg`;
-  if (name.startsWith("end-ops-")) return `assets/ops-end/grade-${name.slice(8)}-${heroKey()}.jpg`;
-  if (!S) return `assets/office-0-${heroKey()}.jpg`;
+  if (name === "end-top") return `assets/end-top-${heroKey()}.webp`;
+  if (name === "end-close") return `assets/end-close-${heroKey()}.webp`;
+  if (name.startsWith("end-ops-")) return `assets/ops-end/grade-${name.slice(8)}-${heroKey()}.webp`;
+  if (!S) return `assets/office-0-${heroKey()}.webp`;
   const o = S.office || 0;
   // 사무실 4단계 모두 고른 주인공(남·여)이 나오는 그림
-  return `assets/office-${o}-${heroKey()}.jpg`;
+  return `assets/office-${o}-${heroKey()}.webp`;
 }
 // 컴퓨터용 화면: 가로로 넓은 화면이면 html에 pc를 붙이고, 가로 배경(assets/pc/)이 있는 장면은 그 그림을 쓴다
 const PC_MQ = matchMedia("(min-width: 1100px) and (min-aspect-ratio: 4/3)");
 // 컴퓨터 배치는 아직 공개 전: 이 컴퓨터(localhost)에서만, 또는 주소에 ?pc=1을 붙였을 때만 켠다
 const PC_ON = /^(localhost|127.0.0.1)$/.test(location.hostname) || (() => { try { if (/[?&]pc=1/.test(location.search)) localStorage.setItem("truth-pc", "1"); return localStorage.getItem("truth-pc") === "1"; } catch (e) { return false; } })();
 const isPC = () => PC_ON && PC_MQ.matches;
-const PC_BG = /^assets\/(office-[0-3]-[mf]\.jpg|court-2\.webp|end-(top|close)-[mf]\.jpg|title\.jpg)$/;
+const PC_BG = /^assets\/(office-[0-3]-[mf]\.webp|court-2\.webp|end-(top|close)-[mf]\.webp|title\.webp)$/;
 const pcImage = u => { const m = isPC() && PC_BG.exec(u); return m ? "assets/pc/" + m[1] : u; };
 // 컴퓨터 화면: 글자 크기만 화면 크기에 맞춰 키운다(1440×810 기준, 1~1.4배). 휴대폰은 1배 그대로
 const pcFontScale = () => Math.max(1, Math.min(1.4, innerWidth / 1440, innerHeight / 810));
@@ -25764,6 +25767,7 @@ function storyFrame(query, done) {
     f.src = "story.html?" + query + (/slot=/.test(query) ? "" : "&slot=" + SLOT);
     f.title = "스토리";
     f.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#000";
+    document.documentElement.classList.add("story-open");
     f.onload = () => { out.remove(); try { f.contentWindow.focus(); } catch (e) {} }; // 열리자마자 스페이스바·엔터가 이야기 쪽으로 가게
     const h = e => {
       if (e.source !== f.contentWindow || !e.data) return;
@@ -25777,7 +25781,7 @@ function storyFrame(query, done) {
       if (e.data.story === "sound") { toggleSound(); return reply({}); }
       if (e.data.story === "save") { if (S && !/slot=replay/.test(query)) storySaveTo(+e.data.slot); return; }
       if (e.data.story === "load" || e.data.story === "home") {
-        removeEventListener("message", h); f.remove(); C = null;
+        removeEventListener("message", h); f.remove(); document.documentElement.classList.remove("story-open"); C = null;
         if (e.data.story === "home") return screenCover();
         if (!loadGame(+e.data.slot)) return screenCover();
         return resume();
@@ -25785,7 +25789,7 @@ function storyFrame(query, done) {
       if (e.data.story !== "done") return;
       removeEventListener("message", h);
       const back = storyBlack(1);
-      f.remove();
+      f.remove(); document.documentElement.classList.remove("story-open");
       done(e.data.res, e.data.end);
       void back.offsetWidth;
       back.style.opacity = 0;
@@ -25913,7 +25917,7 @@ function storyPick(back, tab) {
   ov.style.cssText = "position:fixed;inset:0;z-index:9000;background:#0f0b08;color:#f1e6d0;overflow:auto;display:flex;justify-content:center";
   const card = n => {
     const k = h + n, r = c[k], ok = open(n), cl = done(n), [title, bg] = REPLAY_CH[h][n - 1];
-    const im = `background:url('assets/story/${bg}.jpg') center/cover;${ok ? "" : "filter:grayscale(1) brightness(.35);"}`;
+    const im = `background:url('assets/story/${bg}.webp') center/cover;${ok ? "" : "filter:grayscale(1) brightness(.35);"}`;
     const sub = !ok && n === 5 ? "남주 4장과 여주 4장을 깨면 열립니다" : "";
     return `<div style="position:relative;height:84px;border-radius:12px;overflow:hidden;border:1px solid #6b5338;margin:0 0 12px">
       <div style="position:absolute;inset:0;${im}"></div>
@@ -27195,6 +27199,10 @@ function screenTrial() {
     e.target.closest(".ev").classList.toggle("off", !e.target.checked); pleadSt(); riskTags();
   }));
   document.querySelectorAll("[data-arg]").forEach(el => el.addEventListener("change", e => {
+    if (C.c.id === TUT_ID && tutKang() && (C.sub.has("e4") || ["e1", "k"].some(x => !C.sub.has(x) && (x !== "k" || C.card)))) {
+      e.target.checked = false; C.arg = null; document.getElementById("plead").disabled = true; pleadSt(); riskTags();
+      return tutWarn(true, "주장은 제출할 증거부터 정하고 고르자. 먼저 증거부터 정리해라.");
+    }
     C.arg = e.target.dataset.arg; document.getElementById("plead").disabled = false; pleadSt(); riskTags();
     if (C.c.id === TUT_ID && tutKang() && C.card && C.arg !== "a3") tutWarn(true, tutLad("arg", ["그 주장이 맞을까? 의뢰인이 털어놓은 사실을 생각해 봐라.", "그 주장이 맞을까? 의뢰인은 200만 원을 이미 받았다고 털어놓았다.", "받은 200만 원을 빼고 300만 원만 청구해라."]));
   }));
@@ -27702,7 +27710,7 @@ const tutDoneBefore = () => { try { return localStorage.getItem(TUTDONE_KEY) ===
 // 강도윤 교수 장면: 스토리 모드 대화와 같은 모양(사무실 배경, 대화 상대 얼굴, 아래 대사 상자). 화면을 누르면 다음 줄
 function kangScene(lines, next) {
   const ov = document.createElement("div"); ov.className = "kscene";
-  ov.style.backgroundImage = `url("assets/office-0-empty.jpg")`; // 사람이 없는 개업 첫날 사무실(교수 얼굴이 배경 속 주인공과 겹치지 않게)
+  ov.style.backgroundImage = `url("assets/office-0-empty.webp")`; // 사람이 없는 개업 첫날 사무실(교수 얼굴이 배경 속 주인공과 겹치지 않게)
   document.body.appendChild(ov);
   let i = 0;
   const put = () => {
@@ -30033,7 +30041,7 @@ const OPS_END_THANKS = [
 // 운영 모드 엔딩: 암전 → 달력 36개월 → 첫 사무실 → 함께한 사람들 → 의뢰인 → 신문 → 등급별 결말 → 결산 화면
 function opsEndingRoll() {
   const { g } = opsNet(), up = "SAB".includes(g.g) ? 0 : 1, hero = heroKey();
-  const scene = `assets/ops-end/grade-${g.g.toLowerCase()}-${hero}.jpg`, first = `assets/office-0-${hero}.jpg`, paper = "assets/ops-end/newspaper.jpg";
+  const scene = `assets/ops-end/grade-${g.g.toLowerCase()}-${hero}.webp`, first = `assets/office-0-${hero}.webp`, paper = "assets/ops-end/newspaper.webp";
   const name = S.name || heroOf().name, me = name + " 변호사";
   const top = (S.rivals || []).slice().sort((a, b) => b.rep - a.rep)[0];
   const end = OPS_END[g.g](S.firm, top ? shortFirm(top.name) : "경쟁 법인");
