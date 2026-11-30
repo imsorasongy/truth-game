@@ -377,6 +377,8 @@ html[data-scene^="end"] #backdrop::after { background: linear-gradient(180deg, #
 .md-opt { text-align: center; } .md-opt small { display: block; white-space: nowrap; margin-top: 3px; font-size: calc(12px * var(--pcf)); line-height: 1.4; font-weight: 400; opacity: .72; }
 .kscene { position: fixed; inset: 0; z-index: 30; background: center / cover no-repeat; display: flex; justify-content: center; cursor: pointer; animation: fadein .9s; }
 .kscene.out { animation: fadeout .9s forwards; pointer-events: none; }
+html.ks-open body { background: #000; }
+html.ks-open #backdrop, html.ks-open #hud, html.ks-open #app, html.ks-open #dock { visibility: hidden; }
 .ks-col { position: relative; width: min(100%, 520px); padding: calc(70px + env(safe-area-inset-top, 0px)) 14px 0; display: flex; flex-direction: column; gap: 8px; }
 .ks-stage { display: flex; justify-content: center; }
 .ks-stage img.who { --sz: calc(max(170px, min(230px, 60vw)) * .75); width: var(--sz); height: var(--sz); object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 10px 18px #000c); -webkit-mask-image: linear-gradient(#000 78%, transparent 100%); mask-image: linear-gradient(#000 78%, transparent 100%); }
@@ -27419,11 +27421,20 @@ function runTrial() {
       timer = setTimeout(() => { pend = null; if (!gone()) run(); }, 1500);
     } else run();
   };
-  const tapNext = e => { if (fast || busy || e.target.closest("button")) return; clearTimeout(timer); step(); };
+  let hold = false; // 튜토리얼: 교수 말풍선을 넘길 때까지 재판을 시작하지 않는다
+  const tapNext = e => { if (hold || fast || busy || e.target.closest("button")) return; clearTimeout(timer); step(); };
   app.addEventListener("click", tapNext);
   tutSet(() => ({ t: TK("재판은 네가 낸 서류와 주장으로 진행된다. 상대가 반박할 때 막을 서류가 있어야 한다. 가운데 막대가 오른쪽으로 갈수록 이기는 쪽이다. 화면을 누르면 빨리 넘어간다.", "상대가 반박하면 우리가 낸 증거나 주장으로 막는다. 화면을 누르면 빨리 넘어간다.") }));
   on("#skip", () => { fast = true; busy = false; clearTimeout(timer); document.querySelectorAll(".cutin, .flash").forEach(x => x.remove()); app.removeEventListener("click", tapNext); if (pend) { const p = pend; pend = null; p(); } else step(); });
-  timer = setTimeout(step, fast ? 0 : 500);
+  hold = !!(tutOn() && tutKang() && document.getElementById("tutb"));
+  if (hold) {
+    const go = e => {
+      document.removeEventListener("click", go, true); hold = false;
+      if (e.target.closest("#skip")) return; // 빨리 넘기기는 그쪽에서 시작한다
+      timer = setTimeout(step, 500);
+    };
+    document.addEventListener("click", go, true);
+  } else timer = setTimeout(step, fast ? 0 : 500);
 }
 
 let actx = null;
@@ -27717,6 +27728,7 @@ function kangScene(lines, next) {
   const ov = document.createElement("div"); ov.className = "kscene";
   ov.style.backgroundImage = `url("assets/office-0-empty.webp")`; // 사람이 없는 개업 첫날 사무실(교수 얼굴이 배경 속 주인공과 겹치지 않게)
   document.body.appendChild(ov);
+  document.documentElement.classList.add("ks-open"); // 교수 장면이 서서히 나타나는 동안 뒤에 깔린 화면(시작화면 등)이 비치지 않게
   let i = 0;
   const put = () => {
     const [w, t] = lines[i];
@@ -27728,6 +27740,7 @@ function kangScene(lines, next) {
   ov.onclick = () => {
     if (++i < lines.length) return put();
     ov.onclick = null; ov.classList.add("out");
+    document.documentElement.classList.remove("ks-open");
     next(); setTimeout(() => ov.remove(), 900);
   };
 }
