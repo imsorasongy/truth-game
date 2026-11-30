@@ -236,6 +236,8 @@ html.story-open #backdrop, html.story-open #hud, html.story-open #app, html.stor
 #backdrop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #140d09cc 0%, #140d09a6 30%, #140d09ee 70%, #140d09fa 100%); }
 html[data-scene="office"] #backdrop { background-image: url("assets/office-0-m.webp"); }
 html[data-scene="court"] #backdrop { background-image: url("assets/court-2.webp"); }
+/* 펼친 폴드·가로 화면: 법정 그림을 폰 폭 기둥에만 깔아 판사가 위로 밀려 가려지지 않게 한다 */
+@media (min-aspect-ratio: 5/8) { html:not(.pc)[data-scene="court"] #backdrop { left: 50%; right: auto; width: min(100vw, 62.5vh, 480px); transform: translateX(-50%); background-position: center top; } html:not(.pc)[data-scene="court"] body { background: #0d0806; } html:not(.pc)[data-scene="court"] .cutin, html:not(.pc)[data-scene="court"] .flash { left: calc(50% - min(50vw, 31.25vh, 240px)); right: auto; width: min(100vw, 62.5vh, 480px); overflow: hidden; } html:not(.pc)[data-scene="court"] .ci-txt.long { max-width: 60%; } }
 html[data-scene="court"] #backdrop::after { background: linear-gradient(180deg, #140d0955 0%, #140d0922 35%, #140d0988 65%, #140d09e6 100%); }
 .hud { background: #1b120dd9; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid #c9a24a40; }
 .dock { background: linear-gradient(transparent, #140d09f0 35%); }
@@ -471,8 +473,8 @@ html.pc .ks-say p { font-size: calc(21px * var(--pcf)); line-height: 1.75; }
 @keyframes ciL { 0% { transform: translateX(-100%) skewY(-4deg); } 18%, 80% { transform: translateX(0) skewY(-4deg); } 100% { transform: translateX(100%) skewY(-4deg); opacity: 0; } }
 @keyframes ciR { 0% { transform: translateX(100%) skewY(4deg); } 18%, 80% { transform: translateX(0) skewY(4deg); } 100% { transform: translateX(-100%) skewY(4deg); opacity: 0; } }
 .flash { position: fixed; inset: 0; z-index: 24; pointer-events: none; animation: flash .42s ease-out forwards; }
-.flash.white { background: #fff; } .flash.red { background: #ff2a1a; }
-@keyframes flash { 0% { opacity: .75; } 100% { opacity: 0; } }
+.flash.white { background: #fff; } .flash.red { background: #ff2a1a; animation-name: flashR; }
+@keyframes flash { 0% { opacity: .75; } 100% { opacity: 0; } } @keyframes flashR { 0% { opacity: .35; } 100% { opacity: 0; } }
 #app.quake { animation: quake .5s; }
 @keyframes quake { 10%, 50%, 90% { transform: translate(-7px, 3px); } 30%, 70% { transform: translate(7px, -3px); } }
 .gauge.zw { animation: zw 1s ease-out; } .gauge.zl { animation: zl 1s ease-out; }
@@ -752,6 +754,9 @@ html, body { height: 100%; overflow: hidden; }
 .hud .pill { display: flex; align-items: center; gap: 5px; background: #000b; border: 1px solid #c9a24a66; border-radius: 99px; padding: 3px 10px 3px 4px; font-size: calc(12.5px * var(--pcf)); font-variant-numeric: tabular-nums; color: var(--text); }
 .hud .pill i { width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: calc(11px * var(--pcf)); color: #2a1c0c; background: var(--brass); }
 .hud .pill.r { margin-left: auto; padding: 3px 10px; }
+/* 폭이 좁은 폰(폴드 바깥 화면 등): 상단 정보줄이 두 줄로 넘어가지 않게 줄인다 */
+.hud .pill { white-space: nowrap; }
+@media (max-width: 370px) { .hud .pills { gap: 4px; padding: 8px 8px 2px; } .hud .pill { gap: 3px; padding: 2px 7px 2px 3px; font-size: 11.5px; } .hud .pill i { width: 16px; height: 16px; font-size: 10px; } .hud .pill.r { padding: 2px 7px; } }
 .hud .rk { max-width: 480px; margin: 0 auto; padding: 0 14px; font-size: calc(11.5px * var(--pcf)); color: #d9c9ad; text-shadow: 0 1px 3px #000; }
 
 #app { position: fixed; left: 0; right: 0; margin: 0 auto; max-width: 480px; top: calc(58px + env(safe-area-inset-top, 0px)); bottom: 62px; overflow-y: auto; overflow-x: hidden; padding: 10px 16px 16px; display: flex; flex-direction: column; gap: 14px; }
