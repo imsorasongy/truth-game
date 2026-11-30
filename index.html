@@ -27202,6 +27202,8 @@ function screenTrial() {
   document.querySelectorAll("[data-sub]").forEach(el => el.addEventListener("change", e => {
     const id = e.target.dataset.sub;
     if (!e.target.checked && id !== "e4" && C.c.id === TUT_ID && tutKang() && !tutWarn(true, tutLad("sub", ["그 서류를 빼는 게 맞을까? 그 서류가 누구 주장에 맞는지 생각해 봐라.", "상대는 이 돈이 투자금이라고 주장할 거다. 그 주장에 맞는 서류를 찾아라.", "가게 장부에 '투자'라고 적혀 있다. 그걸 빼라."]))) {}
+    // 튜토리얼: 가게 장부 말고 다른 서류는 빼지 못하게 체크를 되돌린다(교수가 짚는 말만 나온다)
+    if (!e.target.checked && id !== "e4" && C.c.id === TUT_ID && tutKang()) { e.target.checked = true; return; }
     e.target.checked ? C.sub.add(id) : C.sub.delete(id);
     e.target.closest(".ev").classList.toggle("off", !e.target.checked); pleadSt(); riskTags();
   }));
