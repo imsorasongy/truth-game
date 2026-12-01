@@ -29131,14 +29131,15 @@ function opsPickEvent(last) {
   else if (k === "swap") { const big = S.list.slice().sort((a, b) => BY_ID[b.id].tier - BY_ID[a.id].tier)[0]; S.ev = { k, id: big.id, a: pick(S.assocs).id }; }
   else if (k === "missed") { const x = pick(res.filter(x => BY_ID[x.id] && !isCrim(BY_ID[x.id]))); ensureCase(x.id); S.ev = { k, id: x.id }; }
   else if (k === "probe") { const x = pick(res.filter(x => x.res === "lose")); ensureCase(x.id); S.ev = { k, id: x.id }; }
-  else if (k === "press") { const big = S.list.slice().sort((a, b) => BY_ID[b.id].tier - BY_ID[a.id].tier)[0]; S.ev = { k, id: big.id }; }
+  // 취재는 사건을 맡은 뒤에 온다: 배정을 마치면(이대로 맡기기) 맡은 사건 중 가장 큰 사건으로 정한다
+  else if (k === "press") { S.ev = { k, later: true }; }
   else if (k === "sued") { const x = pick(win); ensureCase(x.id); S.ev = { k, id: x.id }; }
   else if (k === "rent") { S.rentAsk = S.office || 0; S.ev = { k }; }
   else S.ev = { k };
   S.evN = (S.evN || 0) + 1; S.evLast = k;
 }
 function opsEventPop() {
-  const e = S.ev; if (!e) return;
+  const e = S.ev; if (!e || e.later) return;
   const v = EV[e.k], btns = v.btns(e);
   const d = opsPop(`<div class="k-pop">${v.face ? `<div class="k-ev-face"><div class="portrait">${portrait(BY_ID[e.id])}</div></div>` : ""}<h3>${v.t}</h3><div>${esc(v.body(e))}</div>${v.say ? `<div class="bubble" style="max-width:100%;text-align:left">"${esc(v.say(e))}"</div>` : ""}${btns.map((b, i) => `<button class="btn" data-ev="${i}" style="text-align:center">${esc(b[0])}</button>`).join("")}</div>`);
   const end = () => { S.ev = null; save(); renderHud(); d.remove(); if (S.merged && S.opsEnd) opsFinal(); };
@@ -29217,7 +29218,10 @@ function opsAssign() {
     S.reports = S.list.filter(x => x.who !== "me" && x.who !== "out").map((x, k) => opsMakeReport(x, k));
     // 수임료가 비싸다며 계약하지 않은 의뢰인은 생각해 보고 온다(다음 달 다시 올 수 있음)
     S.reports.filter(r => r.status === "left").forEach(r => { S.thinkers = (S.thinkers || []).concat({ id: r.id, pay: r.pay }); });
+    // 미뤄 둔 취재 요청: 맡은 사건(규모 2 이상) 중 가장 큰 사건으로. 맡은 사건이 없으면 취재도 오지 않는다
+    if (S.ev && S.ev.later) { const big = S.list.filter(x => x.who && x.who !== "out" && (BY_ID[x.id] || {}).tier >= 2).sort((a, b) => BY_ID[b.id].tier - BY_ID[a.id].tier)[0]; S.ev = big ? { k: S.ev.k, id: big.id } : null; }
     S.phase = "hub"; save(); opsHub();
+    if (S.ev && S.ev.k === "press") opsEventPop();
   });
 }
 function toast(t) {
