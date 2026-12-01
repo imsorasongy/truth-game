@@ -25893,7 +25893,9 @@ function storyResult(res, end, step, n, hero, next) {
     // 남주 4장은 한서준 자신이 피고인인 사건이라 보수가 없다
     const rows = [pay ? `보수 <b>${won(pay)}</b> 입금` : hero === "m" && n === 3 ? "내가 피고인이었던 사건이라 받은 보수는 없습니다." : "받은 보수가 없습니다."];
     if (S.rep > before) rows.push(`명성 ${before} → <b>${S.rep}</b>`);
-    storyNotice("사건 종결", rows, () => over ? storyEnd() : next());
+    // 여주 4장 무죄: 끝은 났지만 장부의 진실은 밝히지 못한 결말
+    const altEnd = hero === "f" && n === 3 && res === "quiet" ? { title: "무죄 결말", text: "무죄 판결은 받았지만, 장부에 무엇이 적혀 있었는지는 밝혀지지 않았습니다. 진실을 밝혀 주세요." } : null;
+    storyNotice("사건 종결", rows, () => over ? storyEnd(null, altEnd) : next());
   }
 }
 const TRUE_KEY = KEY + "-trueend";
@@ -25927,15 +25929,17 @@ const STORY_AUTO = 9;
 function storyPick(back, tab) {
   const c = storyClearLoad(), t = trueLoad(), h = tab || "m";
   const open = n => n === 5 ? hiddenOpen() : n === 1 || !!c[h + n] || !!c[h + (n - 1)];
-  const done = n => n === 5 ? !!t.h1 : !!c[h + n];
-  const cnt = x => [1, 2, 3, 4].filter(n => c[x + n]).length + (t.h1 ? 1 : 0);
+  // 4장은 마지막 사건이 열리는 결말이어야 CLEAR: 남주는 무죄(win), 여주는 장부의 진실을 밝힌 결말(truth…)
+  const cleared = (x, n) => { const r = c[x + n]; return !!r && !(n === 4 && !(x === "f" ? /^truth/ : /^win/).test(r.end || "")); };
+  const done = n => n === 5 ? !!t.h1 : cleared(h, n);
+  const cnt = x => [1, 2, 3, 4].filter(n => cleared(x, n)).length + (t.h1 ? 1 : 0);
   const ov = document.createElement("div");
   ov.className = "replay-ov";
   ov.style.cssText = "position:fixed;inset:0;z-index:9000;background:#0f0b08;color:#f1e6d0;overflow:auto;display:flex;justify-content:center";
   const card = n => {
     const k = h + n, r = c[k], ok = open(n), cl = done(n), [title, bg] = REPLAY_CH[h][n - 1];
     const im = `background:url('assets/story/${bg}.webp') center/cover;${ok ? "" : "filter:grayscale(1) brightness(.35);"}`;
-    const sub = !ok && n === 5 ? "남주 4장과 여주 4장을 깨면 열립니다" : "";
+    const sub = !ok && n === 5 ? "남주 4장 무죄, 여주 4장에서 장부의 진실을 밝히면 열립니다" : "";
     return `<div style="position:relative;height:84px;border-radius:12px;overflow:hidden;border:1px solid #6b5338;margin:0 0 12px">
       <div style="position:absolute;inset:0;${im}"></div>
       <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,7,4,.92) 0%,rgba(10,7,4,.55) 60%,rgba(10,7,4,.25) 100%)"></div>
@@ -25944,7 +25948,7 @@ function storyPick(back, tab) {
         <div style="font-size:calc(18px * var(--pcf));font-weight:700;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${ok ? "#f1e6d0" : "#8d7c63"}">${ok ? title : "? ? ?"}</div>
         ${sub ? `<div style="font-size:calc(12px * var(--pcf));color:#c9b796;margin-top:3px">${sub}</div>` : ""}</div>
       ${cl ? `<div style="position:absolute;right:12px;top:8px;border:2px solid #e2b85a;color:#e2b85a;font-weight:800;padding:2px 8px;border-radius:6px;transform:rotate(8deg);font-size:calc(12px * var(--pcf));letter-spacing:1px">CLEAR</div>` : ""}
-      ${ok ? `<button data-go="${n}" style="position:absolute;right:12px;bottom:9px;background:#b8892c;color:#1a120a;font-weight:700;padding:5px 11px;border-radius:7px;font-size:calc(13px * var(--pcf));border:0;cursor:pointer">${cl ? "다시 하기" : "시작"}</button>`
+      ${ok ? `<button data-go="${n}" style="position:absolute;right:12px;bottom:9px;background:#b8892c;color:#1a120a;font-weight:700;padding:5px 11px;border-radius:7px;font-size:calc(13px * var(--pcf));border:0;cursor:pointer">${cl || r ? "다시 하기" : "시작"}</button>`
         : `<button data-lock="${n}" style="position:absolute;right:12px;bottom:9px;color:#8d7c63;border:1px solid #5a4630;background:none;padding:6px 12px;border-radius:8px;font-size:calc(14px * var(--pcf))">🔒 잠김</button>`}
     </div>`;
   };
@@ -26015,7 +26019,8 @@ function trueLoad() { try { return JSON.parse(localStorage.getItem(TRUE_KEY)) ||
 function trueSave(t) { try { localStorage.setItem(TRUE_KEY, JSON.stringify(t)); } catch (e) {} }
 // 마지막 사건: 남주 4장 win + 여주 4장 truth_bond를 모두 보면 열린다. 원고를 다시 쓰는 동안은 잠가 둔다(조건을 채우면 '준비 중')
 const HIDDEN_READY = true;
-const hiddenOpen = () => { const c = storyClearLoad(); return HIDDEN_READY && !!(c.m4 && c.f4); };
+// 마지막 사건: 남주 4장 무죄(win), 여주 4장에서 장부의 진실을 밝힌 결말(truth…)을 봐야 열린다
+const hiddenOpen = () => { const c = storyClearLoad(); return HIDDEN_READY && !!(c.m4 && /^win/.test(c.m4.end || "") && c.f4 && /^truth/.test(c.f4.end || "")); };
 // 마지막 사건도 스토리 모드처럼 자동 저장 칸(9)에서 진행하고, 이야기 ≡ 메뉴의 저장으로 본 게임 저장 칸 1~5번에 옮겨 둔다
 const isH1 = v => !!(v && v.h1);
 function hiddenStart(back) {
@@ -26109,11 +26114,12 @@ function loadGame(n) {
   S = v; return v;
 }
 function storyClearMid(ch, slot) { try { localStorage.removeItem("truth-story-resume-" + slot + "-" + ch); localStorage.removeItem("truth-story-resume-" + ch); } catch (e) {} }
-function storyEnd(bad) {
+// alt: 이야기는 끝났지만 가장 좋은 결말이 아닐 때(여주 4장 무죄) 창 제목과 안내를 바꾼다
+function storyEnd(bad, alt) {
   S.ended = true; save();
   const ov = document.createElement("div");
   ov.className = "staff-pop";
-  ov.innerHTML = `<div class="sp-card"><div class="sp-name">${bad ? "배드 엔딩" : "스토리 완결"}</div>${bad ? `<div class="sp-row">${bad}.</div>` : ""}<div class="sp-row">${esc(S.name || heroOf().name)} 변호사의 이야기${bad ? "는 여기서" : "가"} 끝났습니다.</div>${bad ? `<div class="sp-row">처음부터 다시 하려면 새 게임을 시작하세요.</div>` : ""}
+  ov.innerHTML = `<div class="sp-card"><div class="sp-name">${alt ? alt.title : bad ? "배드 엔딩" : "스토리 완결"}</div>${alt ? `<div class="sp-row">${alt.text}</div>` : ""}${bad ? `<div class="sp-row">${bad}.</div>` : ""}<div class="sp-row">${esc(S.name || heroOf().name)} 변호사의 이야기${bad ? "는 여기서" : "가"} 끝났습니다.</div>${bad ? `<div class="sp-row">처음부터 다시 하려면 새 게임을 시작하세요.</div>` : ""}
     <div class="row2"><button class="btn primary" id="stTitle">처음 화면으로</button></div></div>`;
   document.body.appendChild(ov);
   ov.querySelector("#stTitle").onclick = () => { ov.remove(); screenCover(); };
