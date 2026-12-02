@@ -25571,13 +25571,13 @@ PC_MQ.addEventListener("change", () => { applyPC(); const sc = document.document
 function pcToast(t) { const d = document.createElement("div"); d.className = "pc-toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
 function pcPop(html) { const ov = document.createElement("div"); ov.className = "pc-pop"; ov.innerHTML = `<div class="box">${html}<button class="btn ghost" data-x style="text-align:center;margin-top:6px">닫기</button></div>`; document.body.appendChild(ov); ov.addEventListener("click", e => { if (e.target === ov || e.target.closest("[data-x]")) ov.remove(); }); return ov; }
 function pcLoad() {
-  const rows = [1, 2, 3, 4, 5].map(n => { const v = loadSlot(n); return `<button class="slotb" data-ld="${n}" ${v ? "" : "disabled"}><b>${n}번 칸</b> ${v ? esc(v.name || "") + " · " + esc(v.firm || "") : "빈 칸"}<small>${v ? monthLabel(v.day, v) + " · 명성 " + v.rep : ""}</small></button>`; }).join("");
+  const rows = [1, 2, 3, 4, 5].map(n => { const v = loadSlot(n); return `<button class="slotb" data-ld="${n}" ${v ? "" : "disabled"}><b>${n}번 칸</b> ${v ? [v.name, v.firm].filter(Boolean).map(esc).join(" · ") : "빈 칸"}<small>${v ? monthLabel(v.day, v) + " · 명성 " + v.rep : ""}</small></button>`; }).join("");
   const ov = pcPop(`<h3>불러오기</h3>${rows}`);
   ov.querySelectorAll("[data-ld]").forEach(b => b.onclick = () => { const n = +b.dataset.ld, v = loadSlot(n); if (!v) return; ov.remove(); C = null; loadGame(n); resume(); });
 }
 // 저장: 1~5번 칸 중에서 고른다. 다른 게임이 있는 칸이면 덮어쓸지 한 번 묻는다
 function pcSave() {
-  const rows = [1, 2, 3, 4, 5].map(n => { const v = loadSlot(n); return `<button class="slotb" data-sv="${n}"><b>${n}번 칸</b>${n === SLOT ? " · 지금 칸" : ""} ${v ? esc(v.name || "") + " · " + esc(v.firm || "") : "빈 칸"}<small>${v ? monthLabel(v.day, v) + " · 명성 " + v.rep : ""}</small></button>`; }).join("");
+  const rows = [1, 2, 3, 4, 5].map(n => { const v = loadSlot(n); return `<button class="slotb" data-sv="${n}"><b>${n}번 칸</b>${n === SLOT ? " · 지금 칸" : ""} ${v ? [v.name, v.firm].filter(Boolean).map(esc).join(" · ") : "빈 칸"}<small>${v ? monthLabel(v.day, v) + " · 명성 " + v.rep : ""}</small></button>`; }).join("");
   const ov = pcPop(`<h3>저장</h3>${rows}`);
   const doSave = n => { ov.remove(); if (isStory()) storySaveTo(n); else { useSlot(n); save(); } pcToast(`${n}번 칸에 저장했습니다.`); renderTabs(); };
   ov.querySelectorAll("[data-sv]").forEach(b => b.onclick = () => {
@@ -25710,7 +25710,7 @@ function screenCover() {
   // 저장 칸 고르기
   const slotRow = n => {
     const v = loadSlot(n);
-    return `<button class="slot ${v ? "" : "empty"}" data-slot="${n}"><b>${n}</b><span>${v ? `${esc(v.name || "")} · ${esc(v.firm || "")}<small>${v.mode === "story" ? "스토리" : /^ops/.test(v.mode || "") ? "운영" : "스피드"} · ${monthLabel(v.day, v)} · 명성 ${v.rep}${v.ended ? " · 엔딩" : ""}</small>` : "빈 칸"}</span></button>`;
+    return `<button class="slot ${v ? "" : "empty"}" data-slot="${n}"><b>${n}</b><span>${v ? `${[v.name, v.firm].filter(Boolean).map(esc).join(" · ")}<small>${v.mode === "story" ? "스토리" : /^ops/.test(v.mode || "") ? "운영" : "스피드"} · ${monthLabel(v.day, v)} · 명성 ${v.rep}${v.ended ? " · 엔딩" : ""}</small>` : "빈 칸"}</span></button>`;
   };
   const pickSlot = (title, onPick, extra) => {
     pop(`<p>${title}</p><div class="slots">${[1, 2, 3, 4, 5].map(slotRow).join("")}${extra || ""}</div><button class="btn ghost" id="slotX">닫기</button>`);
@@ -26142,7 +26142,7 @@ function screenCreate() {
       <label class="field"><span class="lbl">변호사 이름을 정해 주세요</span><input id="heroName" maxlength="8" placeholder="예) ${esc(HEROES[h].name)}" value="${esc(S.mode === "story" ? HEROES[h].name : S.name || "")}"${S.mode === "story" ? " readonly" : ""}></label>
       <label class="field"><span class="lbl">${S.mode === "opsNew" ? "법무법인" : "법률사무소"} 이름을 정해 주세요</span><input id="firmName" maxlength="12" placeholder="예) ${S.mode === "opsNew" ? "새벽 법무법인" : "새벽 법률사무소"}" value="${esc(S.mode === "story" ? HEROES[h].name + " 법률사무소" : S.firm || "")}"${S.mode === "story" ? " readonly" : ""}></label>
     </div>`,
-    `<button class="btn primary" id="create">이대로 개업하기</button>`, "office", "opening");
+    `<button class="btn primary" id="create">개업하기</button>`, "office", "opening");
   const keep = () => { S.name = document.getElementById("heroName").value.trim(); S.firm = document.getElementById("firmName").value.trim(); };
   on("[data-hero]", e => { keep(); S.hero = e.currentTarget.dataset.hero; screenCreate(); });
   on("#create", () => {
@@ -26203,9 +26203,9 @@ const HOWTO = [
   ["한 달의 흐름", [
     "매달 손님이 찾아옵니다. 상담할 사람을 고르고, 맡지 않을 사람은 돌려보냅니다.",
     "한 달에 맡을 수 있는 사건 수는 사무실마다 다릅니다(4·5·6·7건, 고용 변호사가 있으면 +2~3건).",
-    "달 말에 월세·생활비·직원 급여와 세금(그달 수입의 20%)이 나갑니다. 3달 연속 적자면 폐업합니다."]],
+    "달 말에 월세·생활비·직원 급여와 세금(그달 수입의 20%)이 나갑니다. 가진 돈이 3달 연속 0원 아래면 폐업합니다."]],
   ["1. 상담: 증거를 꼭 보세요", [
-    "질문은 3번 할 수 있습니다(고용 변호사가 있으면 4번).",
+    "질문은 3번 할 수 있습니다(진하늘 변호사를 고용하면 4번).",
     "의뢰인이 가져온 증거는 화면 아래 '증거' 탭에 있습니다. 카드를 누르면 자세한 내용이 나옵니다.",
     "말과 증거가 어긋나는 곳에 숨긴 사실이나 거짓말이 있습니다."]],
   ["2. 판단: 진실 · 숨김 · 거짓", [
@@ -28773,6 +28773,7 @@ function opsScoutCheck() {
   if (a.trait === "nice" || Math.random() < 0.5) { S.scout = { kind: "ask", id: a.id, rival, raise: raise(0.3) }; return; }
   // 말없이 떠남
   S.bye = { ...a, rival, kind: "silent" };
+  opsLeave(a, rival);
   S.assocs = S.assocs.filter(x => x.id !== a.id);
   const r = S.rivals.find(x => x.name === rival); if (r) r.rep = Math.min(100, r.rep + 2);
 }
@@ -28789,7 +28790,7 @@ function opsScoutBlock() {
   }
   return { html: `<div class="sec staff-say"><div class="sf"><img src="${a.face}" alt=""></div><div><div class="who">${esc(a.name)}</div>"${esc(voiceOf(a, "scout", { firm, amt: won(sc.raise) }) || `대표님, ${firm}에서 연락이 왔습니다. 월급을 ${won(sc.raise)} 올려 주시면 남겠습니다.`)}"</div></div>`,
     btns: [["올려 준다", () => { a.pay += sc.raise; a.slights = 0; S.scout = null; }],
-           ["보낸다", () => { S.bye = { ...a, rival: sc.rival, kind: "sent" }; S.assocs = S.assocs.filter(x => x.id !== a.id); if (S.mon && S.mon.costs) delete S.mon.costs["a:" + a.id]; const r = S.rivals.find(x => x.name === sc.rival); if (r) r.rep = Math.min(100, r.rep + 2); S.scout = null; }]] };
+           ["보낸다", () => { S.bye = { ...a, rival: sc.rival, kind: "sent" }; opsLeave(a, sc.rival); S.assocs = S.assocs.filter(x => x.id !== a.id); if (S.mon && S.mon.costs) delete S.mon.costs["a:" + a.id]; const r = S.rivals.find(x => x.name === sc.rival); if (r) r.rep = Math.min(100, r.rep + 2); S.scout = null; }]] };
 }
 // 작별 장면: 변호사가 다른 법인으로 옮길 때. 얼굴 · 옮겨 가는 법인 · 우리 법인에서 한 일 · 인사(말없이 떠났으면 직원이 알림)
 function opsByeBlock() {
@@ -28980,7 +28981,7 @@ function opsMonthPops() {
   const sc = opsScoutBlock();
   if (sc) {
     const d = opsPop(`<div class="k-pop" style="text-align:left">${sc.html}${sc.btns.map((b, i) => `<button class="btn" data-sc="${i}" style="text-align:center">${esc(b[0])}</button>`).join("")}</div>`);
-    d.querySelectorAll("[data-sc]").forEach(b => b.onclick = () => { sc.btns[+b.dataset.sc][1](); opsCostTouch(); save(); d.remove(); opsMonthPops(); });
+    d.querySelectorAll("[data-sc]").forEach(b => b.onclick = () => { sc.btns[+b.dataset.sc][1](); opsCostTouch(); save(); d.remove(); if (onAssignScr()) opsAssign(); else opsMonthPops(); });
     return;
   }
   // 단계가 오른 변호사의 월급 면담
@@ -29062,7 +29063,7 @@ const EV = {
   visit: { t: "다시 찾아온 의뢰인", face: true, body: e => { const c = BY_ID[e.id]; return `"변호사님, 그때 ${c.category} 사건 정말 감사했습니다. 제 지인이 변호사를 찾길래 여기를 소개했어요."`; },
     btns: () => [["확인", () => { S.evGood = (S.evGood || 0) + 1; S.evGuest = (S.evGuest || 0) + 1; return "소개를 받아 다음 달 손님이 1명 늘어납니다."; }]] },
   swap: { t: "담당 변호사 교체 요구", face: true, body: e => { const a = myAssoc(e.a); return `이번 달 손님 ${BY_ID[e.id].client.name} 씨가 ${a ? a.name + " 변호사가" : "고용 변호사가"} 맡게 될 거라는 말을 듣고, 대표님이 직접 맡지 않으면 계약하지 않겠다고 합니다.`; },
-    btns: e => [["대표가 직접 맡는다", () => { const x = S.list.find(y => y.id === e.id); if (x) x.who = "me"; return "대표가 맡기로 했습니다. 이번 달 대표가 맡을 수 있는 사건이 그만큼 줄어듭니다."; }],
+    btns: e => [["대표가 직접 맡는다", () => { const x = S.list.find(y => y.id === e.id); if (!x) return "대표가 맡기로 했습니다."; const prev = x.who; x.who = "me"; return "대표가 맡기로 했습니다." + opsTrimMe(prev, x.id); }],
       ["담당 변호사가 맡아도 된다고 설득한다", () => {
         const a = myAssoc(e.a), x = S.list.find(y => y.id === e.id);
         if (Math.random() < 0.5) { if (x) { x.who = "out"; } return `설득하지 못했습니다. ${BY_ID[e.id].client.name} 씨가 다른 법인으로 갔습니다.`; }
@@ -29073,7 +29074,7 @@ const EV = {
     btns: e => [["의뢰인에게 사실대로 말하고 기일지정신청을 낸다", () => { const d = opsRepAdd(-1); return `${BY_ID[e.id].client.name} 씨에게 사과하고 신청서를 냈습니다. 명성 ${opsRepTxt(d)}`; }],
       ["말하지 않고 기일지정신청만 낸다", () => { if (Math.random() < 0.3) { const d = opsRepAdd(-3); return `${BY_ID[e.id].client.name} 씨가 사건 기록을 열람하다 알게 됐습니다. 명성 ${opsRepTxt(d)}`; } return "신청서를 냈습니다. 별일 없이 다음 기일이 잡혔습니다."; }]] },
   probe: { t: "변호사회 진정", face: true, body: e => `지난달 재판에서 진 ${BY_ID[e.id].client.name} 씨가 변호사회에 진정을 냈습니다. 변호사회가 소명서를 내라고 합니다.`,
-    btns: () => [["소명서를 직접 쓴다", () => { opsMeCutAdd(); return "소명서를 냈고 진정은 종결됐습니다. 이번 달 대표가 맡을 수 있는 사건이 1건 줄어듭니다."; }],
+    btns: () => [["소명서를 직접 쓴다", () => { opsMeCutAdd(); return "소명서를 냈고 진정은 종결됐습니다. 이번 달 대표가 맡을 수 있는 사건이 1건 줄어듭니다." + opsTrimMe(); }],
       ["답하지 않는다", () => { if (Math.random() < 0.2) { const fine = 300; S.money -= fine; const d = opsRepAdd(-3); return `소명하지 않아 징계를 받았습니다. 과태료 ${won(fine)}, 명성 ${opsRepTxt(d)}`; } return "변호사회가 더 묻지 않고 종결했습니다."; }]] },
   press: { t: "기자의 취재 요청", face: true, body: e => `${BY_ID[e.id].client.name} 씨 사건을 두고 기자가 취재하고 싶다고 연락해 왔습니다.`,
     btns: e => [["인터뷰한다", () => { S.press = { id: e.id }; S.evGuest = (S.evGuest || 0) + 2; return `기사가 나서 다음 달 손님이 2명 늘어납니다. 이번 달 ${BY_ID[e.id].client.name} 씨 사건을 지면 명성이 2 더 깎입니다.`; }],
@@ -29088,13 +29089,31 @@ const EV = {
     btns: () => [["받아들인다", () => { S.rentUp = S.office || 0; return `월세가 ${won(opsRent())}으로 오릅니다.`; }],
       ["다툰다", () => {
         // 건물주와 다투느라 이번 달 손님 하나를 놓친다
-        const k = S.list.map((x, i) => i).filter(i => !S.list[i].who).pop(); if (k != null) S.list.splice(k, 1);
+        let k = S.list.map((x, i) => i).filter(i => !S.list[i].who || S.list[i].who === "out").pop();
+        if (k == null && S.list.length) k = S.list.map((x, i) => i).sort((p, q) => BY_ID[S.list[p].id].tier - BY_ID[S.list[q].id].tier)[0];
+        if (k != null) S.list.splice(k, 1);
         if (Math.random() < 0.5) return "건물주와 다투느라 이번 달 손님 1명을 놓쳤습니다. 건물주가 인상을 철회했습니다.";
         S.rentUp = S.office || 0; return `건물주와 다투느라 이번 달 손님 1명을 놓쳤습니다. 결국 월세가 ${won(opsRent())}으로 오릅니다.`; }]] },
   pro: { t: "공익사건 요청", body: () => "변호사회 공익법률지원센터에서 보수 없는 공익사건을 하나 맡아 달라고 요청했습니다.",
-    btns: () => [["맡는다", () => { opsMeCutAdd(); const d = opsRepAdd(1); S.evGuest = (S.evGuest || 0) + 1; return `이번 달 대표가 맡을 수 있는 사건이 1건 줄어듭니다. 명성 ${opsRepTxt(d)}, 다음 달 손님이 1명 늘어납니다.`; }],
+    btns: () => [["맡는다", () => { opsMeCutAdd(); const d = opsRepAdd(1); S.evGuest = (S.evGuest || 0) + 1; return `이번 달 대표가 맡을 수 있는 사건이 1건 줄어듭니다. 명성 ${opsRepTxt(d)}, 다음 달 손님이 1명 늘어납니다.` + opsTrimMe(); }],
       ["거절한다", () => "이번에는 거절했습니다."]] }
 };
+// 다른 법인으로 떠나거나 내보낸 변호사: 12달 동안은 후보에 다시 나오지 않는다. 배정 화면이면 맡긴 사건을 비운다
+const opsLeave = (a, rival) => { S.gone = S.gone || {}; S.gone[a.id] = { day: S.day, rival: rival || "" }; (S.list || []).forEach(x => { if (x.who === a.id && S.phase === "assign") x.who = null; }); };
+const opsGoneNow = id => { const g = (S.gone || {})[id]; return !!g && S.day - g.day < 12; };
+const onAssignScr = () => !!document.getElementById("asDone");
+// 대표 배정이 정원을 넘으면 작은 사건부터 고용 변호사(to 우선)에게 넘기고, 자리가 없으면 배정을 푼다. 안내 문장을 돌려준다
+function opsTrimMe(to, keepId) {
+  const used = p => S.list.filter(x => x.who === p).length, out = [];
+  while (S.list.filter(x => x.who === "me").length > opsMeCap()) {
+    const x = S.list.filter(y => y.who === "me" && y.id !== keepId).sort((p, q) => BY_ID[p.id].tier - BY_ID[q.id].tier)[0]; if (!x) break;
+    const a = [myAssoc(to)].concat(S.assocs).find(a => a && used(a.id) < assocCap(a));
+    const nm = BY_ID[x.id].client.name;
+    x.who = a ? a.id : null;
+    out.push(a ? " 대표가 맡으려던 " + nm + " 씨 사건은 " + a.name + " 변호사에게 넘겼습니다." : " 대표가 맡으려던 " + nm + " 씨 사건은 배정을 풀었습니다. 다시 정해 주세요.");
+  }
+  return out.join("");
+}
 const opsMeCutAdd = () => { S.meCut = S.meCut && S.meCut.day === S.day ? { day: S.day, n: S.meCut.n + 1 } : { day: S.day, n: 1 }; };
 
 // 올해(반년 넘게 지난 뒤) 매출이 경쟁 법인 셋보다 모두 적은가
@@ -29141,9 +29160,11 @@ function opsPickEvent(last) {
 }
 function opsEventPop() {
   const e = S.ev; if (!e || e.later) return;
+  // 교체 요구는 고용 변호사에게 배정된 가장 큰 사건에 붙인다. 그런 사건이 없으면 이번 달은 넘어간다
+  if (e.k === "swap") { const x = (S.list || []).filter(y => y.who && myAssoc(y.who)).sort((p, q) => BY_ID[q.id].tier - BY_ID[p.id].tier)[0]; if (!x) { if (onAssignScr()) { S.ev = null; save(); } return; } e.id = x.id; e.a = x.who; } // 배정 전 화면이면 배정 화면에서 다시 띄운다
   const v = EV[e.k], btns = v.btns(e);
   const d = opsPop(`<div class="k-pop">${v.face ? `<div class="k-ev-face"><div class="portrait">${portrait(BY_ID[e.id])}</div></div>` : ""}<h3>${v.t}</h3><div>${esc(v.body(e))}</div>${v.say ? `<div class="bubble" style="max-width:100%;text-align:left">"${esc(v.say(e))}"</div>` : ""}${btns.map((b, i) => `<button class="btn" data-ev="${i}" style="text-align:center">${esc(b[0])}</button>`).join("")}</div>`);
-  const end = () => { S.ev = null; save(); renderHud(); d.remove(); if (S.merged && S.opsEnd) opsFinal(); };
+  const end = () => { S.ev = null; save(); renderHud(); d.remove(); if (S.merged && S.opsEnd) opsFinal(); else if (onAssignScr()) opsAssign(); };
   d.querySelectorAll("[data-ev]").forEach(b => b.onclick = () => {
     const r = btns[+b.dataset.ev][1]();
     if (r === null) return;
@@ -30213,7 +30234,7 @@ function opsOffice() {
       ${tile("oAds", "광고", ads || "광고 안 함", `월 ${won(ADS.filter(a => S.ads[a.k]).reduce((x, a) => x + a.cost, 0))}`)}
       ${tile("oPrice", "수임료 기준", priceTile(), "보고서 사건에 적용")}
       ${tile("oAssoc", "고용 변호사", `${S.assocs.length} / ${ASSOC_CAP[S.office || 0]}명`, `월급 합계 ${won(S.assocs.reduce((x, a) => x + a.pay, 0))}`)}
-      ${tile("oCrew", "직원", `${crewCount()} / ${CREW_CAP[S.office || 0]}명`, `월급 합계 ${won(["mgr", "sec", "inv"].reduce((x, k) => x + crewOf(k).reduce((y, id) => y + ((pickPerson(k, id) || {}).pay || 0), 0), 0))}`)}
+      ${tile("oCrew", "직원", `${crewCount()} / ${CREW_CAP[S.office || 0]}명`, `월급 합계 ${won(["mgr", "sec", "inv"].reduce((x, k) => x + crewOf(k).reduce((y, id) => y + (pickPerson(k, id) ? crewPay(pickPerson(k, id)) : 0), 0), 0))}`)}
       ${tile("oInt", "인테리어", S.interior >= 2 ? "2단계(최고)" : `${S.interior || 0}단계`, S.interior < 2 ? `다음 ${won(intCost)}` : "더 올릴 수 없음")}
       ${tile("oMove", "사무실 이전", nx ? esc(nx.name.split(" ")[0]) : "최고", nx && mv ? (cn => cn.every(x => x.ok) ? "지금 이전 가능" : `조건 ${cn.filter(x => x.ok).length} / ${cn.length}`)(opsMoveConds((S.office || 0) + 1)) : "가장 큰 사무실")}
     </div>`, `<button class="btn primary" id="oBack">돌아가기</button>`);
@@ -30306,10 +30327,10 @@ function opsAssocScr(pickMode) {
   const card = (a, hiredNow) => `<div class="k-card"><div class="portrait"><img src="${a.face}" alt="" style="width:100%;height:100%;object-fit:cover;object-position:50% 12%"></div>
     <div><div class="nm">${esc(a.name)} <small class="note">${TRAIT[a.trait]}${a.field ? "(" + a.field + ")" : ""} · ${a.lvl}단계</small></div>
     <div class="ct">월급 ${won(a.pay)} · 한 달 ${assocCap(a)}건 · 질문 ${assocQ(a)}개${hiredNow ? ` · 승소 ${a.wins || 0}${a.lvl < 3 ? ` · 다음 단계까지 ${Math.max(0, LVL_NEED[a.lvl] - (a.prog || 0))}승` : ""} · ${opsAccTxt(a)}` : ""}</div>
-    <div style="margin-top:6px">${hiredNow ? `<button class="mini" data-fire="${a.id}">내보내기</button>` : `<button class="mini gold" data-hire="${a.id}">뽑기</button>`}</div></div></div>`;
+    ${!hiredNow && (S.gone || {})[a.id] ? `<div class="ct">${S.gone[a.id].rival ? `「${esc(shortFirm(S.gone[a.id].rival))}」에서 나와 다시 일자리를 찾고 있습니다.` : "예전에 우리 법인에서 일했습니다."}</div>` : ""}<div style="margin-top:6px">${hiredNow ? `<button class="mini" data-fire="${a.id}">내보내기</button>` : `<button class="mini gold" data-hire="${a.id}">뽑기</button>`}</div></div></div>`;
   if (pickMode) {
     // 후보는 그달에 한 번만 정한다. 화면을 다시 열어도 같은 세 명이고, 다음 달에 새로 온다
-    if (!S.cand || S.cand.day !== S.day) { S.cand = { day: S.day, ids: shuffle(ASSOC_POOL.filter(a => !myAssoc(a.id))).slice(0, 3).map(a => a.id) }; save(); }
+    if (!S.cand || S.cand.day !== S.day) { S.cand = { day: S.day, ids: shuffle(ASSOC_POOL.filter(a => !myAssoc(a.id) && !opsGoneNow(a.id))).slice(0, 3).map(a => a.id) }; save(); }
     const cand = S.cand.ids.map(id => ASSOC_POOL.find(a => a.id === id)).filter(a => a && !myAssoc(a.id));
     show(`<h2>고용 변호사 후보</h2><div class="note">꼼꼼: 보고서가 정확함 · 덜렁: 한 달 1건 더 맡지만 실수가 많음 · 사람 좋음: 진실한 의뢰인은 거의 다 알아보고, 보수를 늦게 주는 의뢰인도 절반은 제때 받아 냄 · 분야통: 자기 분야 사건은 정확하고 재판에 강함. 뽑으면 이번 달 월급부터 나갑니다. 후보는 달마다 바뀝니다.</div><div class="k-list">${cand.map(a => card(a, false)).join("") || `<div class="note">이번 달에는 더 볼 후보가 없습니다.</div>`}</div>`, `<button class="btn ghost" id="aBack">돌아가기</button>`);
   } else {
@@ -30319,7 +30340,7 @@ function opsAssocScr(pickMode) {
   on("[data-hire]", e => {
     if (S.assocs.length >= cap) return toast("고용 변호사 자리가 없습니다.");
     const a = ASSOC_POOL.find(x => x.id === e.currentTarget.dataset.hire); if (!a || myAssoc(a.id)) return;
-    S.assocs.push({ ...a, wins: 0, prog: 0, since: S.day }); opsCostTouch(); save(); opsAssocScr();
+    S.assocs.push({ ...a, wins: 0, prog: 0, since: S.day }); if (S.gone) delete S.gone[a.id]; opsCostTouch(); save(); opsAssocScr();
   });
   on("[data-fire]", e => {
     const id = e.currentTarget.dataset.fire;
@@ -30327,6 +30348,7 @@ function opsAssocScr(pickMode) {
     if (opsAssocBusy(id)) return toast("이번 달 맡긴 사건이 끝나면 내보낼 수 있습니다.");
     // 배정 중이면 그 변호사에게 맡긴 사건은 다시 배정하도록 비운다
     (S.list || []).forEach(x => { if (x.who === id && S.phase === "assign") x.who = null; });
+    S.gone = S.gone || {}; S.gone[id] = { day: S.day, rival: "" };
     S.assocs = S.assocs.filter(a => a.id !== id); save(); opsAssocScr();
   });
   on("#aPick", () => opsAssocScr(true));
