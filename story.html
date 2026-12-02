@@ -1503,6 +1503,8 @@ function playBetween(b, added) {
 // 다음 기일 준비: 의뢰인과 나눈 이야기에서 갈 곳이 생긴다
 function nextMonthTalk(ri, pops, ids) {
   const rd = (G.c.rounds || [])[ri] || {};
+  // c.retryFrom: 결말이 이 기일 준비에서 갈리는 장(여주 4장). 준비를 시작할 때 상태를 남겨 두고, 베스트가 아닌 결말 뒤에 여기서부터 다시 하게 한다
+  if (G.c.retryFrom === G.round && !G.ckpt) { const s0 = {}; RESUME_FIELDS.forEach(f => { if (f !== "ckpt" && f !== "scene") s0[f] = G[f]; }); G.ckpt = { s: JSON.parse(JSON.stringify(s0)), ri, ids: ids || [] }; }
   G.scene = { k: "month", ri, ids: ids || [] };
   const lines = (typeof rd.hint === "function" ? rd.hint(G) : rd.hint || []).flatMap(fx).map(nameLine);
   const toOffice = () => { G.scene = null; G.loc = "_office"; collect(); gains(pops, () => {}); };
@@ -1518,7 +1520,7 @@ function nextMonthTalk(ri, pops, ids) {
 }
 // 기일 사이 진행 상태 저장·복원
 const RESUME_KEY = "truth-story-resume";
-const RESUME_FIELDS = ["mid", "loc", "asked", "judged", "doneAt", "outActs", "trips", "told", "open", "cards", "done", "doneIds", "unlocked", "flags", "g", "miss", "round", "confessed", "visited", "met", "hired", "allPop", "snap", "pendingPops", "pendingBetween", "last", "scene"];
+const RESUME_FIELDS = ["mid", "loc", "asked", "judged", "doneAt", "outActs", "trips", "told", "open", "cards", "done", "doneIds", "unlocked", "flags", "g", "miss", "round", "confessed", "visited", "met", "hired", "allPop", "snap", "pendingPops", "pendingBetween", "last", "scene", "ckpt"];
 function saveResume() {
   const s = {}; RESUME_FIELDS.forEach(f => s[f] = G[f]);
   s.log = (G.log || []).slice(-150);
@@ -1552,6 +1554,7 @@ function verdict() {
   const stamps = c.stamps || { win: "무죄", partial: "감형", lose: "유죄" };
   // 완전히 이겨야(무죄·승소, 여주 4장은 진실·입 다문 결말) 다음으로 간다. 일부승소·감형·패소는 배드 엔딩
   const label = stamps[r], hero = H[c.hero], cleared = r !== "lose" && r !== "partial";
+  const reLbl = c.rounds ? "이번 기일부터 다시" : "재판부터 다시";
   const truthTxt = { hiding: "불리한 사실을 숨긴 의뢰인", skip: "" }[c.truth] ?? "거짓말을 한 의뢰인";
   const fin = () => {
     $("usF").src = courtFace("us", cleared ? "relieved" : "serious");
@@ -1560,8 +1563,9 @@ function verdict() {
       <div class="ledger"><span>재판부 심증</span><span class="r">${Math.max(0, Math.min(100, Math.round(G.g)))} / 100</span><span>거짓 자료</span><span class="r">${G.flags.false ? "제출함" : "없음"}</span><span class="sum">판결</span><span class="r sum">${label}</span></div></div>
       <div class="judgment"><div class="jl">주문</div>${V[0]}<br>${V.slice(1).filter(Boolean).join(" ")}</div>
       <div class="vd-mono" style="grid-template-columns:1fr"><div><div class="who">기록철에 남은 것</div><p>${file.join("<br>")}</p></div></div>
-      ${cleared ? `<button class="btn go" id="ok">계속</button><button class="btn ghost" id="re">${c.rounds ? "이번 기일부터 다시" : "재판부터 다시"}</button>` : `<button class="btn go" id="re">${c.rounds ? "이번 기일부터 다시" : "재판부터 다시"}</button><button class="btn ghost" id="ok">결말을 본다</button>`}`;
-    $("re").onclick = () => { G.g = G.snap.g; G.flags = { ...G.snap.flags }; fade(trial, courtCard(c)); };
+      ${cleared ? `<button class="btn go" id="ok">계속</button><button class="btn ghost" id="re">${reLbl}</button>` : `<button class="btn go" id="re">${reLbl}</button><button class="btn ghost" id="ok">결말을 본다</button>`}`;
+    const retry = () => { G.g = G.snap.g; G.flags = { ...G.snap.flags }; fade(trial, courtCard(c)); };
+    $("re").onclick = retry;
     // 후일담은 판결 화면이 아니라 대화 장면으로
     $("ok").onclick = () => {
       const key = endKey(r);
@@ -1571,7 +1575,14 @@ function verdict() {
       // outro는 장면 하나({bg, lines}) 또는 여러 장면 배열. bg "office"는 주인공 사무실, 배경이 바뀌면 페이드
       // slow: 시점(화자)이 바뀌는 장면은 보통보다 길게 페이드
       if (out) [].concat(out).forEach(o => scenes.push({ bg: o.bg === "office" ? BG[c.hero] : bgOf(o.bg), slow: !!o.slow, lines: o.lines.flatMap(fx).map(nameLine) }));
-      playScenes(scenes, () => cleared ? finish(r, key) : card("배드 엔딩", c.title.split(" · ")[1], 1600, () => finish("lose", key)));
+      // 배드 엔딩을 본 뒤에도 재판부터 다시 할 수 있게 고르게 한다(여주 4장·마지막 이야기는 그대로 끝낸다)
+      const endBad = () => card("배드 엔딩", c.title.split(" · ")[1], 1600, () => finish("lose", key));
+      const ck = c.retryFrom != null && r !== c.best && G.ckpt;
+      const prepLbl = ck ? `${((c.rounds || [])[c.retryFrom] || {}).tt || "이번 기일"} 준비부터 다시` : "";
+      const back = () => { const k = G.ckpt; Object.assign(G, JSON.parse(JSON.stringify(k.s))); G.ckpt = k; G.loc = "_office"; bgm(themeOf(), true); card(c.title.split(" · ")[1], `${((c.rounds || [])[c.retryFrom] || {}).tt} 준비`, 1300, () => nextMonthTalk(k.ri, k.ids.filter(id => c.places[id]).map(id => placeGain(c.places[id])), k.ids)); };
+      const endIt = cleared ? () => finish(r, key) : endBad;
+      if (ck) return playScenes(scenes, () => popup({ k: c.title.split(" · ")[1], t: "다시 하시겠습니까?", body: `이야기를 끝내면 장부의 진실은 밝혀지지 않습니다. ${prepLbl.replace(/ 다시$/, "")} 다시 하면 진실을 밝힐 때까지 다시 해 볼 수 있습니다.`, btns: [[prepLbl, back, "go"], ["이야기 끝내기", endIt, "ghost"]] }));
+      playScenes(scenes, () => cleared ? finish(r, key) : G.k === "f4" || G.k === "h1" ? endBad() : popup({ k: "배드 엔딩", t: "재판을 다시 하시겠습니까?", body: `이야기를 끝내면 다음 장으로 넘어갈 수 없습니다. ${reLbl} 하면 ${stamps.win} 판결을 받을 때까지 다시 해 볼 수 있습니다.`, btns: [[reLbl, () => { bgm("trial", true); retry(); }, "go"], ["이야기 끝내기", endBad, "ghost"]] }));
     };
   };
   if (REDUCED) return fin();
@@ -5006,6 +5017,8 @@ CH.f4 = { winAt: 105, // 11-23 난이도 조정: 승소선 80 → 105(정답률 
   benchWho: "재판장 · 특별검사", side: ["특별검사", "special"], labels: ["유죄", "일부 유죄", "무죄"],
   stamps: { truth: "유죄", quiet: "무죄", lose: "유죄" },
   resBy: G => G.flags.betray ? "lose" : G.flags.oath && G.flags.warned ? "truth" : "quiet",
+  // 베스트(truth)가 아닌 결말을 보면 제3회 공판기일 준비(rounds[2])부터 다시 할 수 있다. 결말이 3회 기일 전날 전화와 3회 신문에서 갈린다
+  retryFrom: 2, best: "truth",
   endBy: (G, r) => {
     // 앞 장은 모두 이긴 것이 전제. 어떻게 이겼는지(모른 채, 거짓 자료, 비밀 누설)만 갈린다
     const past = ["f1", "f2", "f3"].map(k => G.hist[k] || ""), stained = past.some(v => /blind|false|secret/.test(v));
