@@ -26190,7 +26190,7 @@ const HOWTO = [
   ["운영 모드", [
     "변호사 한 사람이 아니라 로펌 대표가 되는 모드입니다. 동기 둘과 세운 법무법인을 사실상 혼자 떠맡아, 변호사를 뽑고 사건을 나눠 맡기고 돈을 관리합니다.",
     "목표는 3년 안에 이름난 경쟁 법인들을 넘어 한국 최고의 로펌을 만드는 것입니다. 3년 뒤 순자산과 보고서 검토 정확도에 따라 결말이 달라집니다.",
-    "스피드 모드와 다른 점: 명성 100이 아니라 3년이라는 기한이 끝입니다. 사건을 고용 변호사에게 맡길 수 있습니다. 맡긴 사건은 그 변호사가 진행하고 보고서를 올리며, 보고서를 보고 판단이 틀렸으면 바로잡을 수 있습니다. 직접 맡는 사건만 아래 방식으로 진행합니다. 대표가 직접 맡을 수 있는 사건은 사무실에 따라 한 달 5·4·3·2건으로 줄고, 나머지는 고용 변호사가 맡습니다. 사무실 이전은 '사무실 관리'에서 하며, 명성 말고도 연차와 고용 변호사 수 조건이 있습니다. 매달 운영비와 광고·직원 비용을 챙겨야 하고, 보수를 안 주는 의뢰인에게는 독촉하거나 지급명령을 신청합니다. 해마다 경쟁 법인과 순위가 매겨집니다.",
+    "스피드 모드와 다른 점: 명성 100이 아니라 3년이라는 기한이 끝입니다. 사건을 고용 변호사에게 맡길 수 있습니다. 맡긴 사건은 그 변호사가 진행하고 보고서를 올리며, 보고서를 보고 판단이 틀렸으면 바로잡을 수 있습니다. 직접 맡는 사건만 아래 방식으로 진행합니다. 대표가 직접 맡을 수 있는 사건은 한 달 5건이고, 나머지는 고용 변호사가 맡습니다. 사무실 이전은 '사무실 관리'에서 하며, 명성 말고도 고용 변호사 수 조건이 있습니다. 매달 운영비와 광고·직원 비용을 챙겨야 하고, 보수를 안 주는 의뢰인에게는 독촉하거나 지급명령을 신청합니다. 해마다 경쟁 법인과 순위가 매겨집니다.",
     "고정비(월세·생활비·월급·광고비)는 그달에 한 번이라도 쓴 것을 모두 냅니다. 달 중간에 광고를 끄거나 사람을 내보내도 그달 비용은 나가고, 달 중간에 켠 광고는 다음 달 손님부터 효과가 있습니다. 수임료 기준도 바꾸면 다음 달부터 적용됩니다.",
     "정산을 마친 뒤 남은 현금이 다음 달 고정비보다 적은 달이 석 달 이어지면 폐업합니다."]],
   ["스토리 모드", [
@@ -28494,8 +28494,9 @@ const opsCostTouch = () => {
 const opsCostSum = () => Object.values((S.mon && S.mon.costs) || {}).reduce((a, x) => a + x[1], 0);
 const opsPayStyle = () => { const r = Math.random(), bad = 0.15 + (S.ads?.portal ? 0.05 : 0) - (S.ads?.paper ? 0.07 : 0), late = 0.25; return r < bad ? "bad" : r < bad + late ? "late" : "good"; };
 const PAY_TXT = { good: "잘 줌", late: "늦게 줌", bad: "떼먹음" };
-// 대표가 직접 맡을 수 있는 건수: 사무실이 커질수록 경영 일이 많아져 줄어든다
-const opsMeCap = () => Math.max(0, ([5, 4, 3, 2][S.office || 0] ?? 2) - (S.meCut && S.meCut.day === S.day ? S.meCut.n : 0));
+// 대표가 직접 맡을 수 있는 건수: 사무실과 상관없이 한 달 5건(이번 달 깎인 만큼은 뺀다)
+const OPS_ME_CAP = 5;
+const opsMeCap = () => Math.max(0, OPS_ME_CAP - (S.meCut && S.meCut.day === S.day ? S.meCut.n : 0));
 // 이번 달 맡은 건수 / 맡을 수 있는 건수(대표 + 고용 변호사)
 const opsCapAll = () => opsMeCap() + (S.assocs || []).reduce((a, x) => a + assocCap(x), 0);
 // 배정한 사건 가운데 보고서에서 돌려보냈거나 의뢰인이 떠난 사건은 빼고 센다
@@ -30234,7 +30235,6 @@ function opsMoveConds(i) {
   const lawN = (S.assocs || []).length;
   return [
     { t: `명성 ${o.need} 이상`, ok: S.rep >= o.need, now: `지금 ${S.rep}` },
-    { t: `${Math.ceil(mv.day / 12)}년 차부터`, ok: S.day >= mv.day, now: `지금 ${opsYear()}년 차` },
     ...(mv.law ? [{ t: `고용 변호사 ${mv.law}명 이상`, ok: lawN >= mv.law, now: `지금 ${lawN}명` }] : []),
     { t: `이전 비용 ${won(mv.cost)}`, ok: S.money >= mv.cost, now: `가진 돈 ${won(S.money)}` }
   ];
@@ -30246,7 +30246,7 @@ function opsMovePop() {
   const ro = n => n + (hasJong(n) && !rieul(n) ? "으로" : "로");
   const pct = u => u ? `+${Math.round(u * 100)}%` : "기본";
   const rows = [["월세", won(cur.rent), won(o.rent)], ["생활비", won(cur.live), won(o.live)], ["고용 변호사 정원", ASSOC_CAP[j] + "명", ASSOC_CAP[i] + "명"], ["직원 정원", CREW_CAP[j] + "명", CREW_CAP[i] + "명"],
-    ["대표 직접 상담", `월 ${[5, 4, 3, 2][j]}건`, `월 ${[5, 4, 3, 2][i]}건`], ["사건 규모", tierTxt(cur.tiers), tierTxt(o.tiers)], ["명성 상한", cur.repCap, o.repCap], ["수임료", pct(cur.up), pct(o.up)]];
+    ["사건 규모", tierTxt(cur.tiers), tierTxt(o.tiers)], ["명성 상한", cur.repCap, o.repCap], ["수임료", pct(cur.up), pct(o.up)]];
   const notes = [OPS_OFFICE_FX[i] ? `이전하면 ${OPS_OFFICE_FX[i].replace(/줄어듦$/, "줄어듭니다.").replace(/찾아옴$/, "찾아옵니다.")}` : "",
     S.interior ? `인테리어가 0단계가 됩니다(지금 ${S.interior}단계).` : "인테리어는 0단계부터 다시 합니다.",
     "3년 결산 때 이전 비용의 절반을 시설 가치로 순자산에 넣습니다."].filter(Boolean);
