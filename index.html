@@ -28142,6 +28142,32 @@ function evVal(c, e, sub, argId) {
   if (kv != null) return kv;
   return c.truth === "liar" && e.value < 0 ? e.value * 3 : e.value;
 }
+// 12-03 작가: 재판 대사 한 칸은 네 줄까지. 넘으면 문장(안 되면 낱말) 단위로 끊어 다음 칸으로 넘긴다(스토리 모드 pageText와 같은 방식)
+const TRIAL_LINES = 4;
+function splitLines(el, txt, maxL) {
+  const keep = el.style.display;
+  el.style.display = "block";
+  const cs = getComputedStyle(el), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.6, lim = lh * maxL + 4;
+  const hOf = t => { el.textContent = t; return el.getBoundingClientRect().height; };
+  let out = [txt];
+  if (hOf(txt) > lim) {
+    const toks = [];
+    txt.replace(/([.?!…]['"’”」)]?)\s+/g, "$1\u0000").split("\u0000").forEach(t => { if (hOf(t) <= lim) toks.push(t); else toks.push(...t.split(/\s+/)); });
+    const n = toks.length, memo = {};
+    const H = (a, b) => memo[a + "," + b] ?? (memo[a + "," + b] = hOf(toks.slice(a, b).join(" ")));
+    let pages = 0;
+    for (let a = 0; a < n;) { let b = a + 1; while (b < n && H(a, b + 1) <= lim) b++; pages++; a = b; }
+    const dp = Array.from({ length: pages + 1 }, () => Array(n + 1).fill(Infinity)), back = Array.from({ length: pages + 1 }, () => Array(n + 1).fill(-1));
+    dp[0][0] = 0;
+    for (let q = 1; q <= pages; q++) for (let b = 1; b <= n; b++) for (let a = b - 1; a >= 0; a--) {
+      const h = H(a, b); if (h > lim) break;
+      const v = Math.max(dp[q - 1][a], h); if (v < dp[q][b]) { dp[q][b] = v; back[q][b] = a; }
+    }
+    if (dp[pages][n] < Infinity) { out = []; for (let q = pages, b = n; q > 0; q--) { const a = back[q][b]; out.unshift(toks.slice(a, b).join(" ")); b = a; } }
+  }
+  el.textContent = ""; el.style.display = keep;
+  return out;
+}
 function runTrial() {
   const c = C.c;
   const steps = [];
@@ -28348,6 +28374,8 @@ function runTrial() {
       const dTxt = s.dTxt != null ? s.dTxt : s.d > 0 ? `+${s.d}` : s.d < 0 ? `−${-s.d}` : "±0";
       logEl.insertAdjacentHTML("beforeend", `<div class="log-line ${s.cls} ${s.ava || s.img ? "has-ava" : ""}">${s.ava || s.img ? `<div class="ava"><img src="${s.img || `assets/${s.ava}.webp`}" alt=""></div>` : ""}<div><span class="who">${esc(s.who)}</span><span class="tx"></span>${s.note ? `<div class="ln-note">${esc(s.note)}</div>` : ""}</div><span class="d ${s.d > 0 ? "pos" : s.d < 0 ? "neg" : "zero"}">${dTxt}</span></div>`);
       const tx = logEl.lastElementChild.querySelector(".tx");
+      // 네 줄이 넘으면 나머지는 같은 사람의 다음 칸으로 넘긴다(점수·컷인은 첫 칸에만)
+      if (!s.cont) { const parts = splitLines(tx, s.text, TRIAL_LINES); if (parts.length > 1) { s.text = parts[0]; steps.splice(i, 0, ...parts.slice(1).map(t => ({ cls: s.cls, who: s.who, img: s.img, ava: s.ava, text: t, d: 0, dTxt: "", cont: true }))); } }
       if (fast) tx.textContent = s.text;
       else { const ch = [...s.text]; let n = 0; typing = { el: tx, full: s.text, t: setInterval(() => { tx.textContent = ch.slice(0, ++n).join(""); if (n >= ch.length) finishType(); }, 18) }; }
       tilt();
@@ -28362,7 +28390,7 @@ function runTrial() {
     };
     // 컷인: 우리 반론은 "반박!", 상대는 우리가 막지 못해 2점 이상 깎일 때만 우리처럼 증거면 "보십시오!", 주장이면 "재판장님!", 우리 결정적 증거(2점 이상)는 "보십시오!", 결정적 주장은 "재판장님!"
     const decisive = s.cls === "ours" && s.d >= 2;
-    const cutTxt = rebut ? "반박!" : oppHit ? (s.d <= -2 ? (s.oppArg ? "재판장님!" : "보십시오!") : "") : decisive ? (s.evName ? "보십시오!" : "재판장님!") : "";
+    const cutTxt = s.cont ? "" : rebut ? "반박!" : oppHit ? (s.d <= -2 ? (s.oppArg ? "재판장님!" : "보십시오!") : "") : decisive ? (s.evName ? "보십시오!" : "재판장님!") : "";
     if (!fast && cutTxt) {
       busy = true;
       const ours = rebut || decisive;
