@@ -28323,8 +28323,8 @@ function runTrial() {
     // 12-03 작가: 주장을 이미 말했으면 결론만 짧게. 아직이면 주장을 최종 의견으로 말하고 점수를 붙인다
     const win = (c.outcomes || {}).win || "";
     const closing = !isCrim(c) ? "이상과 같이 원고의 청구를 기각해 주십시오." : /무죄/.test(win) ? "이상과 같이 피고인에게 무죄를 선고해 주십시오." : /공소를 기각/.test(win) ? "이상과 같이 이 사건 공소를 기각해 주십시오." : /면소/.test(win) ? "이상과 같이 피고인에게 면소를 선고해 주십시오." : /형을 면제/.test(win) ? "이상과 같이 피고인에 대한 형을 면제해 주십시오." : /선고를 유예/.test(win) ? "이상과 같이 피고인에 대한 형의 선고를 유예해 주십시오." : "이상과 같은 사정을 헤아려 피고인에게 가벼운 형을 선고해 주십시오.";
-    const al = argSaid ? { t: closing, d: 0 } : argLine();
-    steps.push({ cls: "ours", who: "우리 측 최종 의견", text: al.t, d: al.d });
+    // 12-03 작가: 주장을 이미 말했으면 위 결론 문장은 넣지 않는다(점수 0이라 빼도 판결은 같다)
+    if (!argSaid) { const al = argLine(); steps.push({ cls: "ours", who: "우리 측 최종 의견", text: al.t, d: al.d }); }
   }
   const r = Math.random();
   const noise = r < 0.2 ? -1 : r > 0.8 ? 1 : 0;
