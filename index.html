@@ -28368,10 +28368,14 @@ function runTrial() {
     // 컴퓨터 화면: 우리 측이 증거·주장을 낼 때도 아래 대사창에 우리 변호사 얼굴을 붙인다
     else if (isPC() && s.cls === "ours" && !s.img && !s.ava) s.img = face("us", ex ? ex[0] : "neutral");
     if (oppHit) s.img = face("opp", "confident");
-    const run = () => {
-      busy = false; score += s.d;
+    // hold: 컷인 띠가 지나가는 동안(ms)은 화면을 눌러도 넘기지 않고, 다음 대사도 그 뒤에 나온다
+    const run = (hold = 0) => {
+      busy = hold > 0; if (hold) setTimeout(() => { busy = false; }, hold);
+      score += s.d;
       if (ex) setFaces(ex[0], ex[1]);
-      const dTxt = s.dTxt != null ? s.dTxt : s.d > 0 ? `+${s.d}` : s.d < 0 ? `−${-s.d}` : "±0";
+      // 12-03 작가: "막아냄"·"일부 막음"에도 그때 붙은 점수를 함께 보인다
+      const num = s.d > 0 ? `+${s.d}` : s.d < 0 ? `−${-s.d}` : "±0";
+      const dTxt = s.dTxt != null ? (s.dTxt && s.d ? `${s.dTxt} ${num}` : s.dTxt) : num;
       logEl.insertAdjacentHTML("beforeend", `<div class="log-line ${s.cls} ${s.ava || s.img ? "has-ava" : ""}">${s.ava || s.img ? `<div class="ava"><img src="${s.img || `assets/${s.ava}.webp`}" alt=""></div>` : ""}<div><span class="who">${esc(s.who)}</span><span class="tx"></span>${s.note ? `<div class="ln-note">${esc(s.note)}</div>` : ""}</div><span class="d ${s.d > 0 ? "pos" : s.d < 0 ? "neg" : "zero"}">${dTxt}</span></div>`);
       const tx = logEl.lastElementChild.querySelector(".tx");
       // 네 줄이 넘으면 나머지는 같은 사람의 다음 칸으로 넘긴다(점수·컷인은 첫 칸에만)
@@ -28385,7 +28389,7 @@ function runTrial() {
       if (oppHit) { if (fast) { if (s.d <= -2) slam(s.oppArg ? "재판장님!" : "보십시오!", "bad"); } else if (s.d < 0) { flash("red"); sfx("thud"); if (big) shakeAll(); } }
       if (!fast) logEl.lastElementChild.scrollIntoView({ block: "nearest", behavior: "smooth" });
       // 글 길이만큼 읽을 시간(1초에 25자 꼴, 우리 측 반론은 최소 1.8초). 화면을 누르면 바로 다음으로
-      const wait = Math.min(4000, Math.max(rebut ? 1800 : 900, 300 + s.text.length * 40));
+      const wait = Math.max(hold, Math.min(4000, Math.max(rebut ? 1800 : 900, 300 + s.text.length * 40)));
       timer = setTimeout(step, fast ? 0 : wait);
     };
     // 컷인: 우리 반론은 "반박!", 상대는 우리가 막지 못해 2점 이상 깎일 때만 우리처럼 증거면 "보십시오!", 주장이면 "재판장님!", 우리 결정적 증거(2점 이상)는 "보십시오!", 결정적 주장은 "재판장님!"
@@ -28396,8 +28400,9 @@ function runTrial() {
       const ours = rebut || decisive;
       cutIn(face(ours ? "us" : "opp", partial ? "serious" : "confident"), cutTxt, ours ? "us" : "opp", 1500);
       if (ours) flash("white");
-      pend = run;
-      timer = setTimeout(() => { pend = null; if (!gone()) run(); }, 1500);
+      // 12-03 작가: 띠가 들어와 자리 잡는 순간(0.3초)에 대사도 함께 시작한다. 띠가 다 지나갈 때(1.5초)까지는 다음으로 넘기지 않는다
+      pend = () => run(1200);
+      timer = setTimeout(() => { pend = null; if (!gone()) run(1200); }, 300);
     } else run();
   };
   let hold = false; // 튜토리얼: 교수 말풍선을 넘길 때까지 재판을 시작하지 않는다
