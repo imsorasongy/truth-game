@@ -271,6 +271,7 @@ html[data-scene="court"] #backdrop::after { background: linear-gradient(180deg, 
 .bench .no { font-family: var(--f-doc); font-size: calc(13px * var(--pcf)); color: var(--ink-soft); }
 .bench .tt { font-family: var(--f-doc); font-weight: 700; font-size: calc(17px * var(--pcf)); }
 .bench .who { font-size: calc(12px * var(--pcf)); color: var(--ink-soft); }
+.brl { margin-left: -.5em; } .brr { margin-right: -.5em; } /* 12-04: 법정 대사 「」 빈칸 줄이기 */
 .log-line.has-ava { grid-template-columns: 36px 1fr auto; }
 .log-line .ava { width: 36px; height: 36px; border-width: 1.5px; }
 .stamp { color: #c8322b; border-style: double; border-width: 7px; background: #f1eadb22; text-shadow: none; }
@@ -920,7 +921,7 @@ body.has-dock #app:not(.vn) { padding-bottom: 96px; }
 .vn .scene .plate .meta { font-size: calc(15px * var(--pcf)); }
 .vn .feerow .lbl, .vn .market { font-size: calc(15.5px * var(--pcf)); }
 .vn .feerow input { font-size: calc(19px * var(--pcf)); }
-.court .log .log-line:last-child { font-size: calc(19px * var(--pcf)); }
+.court .log .log-line:last-child { font-size: calc(18px * var(--pcf)); } /* 12-04 작가: 스토리 법정(18px)과 같게 */
 .dock .btn.primary { font-size: calc(19px * var(--pcf)); padding: 16px; }
 /* 사건 종류 표시는 그림을 가리지 않게 이름표 위 한 줄로 */
 .vn .scene .chips { bottom: auto; top: -30px; }
@@ -26859,7 +26860,7 @@ function storyPick(back, tab) {
   const card = n => {
     const k = h + n, r = c[k], ok = open(n), cl = done(n), [title, bg] = REPLAY_CH[h][n - 1];
     const im = `background:url('assets/story/${bg}.webp') center/cover;${ok ? "" : "filter:grayscale(1) brightness(.35);"}`;
-    const sub = !ok && n === 5 ? "남주 4장 무죄, 여주 4장에서 장부의 진실을 밝히면 열립니다" : "";
+    const sub = !ok && n === 5 ? "주인공들의 이야기를 클리어하면 열립니다" : "";
     return `<div style="position:relative;height:${sub ? 108 : 84}px;border-radius:12px;overflow:hidden;border:1px solid #6b5338;margin:0 0 12px">
       <div style="position:absolute;inset:0;${im}"></div>
       <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,7,4,.92) 0%,rgba(10,7,4,.55) 60%,rgba(10,7,4,.25) 100%)"></div>
@@ -26877,21 +26878,17 @@ function storyPick(back, tab) {
     <div style="padding:26px 4px 10px"><div style="font-size:calc(22px * var(--pcf));font-weight:700">스토리 모드</div><div style="color:#b9a78a;font-size:calc(13px * var(--pcf));margin-top:4px">시작할 장을 고르세요. 고른 장부터 이야기가 이어집니다</div></div>
     <div style="display:flex;margin:8px 0 12px;border:1px solid #5a4630;border-radius:10px;overflow:hidden">${tabBtn("m")}${tabBtn("f")}</div>
     ${[1, 2, 3, 4, 5].map(card).join("")}
-    <div id="pkPw" style="display:none;gap:8px;margin:4px 0 10px"><input id="pkPwIn" type="password" inputmode="numeric" maxlength="8" placeholder="테스트 비밀번호" autocomplete="off" style="flex:1 1 auto;min-width:0;padding:10px 12px;font-size:calc(16px * var(--pcf));border-radius:8px;border:1px solid #6b5338;background:#120c08;color:#f3e7d3"><button id="pkPwOk" style="padding:10px 14px;border-radius:8px;border:0;background:#b8892c;color:#1a120a;font-weight:700">확인</button></div>
     <div style="margin:6px 4px;color:#a8967a;font-size:calc(12px * var(--pcf));line-height:1.5">진행은 자동으로 저장됩니다. 저장 칸에 남기려면 이야기 중 ≡ 메뉴의 저장을 쓰세요.</div>
     <button id="pkBack" style="width:100%;margin-top:10px;padding:11px;border:1px solid #5a4630;border-radius:10px;background:none;color:#c9b796;font-size:calc(15px * var(--pcf));cursor:pointer">뒤로</button></div>`;
   document.body.appendChild(ov);
   ov.querySelector("#pkBack").onclick = () => { ov.remove(); back(); };
   ov.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { ov.remove(); storyPick(back, b.dataset.tab); });
   ov.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { ov.remove(); const n = +b.dataset.go; if (n === 5) return hiddenStart(() => storyPick(back, h)); storyStartAt(h, n, () => storyPick(back, h)); });
-  // 잠긴 마지막 사건은 테스트용 비밀번호(4321)로 열 수 있다
+  // 잠긴 장을 누르면 안내 한 줄만 띄운다(12-04: 마지막 사건의 테스트 비밀번호 칸은 없앰)
   ov.querySelectorAll("[data-lock]").forEach(b => b.onclick = () => {
-    if (b.dataset.lock !== "5") { toast("앞 장을 깨면 열립니다."); const t = [...document.querySelectorAll(".k-toast")].pop(); if (t) t.style.zIndex = 9500; return; } // 장 고르기 창(9000) 위에 보이게
-    const w = ov.querySelector("#pkPw"); w.style.display = "flex"; ov.querySelector("#pkPwIn").focus();
+    // 12-04 작가: 마지막 사건의 테스트 비밀번호 칸을 없앰(출시 전 정리). 잠김을 누르면 안내 한 줄만 띄운다
+    toast(b.dataset.lock === "5" ? "주인공들의 이야기를 클리어하면 열립니다." : "앞 장을 깨면 열립니다."); const t = [...document.querySelectorAll(".k-toast")].pop(); if (t) t.style.zIndex = 9500; // 장 고르기 창(9000) 위에 보이게
   });
-  const tryPw = () => { if (ov.querySelector("#pkPwIn").value.trim() === "4321") { ov.remove(); hiddenStart(() => storyPick(back, h)); } else ov.querySelector("#pkPwIn").value = ""; };
-  ov.querySelector("#pkPwOk").onclick = tryPw;
-  ov.querySelector("#pkPwIn").onkeydown = e => { if (e.key === "Enter") tryPw(); };
 }
 // 고른 장부터 본 게임을 시작한다. 앞 장의 결과는 그 장을 깼을 때의 기록을 쓴다
 function storyStartAt(h, n, cancel) {
@@ -28243,11 +28240,13 @@ function evVal(c, e, sub, argId) {
 }
 // 12-03 작가: 재판 대사 한 칸은 네 줄까지. 넘으면 문장(안 되면 낱말) 단위로 끊어 다음 칸으로 넘긴다(스토리 모드 pageText와 같은 방식)
 const TRIAL_LINES = 4;
+// 12-04 작가: 법정 대사의 「」는 글자 폭(1em) 가운데 3/4이 빈칸이라 앞뒤가 벌어져 보인다 → 빈칸 쪽을 당겨 붙인다
+const brHtml = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/「/g, '<span class="brl">「</span>').replace(/」/g, '<span class="brr">」</span>');
 function splitLines(el, txt, maxL) {
   const keep = el.style.display;
   el.style.display = "block";
   const cs = getComputedStyle(el), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.6, lim = lh * maxL + 4;
-  const hOf = t => { el.textContent = t; return el.getBoundingClientRect().height; };
+  const hOf = t => { el.innerHTML = brHtml(t); return el.getBoundingClientRect().height; };
   let out = [txt];
   if (hOf(txt) > lim) {
     const toks = [];
@@ -28486,7 +28485,7 @@ function runTrial() {
   let busy = false, typing = null, zone = zoneOf(0), pend = null;
   // 메뉴(불러오기·처음 화면)로 재판을 떠나 C가 바뀌면 이 재판의 타이머와 화면 누르기를 멈춘다
   const myC = C, gone = () => { if (C === myC) return false; clearTimeout(timer); finishType(); app.removeEventListener("click", tapNext); return true; };
-  const finishType = () => { if (typing) { typing.el.textContent = typing.full; clearInterval(typing.t); typing = null; } };
+  const finishType = () => { if (typing) { typing.el.innerHTML = brHtml(typing.full); clearInterval(typing.t); typing = null; } };
   const step = () => {
     if (gone()) return;
     finishType();
@@ -28513,8 +28512,8 @@ function runTrial() {
       const tx = logEl.lastElementChild.querySelector(".tx");
       // 네 줄이 넘으면 나머지는 같은 사람의 다음 칸으로 넘긴다(점수·컷인은 첫 칸에만)
       if (!s.cont) { const parts = splitLines(tx, s.text, TRIAL_LINES); if (parts.length > 1) { s.text = parts[0]; steps.splice(i, 0, ...parts.slice(1).map(t => ({ cls: s.cls, who: s.who, img: s.img, ava: s.ava, text: t, d: 0, dTxt: "", cont: true }))); } }
-      if (fast) tx.textContent = s.text;
-      else { const ch = [...s.text]; let n = 0; typing = { el: tx, full: s.text, t: setInterval(() => { tx.textContent = ch.slice(0, ++n).join(""); if (n >= ch.length) finishType(); }, 18) }; }
+      if (fast) tx.innerHTML = brHtml(s.text);
+      else { const ch = [...s.text]; let n = 0; typing = { el: tx, full: s.text, t: setInterval(() => { tx.innerHTML = brHtml(ch.slice(0, ++n).join("")); if (n >= ch.length) finishType(); }, 18) }; }
       tilt();
       const z = zoneOf(score);
       if (!fast && z !== zone) { const g = document.querySelector(".gauge"); g.classList.remove("zw", "zl"); void g.offsetWidth; g.classList.add(z > zone ? "zw" : "zl"); }
@@ -28979,6 +28978,13 @@ const lbGap = (kind, upRank, up, me) => {
 };
 const lbRow = (kind, x, me) => `<div class="lb-row${me ? " me" : ""}"><b>${x.rank}</b><div><div class="lb-nm">${me ? "나 · " : ""}${esc(x.name || "")}</div><div class="lb-sc">${lbFmt(kind, x.score)}</div></div></div>`;
 // 엔딩·결산 뒤에 부른다. 앱이 아니거나 로그인하지 않으면 아무것도 띄우지 않고 done()
+// 12-04: 등록에 실패하면 "시도함"을 저장하지 않는다. 같은 결과로는 앱을 켠 동안 한 번만 시도하고, 화면이 실제로 떴을 때만 S.lbOk을 남긴다
+let lbShown = false, lbTriedKey = "";
+function lbTry(kind, score) {
+  const k = kind + ":" + Math.round(score);
+  if (S.lbOk || lbTriedKey === k) return; lbTriedKey = k; lbShown = false;
+  lbReveal(kind, score, () => {}).then(() => { if (lbShown) { S.lbOk = true; save(); } }, () => {});
+}
 async function lbReveal(kind, score, done) {
   const G = lbApi(); if (!G) return done && done();
   let a; try { a = await G.signIn(); } catch (e) { a = null; }
@@ -28986,7 +28992,8 @@ async function lbReveal(kind, score, done) {
   const id = LB[kind];
   try {
     const before = await G.around({ id, span: "all", max: 1 });
-    await G.submit({ id, score: Math.round(score) });
+    const sub = await G.submit({ id, score: Math.round(score) });
+    if (!sub || !sub.ok) return done && done();
     const all = await G.around({ id, span: "all", max: 25 }), week = await G.around({ id, span: "week", max: 1 });
     if (!all.ok || !(all.rank > 0)) return done && done();
     const list = (all.list || []).slice().sort((p, q) => p.rank - q.rank);
@@ -29011,7 +29018,7 @@ async function lbReveal(kind, score, done) {
       <div class="lb-list lb-view"><div class="lb-roll" id="lbAbove"></div>${lbRow(kind, { rank: from, name: (list[meIdx] && list[meIdx].name) || "", score: meScore }, true)}<div class="lb-roll" id="lbBelow"></div></div>
       <div class="lb-gap" id="lbGap" hidden>${up ? lbGap(kind, up.rank, up.score, meScore) : "지금 1위입니다."}</div>
       <div class="lb-btns"><button class="btn" id="lbTop">상위 랭킹 보기</button><button class="btn primary" id="lbGo">계속</button></div>`;
-    document.body.appendChild(d);
+    document.body.appendChild(d); lbShown = true;
     // 연출(12-04 작가): 내 줄은 가운데에 두고, 순위 숫자가 한 칸씩 오를 때마다 위아래 사람들이 한 줄씩 밀려 내려간다(한 명씩 제치는 모양)
     const num = d.querySelector("#lbNum"), above = d.querySelector("#lbAbove"), below = d.querySelector("#lbBelow"), meNum = d.querySelector(".lb-view .lb-row.me b");
     const other = r => r < 1 ? null : byRank[r] || { rank: r, name: "· · ·", score: null };
@@ -29149,7 +29156,7 @@ function screenEnding() {
     <button class="btn ghost" id="endArchive">사건 갤러리 보기 · 모은 사건 ${Object.keys(galLoad()).length}건</button>
   </section>`, `<button class="btn primary" id="cont">계속하기</button>`, "end-top", "ending");
   on("#endArchive", () => screenArchive(screenEnding));
-  if (!S.lbDone) { S.lbDone = true; save(); lbReveal("speed", lbSpeedScore(S.day, winRate(), trials()), () => {}); } // 12-04 작가: 전체 랭킹 등록 화면(앱에서만)
+  lbTry("speed", lbSpeedScore(S.day, winRate(), trials())); // 12-04 작가: 전체 랭킹 등록 화면(앱에서만)
   on("#endShare", () => shareResult({ kicker: "스피드 모드 엔딩", title: "대한민국 최고의 변호사", line: `${S.day}개월 동안 사건 ${trials()}건을 맡아 ${S.w}건을 이겼습니다.`, art: `assets/end-top-${who().hero || "m"}.webp` }));
   on("#cont", () => { if (monthDone()) screenDayEnd(); else screenDayIntro(); });
 }
@@ -29787,9 +29794,9 @@ const OPS_CREW_DESC = {
   kang: "재판 서류 보조 한 달 10건",
   yoon: "재판 서류 보조 한 달 8건 · 독촉 성공률 30% → 60%",
   jo: "재판 서류 보조 한 달 8건 · 지급명령 신청 비용 50만 → 25만",
-  han: "의뢰인 형편 짐작 · 내 상담과 보고서 한 달 6건",
-  oh: "의뢰인 신빙성 짐작 · 내 상담과 보고서 한 달 6건",
-  moon: "수임료가 비싸다며 떠나려는 의뢰인 붙잡기(내 상담 · 보고서 한 달 6건)",
+  han: "의뢰인 형편 짐작 · 내 상담은 모두, 보고서는 한 달 6건",
+  oh: "의뢰인 신빙성 짐작 · 내 상담은 모두, 보고서는 한 달 6건",
+  moon: "수임료가 비싸다며 떠나려는 의뢰인 붙잡기(내 상담은 모두, 보고서는 한 달 6건)",
   ma: "내 사건 증거 하나 뒷조사 · 보고서 조사 의뢰 한 달 4건",
   yu: "내 사건 디지털 증거 모두 감정 · 보고서 조사 의뢰 한 달 4건",
   ha: "상대 반박 하나 미리 파악 · 보고서 조사 의뢰 한 달 4건"
@@ -30282,11 +30289,14 @@ function opsDebtPops(done) {
   const suitCost = crewOf("mgr").includes("jo") ? 25 : 50;
   // 3년 결산 직전에는 지급명령 결과가 나올 달이 없으므로 신청할 수 없다
   const last = S.day >= OPS_MONTHS, suitBtn = id => last ? "" : `<button class="mini" ${id}>지급명령</button>`;
+  // 12-04 작가: 독촉은 두 번까지. 독촉에 실패한 뒤 지급명령을 내면 그사이 재산을 빼돌려 못 받을 확률이 올라간다(받을 확률 1번 실패 80%, 2번 실패 50%)
+  const suitRate = () => (x.duns || 0) >= 2 ? 0.5 : (x.duns || 0) === 1 ? 0.8 : 1; // 지급명령으로 받아 낼 확률
+  const suitNote = () => suitRate() < 1 ? ` 독촉하는 사이 의뢰인이 재산을 빼돌렸을 수 있어, 지급명령으로 받아 낼 가능성이 ${suitRate() >= 0.8 ? "조금" : "크게"} 줄었습니다.` : "";
   const d = opsPop(`<div class="k-pop"><div class="k-ev-face"><div class="portrait">${portrait(c)}</div></div><h3>${esc(x.name)} 씨 · ${won(x.amt)}</h3><div class="sub">${esc(c.category)} 사건 성공보수 ${won(x.amt)}을 아직 주지 않았습니다.</div><div>"${esc(DEBT_EXCUSE[hash(x.id + S.day) % DEBT_EXCUSE.length])}"</div>${hint}
-    <div class="k-act"><button class="mini" data-a="dun">독촉</button>${suitBtn('data-a="suit"')}<button class="mini" data-a="drop">포기</button></div>
-    <div class="sub">${last ? "결산 직전이라 지급명령은 신청할 수 없습니다." : `지급명령을 신청하면 신청과 강제집행 비용 ${won(suitCost)}이 듭니다.`}</div></div>`);
+    <div class="k-act">${(x.duns || 0) < 2 ? '<button class="mini" data-a="dun">독촉</button>' : ""}${suitBtn('data-a="suit"')}<button class="mini" data-a="drop">포기</button></div>
+    <div class="sub">${last ? "결산 직전이라 지급명령은 신청할 수 없습니다." : `지급명령을 신청하면 신청과 강제집행 비용 ${won(suitCost)}이 듭니다.${suitNote()}`}${(x.duns || 0) >= 2 ? " 독촉은 두 번까지 했습니다." : ""}</div></div>`);
   const next = () => { x.popDay = S.day; save(); renderHud(); d.remove(); opsDebtPops(done); };
-  const suit = () => { if (S.money < suitCost) return toast("돈이 모자랍니다."); S.money -= suitCost; x.state = "suit"; x.due = S.day + 1; next(); };
+  const suit = () => { if (S.money < suitCost) return toast("돈이 모자랍니다."); S.money -= suitCost; x.state = "suit"; x.due = S.day + 1; x.rate = suitRate(); next(); };
   const drop = () => { x.state = "lost"; next(); };
   d.querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
     const a = b.dataset.a;
@@ -30301,7 +30311,8 @@ function opsDebtPops(done) {
       return;
     }
     // 독촉이 안 먹히면 그 자리에서 지급명령으로 넘어갈 수 있다
-    d.innerHTML = `<div class="k-pop"><h3>${esc(x.name)} 씨 · ${won(x.amt)}</h3><div>독촉했지만 연락이 없습니다.</div>${hint}
+    x.duns = (x.duns || 0) + 1;
+    d.innerHTML = `<div class="k-pop"><h3>${esc(x.name)} 씨 · ${won(x.amt)}</h3><div>독촉했지만 연락이 없습니다.${x.duns >= 2 ? " 독촉은 두 번까지 할 수 있습니다." : ""}</div>${hint}${last ? "" : `<div class="sub">${suitNote()}</div>`}
       <div class="k-act">${suitBtn('id="dbSuit"')}${last ? "" : `<button class="mini" id="dbLater">다음 달에</button>`}<button class="mini" id="dbDrop">포기</button></div></div>`;
     if (!last) d.querySelector("#dbSuit").onclick = suit;
     if (!last) d.querySelector("#dbLater").onclick = next;
@@ -30330,7 +30341,7 @@ const EV = {
       ["무시한다", () => { const d = opsRepAdd(-1); S.protestLeft = 2; return `시위가 두 달 더 이어집니다. 그동안 손님이 달마다 1명 줄어듭니다. 명성 ${opsRepTxt(d)}`; }]] },
   adrule: { t: "광고 문구 지적", body: () => "포털 광고 문구에 '승소 보장'이라는 말이 들어갔다는 지적이 들어왔습니다. 변호사 광고에서 결과를 보장하는 표현은 금지되어 있습니다.",
     btns: () => [["문구를 고친다", () => "문구를 고쳤습니다."],
-      ["그대로 둔다", () => { S.evGuest = (S.evGuest || 0) + 1; if (Math.random() < 0.5) { const d = opsRepAdd(-3); return `변호사회에서 광고 규정 위반으로 경고를 받았습니다. 명성 ${opsRepTxt(d)}. 다음 달 손님은 1명 늘어납니다.`; } return "이번에는 별일 없이 지나갔습니다. 다음 달 손님이 1명 늘어납니다."; }]] },
+      ["그대로 둔다", () => { S.evGuest = (S.evGuest || 0) + 1; if (Math.random() < 0.2) { const fine = 500; S.money -= fine; const d = opsRepAdd(-8); return `변호사회에서 광고 규정 위반으로 징계를 받았습니다. 과태료 ${won(fine)}, 명성 ${opsRepTxt(d)}. 다음 달 손님은 1명 늘어납니다.`; } /* 12-04 작가: 낮은 확률로 크게 손해 */ return "이번에는 별일 없이 지나갔습니다. 다음 달 손님이 1명 늘어납니다."; }]] },
   meme: { t: "뜻밖의 유명세", body: () => "대표님 법원 앞 인터뷰 영상이 화제입니다. 방송에서 섭외가 왔습니다.",
     btns: () => [["방송에 나간다", () => { S.evGuest = (S.evGuest || 0) + 3; return "다음 달 손님이 늘어납니다."; }], ["그냥 둔다", () => "지나갔습니다."]] },
   jg: { t: "전관 영입 제안", body: () => `고등법원 부장판사 출신 변호사가 1년 계약을 제안했습니다. 월 ${won(JG_PAY)}입니다.`,
@@ -30349,15 +30360,15 @@ const EV = {
         return `${BY_ID[e.id].client.name} 씨가 받아들였습니다.${a ? ` ${a.name} 변호사가 고마워합니다.` : ""}`; }]] },
   missed: { t: "변론기일을 놓침", face: true, body: e => `${e.self ? `${BY_ID[e.id].client.name} 씨 사건의 변론기일을 대표가` : `직원이 ${BY_ID[e.id].client.name} 씨 사건의 변론기일을`} 달력에 잘못 적어 우리 쪽이 출석하지 못했습니다. 지난 기일에 이어 상대방도 나오지 않아 쌍방 불출석이 두 번째가 됐습니다. 한 달 안에 기일지정신청을 내지 않으면 소를 취하한 것으로 봅니다.`,
     btns: e => [["의뢰인에게 사실대로 말하고 기일지정신청을 낸다", () => { const d = opsRepAdd(-1); return `${BY_ID[e.id].client.name} 씨에게 사과하고 신청서를 냈습니다. 명성 ${opsRepTxt(d)}`; }],
-      ["말하지 않고 기일지정신청만 낸다", () => { if (Math.random() < 0.3) { const d = opsRepAdd(-3); return `${BY_ID[e.id].client.name} 씨가 사건 기록을 열람하다 알게 됐습니다. 명성 ${opsRepTxt(d)}`; } return "신청서를 냈습니다. 별일 없이 다음 기일이 잡혔습니다."; }]] },
+      ["말하지 않고 기일지정신청만 낸다", () => { if (Math.random() < 0.3) { const d = opsRepAdd(-6); return `${BY_ID[e.id].client.name} 씨가 사건 기록을 열람하다 알게 됐습니다. 명성 ${opsRepTxt(d)}`; } return "신청서를 냈습니다. 별일 없이 다음 기일이 잡혔습니다."; }]] },
   probe: { t: "변호사회 진정", face: true, body: e => `지난달 재판에서 진 ${BY_ID[e.id].client.name} 씨가 변호사회에 진정을 냈습니다. 변호사회가 소명서를 내라고 합니다.`,
     btns: () => [["소명서를 직접 쓴다", () => { opsMeCutAdd(); return "소명서를 냈고 진정은 종결됐습니다. 이번 달 대표가 맡을 수 있는 사건이 1건 줄어듭니다." + opsTrimMe(); }],
-      ["답하지 않는다", () => { if (Math.random() < 0.2) { const fine = 300; S.money -= fine; const d = opsRepAdd(-3); return `소명하지 않아 징계를 받았습니다. 과태료 ${won(fine)}, 명성 ${opsRepTxt(d)}`; } return "변호사회가 더 묻지 않고 종결했습니다."; }]] },
+      ["답하지 않는다", () => { if (Math.random() < 0.2) { const fine = 1000; S.money -= fine; const d = opsRepAdd(-6); /* 12-04 작가: 답하지 않으면 20% 확률로 크게 손해 */ return `소명하지 않아 징계를 받았습니다. 과태료 ${won(fine)}, 명성 ${opsRepTxt(d)}`; } return "변호사회가 더 묻지 않고 종결했습니다."; }]] },
   press: { t: "기자의 취재 요청", face: true, body: e => `${BY_ID[e.id].client.name} 씨 사건을 두고 기자가 취재하고 싶다고 연락해 왔습니다.`,
     btns: e => [["인터뷰한다", () => { S.press = { id: e.id }; S.evGuest = (S.evGuest || 0) + 2; return `기사가 나서 다음 달 손님이 2명 늘어납니다. 이번 달 ${BY_ID[e.id].client.name} 씨 사건을 지면 명성이 2 더 깎입니다.`; }],
       ["거절한다", () => "정중히 거절했습니다."]] },
   merge: { t: "합병 제안", body: () => { const r = (S.rivals || []).slice().sort((a, b) => b.rep - a.rep)[0]; return `「${r ? shortFirm(r.name) : "경쟁 법인"}」에서 합병을 제안했습니다. 받으면 우리 법인은 그쪽에 흡수되고 운영은 여기서 끝납니다.`; },
-    btns: () => [["합병한다", () => { S.merged = S.day; S.opsEnd = true; S.opsRolled = true; return "합병 계약서에 서명했습니다. 지금까지의 결과로 결산합니다. 흡수되는 쪽이라 등급은 한 단계 낮게 매겨집니다."; }],
+    btns: () => [["합병한다", () => { S.merged = S.day - 1; S.opsEnd = true; /* 12-04: 합병은 달 시작 때 하므로 마친 달은 하나 적다 */ S.opsRolled = true; return "합병 계약서에 서명했습니다. 지금까지의 결과로 결산합니다. 흡수되는 쪽이라 등급은 한 단계 낮게 매겨집니다."; }],
       ["거절한다", () => "거절했습니다. 남은 기간 우리 이름으로 해 보겠습니다."]] },
   sued: { t: "의뢰인의 새 소송", face: true, body: e => `지난달 이긴 ${BY_ID[e.id].client.name} 씨 사건의 상대방이 ${BY_ID[e.id].client.name} 씨를 상대로 새로 소송을 냈습니다. ${BY_ID[e.id].client.name} 씨가 그 사건도 맡아 달라고 합니다.${e.owe ? ` 그런데 ${BY_ID[e.id].client.name} 씨는 지난 사건 성공보수 ${won(e.owe)}을 아직 보내지 않았습니다.` : ""}`,
     // 12-03: 보수를 떼먹는 의뢰인이면 밀린 보수를 먼저 주면 맡겠다고 한다. 절반은 보수를 보내고 새 사건을 맡기고, 절반은 다시 연락하지 않는다
@@ -31260,7 +31271,7 @@ function opsVerdict(score) {
   const lab = resultLabel(c, r.res);
   const el = document.getElementById("verdict");
   el.innerHTML = `<div class="vd-top"><div class="vd-stamp"><div class="stamp ${r.res} ${lab.length > 2 ? "long" : ""}">${lab}</div></div>
-    <div class="ledger vd-ledger"><span>착수금</span><span class="r">${won(r.fee)}</span><span>성공보수</span><span class="r">${r.bonus ? won(r.bonus) + " (다음 달)" : "0원"}</span>
+    <div class="ledger vd-ledger"><span>착수금</span><span class="r">${won(r.fee)}</span><span>성공보수</span><span class="r">${r.bonus ? won(r.bonus) + " (추후 입금)" : "0원"}</span>
     <span class="sum">명성</span><span class="r sum ${r.rep > 0 ? "pos" : r.rep < 0 ? "neg" : "zero"}">${opsRepTxt(r.rep, r.want)}</span></div></div>
     <div class="judgment"><div class="lbl">주문</div>${esc(ocText(c, r.res))}</div>
     ${r.vs ? `<div class="pn">상대 대리인 「${esc(shortFirm(r.vs))}」 · ${r.res === "win" ? `우리 명성 ${opsRepTxt(r.vsRep || 0, 1)}, 상대 명성 −1` : r.res === "lose" ? `상대 명성 +1, 우리 명성 ${opsRepTxt(r.vsRep || 0)}` : "무승부"}</div>` : ""}
@@ -31277,7 +31288,7 @@ function opsResults() {
   S.phase = "results"; save();
   const fb = x => {
     if (!x.rpt) return "";
-    const fix = x.rpt.fix ? (x.rpt.fix === "ok" ? " 대표님이 맞게 고쳤습니다." : " 대표님이 고친 판단도 틀렸습니다.") : "";
+    const fix = x.rpt.fix ? (x.rpt.fix === "ok" ? " 대표님이 맞게 고쳤습니다." : x.rpt.orig ? " 대표님이 고친 판단이 틀렸습니다." : " 대표님이 고친 판단도 틀렸습니다.") : "";
     const why = !x.rpt.orig && x.rpt.fix !== "ok" && ERR_TXT[x.rpt.err] ? ` ${ERR_TXT[x.rpt.err]}` : "";
     return `<div class="vm k-fb">보고서 판단이 ${x.rpt.orig ? "맞았습니다." : "틀렸습니다."}${fix}${why}</div>`;
   };
@@ -31285,7 +31296,7 @@ function opsResults() {
     const c = BY_ID[x.id]; if (!c) return "";
     const lab = resultLabel(c, x.res);
     return `<div class="mk-res"><img src="${opsFace(x.who)}" alt=""><div><div class="vn"><b class="tag ${x.res === "win" ? "w" : x.res === "lose" ? "l" : "p"}">${lab}</b> ${esc(c.client.name)} · ${esc(c.category)}</div>
-      <div class="vm">${esc(opsName(x.who))} · 착수금 ${won(x.fee)}${x.bonus ? ` · 성공보수 ${won(x.bonus)}은 다음 달 입금` : ""}${x.refund ? ` · 항의로 착수금 ${won(x.refund)} 돌려줌` : ""}${x.slip ? " · 업무 실수(사무장 보조 못 받음) −2" : ""}${x.vs ? ` · <b class="k-vs">vs ${esc(shortFirm(x.vs))}</b>` : ""}</div>${fb(x)}${x.why ? `<div class="vm k-fb">${esc(x.why)}</div>` : ""}</div></div>`;
+      <div class="vm">${esc(opsName(x.who))} · 착수금 ${won(x.fee)}${x.bonus ? ` · 성공보수 ${won(x.bonus)}은 추후 입금` : ""}${x.refund ? ` · 항의로 착수금 ${won(x.refund)} 돌려줌` : ""}${x.slip ? " · 업무 실수(사무장 보조 못 받음) −2" : ""}${x.vs ? ` · <b class="k-vs">vs ${esc(shortFirm(x.vs))}</b>` : ""}</div>${fb(x)}${x.why ? `<div class="vm k-fb">${esc(x.why)}</div>` : ""}</div></div>`;
   }).join("");
   // 돌려보낸 보고서 사건: 돌려보낸 판단이 맞았는지
   const outs = (S.reports || []).filter(r => r.status === "out" && BY_ID[r.id]);
@@ -31308,7 +31319,7 @@ function opsSettle() {
     let bonus = 0;
     S.recv.forEach(x => {
       if (x.state === "wait" && x.due <= S.day) { if (x.pay === "bad") x.state = "bad"; else { x.state = "paid"; bonus += x.amt; } }
-      if (x.state === "suit" && x.due <= S.day) { const c = BY_ID[x.id]; const ok = !!c && payStyle(c) !== "poor"; if (ok) { x.state = "paid"; bonus += x.amt; } else x.state = "lost"; S.suitNews = (S.suitNews || []).concat(ok ? `${x.name} 씨에 대한 지급명령이 확정되어 강제집행으로 ${won(x.amt)}을 받았다` : `${x.name} 씨에 대한 지급명령은 확정됐지만, 재산이 없어 강제집행으로도 받지 못했다`); }
+      if (x.state === "suit" && x.due <= S.day) { const c = BY_ID[x.id]; const rich = !!c && payStyle(c) !== "poor", hid = rich && Math.random() >= (x.rate || 1), ok = rich && !hid; if (ok) { x.state = "paid"; bonus += x.amt; } else x.state = "lost"; /* 12-04 작가: 독촉하는 사이 재산을 빼돌릴 확률이 올라간다(rate = 받을 확률) */ S.suitNews = (S.suitNews || []).concat(ok ? `${x.name} 씨에 대한 지급명령이 확정되어 강제집행으로 ${won(x.amt)}을 받았다` : hid ? `${x.name} 씨에 대한 지급명령은 확정됐지만, 독촉하는 사이 재산을 빼돌려 강제집행으로도 받지 못했다` : `${x.name} 씨에 대한 지급명령은 확정됐지만, 재산이 없어 강제집행으로도 받지 못했다`); }
     });
     // 독촉으로 이번 달 받은 돈(이미 현금에 들어감)도 성공보수 매출에 넣는다
     S.money += bonus; S.mon.bonus = bonus + (S.mon.late || 0);
@@ -31319,7 +31330,7 @@ function opsSettle() {
     S.money -= S.mon.cost + S.mon.tax;
     if (S.ads.tv) opsRepAdd(1);
     // 폐업 조건: 정산 뒤 현금이 다음 달 고정비보다 적은 달이 석 달 이어짐
-    S.low = S.money < opsCost() ? (S.low || 0) + 1 : 0;
+    S.low = S.day < OPS_MONTHS && S.money < opsCost() ? (S.low || 0) + 1 : 0; /* 12-04: 마지막 달에는 다음 달 월세가 없으므로 폐업 판정을 하지 않는다 */
     S.mon.settled = true;
     S.hist.push({ m: S.day, rev: S.mon.fee + S.mon.bonus });
     // 생각해 보고 온다던 손님: 40%(인테리어 단계마다 +10%) 다음 달 다시 옴
@@ -31339,12 +31350,12 @@ function opsSettle() {
   const costRows = costs.map(([l, v]) => `<span>${esc(l)}</span><span class="r">${won(v)}</span>`).join("");
   // 광고 성과
   const adBy = S.mon.adBy || {}, adKs = Object.keys(adBy).filter(k => adBy[k] > 0);
-  const adLine = S.mon.adN ? `이번 달 손님 ${(S.share && S.share.me) || 0}명 가운데 광고 보고 온 손님은 약 ${S.mon.adN}명입니다${adKs.length ? ` (${adKs.map(k => `${(ADS.find(a => a.k === k) || { name: k }).name.split("·")[0]} ${adBy[k]}`).join(" · ")})` : ""}.`
+  const adLine = S.mon.adN ? `이번 달 손님 ${(S.share && S.share.me) || 0}명 가운데 광고 보고 온 손님은 약 ${S.mon.adN}명입니다${adKs.length ? ` (${adKs.map(k => `${(ADS.find(a => a.k === k) || { name: k }).name.split("·")[0]} ${adBy[k]}명`).join(" · ")})` : ""}.`
     : ADS.some(a => S.ads[a.k]) ? "이번 달 손님 가운데 광고로 늘어난 손님은 없었습니다." : "";
   show(`<div class="eyebrow">${monthLabel(S.day)}</div><h2>이번 달 정산</h2>
     <div class="pn k-big"><div class="l">매출</div><div class="v">${won(rev)}</div><div class="d ${net < 0 ? "neg" : ""}">이번 달 손익 ${net >= 0 ? "+" : "−"}${won(Math.abs(net))}</div></div>
     <div class="ledger"><span>착수금${S.mon.refund ? ` <span class="note">항의로 돌려준 ${won(S.mon.refund)}을 뺀 금액</span>` : ""}</span><span class="r">${won(S.mon.fee)}</span><span>성공보수${S.mon.late ? ` <span class="note">독촉으로 받은 ${won(S.mon.late)}을 더한 금액</span>` : ""}</span><span class="r">${won(S.mon.bonus)}</span>
-      <span>고정비 <span class="note">월급·임대료·광고</span></span><span class="r neg">−${won(S.mon.cost)}</span><span>세금 <span class="note">매출의 20%</span></span><span class="r ${S.mon.tax ? "neg" : ""}">${S.mon.tax ? "−" : ""}${won(S.mon.tax)}</span></div>
+      <span>고정비 <span class="note">월세·생활비·월급·광고</span></span><span class="r neg">−${won(S.mon.cost)}</span><span>세금 <span class="note">매출의 20%</span></span><span class="r ${S.mon.tax ? "neg" : ""}">${S.mon.tax ? "−" : ""}${won(S.mon.tax)}</span></div>
     ${due.length ? `<div class="pn"><div class="k-due"><span>아직 받지 못한 성공보수</span><span>${won(due.reduce((a, x) => a + x.amt, 0))}</span></div><div class="note">다음 달부터 들어옵니다. 주지 않는 의뢰인은 달 시작에 독촉할 수 있습니다.</div></div>` : ""}
     ${costRows ? `<details class="pn k-cost"><summary>고정비 내역 보기</summary><div class="ledger">${costRows}</div><div class="note">달 중간에 끈 광고나 내보낸 사람도 그달 비용은 냅니다.</div></details>` : ""}
     ${adLine ? `<div class="pn">${esc(adLine)}</div>` : ""}
@@ -31364,7 +31375,7 @@ function opsAfterYear() {
 // 3년 결산: 순자산과 등급. 등급 점수 = 순자산 × (0.85 + 0.3 × 보고서 검토 정확도)
 function opsNet() {
   // 받을 돈: 떼먹는 의뢰인의 대기 보수와 재산 없는 의뢰인의 지급명령 건은 받을 수 없으니 뺀다
-  const recv = (S.recv || []).filter(x => (x.state === "wait" && x.pay !== "bad") || (x.state === "suit" && !(BY_ID[x.id] && payStyle(BY_ID[x.id]) === "poor"))).reduce((a, x) => a + x.amt, 0);
+  const recv = (S.recv || []).filter(x => (x.state === "wait" && x.pay !== "bad") || (x.state === "suit" && !(BY_ID[x.id] && payStyle(BY_ID[x.id]) === "poor"))).reduce((a, x) => a + (x.state === "suit" ? Math.round(x.amt * (x.rate || 1) / 10) * 10 : x.amt), 0); // 지급명령 중인 돈은 받을 확률만큼만 센다
   // 이전에 실제로 쓴 돈(예전 저장은 그때 이전 비용으로 계산)
   const moved = S.movedPaid > 0 ? S.movedPaid : OFFICES.slice(1, (S.office || 0) + 1).reduce((a, o) => a + o.cost, 0);
   const net = S.money + Math.round(recv / 2) + Math.round(moved / 2);
@@ -31527,8 +31538,8 @@ function opsFinal() {
       <button class="btn primary" id="finClose" style="text-align:center">닫기</button></div>`);
     d.querySelector("#finClose").onclick = () => d.remove();
   });
-  if (!S.lbDone) { S.lbDone = true; save(); lbReveal("ops", Math.max(0, net), () => {}); } // 12-04 작가: 전체 랭킹 등록 화면(앱에서만)
-  on("#finShare", () => shareResult({ kicker: `운영 모드 · ${S.merged ? S.merged + "개월 합병" : "3년 결산"}`, title: g.t, line: `${S.merged ? S.merged + "개월" : "3년"} 동안 로펌을 키워 순자산 ${won(net)}을 만들었습니다.`, art: `assets/end-top-${who().hero || "m"}.webp` }));
+  lbTry("ops", Math.max(0, net)); // 12-04 작가: 전체 랭킹 등록 화면(앱에서만)
+  on("#finShare", () => shareResult({ kicker: `운영 모드 · ${S.merged ? S.merged + "개월 합병" : "3년 결산"}`, title: g.t, line: net > 0 ? `${S.merged ? S.merged + "개월" : "3년"} 동안 로펌을 키워 순자산 ${won(net)}을 만들었습니다.` : `${S.merged ? S.merged + "개월" : "3년"} 동안 법인을 운영했습니다.`, art: `assets/end-top-${who().hero || "m"}.webp` }));
   on("#toTitle", () => { S = null; screenCover(); });
 }
 
@@ -31630,7 +31641,7 @@ function opsAds() {
       return `<button class="mk-ad ${lock ? "lock" : ""}" data-ad="${a.k}" style="font:inherit;color:inherit;text-align:left;width:100%"><span class="t">${a.name} <span class="note">월 ${won(a.cost)}</span></span>
         <span class="sw ${on_ ? "on" : ""}">${lock ? "잠김" : on_ ? "켬" : "끔"}</span><span class="d">${esc(a.role)}${extra}</span></button>`;
     }).join("")}</div>`, `<button class="btn primary" id="adBack">돌아가기</button>`);
-  on("[data-ad]", e => { const a = ADS.find(x => x.k === e.currentTarget.dataset.ad); if (lvl < a.from) return toast(`${OFFICES[a.from].name.split(" ")[0]}부터 할 수 있습니다.`); S.ads[a.k] = !S.ads[a.k]; opsCostTouch(); save(); opsAds(); });
+  on("[data-ad]", e => { const a = ADS.find(x => x.k === e.currentTarget.dataset.ad); if (lvl < a.from) return toast(`${OFFICES[a.from].name.split(" ")[0]}부터 할 수 있습니다.`); if (S.mon && S.mon.settled) return toast("이번 달 정산이 끝났습니다. 광고는 다음 달이 시작된 뒤에 바꿀 수 있습니다."); /* 12-04: 정산 뒤에 켜면 광고비 없이 효과만 나던 것을 막음 */ S.ads[a.k] = !S.ads[a.k]; opsCostTouch(); save(); opsAds(); });
   on("#adBack", opsOffice);
 }
 // 이번 달 맡긴 보고서가 아직 끝나지 않은 변호사(내보낼 수 없음)
