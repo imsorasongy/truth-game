@@ -443,6 +443,24 @@ html.pc .ks-say p { font-size: calc(21px * var(--pcf)); line-height: 1.75; }
 @keyframes fadeout { to { opacity: 0; } }
 .cover.end-cover { min-height: 100%; justify-content: flex-end; gap: 14px; padding-top: 52vh; }
 .cover.end-cover h1 { font-size: clamp(36px, 10vw, 56px); }
+/* 12-05 스피드 엔딩 화면 */
+.cover.end-cover.sp-end { position: relative; gap: 0; padding-top: 30vh; justify-content: flex-end; background: linear-gradient(180deg, transparent 0, transparent 30%, rgba(13,9,6,.82) 52%, rgba(13,9,6,.94) 100%); box-shadow: 0 160px 0 rgba(13,9,6,.94); margin: 0 -16px -84px; /* 아래 칸(앱 아래 여백 96px) 안쪽까지 내려서 얼굴을 가리지 않게 */ padding-left: 16px; padding-right: 16px; }
+.sp-end .se-kick { text-align: center; font-size: calc(12.5px * var(--pcf)); letter-spacing: 2px; color: #c9a24a; text-shadow: 0 1px 4px #000; }
+.sp-end h1.se-h1 { font-family: var(--f-display); font-weight: 400; text-align: center; font-size: clamp(30px, 9vw, 44px); line-height: 1.1; margin: 6px 0 0; background: linear-gradient(180deg, #fff3d0, #d9a441); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 6px rgba(0,0,0,.8)); }
+.sp-end .se-who { text-align: center; margin-top: 8px; font-size: calc(15.5px * var(--pcf)); color: #f3ead8; font-weight: 600; text-shadow: 0 1px 4px #000; }
+.sp-end .se-who small { display: block; font-size: calc(12.5px * var(--pcf)); color: #b9a78a; font-weight: 400; margin-top: 2px; }
+.sp-end .se-line { height: 1px; background: linear-gradient(90deg, transparent, rgba(201,162,74,.6), transparent); margin: 14px 30px; }
+.sp-end .se-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.sp-end .se-stats > div { border: 1px solid #5a4630; border-radius: 10px; background: #16100be6; padding: 10px 4px 9px; text-align: center; }
+.sp-end .se-stats small { display: block; font-size: calc(11.5px * var(--pcf)); color: #b9a78a; }
+.sp-end .se-stats b { display: block; font-size: calc(20px * var(--pcf)); font-weight: 700; color: #f1e6d0; margin-top: 2px; }
+.sp-end .se-stats b i { font-style: normal; font-size: calc(12px * var(--pcf)); font-weight: 600; color: #c9b796; margin-left: 1px; }
+.sp-end .se-sub { display: flex; justify-content: space-between; gap: 8px; font-size: calc(12.5px * var(--pcf)); color: #c9b796; margin: 10px 4px 0; }
+.sp-end .se-sub b { color: #e9c46a; font-weight: 600; }
+.sp-end .se-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+.sp-end .se-btns .btn { font-size: calc(14px * var(--pcf)); padding: 12px 6px; }
+/* 세로가 짧은 화면: 제목을 한 줄로, 간격을 줄여 얼굴 아래에 들어가게 */
+@media (max-height: 760px) { .sp-end h1.se-h1 br { display: none; } .sp-end h1.se-h1 { font-size: clamp(26px, 7.4vw, 34px); } .sp-end .se-line { margin: 10px 30px; } .sp-end .se-btns { margin-top: 12px; } }
 .tutb { position: fixed; left: 10px; right: 10px; z-index: 22; display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; background: #1d140e; border: 1.5px solid var(--brass); border-radius: 12px; padding: 12px 14px; box-shadow: 0 6px 18px #000b; animation: fadein .3s; max-width: 520px; margin: 0 auto; }
 .tutb .ava { width: 52px; height: 52px; border-radius: 50%; overflow: hidden; border: 2px solid var(--brass); background: #ddd; }
 .tutb .ava img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; display: block; }
@@ -26861,13 +26879,13 @@ function storyPick(back, tab) {
     const k = h + n, r = c[k], ok = open(n), cl = done(n), [title, bg] = REPLAY_CH[h][n - 1];
     const im = `background:url('assets/story/${bg}.webp') center/cover;${ok ? "" : "filter:grayscale(1) brightness(.35);"}`;
     const sub = !ok && n === 5 ? "주인공들의 이야기를 클리어하면 열립니다" : "";
-    return `<div style="position:relative;height:${sub ? 108 : 84}px;border-radius:12px;overflow:hidden;border:1px solid #6b5338;margin:0 0 12px">
+    return `<div style="position:relative;height:84px;border-radius:12px;overflow:hidden;border:1px solid #6b5338;margin:0 0 12px">
       <div style="position:absolute;inset:0;${im}"></div>
       <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,7,4,.92) 0%,rgba(10,7,4,.55) 60%,rgba(10,7,4,.25) 100%)"></div>
-      <div style="position:absolute;left:14px;top:12px;right:120px">
+      <div style="position:absolute;left:14px;top:${sub ? 9 : 12}px;right:120px">
         <div style="font-size:calc(12px * var(--pcf));color:${ok ? "#d9b25f" : "#7d6a4d"};letter-spacing:1px">${n === 5 ? "마지막 사건" : "제" + n + "장"}</div>
         <div style="font-size:calc(18px * var(--pcf));font-weight:700;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${ok ? "#f1e6d0" : "#8d7c63"}">${ok ? title : "? ? ?"}</div>
-        ${sub ? `<div style="font-size:calc(12px * var(--pcf));color:#c9b796;margin-top:3px">${sub}</div>` : ""}</div>
+        ${sub ? `<div style="font-size:calc(12px * var(--pcf));color:#c9b796;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sub}</div>` : ""}</div>
       ${cl ? `<div style="position:absolute;right:12px;top:8px;border:2px solid #e2b85a;color:#e2b85a;font-weight:800;padding:2px 8px;border-radius:6px;transform:rotate(8deg);font-size:calc(12px * var(--pcf));letter-spacing:1px">CLEAR</div>` : ""}
       ${ok ? `<button data-go="${n}" style="position:absolute;right:12px;bottom:9px;background:#b8892c;color:#1a120a;font-weight:700;padding:5px 11px;border-radius:7px;font-size:calc(13px * var(--pcf));border:0;cursor:pointer">${cl || r ? "다시 하기" : "시작"}</button>`
         : `<button data-lock="${n}" style="position:absolute;right:12px;bottom:9px;color:#8d7c63;border:1px solid #5a4630;background:none;padding:6px 12px;border-radius:8px;font-size:calc(14px * var(--pcf))">🔒 잠김</button>`}
@@ -26985,7 +27003,16 @@ function newH1() {
   S = fresh(); S.mode = "story"; S.hero = "m"; S.name = "마지막 사건"; S.firm = "한서준 · 윤서연"; S.rep = 100; S.h1 = {};
   save();
 }
-const hiddenEnd = res => storyNotice(res === "win" ? "마지막 사건 완결" : "배드 엔딩", [res === "win" ? "한서준과 윤서연의 마지막 사건이 끝났습니다." : "마지막 재판을 이기지 못했습니다. 이야기는 여기서 끝납니다."], screenCover);
+// 마지막 사건이 끝나면 본편 4장 엔딩처럼 결과 공유 버튼을 함께 보인다(12-05)
+const hiddenEnd = res => {
+  const win = res === "win", title = win ? "마지막 사건 완결" : "배드 엔딩", line = win ? "한서준과 윤서연의 마지막 사건이 끝났습니다." : "마지막 재판을 이기지 못했습니다. 이야기는 여기서 끝납니다.";
+  const ov = document.createElement("div"); ov.className = "staff-pop";
+  ov.innerHTML = `<div class="sp-card"><div class="sp-name">${title}</div><div class="sp-row">${line}</div>
+    <div class="row2"><button class="btn" id="stShare">결과 공유하기</button><button class="btn primary" id="stTitle">처음 화면으로</button></div></div>`;
+  document.body.appendChild(ov);
+  ov.querySelector("#stTitle").onclick = () => { ov.remove(); screenCover(); };
+  ov.querySelector("#stShare").onclick = () => shareResult({ kicker: win ? "스토리 모드 올 클리어" : "마지막 사건", title, line, art: "assets/end-top-m.webp" });
+};
 // 두 이야기의 트루엔딩을 모두 봤을 때 여는 마지막 이야기(story.html의 h1). resume이면 지금 칸(SLOT)의 기록에서 이어서 연다
 function playHidden(resume) {
   if (!resume || !isH1(S)) { newH1(); storyClearMid("h1", 7); resume = false; }
@@ -27050,7 +27077,7 @@ function storyEnd(bad, alt) {
     <div class="row2"><button class="btn" id="stShare">결과 공유하기</button><button class="btn primary" id="stTitle">처음 화면으로</button></div></div>`;
   document.body.appendChild(ov);
   ov.querySelector("#stTitle").onclick = () => { ov.remove(); screenCover(); };
-  ov.querySelector("#stShare").onclick = () => shareResult({ kicker: "스토리 모드", title: alt ? alt.title : bad ? "배드 엔딩" : "스토리 완결", line: alt ? alt.text : `${S.name || heroOf().name} 변호사의 이야기${bad ? "는 여기서 끝났습니다." : "를 끝까지 봤습니다."}`, art: `assets/end-top-${who().hero || "m"}.webp` });
+  ov.querySelector("#stShare").onclick = () => shareResult({ name: `${S.name || heroOf().name} 변호사`, office: S.firm || "", kicker: "스토리 모드", title: alt ? alt.title : bad ? "배드 엔딩" : "스토리 완결", line: alt ? alt.text : `${S.name || heroOf().name} 변호사의 이야기${bad ? "는 여기서 끝났습니다." : "를 끝까지 봤습니다."}`, art: `assets/end-top-${who().hero || "m"}.webp` });
 }
 
 /* ---------- 주인공·이름·사무소 정하기 ---------- */
@@ -29076,8 +29103,9 @@ async function shareCardBlob(card) {
   // 위·아래 어둡게(글자가 읽히게)
   let gr = x.createLinearGradient(0, 230, 0, 470); gr.addColorStop(0, "rgba(13,9,6,1)"); gr.addColorStop(1, "rgba(13,9,6,0)");
   x.fillStyle = "#0d0906"; x.fillRect(0, 0, W, 250); x.fillStyle = gr; x.fillRect(0, 230, W, 240);
-  gr = x.createLinearGradient(0, H * 0.48, 0, H); gr.addColorStop(0, "rgba(10,7,5,0)"); gr.addColorStop(0.35, "rgba(10,7,5,0.82)"); gr.addColorStop(1, "rgba(10,7,5,0.97)");
-  x.fillStyle = gr; x.fillRect(0, H * 0.48, W, H * 0.52);
+  const g0 = card.name ? 0.44 : 0.48; // 이름을 넣으면 글자가 위로 올라가서 어둡게 하는 곳도 올린다
+  gr = x.createLinearGradient(0, H * g0, 0, H); gr.addColorStop(0, "rgba(10,7,5,0)"); gr.addColorStop(0.35, "rgba(10,7,5,0.82)"); gr.addColorStop(1, "rgba(10,7,5,0.97)");
+  x.fillStyle = gr; x.fillRect(0, H * g0, W, H * (1 - g0));
   // 게임 제목 글자: 표지 그림에서 제목 부분만 잘라 밝은 부분만 얹는다
   const logo = await shareImg("assets/title.webp");
   if (logo) {
@@ -29087,17 +29115,31 @@ async function shareCardBlob(card) {
     x.save(); x.globalCompositeOperation = "screen"; x.drawImage(lc, (W - dw) / 2, 20); x.restore();
   }
   x.textAlign = "center";
-  // 결과
-  let y = H - 420;
-  x.fillStyle = "#e9c46a"; x.font = `600 34px ${B}`; x.fillText(card.kicker || "", W / 2, y); y += 100;
-  let fs = 96; x.font = `${fs}px ${D}`; while (x.measureText(card.title).width > W - 120 && fs > 56) { fs -= 4; x.font = `${fs}px ${D}`; }
-  const tg = x.createLinearGradient(0, y - fs, 0, y); tg.addColorStop(0, "#fff3d0"); tg.addColorStop(1, "#d9a441");
-  x.shadowColor = "rgba(0,0,0,0.7)"; x.shadowBlur = 18; x.fillStyle = tg; x.fillText(card.title, W / 2, y); x.shadowBlur = 0; y += 74;
-  // 쉬운 문장 한 줄(길면 두 줄)
-  x.fillStyle = "#f3ead8"; x.font = `40px ${B}`;
-  const words = String(card.line || "").split(" "), lines = [""];
-  for (const w of words) { const t = (lines[lines.length - 1] + " " + w).trim(); if (x.measureText(t).width > W - 160) lines.push(w); else lines[lines.length - 1] = t; }
-  for (const l of lines.slice(0, 2)) { x.fillText(l, W / 2, y); y += 56; }
+  // 12-05 작가: 플레이어 이름이 있으면 이름을 카드에서 가장 큰 글자로(시안 _기획/엔딩시안/공유카드_이름강조.png)
+  if (card.name) {
+    let y = H - 545;
+    x.fillStyle = "#e9c46a"; x.font = `600 32px ${B}`; x.fillText(card.kicker || "", W / 2, y); y += 74;
+    let ts = 56; x.font = `${ts}px ${D}`; while (x.measureText(card.title).width > W - 120 && ts > 36) { ts -= 2; x.font = `${ts}px ${D}`; }
+    x.fillStyle = "#f3ead8"; x.shadowColor = "rgba(0,0,0,0.8)"; x.shadowBlur = 14; x.fillText(card.title, W / 2, y); y += 150;
+    let fs = 128; x.font = `${fs}px ${D}`; while (x.measureText(card.name).width > W - 100 && fs > 64) { fs -= 4; x.font = `${fs}px ${D}`; }
+    const ng = x.createLinearGradient(0, y - fs, 0, y); ng.addColorStop(0, "#fff3d0"); ng.addColorStop(1, "#d9a441");
+    x.shadowBlur = 22; x.fillStyle = ng; x.fillText(card.name, W / 2, y); x.shadowBlur = 0; y += 62;
+    if (card.office) { x.fillStyle = "#c9b796"; x.font = `36px ${B}`; x.fillText(card.office, W / 2, y); }
+    y += 70; x.fillStyle = "#f3ead8"; let ls = 38; x.font = `${ls}px ${B}`; while (x.measureText(card.line || "").width > W - 100 && ls > 28) { ls -= 2; x.font = `${ls}px ${B}`; }
+    x.fillText(card.line || "", W / 2, y);
+  } else {
+    // 결과
+    let y = H - 420;
+    x.fillStyle = "#e9c46a"; x.font = `600 34px ${B}`; x.fillText(card.kicker || "", W / 2, y); y += 100;
+    let fs = 96; x.font = `${fs}px ${D}`; while (x.measureText(card.title).width > W - 120 && fs > 56) { fs -= 4; x.font = `${fs}px ${D}`; }
+    const tg = x.createLinearGradient(0, y - fs, 0, y); tg.addColorStop(0, "#fff3d0"); tg.addColorStop(1, "#d9a441");
+    x.shadowColor = "rgba(0,0,0,0.7)"; x.shadowBlur = 18; x.fillStyle = tg; x.fillText(card.title, W / 2, y); x.shadowBlur = 0; y += 74;
+    // 쉬운 문장 한 줄(길면 두 줄)
+    x.fillStyle = "#f3ead8"; x.font = `40px ${B}`;
+    const words = String(card.line || "").split(" "), lines = [""];
+    for (const w of words) { const t = (lines[lines.length - 1] + " " + w).trim(); if (x.measureText(t).width > W - 160) lines.push(w); else lines[lines.length - 1] = t; }
+    for (const l of lines.slice(0, 2)) { x.fillText(l, W / 2, y); y += 56; }
+  }
   // 맨 아래: 게임 소개와 주소
   x.strokeStyle = "rgba(201,162,74,0.6)"; x.lineWidth = 2; x.beginPath(); x.moveTo(260, H - 150); x.lineTo(W - 260, H - 150); x.stroke();
   x.fillStyle = "#d8cbb2"; x.font = `32px ${B}`; x.fillText("의뢰인의 거짓말을 가려내 재판에서 이기는 법정 게임", W / 2, H - 98);
@@ -29139,25 +29181,21 @@ function screenEnding() {
     try { localStorage.setItem(REC_KEY, JSON.stringify(r)); } catch (e) {}
   }
   const recs = recSort(recLoad()), rank = recs.findIndex(x => x.id === S.recId) + 1;
-  const recHtml = `<div class="pn"><div class="pn-top"><span class="eyebrow">스피드 기록</span><span class="eyebrow">${rank}위 / ${recs.length}판</span></div>
-      <div class="rec-list">${recs.slice(0, 5).map((x, i) => `<div class="rec-row ${x.id === S.recId ? "me" : ""}"><b>${i + 1}</b><span>${esc(x.name)} · ${esc(x.firm)}</span><span>${x.months}개월 · ${x.cases}건</span></div>`).join("")}
-      ${rank > 5 ? `<div class="rec-row me"><b>${rank}</b><span>${esc(S.name || "")} · ${esc(S.firm || "")}</span><span>${S.day}개월 · ${trials()}건</span></div>` : ""}</div></div>`;
   S.ended = true; save();
-  show(`<section class="cover end-cover">
-    <div class="eyebrow">${monthLabel(S.day)}</div>
-    <h1>대한민국<br><em>최고의 변호사</em></h1>
-    <div class="ledger">
-      <span>걸린 기간</span><span class="r">${S.day}개월 · 사건 ${trials()}건</span>
-      <span>전적</span><span class="r">${S.w}승 ${S.p}일부 ${S.l}패 · 승률 ${winRate()}%</span>
-      <span>모은 돈</span><span class="r">${won(S.money)}</span>
-    </div>
-    ${recHtml}
-    <button class="btn ghost" id="endShare">결과 공유하기</button>
-    <button class="btn ghost" id="endArchive">사건 갤러리 보기 · 모은 사건 ${Object.keys(galLoad()).length}건</button>
+  // 12-05 작가 승인 시안(_기획/엔딩시안/스피드엔딩_시안.png): 이름·사무실, 칸 세 개(기간·사건·승률), 전적·모은 돈, 이 휴대폰 기록 순위
+  show(`<section class="cover end-cover sp-end">
+    <div class="se-kick">${monthLabel(S.day)} · 개업 ${S.day}개월 만에</div>
+    <h1 class="se-h1">대한민국 <br>최고의 변호사</h1>
+    <div class="se-who">${esc(S.name || heroOf().name)} 변호사<small>${esc(S.firm || "")}</small></div>
+    <div class="se-line"></div>
+    <div class="se-stats"><div><small>걸린 기간</small><b>${S.day}<i>개월</i></b></div><div><small>맡은 사건</small><b>${trials()}<i>건</i></b></div><div><small>승률</small><b>${winRate()}<i>%</i></b></div></div>
+    <div class="se-sub"><span>${S.w}승 ${S.p}일부 ${S.l}패</span><span>모은 돈 <b>${won(S.money)}</b></span></div>
+    <div class="se-sub"><span>이 휴대폰의 스피드 기록</span><span><b>${rank}위</b> / ${recs.length}판</span></div>
+    <div class="se-btns"><button class="btn ghost" id="endShare">결과 공유하기</button><button class="btn ghost" id="endArchive">사건 갤러리 · ${Object.keys(galLoad()).length}건</button></div>
   </section>`, `<button class="btn primary" id="cont">계속하기</button>`, "end-top", "ending");
   on("#endArchive", () => screenArchive(screenEnding));
   lbTry("speed", lbSpeedScore(S.day, winRate(), trials())); // 12-04 작가: 전체 랭킹 등록 화면(앱에서만)
-  on("#endShare", () => shareResult({ kicker: "스피드 모드 엔딩", title: "대한민국 최고의 변호사", line: `${S.day}개월 동안 사건 ${trials()}건을 맡아 ${S.w}건을 이겼습니다.`, art: `assets/end-top-${who().hero || "m"}.webp` }));
+  on("#endShare", () => shareResult({ kicker: "스피드 모드 엔딩", title: "대한민국 최고의 변호사", name: `${S.name || heroOf().name} 변호사`, office: S.firm || "", line: `${S.day}개월 동안 사건 ${trials()}건을 맡아 ${S.w}건을 이겼습니다.`, art: `assets/end-top-${who().hero || "m"}.webp` }));
   on("#cont", () => { if (monthDone()) screenDayEnd(); else screenDayIntro(); });
 }
 
@@ -31539,7 +31577,7 @@ function opsFinal() {
     d.querySelector("#finClose").onclick = () => d.remove();
   });
   lbTry("ops", Math.max(0, net)); // 12-04 작가: 전체 랭킹 등록 화면(앱에서만)
-  on("#finShare", () => shareResult({ kicker: `운영 모드 · ${S.merged ? S.merged + "개월 합병" : "3년 결산"}`, title: g.t, line: net > 0 ? `${S.merged ? S.merged + "개월" : "3년"} 동안 로펌을 키워 순자산 ${won(net)}을 만들었습니다.` : `${S.merged ? S.merged + "개월" : "3년"} 동안 법인을 운영했습니다.`, art: `assets/end-top-${who().hero || "m"}.webp` }));
+  on("#finShare", () => shareResult({ name: `${S.name || heroOf().name} 변호사`, office: S.firm || "", kicker: `운영 모드 · ${S.merged ? S.merged + "개월 합병" : "3년 결산"}`, title: g.t, line: net > 0 ? `${S.merged ? S.merged + "개월" : "3년"} 동안 로펌을 키워 순자산 ${won(net)}을 만들었습니다.` : `${S.merged ? S.merged + "개월" : "3년"} 동안 법인을 운영했습니다.`, art: `assets/end-top-${who().hero || "m"}.webp` }));
   on("#toTitle", () => { S = null; screenCover(); });
 }
 
