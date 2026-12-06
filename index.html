@@ -166,19 +166,24 @@ html, body { overscroll-behavior-y: none; }
 .ev.pick input[type=checkbox]:not(:checked) { border-color: #b3261e; background-color: #b3261e; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 5l10 10M15 5L5 15' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E"); }
 .ev-tags { margin-top: 2px; } .ev-tags .tag-danger, .ev-tags .tag-inv { margin-left: 0; margin-right: 4px; }
 .ev-info { display: none; }
-.plead-st { text-align: center; font-size: 13px; color: #e8d8b0; margin: 0 16px 6px; } .plead-st b { color: var(--brass); } .plead-st b.no { color: #e08a7a; }
+/* 12-05: 아래 칸의 위쪽은 투명해서 이 줄이 뒤에 깔린 주장 글자와 겹쳐 보였다. 이 줄에 바탕을 깔아 가린다 */
+.plead-st { text-align: center; font-size: 13px; color: #e8d8b0; margin: 0 0 6px; padding: 6px 16px; background: #140d09; box-shadow: 0 -12px 12px #140d09; } .plead-st b { color: var(--brass); } .plead-st b.no { color: #e08a7a; }
 .ev-pop .k-pop { max-width: 340px; } .ev-pop-name { font-weight: 700; font-size: 17px; margin-bottom: 4px; } .ev-pop-desc { font-size: 15px; opacity: .85; } .ev-pop-detail { font-size: 15px; line-height: 1.6; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #b7ac9566; }
 html:not(.pc) #app:has(.arg.pick) .bench.no-ava { padding: 7px 12px; }
 html:not(.pc) #app:has(.arg.pick) .bench.no-ava .tt { font-size: 16px; display: inline; margin-left: 6px; }
 html:not(.pc) #app:has(.arg.pick) .bench.no-ava .no { display: inline; font-size: 13px; }
 html:not(.pc) #app:has(.arg.pick) .bench.no-ava .who { display: none; }
-html:not(.pc) #app:has(.arg.pick) .evlist { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 5px; }
-html:not(.pc) #app:has(.arg.pick) .ev.pick { grid-template-columns: 22px 1fr; gap: 7px; padding: 8px 22px 8px 9px; height: 100%; box-sizing: border-box; }
+/* 12-06 작가: 증거 칸은 모두 같은 크기로 고정(이름 2줄+설명 2줄). 위험·조사 표시는 칸 오른쪽 위 테두리에 붙여 칸을 키우지 않는다 */
+html:not(.pc) #app:has(.arg.pick) .evlist { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 84px; gap: 5px; }
+html:not(.pc) #app:has(.arg.pick) .ev.pick { grid-template-columns: 22px 1fr; gap: 7px; padding: 8px 22px 8px 9px; box-sizing: border-box; }
 html:not(.pc) #app:has(.arg.pick) .ev.pick input { width: 22px; height: 22px; }
 html:not(.pc) #app:has(.arg.pick) .ev.pick .ev-name { font-size: 14px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 html:not(.pc) #app:has(.arg.pick) .ev.pick .ev-name .ev-ico { display: none; }
 html:not(.pc) #app:has(.arg.pick) .ev.pick .ev-desc { font-size: 12.5px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 html:not(.pc) #app:has(.arg.pick) .ev.pick .ev-detail { display: none; }
+html:not(.pc) #app:has(.arg.pick) .ev.pick { height: 84px; align-content: start; }
+html:not(.pc) #app:has(.arg.pick) .ev.pick .ev-tags { position: absolute; top: -7px; right: 6px; margin: 0; display: flex; gap: 3px; z-index: 2; }
+html:not(.pc) #app:has(.arg.pick) .ev.pick .ev-tags span { margin: 0; font-size: 10.5px; padding: 1px 5px; box-shadow: 0 1px 2px #0006; }
 html:not(.pc) #app:has(.arg.pick) .ev.pick .ev-info { display: block; position: absolute; right: 4px; bottom: 3px; background: none; border: 0; padding: 2px 4px; font-size: 15px; color: #8f7536; cursor: pointer; }
 html:not(.pc) #app:has(.arg.pick) .arg.pick { padding: 8px 12px; font-size: 14px; line-height: 1.4; }
 html:not(.pc) #app:has(.arg.pick) .stack { gap: 6px; }
@@ -714,6 +719,25 @@ html.pc #app .k-pk { min-width:54px; } html.pc #app .k-pk em { font-size: calc(1
 .k-cost .ledger { margin-top:6px; }
 .k-cap small { font-size: calc(11px * var(--pcf)); }
 .k-dim { position:fixed; inset:0; background:#000b; z-index:40; display:flex; align-items:center; justify-content:center; }
+/* 12-06 작가: 운영 모드 이벤트는 한 화면에 한 마디씩 대화 장면으로 */
+.ev-scene { position:fixed; inset:0; z-index:40; background:#0d0806 center / cover no-repeat; display:flex; justify-content:center; }
+.ev-scene::before { content:""; position:absolute; inset:0; background:linear-gradient(#0d0806b0, #0d080666 34%, #0d0806e8 66%); }
+.evs-in { position:relative; width:100%; max-width:480px; display:flex; flex-direction:column; padding:12px 14px calc(16px + env(safe-area-inset-bottom, 0px)); box-sizing:border-box; }
+.evs-ttl { text-align:center; font-size:calc(13px * var(--pcf)); color:var(--brass); }
+.evs-ttl b { display:block; font-family:var(--f-display); font-weight:400; font-size:calc(21px * var(--pcf)); color:#f1e6d0; }
+.evs-stage { --sz: calc(max(170px, min(230px, 60vw)) * .75); position:relative; flex:none; height:calc(var(--sz) + 14px); display:flex; justify-content:center; align-items:flex-start; margin-top:8px; }
+.evs-stage img { width:var(--sz); height:var(--sz); object-fit:contain; object-position:50% 100%; filter:drop-shadow(0 10px 18px #000c); -webkit-mask-image:linear-gradient(#000 80%, transparent); mask-image:linear-gradient(#000 80%, transparent); }
+.evs-tag { position:absolute; left:50%; bottom:0; transform:translateX(-50%); background:var(--brass); color:#2a1c0c; font-weight:600; font-size:calc(14px * var(--pcf)); border-radius:6px; padding:1px 12px; white-space:nowrap; }
+.evs-panel { flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:8px; margin-top:8px; }
+.evs-say { background:#1d140ef2; border:1.5px solid var(--brass); border-radius:12px; padding:11px 14px; }
+.evs-say p { margin:0; font-size:calc(17px * var(--pcf)); line-height:1.7; text-align:left; }
+.evs-say.evs-mono { border-color:#c9a24a66; } .evs-say.evs-mono p { color:#e6d9c2; }
+.evs-hint { margin-top:auto; padding-top:10px; text-align:center; font-size:calc(13px * var(--pcf)); color:var(--muted); }
+.ev-scene .btn.evs-pick { text-align:left; } .evs-pick small { display:block; color:var(--muted); font-size:calc(13px * var(--pcf)); }
+.evs-rbox { margin-top:28px; background:#1d140ef2; border:1.5px solid var(--brass); border-radius:12px; padding:14px 16px 6px; }
+.evs-rh { text-align:center; color:var(--brass); font-size:calc(14px * var(--pcf)); margin-bottom:6px; }
+.evs-rbox p { margin:0 0 8px; font-size:calc(16.5px * var(--pcf)); line-height:1.75; color:#f1e6d0; }
+.ev-scene .evs-ok { margin-top:auto; text-align:center; }
 .k-pop.hint-pop { width: min(460px, 94vw); } .hint-sub { font-size: 13px; color: var(--muted); margin-top: -6px; }
 .hint-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .hint-card { display: flex; flex-direction: column; align-items: center; gap: 4px; background: #2f2118; border: 1px solid var(--brass); border-radius: 10px; padding: 6px 6px 8px; color: inherit; font: inherit; cursor: pointer; }
@@ -1392,6 +1416,11 @@ html.pc .title-box.pc-title { position: absolute; inset: 0; width: 100%; max-wid
 /* ===== 컴퓨터: 왼쪽 장면 판(#pcstage) — 운영 모드 본부·보고서 ===== */
 #pcstage { display: none; }
 .k-acts small.pco { display: none; }
+/* 12-06 작가: 휴대폰 세 칸 버튼에서 '동석 상담 2회 남음'이 칸을 넘치지 않게, 남은 횟수는 이름 아래 작은 줄로 */
+html:not(.pc) body .k-acts .btn:has(> small:not(.pco)) { flex-direction: column; gap: 0; line-height: 1.15; }
+html:not(.pc) body .k-acts .btn > small:not(.pco) { display: block; font-size: 11px; }
+/* 12-06 작가: '목록으로'가 위 버튼 줄에 붙어 보이지 않게 띄운다 */
+.k-acts + .btn { margin-top: 10px; }
 html.pc #pcstage:not([hidden]) { display: block; position: fixed; left: 0; top: 56px; width: 60vw; bottom: 0; z-index: 4; }
 html.pc.pc-stage-on #backdrop::after { background: linear-gradient(180deg, #140d0944 0%, #140d0999 40%, #140d09ee 100%); }
 html.pc.pc-stage-on .pc-hero { display: none !important; }
@@ -26228,15 +26257,34 @@ const newFaces = (key, age) => {
   const d = age < 30 ? 20 : age < 40 ? 30 : age < 50 ? 40 : age < 60 ? 50 : 60;
   return [1, 2, 3, 4].map(n => "n" + d + g + n);
 };
+// 12-05 작가: 스토리 조연 얼굴도 스피드·운영 모드 손님으로 쓴다(주연은 빼고, 스토리 모드에서는 안 씀). 성별·나이대별
+const STORY_FACES = { m30: ["cut/h1-no"], m40: ["story/face-bang", "story/face-baechang-plain", "cut/m-baesang", "cut/h1-manager"], m50: ["story/face-choi"], m60: ["story/face-im", "story/face-yoo"], f20: ["cut/f-seong"], f40: ["cut/h1-eom"] };
+const storyFaces = (key, age) => { if (isStory()) return []; const g = FEMALE_KEYS.includes(key) ? "f" : "m", d = age < 30 ? 20 : age < 40 ? 30 : age < 50 ? 40 : age < 60 ? 50 : 60; return STORY_FACES[g + d] || []; };
+const facePool = c => { const key = FACE[c.base || c.id] || c.client.face; return key ? (FACE_POOL[key] || [key]).concat(newFaces(key, c.client.age || 40), storyFaces(key, c.client.age || 40)) : []; };
 function pickFace(c) {
-  const key = FACE[c.base || c.id] || c.client.face;
-  if (!key) return key;
-  const pool = (FACE_POOL[key] || [key]).concat(newFaces(key, c.client.age || 40));
-  return pool[hash(c.id) % pool.length];
+  // 그 달에 얼굴을 따로 정해 둔 손님이면 그 얼굴(같은 달에 같은 얼굴이 겹치지 않게, dedupeFaces)
+  if (typeof S !== "undefined" && S && S.cfaces && S.cfaces[c.id]) return S.cfaces[c.id];
+  const pool = facePool(c);
+  return pool.length ? pool[hash(c.id) % pool.length] : FACE[c.base || c.id] || c.client.face;
+}
+// 12-05 작가: 같은 달에 오는 손님끼리 얼굴이 같지 않게 한다. 원래 얼굴이 이미 쓰였으면 같은 성별·나이대 후보에서 안 쓴 얼굴로 바꾼다
+function dedupeFaces(ids) {
+  if (!S) return;
+  // 한 번 정한 얼굴은 그 판 내내 그대로 쓴다(다음 달 보고서·재판에서 얼굴이 바뀌지 않게)
+  const faces = S.cfaces || (S.cfaces = {}), used = new Set(ids.filter(id => faces[id]).map(id => faces[id]));
+  for (const id of ids) {
+    if (faces[id]) continue;
+    const c = BY_ID[id]; if (!c || !c.client) continue;
+    const pool = facePool(c); if (!pool.length) continue;
+    const st = hash(c.id) % pool.length;
+    let f = pool[st];
+    for (let k = 0; k < pool.length && used.has(f); k++) f = pool[(st + k) % pool.length];
+    used.add(f); faces[id] = f;
+  }
 }
 function portrait(c) {
   const face = pickFace(c);
-  if (face) return `<img src="assets/${/^[mn]\d/.test(face) ? "more/" + face : "f-" + face}.webp" alt="">`;
+  if (face) return `<img src="assets/${face.includes("/") ? face : /^[mn]\d/.test(face) ? "more/" + face : "f-" + face}.webp" alt="">`;
   const h = hash(c.client.name + c.id);
   const skins = ["#e9c4a2", "#d9ab84", "#c99470", "#f0d2b6"];
   const hairs = c.client.age >= 58 ? ["#c9c4bd", "#a9a39b", "#e2ded8"] : ["#1d1612", "#3a2619", "#5a3a22", "#2b2b2b"];
@@ -26370,7 +26418,14 @@ function toggleSound() {
   try { localStorage.setItem(KEY + "-snd", soundOn ? "on" : "off"); } catch (e) {}
   document.querySelectorAll(".snd").forEach(b => { b.outerHTML = sndBtn(); });
   on(".snd", toggleSound);
-  if (soundOn) { const m = audioMode; audioMode = null; music(m || "normal"); } else if (audio) audio.pause();
+  // 12-06 작가(운영 모드·앱): 껐다 켜면 음악이 안 나옴 → 켤 때 소리 장치를 깨우고, 멈춰 둔 곡이 있으면 새로 만들지 않고 그 곡을 제 소리 크기로 이어서 튼다
+  if (soundOn) {
+    if (musicCtx && musicCtx.state !== "running" && musicCtx.state !== "closed") musicCtx.resume().catch(() => {});
+    if (audio && audioMode && !audio.ended) {
+      if (audio._g && musicCtx) { const g = audio._g.gain; g.cancelScheduledValues(musicCtx.currentTime); g.setValueAtTime(1, musicCtx.currentTime); } else { clearInterval(audio._fx); audio._v = 1; audio.volume = 0.35; }
+      audio.play().catch(() => { const m = audioMode; audioMode = null; music(m); });
+    } else { const m = audioMode; audioMode = null; music(m || "normal"); }
+  } else if (audio) audio.pause();
 }
 // 장면 배경: 사무실은 단계별(1·4단계와 엔딩은 주인공 성별에 맞춘 그림), 법정은 고정
 const heroKey = () => ((S || load() || {}).hero) || "m";
@@ -26709,12 +26764,12 @@ function storyFrame(query, done) {
       }
       if (e.data.story !== "done") return;
       removeEventListener("message", h);
-      const back = storyBlack(1);
+      // 이야기가 끝나면 검은 화면을 1초 둔 뒤 1.4초에 걸쳐 걷는다(12-05 작가: 여주 오프닝 택배 장면에서 교수님 장면으로 너무 빨리 넘어감, 좀 더 길게)
+      const back = storyBlack(1); back.style.transition = "opacity 1.4s ease";
       f.remove(); document.documentElement.classList.remove("story-open");
       done(e.data.res, e.data.end);
       void back.offsetWidth;
-      back.style.opacity = 0;
-      setTimeout(() => back.remove(), 450);
+      setTimeout(() => { back.style.opacity = 0; setTimeout(() => back.remove(), 1450); }, 1000);
     };
     addEventListener("message", h);
     document.body.appendChild(f);
@@ -26935,7 +26990,7 @@ function storyStartAt(h, n, cancel) {
     planDay(); save();
     return screenDayIntro();
   }
-  const begin = withTut => { planDay(); if (withTut) S.today.unshift({ id: TUT_ID, status: "wait" }); save(); storyFrame("open=" + h, () => screenDayIntro()); };
+  const begin = withTut => { planDay(); if (withTut) { S.today.unshift({ id: TUT_ID, status: "wait" }); dedupeFaces(S.today.map(x => x.id)); } save(); storyFrame("open=" + h, () => screenDayIntro()); };
   if (!tutDoneBefore()) return begin(true);
   const ov = document.createElement("div");
   ov.className = "staff-pop";
@@ -27114,7 +27169,7 @@ function screenCreate() {
     }
     if (!/(사무소|법인|로펌)/.test(S.firm)) S.firm += " 법률사무소";
     // 튜토리얼을 이미 해 봤으면 건너뛸지 묻는다
-    const begin = withTut => { planDay(); if (withTut) S.today.unshift({ id: TUT_ID, status: "wait" }); save(); if (S.mode === "story") return storyFrame("open=" + S.hero, () => screenDayIntro()); screenOpening(screenDayIntro); };
+    const begin = withTut => { planDay(); if (withTut) { S.today.unshift({ id: TUT_ID, status: "wait" }); dedupeFaces(S.today.map(x => x.id)); } save(); if (S.mode === "story") return storyFrame("open=" + S.hero, () => screenDayIntro()); screenOpening(screenDayIntro); };
     if (!tutDoneBefore()) return begin(true);
     const ov = document.createElement("div");
     ov.className = "staff-pop";
@@ -27328,6 +27383,7 @@ function planDay() {
   // 12-03: 이름이 같은 다른 의뢰인이 같은 달에 함께 오지 않게 한다
   const nmSeen = new Set();
   S.today = picks.filter(id => { const nm = ((BY_ID[id] || {}).client || {}).name; if (!nm) return true; if (nmSeen.has(nm)) return false; nmSeen.add(nm); return true; }).map(id => ({ id, status: "wait" }));
+  dedupeFaces(S.today.map(t => t.id));
   S.idx = 0;
   S.dayLog = []; S.taken = 0;
 }
@@ -28156,7 +28212,7 @@ function screenTrial() {
     ${isOps() ? opsScoutSay(c) : scout ? staffSay("inv", `상대 쪽은 「${esc(scout.name)}」${josaEul(scout.name)} 준비했대요.`) : ""}
     <div class="stack"><div class="section-head"><span class="eyebrow">제출할 증거 고르기</span>${hired("ma") ? `<span class="eyebrow">${C.inv ? "마동철 뒷조사 끝" : "마동철 뒷조사 1회"}</span>` : ""}${hired("yu") ? `<span class="eyebrow">유성진 디지털 감정</span>` : ""}</div>
       <div class="evlist">${evs}</div></div>
-    <div class="stack"><div class="eyebrow">주장 하나 고르기</div>${args}</div>`,
+    <div class="stack"><div class="eyebrow">주장 하나 고르기</div>${args}</div><div style="height:44px"></div>`, // 마지막 주장이 아래 칸에 가리지 않게 여백
     `<div class="plead-st" id="pleadSt"></div><button class="btn primary" id="plead" ${C.arg ? "" : "disabled"}>${isOps() ? "준비 끝" : "변론 시작"}</button>`, isOps() ? "office" : "court");
   // 버튼 위 현황: 낼 증거 수와 주장을 골랐는지
   // 카드를 내고 맞는 주장을 고르면, 인정한 사실만 담긴 증거의 '위험'·'조사: 위험' 표시를 뗀다
@@ -29767,8 +29823,10 @@ const GRADES = [
 const OPS_MOVE = [null, { cost: 2000, day: 1, law: 0 }, { cost: 12000, day: 13, law: 3 }, { cost: 30000, day: 25, law: 4 }];
 // 사무실마다 다른 효과
 const OPS_OFFICE_FX = ["", "", "법원이 가까워 업무 실수가 절반으로 줄어듦", "기업 사건(3단계) 손님이 더 많이 찾아옴"];
-const opsAssoc = id => ASSOC_POOL.find(a => a.id === id);
+const opsAssoc = id => id === "jg" ? JG_ASSOC : ASSOC_POOL.find(a => a.id === id);
 const myAssoc = id => (S.assocs || []).find(a => a.id === id);
+// 전관은 고용 변호사 자리 수에 넣지 않는다
+const opsAssocN = () => (S.assocs || []).filter(a => !a.jg).length;
 // 덜렁이는 빨리 처리하는 대신 실수가 많다: 한 달 1건 더
 const assocCap = a => (a ? (a.lvl >= 2 ? 3 : 2) + (a.trait === "sloppy" ? 1 : 0) : 0);
 const assocQ = a => (a.lvl >= 3 ? 3 : 2);
@@ -29787,7 +29845,6 @@ const opsCostItems = () => {
   (S.assocs || []).forEach(a => { it["a:" + a.id] = [`${a.name} 변호사 월급`, a.pay]; });
   Object.entries(S.crew || {}).forEach(([k, l]) => (l || []).forEach(id => { const p = pickPerson(k, id); if (p) it["c:" + k + ":" + id] = [`${p.name} ${CREW_ROLE[k] || ""} 월급`, crewPay(p)]; }));
   ADS.forEach(ad => { if (S.ads && S.ads[ad.k]) it["ad:" + ad.k] = [ad.name, ad.cost]; });
-  if (S.jg && !S.jg.fresh) it.jg = ["전관 변호사", JG_PAY];
   return it;
 };
 // 건물주가 올린 월세(그 사무실에 있는 동안)
@@ -30070,11 +30127,11 @@ function opsScoutCheck() {
   const next = S.scoutNext; S.scoutNext = null;
   if (!(S.assocs || []).length || !S.rivals.length) return;
   let a, rival;
-  if (next && myAssoc(next.id)) { a = myAssoc(next.id); rival = next.rival; }
+  if (next && myAssoc(next.id) && !myAssoc(next.id).jg) { a = myAssoc(next.id); rival = next.rival; }
   else {
     if (S.day - (S.scoutAt || -9) < 3 || S.day < 4) return;
     if (!S.scoutFrom && Math.random() > Math.min(0.7, 0.2 + 0.1 * Math.max(...S.assocs.map(x => x.slights || 0)))) return;
-    const pool = S.assocs.flatMap(x => Array(x.lvl + 1 + (x.slights || 0) * 2).fill(x)); a = pool[Math.floor(Math.random() * pool.length)];
+    const pool = S.assocs.filter(x => !x.jg).flatMap(x => Array(x.lvl + 1 + (x.slights || 0) * 2).fill(x)); if (!pool.length) return; a = pool[Math.floor(Math.random() * pool.length)];
     rival = S.scoutFrom || pickByPull().name;
   }
   S.scoutFrom = null; S.scoutAt = S.day;
@@ -30212,8 +30269,8 @@ function opsNewMonth() {
   if (S.protestLeft > 0) { n = Math.max(3, n - 1); if (--S.protestLeft === 0) S.news.push("사무실 앞 시위가 끝났다"); }
   n += S.evGuest || 0; S.evGuest = 0;
   // 전관: 1년 계약, 달마다 5% 기사가 나면 명성 −5에 계약 끝. 계약 중에는 손님 +2, 3단계 사건이 두 배로 찾아온다
-  if (S.jg) S.jg.fresh = false;
-  if (S.jg) { if (Math.random() < 0.05) { opsRepAdd(-5); S.jg = null; S.news.push("전관예우 기사가 났다. 영입한 변호사가 나갔다. 명성 −5"); } else if (--S.jg.left <= 0) { S.jg = null; S.news.push("전관 변호사와 계약이 끝났다"); } }
+  if (S.jg) { S.jg.fresh = false; if (!myAssoc("jg")) S.assocs.push({ ...JG_ASSOC, wins: 0, prog: 0, since: S.day }); }
+  if (S.jg) { if (Math.random() < 0.05) { opsRepAdd(-5); S.news.push("전관예우 기사가 나서 명성이 떨어졌다."); } /* 12-06 작가: 기사가 나도 계약은 이어진다 */ if (--S.jg.left <= 0) S.jgAsk = true; }
   if (S.jg) n += 2;
   // 진실한 의뢰인을 거짓말쟁이로 몰아 떠나게 했으면 나쁜 소문만큼 손님이 준다(스피드 모드와 같게)
   if (S.rumor) { const cut = Math.min(S.rumor, Math.max(0, n - 3)); n -= cut; if (cut) S.news.push(`나쁜 소문이 돌아 이번 달 손님이 ${cut}명 줄었다`); }
@@ -30244,6 +30301,7 @@ function opsNewMonth() {
   }
   picks.slice(0, S.evGood || 0).forEach(p => { p.pay = "good"; }); S.evGood = 0;
   S.list = picks.map(p => ({ id: p.id, pay: p.pay, back: !!p.back, who: null, status: "new" }));
+  dedupeFaces(S.list.map(x => x.id)); // 같은 달 손님끼리 얼굴이 겹치지 않게
   S.today = []; S.reports = []; S.mon = { fee: 0, bonus: 0, results: [], out: 0, prices, adN, adBy, late: 0, refund: 0, invUsed: 0 };
   // 이번 달 고정비를 지금 상태로 적어 둔다(달 중간에 켜거나 뽑은 것은 더해진다)
   opsCostTouch();
@@ -30364,76 +30422,161 @@ const GIFTS = [
   ["과일", "과일 상자를 보냈습니다", "그때 정말 고마웠어요. 올해 과일이 달아서 한 상자 보냅니다."],
   ["손편지", "손편지를 보냈습니다", "말로는 다 못 할 것 같아 글로 씁니다. 그때 제 얘기를 끝까지 들어 주셔서 고맙습니다."]
 ];
+// 12-06 작가: 이벤트는 팝업 한 장에 몰아넣지 않고, 한 화면에 한 마디씩 대화로 보여 준다.
+// sc: 고르기 전 대사. 한 줄 = [말하는 사람, 대사, 직원이 없을 때 대표 혼잣말]. 사람: st 직원, self 대표 혼잣말, cl 의뢰인, me 대표, jg 전관
+// btns: [버튼 글, 고른 뒤 처리, 버튼 아래 작은 글]. 처리는 { say: 대사 줄들, res: 결과 표시들 }을 돌려준다. null이면 돈이 모자라 고르지 못한 것
+const EV_GIFT_SAY = ["떡을 돌리셨습니다", "과일 상자를 보내셨습니다", "손편지를 보내셨습니다"];
+const EV_GIFT_SELF = ["떡을 돌렸다", "과일 상자를 보냈다", "손편지를 보냈다"];
+const EV_JG_NAME = "최정환";
+// 12-06 작가: 전관은 3단계 고용 변호사로 일한다(배정 화면에서 사건을 맡긴다). 1년 계약, 끝나면 재계약을 묻는다
+const JG_ASSOC = { id: "jg", name: EV_JG_NAME, face: "assets/story/cut/face-chair.webp", trait: "careful", pay: JG_PAY, lvl: 3, jg: true };
+const evTrim = t => (t || "").trim() ? [["self", t.trim()]] : [];
+const evNm = e => BY_ID[e.id].client.name;
+// 12-06 작가: 결과 화면에는 구체적인 수치를 적지 않는다
 const EV = {
-  broker: { t: "수상한 제안", body: () => "\"대표님, 사건 좀 몰아 드릴게요. 소개비만 챙겨 주시면 됩니다.\"",
-    btns: () => [["받는다", () => { S.brokerLeft = 3; return "당분간 손님이 늘어납니다."; }], ["거절한다", () => "돌려보냈습니다."]] },
-  protest: { t: "1인 시위", face: true, body: e => `${BY_ID[e.id].client.name} 씨가 사무실 앞에서 피켓을 들고 있습니다.`,
+  broker: { t: "수상한 제안",
+    sc: () => [["st", "대표님, 아까 어떤 분이 찾아와서 명함을 두고 가셨습니다. 사건을 많이 소개해 줄 수 있다고 하셨어요.", "아까 어떤 사람이 찾아와 명함을 두고 갔다. 사건을 많이 소개해 줄 수 있다고 했다."],
+      ["st", "사건 하나를 소개할 때마다 수임료의 일부를 소개비로 달라고 합니다.", "사건 하나를 소개할 때마다 수임료의 일부를 소개비로 달라고 했다."],
+      ["self", "사건을 소개받고 그 대가로 돈을 주면 변호사법 위반이다. 그래도 손님이 느는 건 분명하다."]],
+    // 12-06 작가: 소개비를 주고 사건을 받으면 변호사법 위반. 15% 확률로 적발되어 명성 −20, 소개도 끊긴다
+    btns: () => [["받는다", () => {
+        const ok = ["st", "그분께 연락드렸습니다. 다음 달부터 손님을 보내 주신다고 합니다.", "그 사람에게 연락했다. 다음 달부터 손님을 보내 주겠다고 한다."];
+        if (Math.random() < 0.15) { const d = opsRepAdd(-20); return { say: [ok,
+          ["st", "대표님, 큰일 났습니다. 그 사람이 다른 사무실에 사건을 소개하다 경찰에 잡혔습니다. 우리 사무실과 소개비를 약속한 것도 경찰에 다 말했다고 합니다.", "그 사람이 다른 사무실에 사건을 소개하다 경찰에 잡혔다. 우리 사무실과 소개비를 약속한 것도 경찰에 다 말했다고 한다."],
+          ["st", "변호사회에서도 연락이 왔습니다. 징계 절차를 시작한다고 합니다.", "변호사회에서 징계 절차를 시작한다는 연락이 왔다."]], res: "변호사회가 징계 절차를 시작해 명성이 크게 떨어졌습니다. 브로커에게 소개받던 손님도 끊겼습니다." }; }
+        S.brokerLeft = 3; return { say: [ok], res: "브로커에게 사건을 소개받기로 했습니다. 당분간 손님이 늘어납니다." }; }],
+      ["거절한다", () => ({ say: [["st", "정중하게 거절했습니다. 명함은 버리겠습니다.", "정중하게 거절했다."]] })]] },
+  protest: { t: "1인 시위",
+    sc: e => [["st", `대표님, 지난달 재판에서 진 ${evNm(e)} 씨가 사무실 앞에서 피켓을 들고 서 계십니다.`, `지난달 재판에서 진 ${evNm(e)} 씨가 사무실 앞에서 피켓을 들고 서 있다.`],
+      ["self", "창밖을 보니 「돈만 받고 재판은 졌다」고 쓴 피켓이 보인다."],
+      ["cl", "착수금 다 받아 가 놓고 재판은 졌잖아요. 돈 돌려받기 전에는 여기서 안 갑니다."]],
     btns: e => [
-      [`착수금 돌려주기 ${won(e.fee)}`, () => { if (S.money < e.fee) { toast("돈이 모자랍니다."); return null; } S.money -= e.fee; return "착수금을 돌려주자 시위가 끝났습니다."; }],
-      [`명예훼손·업무방해 고소 ${won(e.cost)}`, () => {
+      ["착수금을 돌려준다", () => { if (S.money < e.fee) { toast("돈이 모자랍니다."); return null; } S.money -= e.fee;
+        return { say: [["cl", "진작 이렇게 하시지. 이제 다시는 볼 일 없겠네요."], ["self", `${evNm(e)} 씨가 피켓을 접고 돌아갔다.`]], res: `착수금 ${won(e.fee)}을 돌려주었습니다. 시위가 끝났습니다.` }; }, won(e.fee)],
+      ["명예훼손·업무방해로 고소한다", () => {
         if (S.money < e.cost) { toast("돈이 모자랍니다."); return null; }
         S.money -= e.cost;
         // 고소하면 시위는 멈추지만, 진 사건의 전 의뢰인을 고소했다는 기사가 날 수 있다
-        if (Math.random() < 0.4) { const d = opsRepAdd(-2); return `시위는 멈췄습니다. 그런데 "변호사가 사건에서 진 전 의뢰인을 고소했다"는 기사가 났습니다. 명성 ${opsRepTxt(d)}`; }
-        return "고소장을 내자 시위가 멈췄습니다."; }],
-      ["무시한다", () => { const d = opsRepAdd(-1); S.protestLeft = 2; return `시위가 두 달 더 이어집니다. 그동안 손님이 달마다 1명 줄어듭니다. 명성 ${opsRepTxt(d)}`; }]] },
-  adrule: { t: "광고 문구 지적", body: () => "포털 광고 문구에 '승소 보장'이라는 말이 들어갔다는 지적이 들어왔습니다. 변호사 광고에서 결과를 보장하는 표현은 금지되어 있습니다.",
-    btns: () => [["문구를 고친다", () => "문구를 고쳤습니다."],
-      ["그대로 둔다", () => { S.evGuest = (S.evGuest || 0) + 1; if (Math.random() < 0.2) { const fine = 500; S.money -= fine; const d = opsRepAdd(-8); return `변호사회에서 광고 규정 위반으로 징계를 받았습니다. 과태료 ${won(fine)}, 명성 ${opsRepTxt(d)}. 다음 달 손님은 1명 늘어납니다.`; } /* 12-04 작가: 낮은 확률로 크게 손해 */ return "이번에는 별일 없이 지나갔습니다. 다음 달 손님이 1명 늘어납니다."; }]] },
-  meme: { t: "뜻밖의 유명세", body: () => "대표님 법원 앞 인터뷰 영상이 화제입니다. 방송에서 섭외가 왔습니다.",
-    btns: () => [["방송에 나간다", () => { S.evGuest = (S.evGuest || 0) + 3; return "다음 달 손님이 늘어납니다."; }], ["그냥 둔다", () => "지나갔습니다."]] },
-  jg: { t: "전관 영입 제안", body: () => `고등법원 부장판사 출신 변호사가 1년 계약을 제안했습니다. 월 ${won(JG_PAY)}입니다.`,
-    btns: () => [["영입한다", () => { S.jg = { left: JG_MONTHS + 1, fresh: true }; return "다음 달부터 12달 동안 월급을 내고, 손님이 달마다 2명 늘고, 3단계 사건 손님이 두 배로 찾아옵니다. 전관예우 기사가 나면 명성 −5에 계약이 끝납니다(달마다 5%)."; }], ["거절한다", () => "정중히 거절했습니다."]] },
-  gift: { t: "고마운 의뢰인", face: true, body: e => `${BY_ID[e.id].client.name} 씨가 고맙다며 ${GIFTS[e.g][1]}.`, say: e => GIFTS[e.g][2],
-    btns: () => [["확인", () => { S.evGuest = (S.evGuest || 0) + 1; return "소개를 받아 다음 달 손님이 1명 늘어납니다."; }]] },
-  visit: { t: "다시 찾아온 의뢰인", face: true, body: e => { const c = BY_ID[e.id]; return `"변호사님, 그때 ${c.category} 사건 정말 감사했습니다. 제 지인이 변호사를 찾길래 여기를 소개했어요."`; },
-    btns: () => [["확인", () => { S.evGood = (S.evGood || 0) + 1; S.evGuest = (S.evGuest || 0) + 1; return "소개를 받아 다음 달 손님이 1명 늘어납니다."; }]] },
-  swap: { t: "담당 변호사 교체 요구", face: true, body: e => { const a = myAssoc(e.a); return `이번 달 손님 ${BY_ID[e.id].client.name} 씨가 ${a ? a.name + " 변호사가" : "고용 변호사가"} 맡게 될 거라는 말을 듣고, 대표님이 직접 맡지 않으면 계약하지 않겠다고 합니다.`; },
-    btns: e => [["대표가 직접 맡는다", () => { const x = S.list.find(y => y.id === e.id); if (!x) return "대표가 맡기로 했습니다."; const prev = x.who; x.who = "me"; x.auto = false; return "대표가 맡기로 했습니다." + opsTrimMe(prev, x.id); }],
+        if (Math.random() < 0.4) { const d = opsRepAdd(-2); return { say: [["st", "시위는 멈췄습니다. 그런데 「변호사가 사건에서 진 전 의뢰인을 고소했다」는 기사가 났습니다.", "시위는 멈췄다. 그런데 「변호사가 사건에서 진 전 의뢰인을 고소했다」는 기사가 났다."]], res: `고소 비용으로 ${won(e.cost)}이 들었습니다. 시위는 끝났지만, 기사가 나서 명성이 떨어졌습니다.` }; }
+        return { say: [["st", `경찰서에 고소장을 냈습니다. 그걸 전해 들은 ${evNm(e)} 씨가 피켓을 들고 돌아갔습니다.`, `경찰서에 고소장을 냈다. 그걸 전해 들은 ${evNm(e)} 씨가 피켓을 들고 돌아갔다.`]], res: `고소 비용으로 ${won(e.cost)}이 들었습니다. 시위가 끝났습니다.` }; }, `${won(e.cost)} · 기사가 날 수 있음`],
+      ["무시한다", () => { const d = opsRepAdd(-1); S.protestLeft = 2;
+        return { say: [["cl", "끝까지 모른 척하시겠다 이거죠. 내일도 나옵니다."], ["self", "시위가 두 달은 더 이어질 것 같다. 그동안 사무실을 찾는 손님이 줄 것이다."]], res: "명성이 떨어졌습니다. 시위가 두 달 더 이어지는 동안 손님이 줄어듭니다." }; }, "명성이 깎이고 두 달 동안 손님이 줄어듦"]] },
+  adrule: { t: "광고 문구 지적",
+    sc: () => [["st", "대표님, 변호사회에서 전화가 왔습니다. 포털 광고에 「승소 보장」이라는 말이 들어가 있다고 합니다.", "변호사회에서 전화가 왔다. 포털 광고에 「승소 보장」이라는 말이 들어가 있다고 한다."],
+      ["self", "변호사 광고에서 재판 결과를 보장하는 표현은 금지되어 있다. 광고 대행사가 넣은 문구다."],
+      ["st", "그 문구를 보고 전화하시는 손님이 꽤 많기는 합니다.", "그 문구를 보고 전화하는 손님이 꽤 많기는 하다."]],
+    btns: () => [["문구를 고친다", () => ({ say: [["st", "광고 대행사에 연락해서 그 문구를 뺐습니다.", "광고 대행사에 연락해서 그 문구를 뺐다."]] })],
+      ["그대로 둔다", () => { S.evGuest = (S.evGuest || 0) + 1;
+        if (Math.random() < 0.2) { const fine = 500; S.money -= fine; const d = opsRepAdd(-8); /* 12-04 작가: 낮은 확률로 크게 손해 */
+          return { say: [["st", "변호사회에서 광고 규정을 어겼다고 징계 결정이 왔습니다. 과태료를 내야 합니다.", "변호사회에서 광고 규정을 어겼다고 징계 결정이 왔다. 과태료를 내야 한다."]], res: "과태료 500만원을 냈고, 명성이 크게 떨어졌습니다. 광고를 보고 오는 손님은 다음 달에 늘어납니다." }; }
+        return { say: [["st", "변호사회에서 더 연락은 없었습니다. 광고를 보고 온 손님이 다음 달에 한 분 더 계십니다.", "변호사회에서 더 연락은 없었다. 광고를 보고 오는 손님이 다음 달에 한 명 늘 것이다."]], res: "광고를 보고 오는 손님이 다음 달에 늘어납니다." }; }]] },
+  meme: { t: "뜻밖의 유명세",
+    sc: () => [["st", "대표님, 지난번에 법원 앞에서 하신 인터뷰 영상이 인터넷에서 계속 돌고 있습니다.", "지난번에 법원 앞에서 한 인터뷰 영상이 인터넷에서 계속 돌고 있다."],
+      ["st", "방송국에서 연락이 왔습니다. 법률 상담 코너에 한 번 나와 달라고 합니다.", "방송국에서 법률 상담 코너에 한 번 나와 달라는 연락이 왔다."]],
+    btns: () => [["방송에 나간다", () => { S.evGuest = (S.evGuest || 0) + 3; return { say: [["st", "방송이 나가고 나서 사무실 전화가 계속 울립니다.", "방송이 나가고 나서 사무실 전화가 계속 울린다."]], res: "방송을 보고 다음 달 손님이 많이 늘어납니다." }; }],
+      ["그냥 둔다", () => ({ say: [["st", "방송국에는 다음 기회에 하겠다고 말씀드렸습니다.", "방송국에는 다음 기회에 하겠다고 했다."]] })]] },
+  jg: { t: "전관 영입 제안",
+    sc: () => [["st", `대표님, 손님이 오셨습니다. 고등법원 부장판사로 계시다 올해 나오신 ${EV_JG_NAME} 변호사님입니다.`, `고등법원 부장판사로 있다 올해 나온 ${EV_JG_NAME} 변호사가 찾아왔다.`],
+      ["jg", "처음 뵙겠습니다. 법원에서 나와서 일할 곳을 찾고 있습니다. 이 사무실 이야기를 듣고 찾아왔습니다."],
+      ["jg", `1년 계약으로 하고 싶습니다. 보수는 월 ${won(JG_PAY)}을 생각하고 있습니다.`],
+      ["self", "판사 출신 변호사가 있으면 큰 사건 손님이 찾아올 것이다. 다만 전관예우 기사가 나면 사무실 평판이 떨어진다."]],
+    btns: () => [["영입한다", () => { S.jg = { left: JG_MONTHS + 1, fresh: true };
+        return { say: [["jg", "잘 부탁드립니다. 다음 달부터 출근하겠습니다."]], res: `월급 ${won(JG_PAY)}에 전관을 영입하였습니다. 손님이 늘어나고, 큰 사건이 많이 들어옵니다. 낮은 확률로 전관예우가 문제되어 명성이 떨어질 수 있습니다.` }; }],
+      ["거절한다", () => ({ say: [["jg", "알겠습니다. 시간 내 주셔서 고맙습니다."]] })]] },
+  jgre: { t: "전관 재계약",
+    sc: () => [["jg", "대표님, 계약한 1년이 다 됐습니다."], ["jg", "저는 이 사무실에서 1년 더 일하고 싶습니다. 조건은 지금과 같습니다."]],
+    btns: () => [["재계약한다", () => { S.jg.left = JG_MONTHS; return { say: [["jg", "고맙습니다. 1년 더 잘 부탁드립니다."]], res: `월급 ${won(JG_PAY)}에 1년 더 계약했습니다. 손님이 늘어나고, 큰 사건이 많이 들어오는 효과도 이어집니다.` }; }],
+      ["계약을 끝낸다", () => { S.jg = null; (S.list || []).forEach(x => { if (x.who === "jg" && S.phase === "assign") x.who = null; }); S.assocs = S.assocs.filter(a => a.id !== "jg");
+        return { say: [["jg", "알겠습니다. 그동안 고마웠습니다."]], res: `${EV_JG_NAME} 변호사와 계약을 끝냈습니다. 손님이 늘어나고 큰 사건이 많이 들어오던 효과도 끝납니다.` }; }]] },
+  gift: { t: "고마운 의뢰인", res: "소개를 받아 다음 달 손님이 늘어납니다.",
+    sc: e => [["st", `대표님, 지난달 사건을 맡았던 ${evNm(e)} 씨가 ${EV_GIFT_SAY[e.g]}.`, `지난달 사건을 맡았던 ${evNm(e)} 씨가 ${EV_GIFT_SELF[e.g]}.`],
+      ["cl", GIFTS[e.g][2]], ["cl", "주변에 변호사 찾는 사람 있으면 여기 소개할게요."]],
+    btns: () => [["확인", () => { S.evGuest = (S.evGuest || 0) + 1; return false; }]] },
+  visit: { t: "다시 찾아온 의뢰인", res: "소개를 받아 다음 달 손님이 늘어납니다.",
+    sc: e => [["st", `대표님, 예전에 사건을 맡았던 ${evNm(e)} 씨가 인사하러 오셨습니다.`, `예전에 사건을 맡았던 ${evNm(e)} 씨가 인사하러 왔다.`],
+      ["cl", `변호사님, 그때 ${BY_ID[e.id].category} 사건 정말 감사했습니다.`],
+      ["cl", "제 지인이 변호사를 찾길래 여기를 소개했어요. 다음 달에 연락드릴 거예요."]],
+    btns: () => [["확인", () => { S.evGood = (S.evGood || 0) + 1; S.evGuest = (S.evGuest || 0) + 1; return false; }]] },
+  swap: { t: "담당 변호사 교체 요구",
+    sc: e => { const a = myAssoc(e.a); return [["st", `대표님, 이번 달 손님 ${evNm(e)} 씨가 담당 변호사 문제로 대표님을 뵙고 싶어 하십니다.`, `이번 달 손님 ${evNm(e)} 씨가 담당 변호사 문제로 나를 찾아왔다.`],
+      ["cl", `${a ? a.name + " 변호사님이" : "다른 변호사님이"} 제 사건을 맡는다고 들었어요. 저는 대표님 보고 온 거예요.`],
+      ["cl", "대표님이 직접 맡아 주시지 않으면 계약 안 하겠습니다."]]; },
+    btns: e => [["대표가 직접 맡는다", () => { const x = S.list.find(y => y.id === e.id); let t = ""; if (x) { const prev = x.who; x.who = "me"; x.auto = false; t = opsTrimMe(prev, x.id); }
+        return { say: [["cl", "그럼 대표님만 믿겠습니다."], ...evTrim(t)], res: "대표가 직접 사건을 맡습니다." }; }],
       ["담당 변호사가 맡아도 된다고 설득한다", () => {
         const a = myAssoc(e.a), x = S.list.find(y => y.id === e.id);
-        if (Math.random() < 0.5) { if (x) { x.who = "out"; x.auto = false; } return `설득하지 못했습니다. ${BY_ID[e.id].client.name} 씨가 다른 법인으로 갔습니다.`; }
+        const pitch = ["me", `${a ? a.name + " 변호사는" : "담당 변호사는"} 이 분야 사건을 여러 번 해 봤습니다. 사건 진행은 제가 같이 보겠습니다.`];
+        if (Math.random() < 0.5) { if (x) { x.who = "out"; x.auto = false; } return { say: [pitch, ["cl", "죄송하지만 다른 데 알아볼게요."]], res: `${evNm(e)} 씨가 다른 법인으로 갔습니다.` }; }
         if (x && a) x.who = a.id;
         if (a) a.slights = Math.max(0, (a.slights || 0) - 1);
-        return `${BY_ID[e.id].client.name} 씨가 받아들였습니다.${a ? ` ${a.name} 변호사가 고마워합니다.` : ""}`; }]] },
-  missed: { t: "변론기일을 놓침", face: true, body: e => `${e.self ? `${BY_ID[e.id].client.name} 씨 사건의 변론기일을 대표가` : `직원이 ${BY_ID[e.id].client.name} 씨 사건의 변론기일을`} 달력에 잘못 적어 우리 쪽이 출석하지 못했습니다. 지난 기일에 이어 상대방도 나오지 않아 쌍방 불출석이 두 번째가 됐습니다. 한 달 안에 기일지정신청을 내지 않으면 소를 취하한 것으로 봅니다.`,
-    btns: e => [["의뢰인에게 사실대로 말하고 기일지정신청을 낸다", () => { const d = opsRepAdd(-1); return `${BY_ID[e.id].client.name} 씨에게 사과하고 신청서를 냈습니다. 명성 ${opsRepTxt(d)}`; }],
-      ["말하지 않고 기일지정신청만 낸다", () => { if (Math.random() < 0.3) { const d = opsRepAdd(-6); return `${BY_ID[e.id].client.name} 씨가 사건 기록을 열람하다 알게 됐습니다. 명성 ${opsRepTxt(d)}`; } return "신청서를 냈습니다. 별일 없이 다음 기일이 잡혔습니다."; }]] },
-  probe: { t: "변호사회 진정", face: true, body: e => `지난달 재판에서 진 ${BY_ID[e.id].client.name} 씨가 변호사회에 진정을 냈습니다. 변호사회가 소명서를 내라고 합니다.`,
-    btns: () => [["소명서를 직접 쓴다", () => { opsMeCutAdd(); return "소명서를 냈고 진정은 종결됐습니다. 이번 달 대표가 맡을 수 있는 사건이 1건 줄어듭니다." + opsTrimMe(); }],
-      ["답하지 않는다", () => { if (Math.random() < 0.2) { const fine = 1000; S.money -= fine; const d = opsRepAdd(-6); /* 12-04 작가: 답하지 않으면 20% 확률로 크게 손해 */ return `소명하지 않아 징계를 받았습니다. 과태료 ${won(fine)}, 명성 ${opsRepTxt(d)}`; } return "변호사회가 더 묻지 않고 종결했습니다."; }]] },
-  press: { t: "기자의 취재 요청", face: true, body: e => `${BY_ID[e.id].client.name} 씨 사건을 두고 기자가 취재하고 싶다고 연락해 왔습니다.`,
-    btns: e => [["인터뷰한다", () => { S.press = { id: e.id }; S.evGuest = (S.evGuest || 0) + 2; return `기사가 나서 다음 달 손님이 2명 늘어납니다. 이번 달 ${BY_ID[e.id].client.name} 씨 사건을 지면 명성이 2 더 깎입니다.`; }],
-      ["거절한다", () => "정중히 거절했습니다."]] },
-  merge: { t: "합병 제안", body: () => { const r = (S.rivals || []).slice().sort((a, b) => b.rep - a.rep)[0]; return `「${r ? shortFirm(r.name) : "경쟁 법인"}」에서 합병을 제안했습니다. 받으면 우리 법인은 그쪽에 흡수되고 운영은 여기서 끝납니다.`; },
-    btns: () => [["합병한다", () => { S.merged = S.day - 1; S.opsEnd = true; /* 12-04: 합병은 달 시작 때 하므로 마친 달은 하나 적다 */ S.opsRolled = true; return "합병 계약서에 서명했습니다. 지금까지의 결과로 결산합니다. 흡수되는 쪽이라 등급은 한 단계 낮게 매겨집니다."; }],
-      ["거절한다", () => "거절했습니다. 남은 기간 우리 이름으로 해 보겠습니다."]] },
-  sued: { t: "의뢰인의 새 소송", face: true, body: e => `지난달 이긴 ${BY_ID[e.id].client.name} 씨 사건의 상대방이 ${BY_ID[e.id].client.name} 씨를 상대로 새로 소송을 냈습니다. ${BY_ID[e.id].client.name} 씨가 그 사건도 맡아 달라고 합니다.${e.owe ? ` 그런데 ${BY_ID[e.id].client.name} 씨는 지난 사건 성공보수 ${won(e.owe)}을 아직 보내지 않았습니다.` : ""}`,
+        return { say: [pitch, ["cl", "대표님이 그렇게까지 말씀하시면 한번 맡겨 볼게요."], ...(a ? [["self", `${a.name} 변호사가 고마워하는 눈치다.`]] : [])], res: `${a ? a.name + " 변호사가" : "담당 변호사가"} 사건을 맡습니다.` }; }]] },
+  missed: { t: "변론기일을 놓침",
+    sc: e => [["st", `대표님, 큰일 났습니다. ${evNm(e)} 씨 사건 변론기일을 달력에 잘못 적어서 아무도 법정에 나가지 못했습니다.`, `${evNm(e)} 씨 사건 변론기일을 달력에 잘못 적었다. 법정에 나가지 못했다.`],
+      ["st", "상대방도 나오지 않았습니다. 지난 기일에도 양쪽이 모두 안 나왔는데, 이번이 두 번째입니다.", "상대방도 나오지 않았다. 지난 기일에도 양쪽이 모두 안 나왔으니, 이번이 두 번째다."],
+      ["self", "한 달 안에 기일지정신청을 내지 않으면 소를 취하한 것으로 본다."]],
+    btns: e => [["의뢰인에게 사실대로 말하고 기일지정신청을 낸다", () => { const d = opsRepAdd(-1);
+        return { say: [["cl", "그런 일이 있었으면 바로 말씀을 해 주셨어야죠. 다음부터는 이런 일 없게 해 주세요."]], res: "기일지정신청서를 냈습니다. 의뢰인에게 실수를 알려 명성이 조금 떨어졌습니다." }; }],
+      ["말하지 않고 기일지정신청만 낸다", () => {
+        if (Math.random() < 0.3) { const d = opsRepAdd(-6); return { say: [["cl", "사건 기록을 보다가 알았어요. 기일에 아무도 안 나왔다면서요. 왜 저한테 말을 안 하셨어요?"]], res: "의뢰인이 숨긴 사실을 알게 되어 명성이 크게 떨어졌습니다." }; }
+        return { say: [["st", "신청서를 냈습니다. 법원에서 다음 기일을 잡아 줬습니다.", "신청서를 냈다. 법원에서 다음 기일을 잡아 줬다."]] }; }]] },
+  probe: { t: "변호사회 진정",
+    sc: e => [["st", `대표님, 변호사회에서 우편이 왔습니다. 지난달 재판에서 진 ${evNm(e)} 씨가 진정을 냈다고 합니다.`, `변호사회에서 우편이 왔다. 지난달 재판에서 진 ${evNm(e)} 씨가 진정을 냈다고 한다.`],
+      ["st", "진정 내용에 대해 소명서를 내라고 합니다.", "진정 내용에 대해 소명서를 내라고 한다."],
+      ["self", "소명서를 직접 쓰려면 이번 달 사건 하나를 덜 맡아야 한다."]],
+    btns: () => [["소명서를 직접 쓴다", () => { opsMeCutAdd(); const t = opsTrimMe();
+        return { say: [["st", "소명서를 냈고, 변호사회가 진정을 종결했습니다.", "소명서를 냈고, 변호사회가 진정을 종결했다."], ...evTrim(t)], res: "소명서를 쓰느라 이번 달 대표가 맡을 수 있는 사건이 하나 줄어듭니다." }; }],
+      ["답하지 않는다", () => {
+        if (Math.random() < 0.2) { const fine = 1000; S.money -= fine; const d = opsRepAdd(-6); /* 12-04 작가: 답하지 않으면 20% 확률로 크게 손해 */
+          return { say: [["st", "소명서를 내지 않아서 징계 결정이 왔습니다. 과태료를 내야 합니다.", "소명서를 내지 않아서 징계 결정이 왔다. 과태료를 내야 한다."]], res: "과태료 1,000만원을 냈고, 명성이 크게 떨어졌습니다." }; }
+        return { say: [["st", "변호사회가 더 묻지 않고 진정을 종결했습니다.", "변호사회가 더 묻지 않고 진정을 종결했다."]] }; }]] },
+  press: { t: "기자의 취재 요청",
+    sc: e => [["st", `대표님, 신문사 기자가 전화를 했습니다. 이번 달 맡은 ${evNm(e)} 씨 사건을 취재하고 싶다고 합니다.`, `신문사 기자가 전화를 했다. 이번 달 맡은 ${evNm(e)} 씨 사건을 취재하고 싶다고 한다.`],
+      ["self", "기사가 나면 사무실 이름이 알려진다. 다만 이 사건에서 지면 그것도 기사가 된다."]],
+    btns: e => [["인터뷰한다", () => { S.press = { id: e.id }; S.evGuest = (S.evGuest || 0) + 2;
+        return { say: [["st", "기사가 나갔습니다. 기사를 보고 문의 전화가 오고 있습니다.", "기사가 나갔다. 기사를 보고 문의 전화가 오고 있다."]], res: `기사를 보고 다음 달 손님이 늘어납니다. 이번 달 ${evNm(e)} 씨 사건에서 지면 명성이 더 떨어집니다.` }; }],
+      ["거절한다", () => ({ say: [["st", "기자에게 진행 중인 사건이라 말씀드리기 어렵다고 했습니다.", "기자에게 진행 중인 사건이라 말하기 어렵다고 했다."]] })]] },
+  merge: { t: "합병 제안",
+    sc: () => { const r = (S.rivals || []).slice().sort((a, b) => b.rep - a.rep)[0], rn = r ? shortFirm(r.name) : "경쟁 법인";
+      return [["st", `대표님, 「${rn}」에서 연락이 왔습니다. 합병을 제안하고 싶다고 합니다.`, `「${rn}」에서 합병을 제안하는 연락이 왔다.`],
+        ["st", "합병하면 우리 사무실은 그쪽에 들어가고, 우리 이름으로 하는 운영은 여기서 끝납니다.", "합병하면 우리 사무실은 그쪽에 들어가고, 우리 이름으로 하는 운영은 여기서 끝난다."],
+        ["self", "올해 매출은 경쟁 법인 셋보다 모두 적다. 받으면 지금 성적으로 결산하고, 흡수되는 쪽이라 등급은 한 단계 낮게 받는다."]]; },
+    btns: () => [["합병한다", () => { S.merged = S.day - 1; S.opsEnd = true; /* 12-04: 합병은 달 시작 때 하므로 마친 달은 하나 적다 */ S.opsRolled = true;
+        return { say: [["st", "합병 계약서에 서명하셨습니다. 지금까지의 결과로 결산하겠습니다.", "합병 계약서에 서명했다. 지금까지의 결과로 결산한다."]], res: "지금까지의 결과로 결산합니다." }; }],
+      ["거절한다", () => ({ say: [["self", "남은 기간은 우리 이름으로 해 보겠다."]] })]] },
+  sued: { t: "의뢰인의 새 소송",
+    sc: e => [["cl", "변호사님, 지난번 사건 상대방이 이번엔 저를 상대로 소송을 걸었어요."], ["cl", "이번 사건도 변호사님이 맡아 주세요."],
+      ...(e.owe ? [["self", `${evNm(e)} 씨는 지난 사건 성공보수 ${won(e.owe)}을 아직 보내지 않았다.`]] : [])],
     // 12-03: 보수를 떼먹는 의뢰인이면 밀린 보수를 먼저 주면 맡겠다고 한다. 절반은 보수를 보내고 새 사건을 맡기고, 절반은 다시 연락하지 않는다
     btns: e => e.owe ? [["밀린 보수를 먼저 주시면 맡겠다고 한다", () => {
         const r = (S.recv || []).find(x => x.id === e.id && x.state !== "paid" && x.state !== "lost");
-        if (!r || Math.random() < 0.5) return `${BY_ID[e.id].client.name} 씨가 다시 연락하지 않았습니다.`;
+        if (!r || Math.random() < 0.5) return { say: [["self", `그 뒤로 ${evNm(e)} 씨에게서 연락이 오지 않았다.`]] };
         r.state = "paid"; S.money += r.amt; if (S.mon && !S.mon.settled) S.mon.late = (S.mon.late || 0) + r.amt;
         S.evGood = (S.evGood || 0) + 1; S.evGuest = (S.evGuest || 0) + 1;
-        return `${BY_ID[e.id].client.name} 씨가 밀린 보수 ${won(r.amt)}을 보냈습니다. 다음 달 손님이 1명 늘어납니다.`; }],
-      ["맡지 않는다", () => "맡지 않겠다고 했습니다."]]
-    : [["맡는다", () => { S.evGood = (S.evGood || 0) + 1; S.evGuest = (S.evGuest || 0) + 1; return "다음 달 손님이 1명 늘어납니다. 보수를 제때 주는 손님입니다."; }],
-      ["다른 법인을 소개한다", () => "다른 법인을 소개했습니다."]] },
-  rent: { t: "월세 인상 통보", body: () => `건물주가 이번 달부터 월세를 20% 올리겠다고 통보했습니다. 지금 월세는 ${won(office().rent)}입니다.`,
-    btns: () => [["받아들인다", () => { S.rentUp = S.office || 0; S.rentRate = 1.2; return `월세가 ${won(opsRent())}으로 오릅니다.`; }],
+        return { say: [["cl", "그건 제가 깜빡했네요. 오늘 바로 보내 드릴게요."]], res: `밀린 보수 ${won(r.amt)}을 받았습니다. 다음 달 손님이 늘어납니다.` }; }],
+      ["맡지 않는다", () => ({ say: [["me", "이번 사건은 맡기 어렵습니다."]] })]]
+    : [["맡는다", () => { S.evGood = (S.evGood || 0) + 1; S.evGuest = (S.evGuest || 0) + 1; return { say: [["cl", "고맙습니다. 서류 챙겨서 다음 달에 오겠습니다."]], res: "다음 달 새 사건 손님이 옵니다. 보수를 제때 주는 손님입니다." }; }],
+      ["다른 법인을 소개한다", () => ({ say: [["cl", "알겠습니다. 소개해 주신 데로 가 볼게요."]] })]] },
+  rent: { t: "월세 인상 통보",
+    sc: () => [["st", `대표님, 건물주가 내용증명을 보냈습니다. 이번 달부터 지금 월세 ${won(office().rent)}에서 20%를 올리겠다고 합니다.`, `건물주가 내용증명을 보냈다. 이번 달부터 지금 월세 ${won(office().rent)}에서 20%를 올리겠다고 한다.`]],
+    btns: () => [["받아들인다", () => { S.rentUp = S.office || 0; S.rentRate = 1.2; return { say: [["st", "건물주에게 그렇게 하겠다고 답했습니다.", "건물주에게 그렇게 하겠다고 답했다."]], res: `월세가 ${won(opsRent())}으로 오릅니다.` }; }],
       ["다툰다", () => {
         // 건물주와 다투느라 이번 달 손님 하나를 놓친다
         let k = S.list.map((x, i) => i).filter(i => !S.list[i].who || S.list[i].who === "out").pop();
         if (k == null && S.list.length) k = S.list.map((x, i) => i).sort((p, q) => BY_ID[S.list[p].id].tier - BY_ID[S.list[q].id].tier)[0];
         if (k != null) S.list.splice(k, 1);
-        if (Math.random() < 0.5) return "건물주와 다투느라 이번 달 손님 1명을 놓쳤습니다. 건물주가 인상을 철회했습니다.";
+        const lost = k != null ? "건물주와 다투느라 이번 달 손님 한 명을 놓쳤습니다. " : "";
+        const lostSt = k != null ? " 그 일로 이번 달 손님 한 분을 놓쳤습니다." : "", lostMe = k != null ? " 그 일로 이번 달 손님 한 명을 놓쳤다." : "";
+        if (Math.random() < 0.5) return { say: [["st", "건물주가 인상을 철회했습니다." + lostSt, "건물주가 인상을 철회했다." + lostMe]], res: lost + "월세는 그대로입니다." };
         // 12-03: 작은 사무실(동네·역세권)은 상가건물 임대차보호법의 증액 상한(5%)을 주장할 수 있다
         S.rentUp = S.office || 0;
-        if ((S.office || 0) <= 1) { S.rentRate = 1.05; return `건물주와 다투느라 이번 달 손님 1명을 놓쳤습니다. 법이 정한 상한대로 5%만 올려 주기로 했습니다. 월세가 ${won(opsRent())}으로 오릅니다.`; }
-        S.rentRate = 1.2; return `건물주와 다투느라 이번 달 손님 1명을 놓쳤습니다. 결국 월세가 ${won(opsRent())}으로 오릅니다.`; }]] },
-  pro: { t: "공익사건 요청", body: () => "변호사회 공익법률지원센터에서 보수 없는 공익사건을 하나 맡아 달라고 요청했습니다.",
-    btns: () => [["맡는다", () => { opsMeCutAdd(); const d = opsRepAdd(1); S.evGuest = (S.evGuest || 0) + 1; return `이번 달 대표가 맡을 수 있는 사건이 1건 줄어듭니다. 명성 ${opsRepTxt(d)}, 다음 달 손님이 1명 늘어납니다.` + opsTrimMe(); }],
-      ["거절한다", () => "이번에는 거절했습니다."]] }
+        if ((S.office || 0) <= 1) { S.rentRate = 1.05; return { say: [["st", "건물주가 5%만 올리기로 했습니다." + lostSt, "건물주가 5%만 올리기로 했다." + lostMe]], res: lost + `월세가 ${won(opsRent())}으로 오릅니다.` }; }
+        S.rentRate = 1.2; return { say: [["st", "건물주가 끝내 20%를 올렸습니다." + lostSt, "건물주가 끝내 20%를 올렸다." + lostMe]], res: lost + `월세가 ${won(opsRent())}으로 오릅니다.` }; }]] },
+  pro: { t: "공익사건 요청",
+    sc: () => [["st", "대표님, 변호사회 공익법률지원센터에서 연락이 왔습니다. 보수 없는 공익사건을 하나 맡아 달라고 합니다.", "변호사회 공익법률지원센터에서 보수 없는 공익사건을 하나 맡아 달라는 연락이 왔다."],
+      ["self", "맡으면 이번 달 사건 하나를 덜 맡아야 한다."]],
+    btns: () => [["맡는다", () => { opsMeCutAdd(); const d = opsRepAdd(1); S.evGuest = (S.evGuest || 0) + 1; const t = opsTrimMe();
+        return { say: [["st", "센터에 맡겠다고 전했습니다. 센터에서 고맙다며 사무실 이름을 소개 명단에 올려 주겠다고 합니다.", "센터에 맡겠다고 전했다. 센터에서 고맙다며 사무실 이름을 소개 명단에 올려 주겠다고 한다."], ...evTrim(t)], res: "공익사건을 맡아 이번 달 대표가 맡을 수 있는 사건이 하나 줄어듭니다. 명성이 오르고, 다음 달 손님이 늘어납니다." }; }],
+      ["거절한다", () => ({ say: [["st", "이번 달은 사건이 많아 어렵다고 말씀드렸습니다.", "이번 달은 사건이 많아 어렵다고 했다."]] })]] }
 };
 // 다른 법인으로 떠나거나 내보낸 변호사: 12달 동안은 후보에 다시 나오지 않는다. 배정 화면이면 맡긴 사건을 비운다
 const opsLeave = (a, rival) => { S.gone = S.gone || {}; S.gone[a.id] = { day: S.day, rival: rival || "" }; (S.list || []).forEach(x => { if (x.who === a.id && S.phase === "assign") x.who = null; }); };
@@ -30459,6 +30602,7 @@ const opsRankLast = () => (S.day - 1) % 12 >= 6 && (S.rivals || []).every(r => (
 const missedOk = c => !!c && !isCrim(c) && !c.appeal && c.court !== "fnon" && !/^원고의 청구를 기각/.test((c.outcomes || {}).win || "");
 function opsPickEvent(last) {
   S.ev = null;
+  if (S.jgAsk && S.jg) { S.jgAsk = false; S.ev = { k: "jgre" }; return; }
   if (S.day < 3 || (S.evN || 0) >= EV_MAX || Math.random() > EV_RATE || !last) return;
   const res = last.results || [], win = res.filter(x => x.res === "win"), err = res.filter(x => x.res === "lose" && x.err && !x.refund);
   const old = (S.wonLog || []).filter(w => !w.seen && S.day - w.day >= 4 && S.day - w.day <= 12);
@@ -30504,15 +30648,65 @@ function opsEventPop() {
   const e = S.ev; if (!e || e.later) return;
   // 교체 요구는 고용 변호사에게 배정된 가장 큰 사건에 붙인다. 그런 사건이 없으면 이번 달은 넘어간다
   if (e.k === "swap") { const x = (S.list || []).filter(y => y.who && myAssoc(y.who)).sort((p, q) => BY_ID[q.id].tier - BY_ID[p.id].tier)[0]; if (!x) { if (onAssignScr()) { S.ev = null; save(); } return; } e.id = x.id; e.a = x.who; } // 배정 전 화면이면 배정 화면에서 다시 띄운다
-  const v = EV[e.k], btns = v.btns(e);
-  const d = opsPop(`<div class="k-pop">${v.face ? `<div class="k-ev-face"><div class="portrait">${portrait(BY_ID[e.id])}</div></div>` : ""}<h3>${v.t}</h3><div>${esc(v.body(e))}</div>${v.say ? `<div class="bubble" style="max-width:100%;text-align:left">"${esc(v.say(e))}"</div>` : ""}${btns.map((b, i) => `<button class="btn" data-ev="${i}" style="text-align:center">${esc(b[0])}</button>`).join("")}</div>`);
+  const v = EV[e.k], btns = v.btns(e), c = e.id ? BY_ID[e.id] : null;
+  // 말하는 직원: 사무장 → 비서 → 조사원 순서로 먼저 있는 사람. 아무도 없으면 직원 대사는 대표 혼잣말로 바꾼다
+  const sk = ["mgr", "sec", "inv"].find(r => crewOf(r).length), sp = sk ? pickPerson(sk, crewOf(sk)[0]) : null;
+  const st = sp ? { name: `${sp.name} ${CREW_ROLE[sk]}`, img: `<img src="assets/staff/${sp.face}.webp" alt="">` } : null;
+  const who = {
+    st: () => st,
+    cl: () => c ? { name: c.client.name, img: portrait(c) } : null,
+    me: () => ({ name: S.name || heroOf().name, img: `<img src="${heroOf().img}" alt="">` }),
+    jg: () => ({ name: EV_JG_NAME + " 변호사", img: `<img src="assets/story/cut/face-chair.webp" alt="">` })
+  };
+  const norm = l => { const [w, t, alt] = l; if (w === "self") return [null, t]; const p = who[w](); if (p) return [p, t]; return alt != null ? [null, alt] : [null, t]; };
+  const d = opsPop(""); d.className = "k-month ev-scene";
+  d.style.backgroundImage = `url('${sceneImage("office")}')`;
+  if (!isPC()) d.style.top = Math.max(0, hud.getBoundingClientRect().bottom || 0) + "px";
+  const draw = ([p, t], body) => {
+    d.innerHTML = `<div class="evs-in"><div class="evs-ttl">사무실 소식<b>${esc(v.t)}</b></div>
+      <div class="evs-stage">${p ? `${p.img}<span class="evs-tag">${esc(p.name)}</span>` : ""}</div>
+      <div class="evs-panel"><div class="evs-say${p ? "" : " evs-mono"}"><p>${esc(t)}</p></div>${body}</div></div>`;
+  };
+  // 12-06 작가: 결과(돈·명성·손님)는 대화 화면에 붙이지 않고 따로 한 화면으로 보여 준다
+  const resScreen = res => {
+    d.onclick = null;
+    d.innerHTML = `<div class="evs-in"><div class="evs-ttl">사무실 소식<b>${esc(v.t)}</b></div>
+      <div class="evs-rbox"><p>${esc(res)}</p></div>
+      <button class="btn primary evs-ok">확인</button></div>`;
+    d.querySelector(".evs-ok").onclick = ev => { ev.stopPropagation(); end(); };
+  };
+  const hint = `<div class="evs-hint">▼ 눌러서 넘기기</div>`;
+  // 한 화면에 한 줄. 마지막 줄은 last가 버튼과 함께 그린다
+  const play = (lines, last) => {
+    lines = lines.map(norm); let i = 0;
+    const step = () => {
+      if (i < lines.length - 1) { draw(lines[i], `<div class="evs-hint">▼ 눌러서 넘기기</div>`); d.onclick = () => { i++; step(); }; }
+      else { d.onclick = null; last(lines[i]); }
+    };
+    step();
+  };
   const end = () => { S.ev = null; save(); renderHud(); d.remove(); if (S.merged && S.opsEnd) opsFinal(); else if (onAssignScr()) opsAssign(); };
-  d.querySelectorAll("[data-ev]").forEach(b => b.onclick = () => {
-    const r = btns[+b.dataset.ev][1]();
-    if (r === null) return;
-    if (!r) return end();
-    d.innerHTML = `<div class="k-pop"><div>${esc(r)}</div><button class="btn primary" id="evOk" style="text-align:center">확인</button></div>`;
-    d.querySelector("#evOk").onclick = end;
+  const finish = (l, res) => {
+    if (res) { draw(l, hint); d.onclick = () => resScreen(res); return; }
+    draw(l, `<button class="btn primary evs-ok">확인</button>`); d.querySelector(".evs-ok").onclick = ev => { ev.stopPropagation(); end(); };
+  };
+  play(v.sc(e), l => {
+    // 고를 것이 없는 이벤트(고마운 의뢰인 등): 마지막 대사 다음에 결과 화면
+    if (btns.length === 1 && btns[0][0] === "확인") {
+      draw(l, hint);
+      d.onclick = () => { btns[0][1](); S.ev = null; save(); renderHud(); if (v.res) resScreen(v.res); else end(); };
+      return;
+    }
+    draw(l, btns.map((b, i) => `<button class="btn evs-pick" data-ev="${i}">${esc(b[0])}${b[2] ? `<small>${esc(b[2])}</small>` : ""}</button>`).join(""));
+    d.querySelectorAll("[data-ev]").forEach(b => b.onclick = ev => {
+      ev.stopPropagation();
+      const r = btns[+b.dataset.ev][1]();
+      if (r === null) return;
+      // 고른 뒤에는 이벤트를 끝난 것으로 저장한다(반응 대사 도중 앱을 닫아도 다시 고르지 않게)
+      S.ev = null; save(); renderHud();
+      if (!r || !r.say || !r.say.length) return end();
+      play(r.say, l2 => finish(l2, r.res));
+    });
   });
 }
 function opsAssign() {
@@ -30952,7 +31146,7 @@ function opsReport(i) {
   // 증거 목록에서 근거로 든 증거에 표시한다(돌려보낸 뒤 등 판단이 없는 보고서는 표시하지 않는다)
   const gid = r.status === "left" ? null : ((opsGround(r).base || {}).e || {}).id;
   // 상담 기록: 고용 변호사가 물은 질문과 의뢰인의 답(덜렁이는 답 하나를 적지 않는다)
-  const qa = (r.qs || []).map(q => { const Q = c.questions[q]; if (!Q) return ""; return `<div><div class="q">문. ${esc(Q.q)}</div><div>답. ${r.qaMiss === q ? "(답을 적어 두지 않았습니다)" : esc(Q.a)}</div></div>`; }).join("");
+  const qa = (r.qs || []).map(q => { const Q = c.questions[q]; if (!Q) return ""; return `<div><div class="q">문. ${esc(Q.q)}</div><div>답. ${r.qaMiss === q ? "실수로 의뢰인의 답변을 적지 못했습니다." : esc(Q.a)}</div></div>`; }).join("");
   const invSay = r.inv ? staffSayP(pickPerson("inv", r.inv.id) || pickPerson("inv", "ma"), r.inv.t) : "";
   const hint = opsSecSay(r, c) + invSay + opsScoutSay(c);
   const done = r.status !== "pending";
@@ -31595,7 +31789,7 @@ function opsOffice() {
     <div class="mk-tiles">
       ${tile("oAds", "광고", ads || "광고 안 함", `월 ${won(ADS.filter(a => S.ads[a.k]).reduce((x, a) => x + a.cost, 0))}`)}
       ${tile("oPrice", "수임료 기준", priceTile(), "보고서 사건에 적용")}
-      ${tile("oAssoc", "고용 변호사", `${S.assocs.length} / ${ASSOC_CAP[S.office || 0]}명`, `월급 합계 ${won(S.assocs.reduce((x, a) => x + a.pay, 0))}`)}
+      ${tile("oAssoc", "고용 변호사", `${opsAssocN()} / ${ASSOC_CAP[S.office || 0]}명`, `월급 합계 ${won(S.assocs.reduce((x, a) => x + a.pay, 0))}`)}
       ${tile("oCrew", "직원", `${crewCount()} / ${CREW_CAP[S.office || 0]}명`, `월급 합계 ${won(["mgr", "sec", "inv"].reduce((x, k) => x + crewOf(k).reduce((y, id) => y + (pickPerson(k, id) ? crewPay(pickPerson(k, id)) : 0), 0), 0))}`)}
       ${tile("oInt", "인테리어", S.interior >= 2 ? "2단계(최고)" : `${S.interior || 0}단계`, S.interior < 2 ? `다음 ${won(intCost)}` : "더 올릴 수 없음")}
       ${tile("oMove", "사무실 이전", nx ? esc(nx.name.split(" ")[0]) : "최고", nx && mv ? (cn => cn.every(x => x.ok) ? "지금 이전 가능" : `조건 ${cn.filter(x => x.ok).length} / ${cn.length}`)(opsMoveConds((S.office || 0) + 1)) : "가장 큰 사무실")}
@@ -31697,11 +31891,11 @@ function opsAssocScr(pickMode) {
     const cand = S.cand.ids.map(id => ASSOC_POOL.find(a => a.id === id)).filter(a => a && !myAssoc(a.id) && !opsGoneNow(a.id));
     show(`<h2>고용 변호사 후보</h2><div class="note">꼼꼼: 보고서가 정확함 · 덜렁: 한 달 1건 더 맡지만 실수가 많음 · 사람 좋음: 진실한 의뢰인은 거의 다 알아보고, 보수를 늦게 주는 의뢰인도 절반은 제때 받아 냄 · 분야통: 자기 분야 사건은 정확하고 재판에 강함. 뽑으면 이번 달 월급부터 나갑니다. 후보는 달마다 바뀝니다.</div><div class="k-list">${cand.map(a => card(a, false)).join("") || `<div class="note">이번 달에는 더 볼 후보가 없습니다.</div>`}</div>`, `<button class="btn ghost" id="aBack">돌아가기</button>`);
   } else {
-    show(`<h2>고용 변호사 ${S.assocs.length} / ${cap}</h2><div class="k-list">${S.assocs.map(a => card(a, true)).join("") || `<div class="note">아직 없습니다.</div>`}</div>`,
-      `${S.assocs.length < cap ? `<button class="btn primary" id="aPick">새로 뽑기</button>` : ""}<button class="btn ghost" id="aBack">돌아가기</button>`);
+    show(`<h2>고용 변호사 ${opsAssocN()} / ${cap}</h2><div class="k-list">${S.assocs.map(a => card(a, true)).join("") || `<div class="note">아직 없습니다.</div>`}</div>`,
+      `${opsAssocN() < cap ? `<button class="btn primary" id="aPick">새로 뽑기</button>` : ""}<button class="btn ghost" id="aBack">돌아가기</button>`);
   }
   on("[data-hire]", e => {
-    if (S.assocs.length >= cap) return toast("고용 변호사 자리가 없습니다.");
+    if (opsAssocN() >= cap) return toast("고용 변호사 자리가 없습니다.");
     const a = ASSOC_POOL.find(x => x.id === e.currentTarget.dataset.hire); if (!a || myAssoc(a.id) || opsGoneNow(a.id)) return;
     S.assocs.push({ ...a, wins: 0, prog: 0, since: S.day }); if (S.gone) delete S.gone[a.id]; opsCostTouch(); save(); opsAssocScr();
   });
@@ -31714,6 +31908,7 @@ function opsAssocScr(pickMode) {
       // 배정 중이면 그 변호사에게 맡긴 사건은 다시 배정하도록 비운다
       (S.list || []).forEach(x => { if (x.who === id && S.phase === "assign") x.who = null; });
       S.gone = S.gone || {}; S.gone[id] = { day: S.day, rival: "" };
+      if (id === "jg") S.jg = null;
       S.assocs = S.assocs.filter(a => a.id !== id); save(); opsAssocScr();
     });
   });
@@ -32011,7 +32206,7 @@ new MutationObserver(() => { tabsEl.hidden = !!app.querySelector(".title"); }).o
 // 폰 화면판은 배경을 지운 의뢰인 그림을 쓴다
 function portrait(c) {
   const face = pickFace(c);
-  return face ? `<img src="assets/cut/${/^[mn]\d/.test(face) ? face : "f-" + face}.webp" alt="">` : "";
+  return face ? `<img src="assets/${face.includes("/") ? face : "cut/" + (/^[mn]\d/.test(face) ? face : "f-" + face)}.webp" alt="">` : "";
 }
 
 /* 화면이 새로 배포되어도 진행 중인 게임을 이어 간다 */
