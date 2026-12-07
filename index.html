@@ -25,8 +25,8 @@ img { max-width: 100%; }
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>/* 폰트는 게임 안에 직접 넣었다(OFL, assets/fonts). 게임에 쓰는 글자와 한글 2,350자만 남겨 용량을 줄였다 */
 @font-face{font-family:"Black Han Sans";src:url("assets/fonts/BlackHanSans-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"IBM Plex Sans KR";src:url("assets/fonts/IBMPlexSansKR-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"IBM Plex Sans KR";src:url("assets/fonts/IBMPlexSansKR-SemiBold.woff2") format("woff2");font-weight:600 800;font-display:swap}
+@font-face{font-family:"Pretendard";src:url("assets/fonts/Pretendard-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Pretendard";src:url("assets/fonts/Pretendard-SemiBold.woff2") format("woff2");font-weight:600 800;font-display:swap}
 @font-face{font-family:"Nanum Myeongjo";src:url("assets/fonts/NanumMyeongjo-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Nanum Myeongjo";src:url("assets/fonts/NanumMyeongjo-Bold.woff2") format("woff2");font-weight:700 800;font-display:swap}</style>
 <style>
@@ -48,7 +48,7 @@ img { max-width: 100%; }
   --lose: #d8695a;
   --warn: #e3b448;
   --f-display: "Black Han Sans", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-  --f-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-body: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --f-doc: "Nanum Myeongjo", "AppleMyungjo", "Batang", serif;
   color-scheme: dark;
 }
@@ -29150,8 +29150,8 @@ const shareImg = src => new Promise(res => { const im = new Image(); im.onload =
 async function shareCardBlob(card) {
   const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
   const x = cv.getContext("2d");
-  try { await Promise.all(["48px 'Black Han Sans'", "40px 'IBM Plex Sans KR'", "600 40px 'IBM Plex Sans KR'"].map(f => document.fonts.load(f))); } catch (e) {}
-  const D = "'Black Han Sans', 'Malgun Gothic', sans-serif", B = "'IBM Plex Sans KR', 'Malgun Gothic', sans-serif";
+  try { await Promise.all(["48px 'Black Han Sans'", "40px 'Pretendard'", "600 40px 'Pretendard'"].map(f => document.fonts.load(f))); } catch (e) {}
+  const D = "'Black Han Sans', 'Malgun Gothic', sans-serif", B = "'Pretendard', 'Malgun Gothic', sans-serif";
   x.fillStyle = "#0d0906"; x.fillRect(0, 0, W, H);
   // 배경: 주인공 엔딩 그림을 카드 전체에
   const art = card.art ? await shareImg(card.art) : null;
@@ -30265,7 +30265,8 @@ function opsNewMonth() {
   if (adN && boost > 0) { let left = adN; const ks = Object.keys(parts).sort((a, b) => parts[b] - parts[a]); ks.forEach((k, i) => { const v = i === ks.length - 1 ? left : Math.min(left, Math.round(adN * parts[k] / boost)); adBy[k] = v; left -= v; }); }
   if (S.viral) S.news.push("대표님 영상이 퍼져 이번 달 손님이 크게 늘었다");
   // 이벤트 효과: 브로커 3달 +2, 고소 중 −1, 방송·선물·소개 다음 달
-  if (S.brokerLeft > 0) { n += 2; if (--S.brokerLeft === 0 && Math.random() < 0.3) { const h = (S.hist || []).slice(-1)[0], fine = h ? Math.min(3000, Math.round(h.rev * 0.5 / 10) * 10) : 0; /* 12-03: 변호사법 징계 과태료 상한 3천만 원 */ S.money -= fine; opsRepAdd(-5); S.news.push(`브로커와의 거래가 적발돼 징계를 받았다. 과태료 ${won(fine)}, 명성 −5`); } }
+  // 12-07 작가: 브로커는 계약한 다음 달 정산 때 15% 확률로 적발(명성 −20, 소개 끊김). 석 달 끝 30%·과태료 적발은 없앰
+  if (S.brokerLeft > 0) { n += 2; S.brokerLeft--; if (S.brokerNew) { S.brokerNew = false; if (Math.random() < 0.15) { S.brokerLeft = 0; opsRepAdd(-20); S.news.push("브로커가 다른 사무실에 사건을 소개하다 경찰에 잡혔다. 우리 사무실과 소개비를 약속한 것도 드러나 변호사회가 징계 절차를 시작했다. 명성이 크게 떨어졌고, 소개받던 손님도 끊겼다"); } } } // 첫 소개 달에 손님 +2를 받은 뒤 적발되면 남은 소개가 끊긴다
   if (S.protestLeft > 0) { n = Math.max(3, n - 1); if (--S.protestLeft === 0) S.news.push("사무실 앞 시위가 끝났다"); }
   n += S.evGuest || 0; S.evGuest = 0;
   // 전관: 1년 계약, 달마다 5% 기사가 나면 명성 −5에 계약 끝. 계약 중에는 손님 +2, 3단계 사건이 두 배로 찾아온다
@@ -30291,6 +30292,11 @@ function opsNewMonth() {
   const picks = (S.back || []).slice();
   if (picks.length > n) { n = picks.length; S.share.me = n; }
   S.back = [];
+  // 12-07 작가: 동기가 소개한 큰 사건(3단계) 손님. 석 달 동안 달마다 dgRef.n명
+  if (S.dgRef && S.dgRef.left > 0) { S.dgRef.left--; let k3 = S.dgRef.n;
+    const t3 = shuffle(CASES.filter(c => c.id !== TUT_ID && c.tier === 3 && !used.has(c.id) && !c.doomed));
+    while (k3 > 0 && t3.length) { const c = t3.shift(); const i = pool.indexOf(c); if (i >= 0) pool.splice(i, 1); picks.push({ id: c.id, pay: opsPayStyle(), back: false }); k3--; n++; }
+    S.share.me = n; }
   while (picks.length < n && pool.length) {
     const tot = pool.reduce((a, c) => a + w(c), 0); let r = Math.random() * tot, i = 0;
     for (; i < pool.length; i++) { r -= w(pool[i]); if (r <= 0) break; }
@@ -30416,6 +30422,7 @@ function opsDebtPops(done) {
   });
 }
 /* ---------- 이벤트: 달 시작 팝업의 맨 끝. 3년에 10회 미만, 플레이 잘못 없이 손해 보는 일은 없게 ---------- */
+const DG = [{ name: "정민재", face: "assets/op/dg-m.webp" }, { name: "서하윤", face: "assets/op/dg-f.webp" }]; // 법인을 같이 세운 동기 둘(오프닝 그림)
 const EV_MAX = 12, EV_RATE = 0.25, JG_PAY = 1000, JG_MONTHS = 12;
 const GIFTS = [
   ["떡", "건물에 떡을 돌렸습니다", "변호사님 덕분에 이제 두 다리 뻗고 잡니다. 떡 좀 맞췄어요. 직원분들이랑 같이 드세요."],
@@ -30438,13 +30445,10 @@ const EV = {
     sc: () => [["st", "대표님, 아까 어떤 분이 찾아와서 명함을 두고 가셨습니다. 사건을 많이 소개해 줄 수 있다고 하셨어요.", "아까 어떤 사람이 찾아와 명함을 두고 갔다. 사건을 많이 소개해 줄 수 있다고 했다."],
       ["st", "사건 하나를 소개할 때마다 수임료의 일부를 소개비로 달라고 합니다.", "사건 하나를 소개할 때마다 수임료의 일부를 소개비로 달라고 했다."],
       ["self", "사건을 소개받고 그 대가로 돈을 주면 변호사법 위반이다. 그래도 손님이 느는 건 분명하다."]],
-    // 12-06 작가: 소개비를 주고 사건을 받으면 변호사법 위반. 15% 확률로 적발되어 명성 −20, 소개도 끊긴다
+    // 12-06 작가: 소개비를 주고 사건을 받으면 변호사법 위반. 12-07: 적발은 다음 달 정산 때 15%(opsMonth 쪽)
     btns: () => [["받는다", () => {
         const ok = ["st", "그분께 연락드렸습니다. 다음 달부터 손님을 보내 주신다고 합니다.", "그 사람에게 연락했다. 다음 달부터 손님을 보내 주겠다고 한다."];
-        if (Math.random() < 0.15) { const d = opsRepAdd(-20); return { say: [ok,
-          ["st", "대표님, 큰일 났습니다. 그 사람이 다른 사무실에 사건을 소개하다 경찰에 잡혔습니다. 우리 사무실과 소개비를 약속한 것도 경찰에 다 말했다고 합니다.", "그 사람이 다른 사무실에 사건을 소개하다 경찰에 잡혔다. 우리 사무실과 소개비를 약속한 것도 경찰에 다 말했다고 한다."],
-          ["st", "변호사회에서도 연락이 왔습니다. 징계 절차를 시작한다고 합니다.", "변호사회에서 징계 절차를 시작한다는 연락이 왔다."]], res: "변호사회가 징계 절차를 시작해 명성이 크게 떨어졌습니다. 브로커에게 소개받던 손님도 끊겼습니다." }; }
-        S.brokerLeft = 3; return { say: [ok], res: "브로커에게 사건을 소개받기로 했습니다. 당분간 손님이 늘어납니다." }; }],
+        S.brokerLeft = 3; S.brokerNew = true; return { say: [ok], res: "브로커에게 사건을 소개받기로 했습니다. 당분간 손님이 늘어납니다." }; }],
       ["거절한다", () => ({ say: [["st", "정중하게 거절했습니다. 명함은 버리겠습니다.", "정중하게 거절했다."]] })]] },
   protest: { t: "1인 시위",
     sc: e => [["st", `대표님, 지난달 재판에서 진 ${evNm(e)} 씨가 사무실 앞에서 피켓을 들고 서 계십니다.`, `지난달 재판에서 진 ${evNm(e)} 씨가 사무실 앞에서 피켓을 들고 서 있다.`],
@@ -30469,20 +30473,40 @@ const EV = {
       ["그대로 둔다", () => { S.evGuest = (S.evGuest || 0) + 1;
         if (Math.random() < 0.2) { const fine = 500; S.money -= fine; const d = opsRepAdd(-8); /* 12-04 작가: 낮은 확률로 크게 손해 */
           return { say: [["st", "변호사회에서 광고 규정을 어겼다고 징계 결정이 왔습니다. 과태료를 내야 합니다.", "변호사회에서 광고 규정을 어겼다고 징계 결정이 왔다. 과태료를 내야 한다."]], res: "과태료 500만원을 냈고, 명성이 크게 떨어졌습니다. 광고를 보고 오는 손님은 다음 달에 늘어납니다." }; }
-        return { say: [["st", "변호사회에서 더 연락은 없었습니다. 광고를 보고 온 손님이 다음 달에 한 분 더 계십니다.", "변호사회에서 더 연락은 없었다. 광고를 보고 오는 손님이 다음 달에 한 명 늘 것이다."]], res: "광고를 보고 오는 손님이 다음 달에 늘어납니다." }; }]] },
+        return { say: [["st", "변호사회에서 더 연락은 없었습니다. 광고를 보고 오시는 손님이 다음 달에 더 늘 것 같습니다.", "변호사회에서 더 연락은 없었다. 광고를 보고 오는 손님이 다음 달에 더 늘 것 같다."]], res: "광고를 보고 오는 손님이 다음 달에 늘어납니다." }; }]] },
   meme: { t: "뜻밖의 유명세",
     sc: () => [["st", "대표님, 지난번에 법원 앞에서 하신 인터뷰 영상이 인터넷에서 계속 돌고 있습니다.", "지난번에 법원 앞에서 한 인터뷰 영상이 인터넷에서 계속 돌고 있다."],
       ["st", "방송국에서 연락이 왔습니다. 법률 상담 코너에 한 번 나와 달라고 합니다.", "방송국에서 법률 상담 코너에 한 번 나와 달라는 연락이 왔다."]],
     btns: () => [["방송에 나간다", () => { S.evGuest = (S.evGuest || 0) + 3; return { say: [["st", "방송이 나가고 나서 사무실 전화가 계속 울립니다.", "방송이 나가고 나서 사무실 전화가 계속 울린다."]], res: "방송을 보고 다음 달 손님이 많이 늘어납니다." }; }],
-      ["그냥 둔다", () => ({ say: [["st", "방송국에는 다음 기회에 하겠다고 말씀드렸습니다.", "방송국에는 다음 기회에 하겠다고 했다."]] })]] },
+      ["다음 기회로 미룬다", () => ({ say: [["st", "방송국에는 다음 기회에 하겠다고 말씀드렸습니다.", "방송국에는 다음 기회에 하겠다고 했다."]] })]] },
+  // 12-07 작가: 법인을 같이 세운 동기(오프닝 그림의 안경 쓴 남자·묶은 머리 여자) 중 한 명이 지분 정산을 요구. 한 판에 한 번
+  dgshare: { t: "동기의 지분 정산 요구",
+    sc: e => { const nm = DG[e.g].name; return [["st", `대표님, ${nm} 변호사님이 오셨습니다. 법인 같이 세우신 동기분이요.`, `법인을 같이 세운 동기 ${nm} 변호사가 찾아왔다.`],
+      ["dg", "오랜만이다. 나 이번에 회사 법무팀으로 가게 됐어. 그래서 법인 구성원에서 빠져야 해."],
+      ["dg", "빠지는 김에 내 지분은 정리해 줘. 그동안 법인이 번 게 있으니까 내 몫은 받아 가야지."],
+      ["self", "출근 한 번 안 했지만 지분은 지분이다. 정관대로라면 나가는 구성원에게 지분을 돌려줘야 한다."]]; },
+    btns: e => { const m = Math.max(0, e.m || 0), p = r => Math.round(m * r / 10) * 10, nm = DG[e.g].name;
+      return [["정관대로 정산한다", () => { S.money -= p(1 / 3); S.dgRef = { n: 3, left: 3 };
+          return { say: [["dg", "역시 너다. 고마워. 대신 내가 아는 사람들 사건 좀 보낼게. 큰 사건들이야."]], res: "동기의 지분을 정관대로 정산했습니다. 동기가 고맙다며 큰 사건 의뢰인을 소개해 주어, 석 달 동안 큰 사건 손님이 늘어납니다." }; }, won(p(1 / 3))],
+        ["출근도 안 했으니 깎아 달라고 한다", () => {
+          if (Math.random() < 0.5) { S.money -= p(1 / 6); S.dgRef = { n: 1, left: 3 };
+            return { say: [["dg", "…그래, 내가 한 게 없긴 하지. 반만 받을게. 미안하니까 아는 사람 사건이라도 보낼게."]], res: "동기와 합의해 지분을 절반만 정산했습니다. 동기가 미안하다며 의뢰인을 소개해 주어, 석 달 동안 큰 사건 손님이 조금 늘어납니다." }; }
+          S.money -= p(1 / 3); opsRepAdd(-5);
+          return { say: [["dg", "정관에 출근 얘기는 없잖아. 섭섭하다. 정관대로 받을게."]], res: "동기가 깎아 줄 수 없다고 해 지분을 다 정산했습니다. 동기와 사이가 틀어졌다는 말이 돌아 명성이 떨어졌습니다." }; }],
+        ["정산은 해 줄 수 없다고 한다", () => {
+          const sue = [["dg", "그럼 법대로 하자."], ["st", `${nm} 변호사님이 지분환급 청구 소송을 냈습니다.`, `${nm} 변호사가 지분환급 청구 소송을 냈다.`]];
+          if (Math.random() < 0.5) { S.money -= p(1 / 10);
+            return { say: sue, res: "동기가 지분환급 청구 소송을 냈습니다. 법원이 지분을 낮게 평가해, 적은 금액만 돌려주었습니다." }; }
+          S.money -= p(1 / 3); opsRepAdd(-10);
+          return { say: sue, res: "동기가 지분환급 청구 소송을 냈습니다. 결국 지분을 다 돌려주었고, 소송 소식이 퍼져 명성이 크게 떨어졌습니다." }; }]]; } },
   jg: { t: "전관 영입 제안",
     sc: () => [["st", `대표님, 손님이 오셨습니다. 고등법원 부장판사로 계시다 올해 나오신 ${EV_JG_NAME} 변호사님입니다.`, `고등법원 부장판사로 있다 올해 나온 ${EV_JG_NAME} 변호사가 찾아왔다.`],
       ["jg", "처음 뵙겠습니다. 법원에서 나와서 일할 곳을 찾고 있습니다. 이 사무실 이야기를 듣고 찾아왔습니다."],
       ["jg", `1년 계약으로 하고 싶습니다. 보수는 월 ${won(JG_PAY)}을 생각하고 있습니다.`],
       ["self", "판사 출신 변호사가 있으면 큰 사건 손님이 찾아올 것이다. 다만 전관예우 기사가 나면 사무실 평판이 떨어진다."]],
-    btns: () => [["영입한다", () => { S.jg = { left: JG_MONTHS + 1, fresh: true };
+    btns: () => [["영입한다", () => { S.jgMet = true; S.jg = { left: JG_MONTHS + 1, fresh: true };
         return { say: [["jg", "잘 부탁드립니다. 다음 달부터 출근하겠습니다."]], res: `월급 ${won(JG_PAY)}에 전관을 영입하였습니다. 손님이 늘어나고, 큰 사건이 많이 들어옵니다. 낮은 확률로 전관예우가 문제되어 명성이 떨어질 수 있습니다.` }; }],
-      ["거절한다", () => ({ say: [["jg", "알겠습니다. 시간 내 주셔서 고맙습니다."]] })]] },
+      ["거절한다", () => { S.jgMet = true; return { say: [["jg", "알겠습니다. 시간 내 주셔서 고맙습니다."]] }; }]] },
   jgre: { t: "전관 재계약",
     sc: () => [["jg", "대표님, 계약한 1년이 다 됐습니다."], ["jg", "저는 이 사무실에서 1년 더 일하고 싶습니다. 조건은 지금과 같습니다."]],
     btns: () => [["재계약한다", () => { S.jg.left = JG_MONTHS; return { say: [["jg", "고맙습니다. 1년 더 잘 부탁드립니다."]], res: `월급 ${won(JG_PAY)}에 1년 더 계약했습니다. 손님이 늘어나고, 큰 사건이 많이 들어오는 효과도 이어집니다.` }; }],
@@ -30512,12 +30536,12 @@ const EV = {
         return { say: [pitch, ["cl", "대표님이 그렇게까지 말씀하시면 한번 맡겨 볼게요."], ...(a ? [["self", `${a.name} 변호사가 고마워하는 눈치다.`]] : [])], res: `${a ? a.name + " 변호사가" : "담당 변호사가"} 사건을 맡습니다.` }; }]] },
   missed: { t: "변론기일을 놓침",
     sc: e => [["st", `대표님, 큰일 났습니다. ${evNm(e)} 씨 사건 변론기일을 달력에 잘못 적어서 아무도 법정에 나가지 못했습니다.`, `${evNm(e)} 씨 사건 변론기일을 달력에 잘못 적었다. 법정에 나가지 못했다.`],
-      ["st", "상대방도 나오지 않았습니다. 지난 기일에도 양쪽이 모두 안 나왔는데, 이번이 두 번째입니다.", "상대방도 나오지 않았다. 지난 기일에도 양쪽이 모두 안 나왔으니, 이번이 두 번째다."],
+      ["st", "상대방도 나오지 않았습니다. 저희가 맡기 전 기일에도 양쪽이 모두 안 나왔는데, 이번이 두 번째입니다.", "상대방도 나오지 않았다. 우리가 맡기 전 기일에도 양쪽이 모두 안 나왔으니, 이번이 두 번째다."],
       ["self", "한 달 안에 기일지정신청을 내지 않으면 소를 취하한 것으로 본다."]],
     btns: e => [["의뢰인에게 사실대로 말하고 기일지정신청을 낸다", () => { const d = opsRepAdd(-1);
         return { say: [["cl", "그런 일이 있었으면 바로 말씀을 해 주셨어야죠. 다음부터는 이런 일 없게 해 주세요."]], res: "기일지정신청서를 냈습니다. 의뢰인에게 실수를 알려 명성이 조금 떨어졌습니다." }; }],
       ["말하지 않고 기일지정신청만 낸다", () => {
-        if (Math.random() < 0.3) { const d = opsRepAdd(-6); return { say: [["cl", "사건 기록을 보다가 알았어요. 기일에 아무도 안 나왔다면서요. 왜 저한테 말을 안 하셨어요?"]], res: "의뢰인이 숨긴 사실을 알게 되어 명성이 크게 떨어졌습니다." }; }
+        if (Math.random() < 0.3) { const d = opsRepAdd(-6); return { say: [["cl", "법원 사건 검색을 보다가 알았어요. 기일에 아무도 안 나왔다면서요. 왜 저한테 말을 안 하셨어요?"]], res: "의뢰인이 숨긴 사실을 알게 되어 명성이 크게 떨어졌습니다." }; }
         return { say: [["st", "신청서를 냈습니다. 법원에서 다음 기일을 잡아 줬습니다.", "신청서를 냈다. 법원에서 다음 기일을 잡아 줬다."]] }; }]] },
   probe: { t: "변호사회 진정",
     sc: e => [["st", `대표님, 변호사회에서 우편이 왔습니다. 지난달 재판에서 진 ${evNm(e)} 씨가 진정을 냈다고 합니다.`, `변호사회에서 우편이 왔다. 지난달 재판에서 진 ${evNm(e)} 씨가 진정을 냈다고 한다.`],
@@ -30527,11 +30551,11 @@ const EV = {
         return { say: [["st", "소명서를 냈고, 변호사회가 진정을 종결했습니다.", "소명서를 냈고, 변호사회가 진정을 종결했다."], ...evTrim(t)], res: "소명서를 쓰느라 이번 달 대표가 맡을 수 있는 사건이 하나 줄어듭니다." }; }],
       ["답하지 않는다", () => {
         if (Math.random() < 0.2) { const fine = 1000; S.money -= fine; const d = opsRepAdd(-6); /* 12-04 작가: 답하지 않으면 20% 확률로 크게 손해 */
-          return { say: [["st", "소명서를 내지 않아서 징계 결정이 왔습니다. 과태료를 내야 합니다.", "소명서를 내지 않아서 징계 결정이 왔다. 과태료를 내야 한다."]], res: "과태료 1,000만원을 냈고, 명성이 크게 떨어졌습니다." }; }
+          return { say: [["st", "소명서를 내지 않아서, 진정인 말만 듣고 징계 결정이 났습니다. 과태료를 내야 합니다.", "소명서를 내지 않아서, 진정인 말만 듣고 징계 결정이 났다. 과태료를 내야 한다."]], res: "과태료 1,000만원을 냈고, 명성이 크게 떨어졌습니다." }; }
         return { say: [["st", "변호사회가 더 묻지 않고 진정을 종결했습니다.", "변호사회가 더 묻지 않고 진정을 종결했다."]] }; }]] },
   press: { t: "기자의 취재 요청",
     sc: e => [["st", `대표님, 신문사 기자가 전화를 했습니다. 이번 달 맡은 ${evNm(e)} 씨 사건을 취재하고 싶다고 합니다.`, `신문사 기자가 전화를 했다. 이번 달 맡은 ${evNm(e)} 씨 사건을 취재하고 싶다고 한다.`],
-      ["self", "기사가 나면 사무실 이름이 알려진다. 다만 이 사건에서 지면 그것도 기사가 된다."]],
+      ["self", "기사가 나면 사무실 이름이 알려진다. 의뢰인도 인터뷰에 동의했다. 다만 이 사건에서 지면 오히려 악영향이 있을 수도 있다."]],
     btns: e => [["인터뷰한다", () => { S.press = { id: e.id }; S.evGuest = (S.evGuest || 0) + 2;
         return { say: [["st", "기사가 나갔습니다. 기사를 보고 문의 전화가 오고 있습니다.", "기사가 나갔다. 기사를 보고 문의 전화가 오고 있다."]], res: `기사를 보고 다음 달 손님이 늘어납니다. 이번 달 ${evNm(e)} 씨 사건에서 지면 명성이 더 떨어집니다.` }; }],
       ["거절한다", () => ({ say: [["st", "기자에게 진행 중인 사건이라 말씀드리기 어렵다고 했습니다.", "기자에게 진행 중인 사건이라 말하기 어렵다고 했다."]] })]] },
@@ -30541,7 +30565,7 @@ const EV = {
         ["st", "합병하면 우리 사무실은 그쪽에 들어가고, 우리 이름으로 하는 운영은 여기서 끝납니다.", "합병하면 우리 사무실은 그쪽에 들어가고, 우리 이름으로 하는 운영은 여기서 끝난다."],
         ["self", "올해 매출은 경쟁 법인 셋보다 모두 적다. 받으면 지금 성적으로 결산하고, 흡수되는 쪽이라 등급은 한 단계 낮게 받는다."]]; },
     btns: () => [["합병한다", () => { S.merged = S.day - 1; S.opsEnd = true; /* 12-04: 합병은 달 시작 때 하므로 마친 달은 하나 적다 */ S.opsRolled = true;
-        return { say: [["st", "합병 계약서에 서명하셨습니다. 지금까지의 결과로 결산하겠습니다.", "합병 계약서에 서명했다. 지금까지의 결과로 결산한다."]], res: "지금까지의 결과로 결산합니다." }; }],
+        return { say: [["st", "동기 두 분도 동의서를 보내 주셨습니다. 합병 계약서에 서명하셨습니다. 지금까지의 결과로 결산하겠습니다.", "동기 둘도 동의서를 보내왔다. 합병 계약서에 서명했다. 지금까지의 결과로 결산한다."]], res: "지금까지의 결과로 결산합니다." }; }],
       ["거절한다", () => ({ say: [["self", "남은 기간은 우리 이름으로 해 보겠다."]] })]] },
   sued: { t: "의뢰인의 새 소송",
     sc: e => [["cl", "변호사님, 지난번 사건 상대방이 이번엔 저를 상대로 소송을 걸었어요."], ["cl", "이번 사건도 변호사님이 맡아 주세요."],
@@ -30611,7 +30635,8 @@ function opsPickEvent(last) {
   if (err.length && !S.protestLeft) can.push("protest");
   if (S.ads.yt) can.push("meme");
   if (S.ads.portal) can.push("adrule");
-  if ((S.office || 0) >= 2 && !S.jg) can.push("jg");
+  if ((S.office || 0) >= 2 && !S.jg && !S.jgMet) can.push("jg");
+  if (S.day >= 13 && !S.dgDone && (S.money || 0) > 0) can.push("dgshare"); // 12-07 작가: 전관 영입 제안은 한 번만(거절·계약 종료·내보내기 뒤 다시 오지 않음)
   if (win.length) can.push("gift");
   if (old.length) can.push("visit");
   const lose = res.filter(x => x.res === "lose"), civ = res.filter(x => BY_ID[x.id] && !isCrim(BY_ID[x.id]));
@@ -30641,6 +30666,7 @@ function opsPickEvent(last) {
   else if (k === "press") { S.ev = { k, later: true }; }
   else if (k === "sued") { const x = pick(win); ensureCase(x.id); const r = (S.recv || []).find(y => y.id === x.id && y.pay === "bad" && y.state !== "paid" && y.state !== "lost"); S.ev = { k, id: x.id, owe: r ? r.amt : 0 }; }
   else if (k === "rent") { S.rentAsk = S.office || 0; S.ev = { k }; }
+  else if (k === "dgshare") { S.dgDone = true; S.ev = { k, g: Math.random() < 0.5 ? 0 : 1, m: S.money || 0 }; }
   else S.ev = { k };
   S.evN = (S.evN || 0) + 1; S.evLast = k;
 }
@@ -30656,7 +30682,8 @@ function opsEventPop() {
     st: () => st,
     cl: () => c ? { name: c.client.name, img: portrait(c) } : null,
     me: () => ({ name: S.name || heroOf().name, img: `<img src="${heroOf().img}" alt="">` }),
-    jg: () => ({ name: EV_JG_NAME + " 변호사", img: `<img src="assets/story/cut/face-chair.webp" alt="">` })
+    jg: () => ({ name: EV_JG_NAME + " 변호사", img: `<img src="assets/story/cut/face-chair.webp" alt="">` }),
+    dg: () => e.g != null ? { name: DG[e.g].name + " 변호사", img: `<img src="${DG[e.g].face}" alt="">` } : null
   };
   const norm = l => { const [w, t, alt] = l; if (w === "self") return [null, t]; const p = who[w](); if (p) return [p, t]; return alt != null ? [null, alt] : [null, t]; };
   const d = opsPop(""); d.className = "k-month ev-scene";
@@ -31891,7 +31918,7 @@ function opsAssocScr(pickMode) {
     const cand = S.cand.ids.map(id => ASSOC_POOL.find(a => a.id === id)).filter(a => a && !myAssoc(a.id) && !opsGoneNow(a.id));
     show(`<h2>고용 변호사 후보</h2><div class="note">꼼꼼: 보고서가 정확함 · 덜렁: 한 달 1건 더 맡지만 실수가 많음 · 사람 좋음: 진실한 의뢰인은 거의 다 알아보고, 보수를 늦게 주는 의뢰인도 절반은 제때 받아 냄 · 분야통: 자기 분야 사건은 정확하고 재판에 강함. 뽑으면 이번 달 월급부터 나갑니다. 후보는 달마다 바뀝니다.</div><div class="k-list">${cand.map(a => card(a, false)).join("") || `<div class="note">이번 달에는 더 볼 후보가 없습니다.</div>`}</div>`, `<button class="btn ghost" id="aBack">돌아가기</button>`);
   } else {
-    show(`<h2>고용 변호사 ${opsAssocN()} / ${cap}</h2><div class="k-list">${S.assocs.map(a => card(a, true)).join("") || `<div class="note">아직 없습니다.</div>`}</div>`,
+    show(`<h2>고용 변호사 ${opsAssocN()} / ${cap}${myAssoc("jg") ? " · 전관 1명" : ""}</h2><div class="k-list">${S.assocs.map(a => card(a, true)).join("") || `<div class="note">아직 없습니다.</div>`}</div>`,
       `${opsAssocN() < cap ? `<button class="btn primary" id="aPick">새로 뽑기</button>` : ""}<button class="btn ghost" id="aBack">돌아가기</button>`);
   }
   on("[data-hire]", e => {
@@ -31904,7 +31931,7 @@ function opsAssocScr(pickMode) {
     // 이번 달 맡긴 사건이 끝나기 전에는 내보낼 수 없다
     if (opsAssocBusy(id)) return toast("이번 달 맡긴 사건이 끝나면 내보낼 수 있습니다.");
     const a = myAssoc(id);
-    opsAskFire(`${esc(a ? a.name : "")} 변호사를 내보낼까요? 이번 달 월급은 그대로 나가고, 12달 동안 다시 뽑을 수 없습니다.`, () => {
+    opsAskFire(`${esc(a ? a.name : "")} 변호사를 내보낼까요? 이번 달 월급은 그대로 나가고, ${id === "jg" ? "다시 영입할 수 없습니다" : "12달 동안 다시 뽑을 수 없습니다"}.`, () => {
       // 배정 중이면 그 변호사에게 맡긴 사건은 다시 배정하도록 비운다
       (S.list || []).forEach(x => { if (x.who === id && S.phase === "assign") x.who = null; });
       S.gone = S.gone || {}; S.gone[id] = { day: S.day, rival: "" };
