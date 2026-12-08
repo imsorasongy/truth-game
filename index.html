@@ -719,6 +719,52 @@ html.pc #app .k-pk { min-width:54px; } html.pc #app .k-pk em { font-size: calc(1
 .k-cost .ledger { margin-top:6px; }
 .k-cap small { font-size: calc(11px * var(--pcf)); }
 .k-dim { position:fixed; inset:0; background:#000b; z-index:40; display:flex; align-items:center; justify-content:center; }
+
+/* 12-08 올해의 로펌 시상식 */
+.aw-full{padding:0!important}
+.aw-scene{position:fixed;inset:0;background-size:cover;background-position:center 35%;display:flex;align-items:flex-end;justify-content:center}
+.aw-dim{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,6,3,.15) 0%,rgba(10,6,3,.55) 45%,rgba(10,6,3,.92) 100%)}
+.aw-in{position:relative;width:min(92vw,420px);padding:0 4px 28px;text-align:center;color:#f6e7c4}
+.aw-ey{font-size:12px;letter-spacing:.3em;color:#d9b25c}
+.aw-tt{font-family:var(--f-display);font-size:34px;color:#f3d38a;margin:4px 0 0;text-shadow:0 4px 18px #000}
+.aw-yr{font-size:12px;color:#cdb689;margin-bottom:14px}
+.aw-box{min-height:170px;background:rgba(0,0,0,.5);border:1px solid #6b5a3a;border-radius:14px;padding:18px 16px}
+.aw-step{animation:awIn .5s ease}
+@keyframes awIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.aw-host{font-size:12px;color:#d9b25c;margin-bottom:6px}
+.aw-say{margin:0;font-size:18px;line-height:1.6}
+.aw-rank{font-family:var(--f-display);font-size:22px;color:#cdb689}
+.aw-firm{font-family:var(--f-doc);font-weight:700;font-size:26px;margin:4px 0;color:#fff3d6}.aw-firm.me{color:#f3d38a}
+.aw-sub{font-size:12.5px;color:#cdb689;margin-top:6px}
+.aw-plate{margin:2px auto 0;width:min(240px,80%);padding:14px 10px;border:2px solid #d9b25c;border-radius:6px;background:linear-gradient(180deg,#2c1f10,#1b130b);box-shadow:0 0 30px rgba(217,178,92,.45);animation:awGlow 1.6s ease-in-out infinite alternate}
+@keyframes awGlow{from{box-shadow:0 0 18px rgba(217,178,92,.3)}to{box-shadow:0 0 38px rgba(217,178,92,.6)}}
+.aw-plate .k{font-size:11px;color:#c9a35a;letter-spacing:.2em}.aw-plate b{display:block;font-family:var(--f-doc);font-weight:700;font-size:24px;margin-top:6px;color:#fff3d6}
+.aw-sp{display:flex;gap:10px;align-items:flex-end;text-align:left;font-size:14px;line-height:1.6}
+.aw-sp img{width:80px;height:104px;object-fit:cover;object-position:50% 10%;border-radius:8px;border:1px solid #6b5a3a;flex:none}
+.aw-sp b{display:block;font-size:11.5px;color:#d9b25c;margin-bottom:2px}
+.aw-gift{margin-top:12px;font-size:13px;color:#e8d6a8;background:rgba(217,178,92,.12);border:1px dashed #a88a4a;border-radius:8px;padding:8px}
+.aw-hint{margin-top:10px;font-size:12px;color:#a8946c}
+/* 12-08 월말 소식: 포털 뉴스 모양 */
+.ln{width:min(92vw,400px);max-height:88vh;overflow:auto;background:#f5f6f4;color:#1d1d1d;border-radius:16px;box-shadow:0 10px 40px #000;text-align:left;font-family:var(--f-body)}
+.ln-bar{background:#17352a;color:#fff;padding:11px 14px 0}
+.ln-lg{display:flex;align-items:center;gap:6px}.ln-lg b{font-family:var(--f-display);font-weight:400;font-size:20px;color:#7ee2a2}.ln-lg span{font-size:12px;opacity:.75}
+.ln-tabs{display:flex;gap:16px;padding:10px 2px 8px;font-size:13px;color:#b9cfc3}.ln-tabs .on{color:#fff;font-weight:700;border-bottom:2px solid #7ee2a2;padding-bottom:4px}
+.ln-list{padding:10px 12px 12px}
+.ln-hot{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.ln-im{height:120px;background-size:cover;background-position:center 30%;position:relative;background-color:#3a3026}
+.ln-im.fit{background-size:contain;background-repeat:no-repeat;background-position:center bottom}
+.ln-im span{position:absolute;left:10px;top:10px;font-size:10.5px;font-weight:700;color:#fff;background:#d33b2c;border-radius:4px;padding:2px 6px}
+.ln-bd{padding:10px 12px}.ln-bd h3{font-weight:700;font-size:17px;line-height:1.35;margin:0 0 4px;color:#1d1d1d}
+.ln-bd p{font-size:12.5px;line-height:1.55;color:#444;margin:0}
+.ln-meta{font-size:11px;color:#999;margin-top:5px}
+.ln-cm{margin-top:8px;background:#f2f4f1;border-radius:8px;padding:7px 9px;font-size:12px;color:#333}.ln-cm b{color:#17352a;font-size:11px;margin-right:4px}
+.ln-row{display:flex;gap:10px;background:#fff;border-radius:12px;padding:10px;margin-top:8px;box-shadow:0 1px 3px rgba(0,0,0,.08);align-items:center}
+.ln-t{flex:1}.ln-t h4{font-weight:700;font-size:13.5px;line-height:1.4;margin:0;color:#1d1d1d}
+.ln-ic{width:56px;height:56px;border-radius:8px;background-size:cover;background-position:center;flex:none}
+.ln-rk{font-family:var(--f-display);font-size:18px;color:#17352a;width:16px;flex:none;text-align:center}
+.ln-bad{color:#d33b2c;font-weight:700}.ln-good{color:#1f8a4c;font-weight:700}
+.ln .btn{margin-top:12px;width:100%}
+
 /* 12-06 작가: 운영 모드 이벤트는 한 화면에 한 마디씩 대화 장면으로 */
 .ev-scene { position:fixed; inset:0; z-index:40; background:#0d0806 center / cover no-repeat; display:flex; justify-content:center; }
 .ev-scene::before { content:""; position:absolute; inset:0; background:linear-gradient(#0d0806b0, #0d080666 34%, #0d0806e8 66%); }
@@ -27164,7 +27210,7 @@ function screenCreate() {
     S.hero = S.hero || "m";
     if (S.mode === "opsNew") {
       // 경쟁 법인과 같은 이름은 판도·소식에서 구별이 안 되므로 막는다
-      if (RIVALS0.some(r => shortFirm(r.name) === shortFirm(S.firm))) { const el = document.getElementById("firmName"); el.closest(".field").classList.add("need"); el.focus(); return toast("경쟁 법인과 같은 이름은 쓸 수 없습니다."); }
+      if (rivalClash(S.firm)) { const el = document.getElementById("firmName"); el.closest(".field").classList.add("need"); el.focus(); return toast("경쟁 법인과 같은 이름은 쓸 수 없습니다."); }
       if (!/(사무소|법인|로펌)/.test(S.firm)) S.firm += " 법무법인"; return opsStart();
     }
     if (!/(사무소|법인|로펌)/.test(S.firm)) S.firm += " 법률사무소";
@@ -28829,7 +28875,7 @@ function firmPop() {
   ov.querySelector("#fnCancel").onclick = close;
   ov.querySelector("#fnOk").onclick = () => {
     let f = ov.querySelector("#firmNew").value.trim();
-    if (f && isOps() && RIVALS0.some(r => shortFirm(r.name) === shortFirm(f))) return toast("경쟁 법인과 같은 이름은 쓸 수 없습니다.");
+    if (f && isOps() && rivalClash(f)) return toast("경쟁 법인과 같은 이름은 쓸 수 없습니다.");
     if (f) { if (!/(사무소|법인|로펌)/.test(f)) f += " 법률사무소"; S.firm = f; save(); }
     close(); screenOffice();
   };
@@ -29778,6 +29824,17 @@ const ASSOC_POOL = [
   { id: "go", name: "고민재", face: "assets/staff/lawyer_male_30s_04.webp", trait: "sloppy", pay: 280, lvl: 0 },
   { id: "osj", name: "오세진", face: "assets/staff/lawyer_male_20s_01.webp", trait: "careful", pay: 400, lvl: 0 }
 ];
+const ASSOC_HELLO = {
+  seo: "기록은 처음부터 끝까지 다 읽는 편입니다. 그래서 조금 느립니다.",
+  baek: "형사 사건은 경찰 조사부터 따라다녀 봐서 흐름을 압니다. 형사 사건은 저한테 주세요.",
+  jin: "의뢰인분들이 저한테는 얘기를 잘 하세요. 왜 그런지는 저도 모르겠어요.",
+  kwon: "사건은 많이 주셔도 됩니다. 빨리 처리하는 건 자신 있습니다.",
+  lim: "다른 법인에서 3년 있었습니다. 제가 쓴 서면은 세 번은 다시 봅니다.",
+  cha: "이혼·상속 사건만 7년 했습니다. 가사 사건은 집안 사정까지 봐야 풀립니다.",
+  nam: "보수를 늦게 주는 의뢰인이 있으면 제가 전화 한 통 드려 볼게요. 대개는 주십니다.",
+  yeo: "노동 사건을 주로 했습니다. 노동청 진정부터 소송까지 다 해 봤습니다.",
+  go: "월급은 적게 주셔도 됩니다. 대신 사건은 많이 주세요. 꼼꼼하진 않아도 손은 빠릅니다.",
+  osj: "이번에 변호사시험 붙었습니다. 증거는 하나도 안 빼고 다 보겠습니다." }; // 12-08 작가 확정
 const TRAIT = { careful: "꼼꼼", sloppy: "덜렁", nice: "사람 좋음", field: "분야통" };
 const ASSOC_CAP = [3, 4, 5, 6], CREW_CAP = [2, 4, 6, 9];
 const CREW_LOAD = { mgr: 8, sec: 6, inv: 4 };
@@ -29785,12 +29842,12 @@ const CREW_ROLE = { mgr: "사무장", sec: "비서", inv: "조사원" };
 // 사무장 특기: 강만석은 보조 건수가 많고, 윤경숙은 독촉, 조현태는 지급명령 비용을 줄인다
 const mgrLoad = id => id === "kang" ? 10 : CREW_LOAD.mgr;
 const ADS = [
-  { k: "bus", name: "버스·지하철 광고", cost: 100, from: 0, role: "손님 수 +15% · 1단계 사건 손님이 많아짐" },
-  { k: "paper", name: "지역 신문·생활정보지", cost: 200, from: 0, role: "손님 수 +5% · 보수를 떼먹는 손님 15% → 8%" },
-  { k: "yt", name: "유튜브·SNS 운영", cost: 300, from: 0, role: "구독자가 쌓일수록 손님 수 최대 +35% · 가끔 영상이 퍼지면 그달 손님 +60%" },
-  { k: "blog", name: "블로그·칼럼", cost: 150, from: 1, role: "손님 수 · 석 달 동안 쌓임(달마다 +6%, 최대 +18%)" },
-  { k: "portal", name: "포털 검색 광고", cost: 400, from: 1, role: "손님 수 +40% · 거짓말하는 손님과 지는 사건이 더 많이 섞임 · 떼먹는 손님 +5%p" },
-  { k: "tv", name: "방송·언론 광고", cost: 1000, from: 3, role: "손님 수 +20% · 정산 때마다 명성 +1 · 3단계 사건 손님이 많아짐" }
+  { k: "bus", name: "버스·지하철 광고", cost: 100, from: 0, role: "손님 수 +10% · 1단계 사건 손님이 많아짐" },
+  { k: "paper", name: "지역 신문·생활정보지", cost: 200, from: 0, role: "손님 수 +10% · 보수를 떼먹는 손님 15% → 8%" },
+  { k: "yt", name: "유튜브·SNS 운영", cost: 300, from: 0, role: "구독자가 쌓일수록 손님 수 +10%에서 최대 +60% · 가끔 영상이 퍼지면 그달 손님이 크게 늘어남" },
+  { k: "blog", name: "블로그·칼럼", cost: 150, from: 1, role: "손님 수 · 다섯 달 동안 쌓임(달마다 +2%, 최대 +10%)" },
+  { k: "portal", name: "포털 검색 광고", cost: 400, from: 1, role: "손님 수 +30% · 거짓말하는 손님과 지는 사건이 더 많이 섞임 · 떼먹는 손님 +5%p · 수임료가 비싸면 쉽게 떠남" },
+  { k: "tv", name: "방송·언론 광고", cost: 1000, from: 3, role: "손님 수 +30% · 3단계 사건 손님이 훨씬 많아짐" }
 ];
 const PRICE = { low: { name: "싸게", fee: 0.85, pull: 1.25 }, mid: { name: "보통", fee: 1, pull: 1 }, high: { name: "비싸게", fee: 1.2, pull: 0.8 } };
 // 수임료 기준은 사건 종류별로 정한다. 손님 수에는 종류별 손님 비율만큼 반영된다
@@ -29873,6 +29930,9 @@ const opsTaken = () => {
 // 명성은 사무실 상한까지만 오른다(이미 넘었으면 그대로). 실제로 바뀐 만큼을 돌려준다
 const opsRepAdd = d => { const b = S.rep; S.rep = Math.max(0, Math.min(Math.max(office().repCap, S.rep), S.rep + d)); return S.rep - b; };
 const opsRepTxt = (d, want) => `${d > 0 ? "+" : d < 0 ? "−" : "±"}${Math.abs(d)}${want > 0 && d < want ? ` (사무실 명성 상한 ${office().repCap})` : ""}`;
+// 12-08 작가: 경쟁 법인 이름(한빛·정의·우리들)은 띄어쓰기·법무법인·법률사무소·로펌·사무소·법인을 붙이거나 빼도 못 쓴다
+const firmCore = n => String(n).replace(/\s+/g, "").replace(/^(법무법인|법률사무소)/, "").replace(/(법률사무소|법무법인|로펌|사무소|법인)$/, "");
+const rivalClash = n => RIVALS0.some(r => firmCore(r.name) === firmCore(n));
 const shortFirm = n => String(n).replace(/^법무법인\s*/, "").replace(/\s*(법률사무소|법무법인)$/, "");
 // 사무실 그림 맨 아래 한 줄: 고용 변호사·직원 얼굴. 6명이 넘으면 다섯 명 + [+숫자], 누르면 그림 밑으로 나머지가 펼쳐진다
 let opsSeatRest = "";
@@ -29980,6 +30040,7 @@ function opsStart() {
 }
 function opsResume() {
   opsEnsureAll();
+  if (S.gone && S.gone.jg) S.jgMet = true; // 12-08: 예전 저장에서 전관이 떠난 판
   // 예전 저장의 고용 변호사: 그림은 새 목록대로, 목록에서 뺀 사람은 아직 안 뽑은 변호사로 바꾼다(승소 수·단계는 이어받음)
   (S.assocs || []).forEach(a => {
     if (opsAssoc(a.id)) { a.face = opsAssoc(a.id).face; return; }
@@ -30016,12 +30077,13 @@ function opsPull(rep, adBoost, pullMult) { return (0.6 + rep / 40) * (1 + adBoos
 // 광고마다 손님을 얼마나 늘리는지(광고 성과표에도 쓴다)
 function opsAdParts() {
   const a = S.ads || {}, age = S.adAge || {}, p = {};
-  if (a.bus) p.bus = 0.15;
-  if (a.paper) p.paper = 0.05;
-  if (a.blog) p.blog = 0.06 * Math.min(3, age.blog || 0);
-  if (a.yt) p.yt = Math.min(0.35, (S.subs || 0) / 40000);
-  if (a.portal) p.portal = 0.4;
-  if (a.tv) p.tv = 0.2;
+  // 12-08 작가: 광고 효과 조정(가격은 그대로)
+  if (a.bus) p.bus = 0.10;
+  if (a.paper) p.paper = 0.10;
+  if (a.blog) p.blog = 0.02 * Math.min(5, age.blog || 0);
+  if (a.yt) p.yt = Math.min(0.6, 0.1 + (S.subs || 0) / 80000);
+  if (a.portal) p.portal = 0.3;
+  if (a.tv) p.tv = 0.3;
   if (a.yt && Math.random() < 0.1) { p.yt = (p.yt || 0) + 0.6; S.viral = true; } else S.viral = false;
   return p;
 }
@@ -30034,7 +30096,7 @@ const RIVAL_NEWS = {
   field: ["{f}, 형사 전문 변호사를 영입했다", "{f}{이} 맡은 형사 사건에서 잇따라 무죄 판결이 나왔다", "{f}, 큰 형사 사건에서 무죄 판결을 받아 내 신문에 났다", "{f} 대표가 변호사회 강연에 나섰다"]
 };
 // 우리가 앞설 때 경쟁 법인이 하는 일
-const RIVAL_MOVE = { ad: "{f}, 우리를 따라잡겠다며 광고를 두 배로 늘렸다", cheap: "{f}, 착수금을 크게 내리며 손님을 끌어모은다", field: "{f}, 우리 변호사들에게 연락을 돌린다는 소문이다" };
+const RIVAL_MOVE = { ad: "{f}, {me} 따라잡겠다며 광고 두 배로", cheap: "{f}, 착수금 크게 내리며 손님 끌어모아", field: "{f}, {me} 변호사들에게 연락 돌린다는 소문" }; // 12-08: 뉴스 제목투, 우리 → 법인 이름
 const RIVAL_FIELD = "형사";
 // 받침 따라 조사: 「한빛」과 / 「정의」와, 「한빛」으로 / 「우리들」로
 const hasJong = w => tailJong(w) > 0;
@@ -30042,6 +30104,12 @@ const rieul = w => { const ch = (String(w).match(/[가-힣](?=[^가-힣]*$)/) ||
 const fq = (n, a, b) => `「${shortFirm(n)}」${hasJong(shortFirm(n)) ? a : b}`;
 const fro = n => `「${shortFirm(n)}」${hasJong(shortFirm(n)) && !rieul(shortFirm(n)) ? "으로" : "로"}`;
 const rivalYr = r => (r.yr = r.yr || { k: 0, w: 0, rev: 0 });
+// 12-08 작가: 올해의 로펌을 향한 흐름 — 10월 포털 후보 기사, 11월 직원 예고, 12월 시상식 장면
+const opsMonthNo = () => ((S.day - 1) % 12) + 1;
+const awardRows = () => [{ name: S.firm, ...(S.myYr || { k: 0, w: 0, rev: 0 }), me: true }].concat((S.rivals || []).map(r => ({ name: r.name, ...rivalYr(r) }))).sort((a, b) => b.rev - a.rev);
+const myQ = () => "「" + shortFirm(S.firm) + "」", myJ = (a, b) => hasJong(shortFirm(S.firm)) ? a : b; // 12-08 작가: 뉴스·시상식에서는 우리 법인도 「짧은 이름」
+const awName = r => r.me ? myQ() : "「" + shortFirm(r.name) + "」";
+const awJ = (r, a, b) => hasJong(shortFirm(r.me ? S.firm : r.name)) ? a : b;
 const pickByPull = () => { const rv = S.rivals, t = rv.reduce((a, r) => a + (r.pull || 1), 0); let x = Math.random() * t; return rv.find(r => (x -= (r.pull || 1)) <= 0) || rv[0]; };
 // 못 맡은 손님이 어디로 가나: 형편 빠듯·돈 늦게 주는 손님 → 정의, 형사 → 우리들, 나머지는 한빛 쪽이 많게
 function routeLost(c, pay) {
@@ -30056,7 +30124,7 @@ const RIVAL_PC = {};
 function rivalPerCase(r) {
   const t = r.rep < 30 ? [1] : r.rep < 50 ? [1, 2] : r.rep < 75 ? [1, 2, 3] : [2, 3], key = t.join("");
   if (RIVAL_PC[key] == null) { const l = CASES.filter(c => t.includes(c.tier)); RIVAL_PC[key] = l.reduce((a, c) => a + marketFee(c) + marketBonus(c) * 0.6, 0) / Math.max(1, l.length); }
-  return RIVAL_PC[key] * feeMult(r.rep) * ({ ad: 1.15, cheap: 0.8, field: 1 }[r.style] || 1);
+  return RIVAL_PC[key] * feeMult(r.rep) * ({ ad: 1.15, cheap: 0.8, field: 1 }[r.style] || 1) * (1 + 0.2 * (r.lv || 0));
 }
 const whyOf = (r, c) => r.style === "ad" ? "광고를 보고" : r.style === "cheap" ? "수임료가 싸서" : isCrim(c) ? `${RIVAL_FIELD} 전문이라` : "소개를 받고";
 // 달 말: 경쟁 법인 쪽 한 달 — 우리가 못 맡은 손님의 행방과 결과, 명성, 순위, 움직임
@@ -30088,19 +30156,27 @@ function opsRivalMonth() {
     // 경쟁 법인도 커진다: 매달 +1.5~2(변호사님 지시). 그달 손님을 많이 가져간 법인일수록 2에 가깝다. 여기에 못 맡은 손님 사건 결과
     const ratio = Math.min(1, share / Math.max(1, (S.market || 30) / 4));
     r.rep = Math.max(5, Math.min(100, r.rep + 1.5 + 0.5 * ratio + Math.round(r.gain)));
+    // 12-08 작가: 경쟁 법인도 명성 50·75를 넘으면 사무실을 넓힌다(사건당 매출 +20%씩, 손님을 끌어오는 힘은 그대로)
+    const lv = r.rep >= 75 ? 2 : r.rep >= 50 ? 1 : 0;
+    if (lv > (r.lv || 0)) { r.lv = lv; S.suitNews = (S.suitNews || []).concat({ t: `「${shortFirm(r.name)}」, 사무실 넓혀 이전`, s: lv === 2 ? "강남 대로변 빌딩 두 개 층을 쓴다. 큰 사건을 더 맡게 됐다." : "서초동 법조타운으로 옮겼다. 사건 규모가 커졌다.", v: nwViews(0) }); }
     const y = rivalYr(r); y.k += share; y.w += Math.round(share * wr); y.rev += r.rev;
   });
   const my = (S.myYr = S.myYr || { k: 0, w: 0, rev: 0 });
   my.k += S.mon.results.length; my.w += S.mon.results.filter(x => x.res === "win").length; my.rev += S.mon.fee + S.mon.bonus;
   // 순위(매출)와 움직임: 우리가 1위로 올라서면 한 법인이 성격대로 반응
-  const firms = [{ n: S.firm, v: S.mon.fee + S.mon.bonus }].concat(S.rivals.map(r => ({ n: r.name, v: r.rev }))).sort((a, b) => b.v - a.v);
+  // 12-08 작가: 순위는 최근 12달 매출 합으로(한 달 반짝으로는 1위가 안 됨). 해마다 목표 "한 달 매출 1위"는 그달 순위(S.rankMon)로 본다
+  S.myRevH = (S.myRevH || []).concat(S.mon.fee + S.mon.bonus).slice(-12); S.rivals.forEach(r => { r.revH = (r.revH || []).concat(r.rev || 0).slice(-12); });
+  const sum12 = a => (a || []).reduce((x, y) => x + y, 0);
+  const mon = [{ n: S.firm, v: S.mon.fee + S.mon.bonus }].concat(S.rivals.map(r => ({ n: r.name, v: r.rev }))).sort((a, b) => b.v - a.v);
+  S.rankMon = {}; mon.forEach((x, i) => { S.rankMon[x.n] = i + 1; });
+  const firms = [{ n: S.firm, v: sum12(S.myRevH) }].concat(S.rivals.map(r => ({ n: r.name, v: sum12(r.revH) }))).sort((a, b) => b.v - a.v);
   S.rankPrev = S.rank || {}; S.rank = {}; firms.forEach((f, i) => { S.rank[f.n] = i + 1; });
   opsGoalCheck();
   S.myRev = S.mon.fee + S.mon.bonus; // 판도 표: 경쟁 법인처럼 지난 정산 때의 매출로 보인다
   S.move = null;
-  if (S.rank[S.firm] === 1 && (S.rankPrev[S.firm] !== 1 || Math.random() < 0.25)) {
+  if (S.rank[S.firm] === 1 && (S.rankPrev[S.firm] !== 1 || S.day - (S.moveAt || -9) >= 3)) { S.moveAt = S.day; // 12-08 작가: 우리가 1위인 동안 석 달마다
     const r = S.rivals[Math.floor(Math.random() * S.rivals.length)];
-    S.move = RIVAL_MOVE[r.style].replace("{f}", `「${shortFirm(r.name)}」`);
+    S.move = RIVAL_MOVE[r.style].replace("{f}", `「${shortFirm(r.name)}」`).replace("{me} 변호사들", myQ() + " 변호사들").replace("{me}", myQ() + myJ("을", "를"));
     if (r.style === "ad") r.boost = 3; else if (r.style === "cheap") r.cut = 3; else S.scoutFrom = r.name;
   }
 }
@@ -30108,18 +30184,25 @@ function opsRivalMonth() {
 function opsMakeNews() {
   const news = [], rv = S.rivals || [];
   if (!rv.length || S.day <= 1) return news;
+  if (opsMonthNo() === 10) { const a = awardRows(), gap = Math.max(0, a[0].rev - a[1].rev);
+    news.push({ big: 1, t: `올해의 로펌 후보 ${a.length}곳 발표… ${awName(a[0])}·${awName(a[1])} 2파전` + (a.findIndex(x => x.me) >= 2 ? `, ${myQ()}${myJ("은", "는")} ${a.findIndex(x => x.me) + 1}위` : ""), s: `지금까지 올해 매출은 ${awName(a[0])}${awJ(a[0], "이", "가")} 앞서 있고, ${awName(a[1])}${awJ(a[1], "과", "와")}의 차이는 ${won(gap)}이다. 시상식은 12월이다.`, img: "assets/op/award-hall.webp", v: nwViews(1),
+      cm: pk(["올해는 누가 받을까요", "두 달 남았는데 아직 모르죠", "매출로만 주는 상이에요?"]) }); }
   const th = (S.lostThink || []).find(t => t.firm);
-  if (th) news.push(`생각해 보고 오겠다던 ${th.name} 씨는 ${th.why} ${fq(th.firm, "과", "와")} 계약했다`);
+  // 12-08 작가: 뉴스 제목은 경쟁 법인을 주어로. 우리 쪽 사정은 요약 줄에
+  const me = myQ() + myJ("이", "가");
+  if (th) news.push({ t: `「${shortFirm(th.firm)}」, ${th.name} 씨 사건 맡아`, s: `${me} 상담만 하고 보낸 의뢰인이다. ${th.why} 계약했다고 한다.`, v: nwViews(0) });
   else if ((S.flow || []).length) { const tot = S.flow.reduce((a, f) => a + f.n, 0);
-    news.push(S.flow.length === 1 ? `우리가 못 맡은 손님 ${tot}명은 ${S.flow[0].why} ${fro(S.flow[0].name)} 갔다` : `우리가 못 맡은 손님 ${tot}명 가운데 ${S.flow.map(f => `${f.n}명은 ${f.why} ${fro(f.name)}`).join(" 갔고, ")} 갔다`); }
+    news.push({ t: `${S.flow.map(f => `「${shortFirm(f.name)}」`).join("·")}, 이번 달 새 의뢰 늘어`, s: S.flow.length === 1 ? `${me} 받지 못한 손님 ${tot}명이 ${S.flow[0].why} ${fro(S.flow[0].name)} 갔다.` : `${me} 받지 못한 손님 ${tot}명 가운데 ${S.flow.map(f => `${f.n}명은 ${f.why} ${fro(f.name)}`).join(", ")} 갔다.`, v: nwViews(0) }); }
   const s = S.story;
-  if (s) news.push(s.doomed ? `우리가 돌려보낸 ${s.name} 씨 사건을 ${fq(s.firm, "이", "가")} 맡았다가 졌다` : `우리가 못 맡은 ${s.name} 씨 사건을 ${fq(s.firm, "이", "가")} 맡아 이겼다`);
+  if (s) news.push(s.doomed ? { t: `「${shortFirm(s.firm)}」, ${s.name} 씨 사건 패소`, s: `${me} 돌려보낸 사건이었다.`, img: "assets/court-2.webp", v: nwViews(0) } : { t: `「${shortFirm(s.firm)}」, ${s.name} 씨 사건 승소`, s: `${me} 맡지 못한 사건이었다.`, img: "assets/court-2.webp", v: nwViews(0) });
   if (S.leftNews) news.push(S.leftNews);
   else if (S.move) news.push(S.move);
-  else { const r = rv[(S.day * 7) % rv.length], list = RIVAL_NEWS[r.style] || RIVAL_NEWS.ad;
-    news.push(list[(S.day + r.name.length) % list.length].replace("{f}{이}", fq(r.name, "이", "가")).replace("{f}에", `「${shortFirm(r.name)}」에`).replace("{f}", `「${shortFirm(r.name)}」`)); }
+  else { const r = rv[(S.day * 7) % rv.length], list = RIVAL_NEWS[r.style] || RIVAL_NEWS.ad, it = list[(S.day + r.name.length) % list.length];
+    // 12-08 작가: 경쟁 법인 소식은 그 법인에 실제로 영향(언론·광고·승소 소식은 명성 +1, 광고형은 다음 달 광고 효과, 의뢰인 항의는 명성 −1)
+    if (/항의/.test(it)) r.rep = Math.max(5, r.rep - 1); else { r.rep = Math.min(100, r.rep + 1); if (r.style === "ad") r.boost = Math.max(r.boost || 0, 1); }
+    news.push(it.replace("{f}{이}", fq(r.name, "이", "가")).replace("{f}에", `「${shortFirm(r.name)}」에`).replace("{f}", `「${shortFirm(r.name)}」`)); }
   S.lostThink = []; S.story = null; S.flow = []; S.move = null; S.leftNews = null;
-  return news.slice(0, 3);
+  return news.slice(0, opsMonthNo() === 10 ? 4 : 3); // 12-08: 10월 후보 기사가 다른 소식을 밀어내지 않게
 }
 // 스카우트: 석 달에 한 번 이하. 변호사가 직접 말하거나, 조사원이 먼저 귀띔하거나, 말없이 떠난다
 function opsScoutCheck() {
@@ -30164,9 +30247,10 @@ function opsByeBlock() {
   const a = S.bye; if (!a) return null;
   const firm = `「${shortFirm(a.rival)}」`;
   const months = a.since != null ? Math.max(1, S.day - a.since) : null;
-  const rec = [months ? `우리 법인에서 ${months}개월` : "", `승소 ${Math.floor(a.wins || 0)}건`, opsAccTxt(a)].filter(Boolean).join(" · ");
+  // 12-08 작가: 근무 기간·승소와 보고서 적중은 줄을 나눈다
+  const rec = [months ? `우리 법인에서 ${months}개월` : "", `승소 ${Math.floor(a.wins || 0)}건`].filter(Boolean).join(" · "), acc = opsAccTxt(a);
   const head = `<div class="k-ev-face"><div class="portrait"><img src="${a.face}" alt="" style="width:100%;height:100%;object-fit:cover;object-position:50% 12%"></div></div>
-    <h3>${esc(a.name)} 변호사가 ${esc(fro(a.rival))} 옮겼습니다</h3><div class="sub" style="text-align:center">${esc(rec)}</div>`;
+    <h3>${esc(a.name)} 변호사가 ${esc(fro(a.rival))} 옮겼습니다</h3><div class="sub" style="text-align:center">${esc(rec)}<br>${esc(acc)}</div>`;
   if (a.kind === "sent") return head + `<div class="k-nw" style="margin-top:10px">"${esc(voiceOf(a, "bye", { firm }) || "그동안 감사했습니다. 맡은 사건 기록은 정리해 두었습니다.")}"</div>`;
   const k = ["mgr", "sec", "inv"].find(r => crewOf(r).length);
   if (k) return head + staffSayP(pickPerson(k, crewOf(k)[0]), `대표님, 아침에 와 보니 ${a.name} 변호사 책상에 사직서가 놓여 있었습니다. ${fro(a.rival)} 옮긴다고 합니다.`);
@@ -30195,10 +30279,11 @@ function opsVsApply(name, res) {
 // 판도표: 법인 · 명성 · 매출 · 순위
 function opsStandings() {
   S.rank = S.rank || {};
-  const rows = [{ n: S.firm, rep: S.rep, v: S.myRev != null ? S.myRev : S.mon.fee + S.mon.bonus, me: true }].concat(S.rivals.map(r => ({ n: r.name, rep: Math.round(r.rep), v: r.rev || 0 })))
+  const sum12 = a => (a || []).reduce((x, y) => x + y, 0);
+  const rows = [{ n: S.firm, rep: S.rep, v: S.myRevH ? sum12(S.myRevH) : (S.myRev != null ? S.myRev : S.mon.fee + S.mon.bonus), me: true }].concat(S.rivals.map(r => ({ n: r.name, rep: Math.round(r.rep), v: r.revH ? sum12(r.revH) : (r.rev || 0) })))
     .sort((a, b) => (S.rank[a.n] || 9) - (S.rank[b.n] || 9));
   const mv = n => { const p = (S.rankPrev || {})[n], c = S.rank[n]; return !p || p === c ? `<span class="k-rk">–</span>` : p > c ? `<span class="k-rk up">▲${p - c}</span>` : `<span class="k-rk dn">▼${c - p}</span>`; };
-  return `<div class="pn"><div class="k-sec">판도</div><div class="k-std"><span class="h">법인</span><span class="h">명성</span><span class="h r">매출</span><span class="h r">순위</span>
+  return `<div class="pn"><div class="k-sec">판도</div><div class="k-std"><span class="h">법인</span><span class="h">명성</span><span class="h r">최근 1년 매출</span><span class="h r">순위</span>
     ${rows.map((f, k) => `<span class="${f.me ? "me" : ""}">${S.rank[f.n] || k + 1}. ${esc(shortFirm(f.n))}</span><span class="${f.me ? "me" : ""}">${f.rep}</span><span class="r ${f.me ? "me" : ""}">${won(f.v)}</span><span class="r">${mv(f.n)}</span>`).join("")}</div></div>`;
 }
 // 해마다 목표 하나. 그해 안에 이루면 명성 +2
@@ -30208,7 +30293,7 @@ const OPS_GOALS = [
   [{ t: "고용 변호사를 3명 둔다", ok: () => (S.assocs || []).length >= 3 },
    { t: "서초동 법조타운으로 사무실을 옮긴다", ok: () => (S.office || 0) >= 2 },
    { t: "고용 변호사를 5명 둔다", ok: () => (S.assocs || []).length >= 5 }],
-  [{ t: "한 달 매출 1위를 한다", ok: () => !!(S.rank && S.rank[S.firm] === 1) },
+  [{ t: "한 달 매출 1위를 한다", ok: () => !!((S.rankMon || S.rank) && (S.rankMon || S.rank)[S.firm] === 1) },
    { t: "강남 빌딩으로 사무실을 옮긴다", ok: () => (S.office || 0) >= 3 }]
 ];
 const opsGoal = () => {
@@ -30221,22 +30306,36 @@ function opsGoalCheck() {
   const y = opsYear(), g = opsGoal(); S.goalDone = S.goalDone || {};
   if (!g || S.goalDone[y] || !g.ok()) return;
   S.goalDone[y] = true; const d = opsRepAdd(2);
-  S.suitNews = (S.suitNews || []).concat(`올해 목표를 이뤘다: ${g.t}. 명성 ${opsRepTxt(d)}`);
+  S.suitNews = (S.suitNews || []).concat({ t: `${myQ()}, 올해 목표 달성`, s: `${g.t}.`, good: "명성 상승", v: nwViews(0) });
 }
 const opsGoalTxt = () => { const g = opsGoal(); return g ? `올해 목표 · ${g.t}${(S.goalDone || {})[opsYear()] ? " (달성)" : ""}` : ""; };
 // 분야 평판: 한 분야에서 다섯 번 이길 때마다 그 분야 손님이 30% 더 찾아온다(최대 60%)
 const opsFieldW = c => 1 + Math.min(0.6, Math.floor(((S.fieldW || {})[groupOf(c)] || 0) / 5) * 0.3);
 // 올해의 로펌(12·24·36개월 정산 뒤)
 function opsYearAward(next) {
-  const my = S.myYr || { k: 0, w: 0, rev: 0 };
-  const rows = [{ name: S.firm, ...my, me: true }].concat(S.rivals.map(r => ({ name: r.name, ...rivalYr(r) }))).sort((a, b) => b.rev - a.rev);
-  const top = rows[0];
-  show(`<div class="eyebrow">${opsYear()}년차 결산</div><h2>올해의 로펌</h2>
-    <div class="pn k-big"><div class="v" style="font-size:calc(28px * var(--pcf))">${esc(shortFirm(top.name))}</div><div class="l">${top.me ? "우리가 1위다" : "올해 매출 1위"}</div></div>${top.me && S.day < OPS_MONTHS ? `<div class="pn">올해의 로펌으로 이름이 알려져 다음 1년 동안 손님이 더 찾아옵니다.</div>` : ""}
-    <div class="eyebrow">올해 매출 순위</div><div class="pn"><div class="k-std y"><span class="h">법인</span><span class="h r">사건</span><span class="h r">승률</span><span class="h r">매출</span>
-      ${rows.map((f, i) => `<span class="${f.me ? "me" : ""}">${i + 1}. ${esc(shortFirm(f.name))}</span><span class="r">${f.k}</span><span class="r">${f.k ? Math.round(f.w / f.k * 100) : 0}%</span><span class="r ${f.me ? "me" : ""}">${won(f.rev)}</span>`).join("")}</div></div>`,
-    `<button class="btn primary" id="yrNext">${S.day >= OPS_MONTHS ? "결산" : "다음 달"}</button>`);
-  on("#yrNext", () => { if (top.me) S.awardYr = opsYear() + 1; S.myYr = { k: 0, w: 0, rev: 0 }; S.rivals.forEach(r => { r.yr = { k: 0, w: 0, rev: 0 }; }); S.yrShown = S.day; save(); next(); });
+  const rows = awardRows(), top = rows[0], meI = rows.findIndex(r => r.me), last = S.day >= OPS_MONTHS;
+  const sub = r => `올해 매출 ${won(r.rev)} · 사건 ${r.k}건 · 승률 ${r.k ? Math.round(r.w / r.k * 100) : 0}%`;
+  const SPEECH_ME = ["처음에는 동네 상가 2층에서 시작했습니다. 의뢰인 말을 끝까지 듣고, 증거로 다투겠습니다.", "같이 일한 변호사님들과 직원들 덕분입니다. 내년에도 의뢰인이 믿을 수 있는 법인이 되겠습니다.", "이 상은 끝까지 사실대로 말해 준 의뢰인들 몫입니다."];
+  const SPEECH_RV = { ad: "알아봐 주신 분들께 감사드립니다. 내년에는 더 많은 분들이 저희를 찾으시게 하겠습니다.", cheap: "누구나 부담 없이 변호사를 쓸 수 있게 하겠다는 약속, 내년에도 지키겠습니다.", field: "한 분야를 깊게 판 것이 통했다고 생각합니다. 감사합니다." };
+  const steps = [{ h: '<div class="aw-host">사회자</div><p class="aw-say">' + opsYear() + '년차 올해의 로펌, ' + rows.length + '위부터 발표하겠습니다.</p>' }];
+  for (let i = rows.length - 1; i >= 1; i--) steps.push({ h: '<div class="aw-rank">' + (i + 1) + '위</div><div class="aw-firm' + (rows[i].me ? " me" : "") + '">' + esc(awName(rows[i])) + '</div><div class="aw-sub">' + esc(sub(rows[i])) + '</div>' });
+  steps.push({ h: '<div class="aw-host">사회자</div><p class="aw-say">올해의 로펌은…</p>' });
+  steps.push({ h: '<div class="aw-plate"><div class="k">대 상</div><b>' + esc(top.me ? S.firm : top.name) + '</b></div><div class="aw-sub">' + esc(sub(top)) + '</div>' });
+  if (top.me) steps.push({ h: '<div class="aw-sp"><img src="' + heroOf().img + '" alt=""><div><b>' + esc(S.name || heroOf().name) + ' 변호사 수상 소감</b>"' + esc(pk(SPEECH_ME)) + '"</div></div>' + (!last ? '<div class="aw-gift">상 덕분에 다음 1년 동안 손님이 더 찾아옵니다.</div>' : "") });
+  else { const rv = (S.rivals || []).find(r => r.name === top.name) || {};
+    steps.push({ h: '<div class="aw-sp"><div><b>' + esc(awName(top)) + ' 대표 변호사 수상 소감</b>"' + esc(SPEECH_RV[rv.style] || SPEECH_RV.ad) + '"</div></div>' });
+    steps.push({ h: '<div class="aw-host">' + esc(S.name || heroOf().name) + '</div><p class="aw-say">올해는 ' + (meI + 1) + '위였다. ' + (meI === 1 && rows[0].rev - rows[1].rev < rows[0].rev * 0.1 ? "한 끗 차이였다. " : "") + (last ? "이제 결산이다." : "내년에는 저 자리에 서겠다.") + '</p>' }); }
+  const d = opsPop('<div class="aw-scene" style="background-image:url(\'assets/op/award-hall.webp\')"><div class="aw-dim"></div><div class="aw-in"><div class="aw-ey">법조 기자단 선정</div><div class="aw-tt">올해의 로펌</div><div class="aw-yr">' + esc(opsYear() + "년차 결산") + '</div><div class="aw-box"></div><div class="aw-hint">▼ 눌러서 넘기기</div></div></div>');
+  d.classList.add("aw-full");
+  let i = 0;
+  const box = d.querySelector(".aw-box"), hint = d.querySelector(".aw-hint");
+  const draw = () => {
+    box.innerHTML = '<div class="aw-step">' + steps[i].h + '</div>';
+    if (i === steps.length - 1) { hint.style.display = "none"; box.insertAdjacentHTML("beforeend", '<button class="btn primary" id="yrNext" style="width:100%;margin-top:14px">' + (last ? "결산" : "다음 달") + '</button>');
+      box.querySelector("#yrNext").onclick = ev => { ev.stopPropagation(); if (top.me) S.awardYr = opsYear() + 1; S.myYr = { k: 0, w: 0, rev: 0 }; S.rivals.forEach(r => { r.yr = { k: 0, w: 0, rev: 0 }; }); S.yrShown = S.day; save(); d.remove(); next(); }; }
+  };
+  d.onclick = () => { if (i < steps.length - 1) { i++; draw(); } };
+  draw();
 }
 function opsNewMonth() {
   const lastMon = S.mon;
@@ -30251,7 +30350,9 @@ function opsNewMonth() {
   // 수임료 기준은 이번 달 시작 때 것으로 고정(손님 수와 보고서 수임료에 같은 기준을 쓴다)
   const prices = { ...opsPrices() }, pm = opsPricePull(prices);
   const parts = opsAdParts(), boost = Object.values(parts).reduce((a, b) => a + b, 0);
-  const mine = opsPull(S.rep, boost, pm) * (S.awardYr === opsYear() ? 1.15 : 1);
+  // 12-08 작가: 인테리어 단계마다 손님 +6%. 포털 광고를 켜고 비싸게 받으면 손님이 쉽게 떠남(비싸게 받는 분야 비중만큼 최대 −20%)
+  const highW = PRICE_KINDS.reduce((a, k) => a + (prices[k] === "high" ? PRICE_W[k] : 0), 0);
+  const mine = opsPull(S.rep, boost, pm) * (S.awardYr === opsYear() ? 1.15 : 1) * (1 + 0.06 * (S.interior || 0)) * (S.ads.portal ? 1 - 0.2 * highW : 1);
   S.rivals.forEach(r => {
     r.ad = (r.style === "ad" ? 0.3 + Math.random() * 0.2 : Math.random() * 0.15) + (r.boost > 0 ? 0.3 : 0);
     r.pull = opsPull(r.rep, r.ad, PRICE[r.style === "cheap" ? "low" : "mid"].pull) * (r.cut > 0 ? 1.2 : 1);
@@ -30263,18 +30364,18 @@ function opsNewMonth() {
   const noAd = opsPull(S.rep, 0, pm), nNo = Math.max(3, Math.round(market * noAd / (noAd + others)));
   const adN = Math.max(0, n - nNo), adBy = {};
   if (adN && boost > 0) { let left = adN; const ks = Object.keys(parts).sort((a, b) => parts[b] - parts[a]); ks.forEach((k, i) => { const v = i === ks.length - 1 ? left : Math.min(left, Math.round(adN * parts[k] / boost)); adBy[k] = v; left -= v; }); }
-  if (S.viral) S.news.push("대표님 영상이 퍼져 이번 달 손님이 크게 늘었다");
+  if (S.viral) S.news.push(NEWS_OBJ.viral());
   // 이벤트 효과: 브로커 3달 +2, 고소 중 −1, 방송·선물·소개 다음 달
   // 12-07 작가: 브로커는 계약한 다음 달 정산 때 15% 확률로 적발(명성 −20, 소개 끊김). 석 달 끝 30%·과태료 적발은 없앰
-  if (S.brokerLeft > 0) { n += 2; S.brokerLeft--; if (S.brokerNew) { S.brokerNew = false; if (Math.random() < 0.15) { S.brokerLeft = 0; opsRepAdd(-20); S.news.push("브로커가 다른 사무실에 사건을 소개하다 경찰에 잡혔다. 우리 사무실과 소개비를 약속한 것도 드러나 변호사회가 징계 절차를 시작했다. 명성이 크게 떨어졌고, 소개받던 손님도 끊겼다"); } } } // 첫 소개 달에 손님 +2를 받은 뒤 적발되면 남은 소개가 끊긴다
-  if (S.protestLeft > 0) { n = Math.max(3, n - 1); if (--S.protestLeft === 0) S.news.push("사무실 앞 시위가 끝났다"); }
+  if (S.brokerLeft > 0) { n += 2; S.brokerLeft--; if (S.brokerNew) { S.brokerNew = false; if (Math.random() < 0.15) { S.brokerLeft = 0; opsRepAdd(-20); S.news.push(NEWS_OBJ.broker()); } } } // 첫 소개 달에 손님 +2를 받은 뒤 적발되면 남은 소개가 끊긴다
+  if (S.protestLeft > 0) { n = Math.max(3, n - 1); if (--S.protestLeft === 0) S.news.push(NEWS_OBJ.protest()); }
   n += S.evGuest || 0; S.evGuest = 0;
   // 전관: 1년 계약, 달마다 5% 기사가 나면 명성 −5에 계약 끝. 계약 중에는 손님 +2, 3단계 사건이 두 배로 찾아온다
   if (S.jg) { S.jg.fresh = false; if (!myAssoc("jg")) S.assocs.push({ ...JG_ASSOC, wins: 0, prog: 0, since: S.day }); }
-  if (S.jg) { if (Math.random() < 0.05) { opsRepAdd(-5); S.news.push("전관예우 기사가 나서 명성이 떨어졌다."); } /* 12-06 작가: 기사가 나도 계약은 이어진다 */ if (--S.jg.left <= 0) S.jgAsk = true; }
+  if (S.jg) { if (Math.random() < 0.05) { opsRepAdd(-5); S.news.push(NEWS_OBJ.jg()); } /* 12-06 작가: 기사가 나도 계약은 이어진다 */ if (--S.jg.left <= 0) S.jgAsk = true; }
   if (S.jg) n += 2;
   // 진실한 의뢰인을 거짓말쟁이로 몰아 떠나게 했으면 나쁜 소문만큼 손님이 준다(스피드 모드와 같게)
-  if (S.rumor) { const cut = Math.min(S.rumor, Math.max(0, n - 3)); n -= cut; if (cut) S.news.push(`나쁜 소문이 돌아 이번 달 손님이 ${cut}명 줄었다`); }
+  if (S.rumor) { const cut = Math.min(S.rumor, Math.max(0, n - 3)); n -= cut; if (cut) S.news.push(NEWS_OBJ.rumor(cut)); }
   S.rumor = 0;
   S.market = market; S.share = { me: n };
   S.rivals.forEach(r => { S.share[r.name] = Math.round(market * r.pull / total); });
@@ -30287,7 +30388,7 @@ function opsNewMonth() {
     const done = CASES.filter(c => c.id !== TUT_ID && tiers.includes(c.tier) && used.has(c.id) && !c.doomed);
     shuffle(done).slice(0, n * 2).forEach(c => { const k = (S.vk[c.id] || 0) + 1; S.vk[c.id] = k; pool.push(ensureCase(c.id + "~" + k)); });
   }
-  const w = c => (S.ads.portal && (c.truth === "liar" || c.doomed) ? 1.6 : 1) * (S.ads.tv && c.tier === 3 ? 1.5 : 1) * (S.jg && c.tier === 3 ? 2 : 1) * (S.ads.bus && c.tier === 1 ? 1.3 : 1) * ((S.office || 0) >= 3 && c.tier === 3 ? 1.3 : 1) * (c.ops ? 1.4 : 1) * opsFieldW(c);
+  const w = c => (S.ads.portal && (c.truth === "liar" || c.doomed) ? 1.6 : 1) * (S.ads.tv && c.tier === 3 ? 2.5 : 1) * (S.jg && c.tier === 3 ? 2 : 1) * (S.ads.bus && c.tier === 1 ? 1.3 : 1) * ((S.office || 0) >= 3 && c.tier === 3 ? 1.3 : 1) * (c.ops ? 1.4 : 1) * opsFieldW(c);
   // 다시 오기로 한 손님은 그달 손님 수와 상관없이 모두 온다(모자라면 손님 수를 늘린다)
   const picks = (S.back || []).slice();
   if (picks.length > n) { n = picks.length; S.share.me = n; }
@@ -30349,14 +30450,40 @@ function opsIntro() {
   opsMonthPops();
 }
 // 달을 넘기면 소식 → 스카우트 순서로 팝업. 확인하기 전 저장해도 다시 뜬다
+// 12-08 작가: 월말 소식은 포털 뉴스("로 뉴스") 모양 하나로. 소식은 문자열 또는 {t 제목, s 요약, bad/good 영향, img 사진, cm 베스트 댓글, big 큰 소식}
+const pk = l => l[Math.floor(Math.random() * l.length)];
+const nwViews = big => big ? `조회 ${(1 + Math.random() * 1.4).toFixed(1)}만 · 댓글 ${40 + Math.floor(Math.random() * 160)}` : `댓글 ${3 + Math.floor(Math.random() * 50)}`;
+const NEWS_OBJ = {
+  jg: () => ({ big: 1, t: myQ() + ", 전관예우 논란", s: "고등법원 부장판사 출신 " + EV_JG_NAME + " 변호사 영입을 두고 의혹이 제기됐다.", bad: "명성 하락", img: "assets/story/cut/face-chair.webp", fit: 1, v: nwViews(1),
+    cm: pk(["전관 모셔 오면 판사님이 알아서 봐주나요? 궁금하네", "법원 나온 지 얼마나 됐다고 바로 로펌행", "결국 다 아는 사람끼리 하는 거죠 뭐"]) }),
+  broker: () => ({ big: 1, t: myQ() + ", 사건 브로커와 거래 드러나", s: "브로커가 다른 사무실에 사건을 소개하다 경찰에 잡히면서 소개비 약속이 드러났다. 변호사회가 징계 절차를 시작했다.", bad: "명성 크게 하락 · 소개 손님 끊김", img: "assets/office-0-empty.webp", v: nwViews(1),
+    cm: pk(["변호사도 영업하려면 별수 없나 봐요", "소개비 주고 사건 받으면 안 되는 거였어요?", "이런 데 사건 맡겨도 되나"]) }),
+  viral: () => ({ big: 1, t: "법원 앞 인터뷰 영상 화제… " + myQ() + " 대표", s: "영상이 퍼지면서 사무실로 상담 전화가 몰렸다.", good: "이번 달 손님 증가", img: heroOf().img, fit: 1, v: nwViews(1),
+    cm: pk(["말 시원하게 하시네요", "저도 이분한테 상담 받아 보고 싶다", "변호사가 이렇게 말해도 되나 ㅋㅋ"]) }),
+  protest: () => ({ t: myQ() + " 앞 시위 끝나", s: "한 달 가까이 이어진 사무실 앞 시위가 끝났다.", img: "assets/office-0-empty.webp", v: nwViews(0) }),
+  rumor: cut => ({ t: myQ() + ", 나쁜 소문에 손님 줄어", s: "이번 달 손님이 " + cut + "명 줄었다.", bad: "손님 감소", img: "assets/office-0-empty.webp", v: nwViews(0) })
+};
+// 문자열 소식에는 사진과 댓글 수를 붙인다(재판 결과는 법정, 그 밖은 사무실 그림)
+const nwImg = t => /이겼다|졌다|패소|승소|소송|판결|집행/.test(t) ? "assets/court-2.webp" : "assets/office-2-" + (heroOf() === HEROES.f ? "f" : "m") + ".webp";
+const nwNorm = x => typeof x === "string" ? { t: x, img: nwImg(x), v: nwViews(0) } : x.img ? x : { ...x, img: nwImg(x.t) };
+function opsNewsPop(done) {
+  const L = (S.news || []).map(nwNorm); if (!L.length) return done();
+  const hi = Math.max(0, L.findIndex(x => x.big)), hot = L[hi], rest = L.filter((_, i) => i !== hi);
+  const eff = x => x.bad ? '<span class="ln-bad">' + esc(x.bad) + "</span>" : x.good ? '<span class="ln-good">' + esc(x.good) + "</span>" : "";
+  const ym = "20" + String(29 + Math.ceil(S.day / 12)).slice(-2) + "년 " + (((S.day - 1) % 12) + 1) + "월";
+  const html = '<div class="ln"><div class="ln-bar"><div class="ln-lg"><b>로 뉴스</b><span>법조 · ' + esc(ym) + '</span></div><div class="ln-tabs"><span class="on">많이 본 뉴스</span><span>법조계</span><span>로펌 순위</span></div></div>'
+    + '<div class="ln-list"><div class="ln-hot"><div class="ln-im' + (hot.fit ? " fit" : "") + '" style="background-image:url(\'' + hot.img + '\')"><span>많이 본 1위</span></div>'
+    + '<div class="ln-bd"><h3>' + esc(hot.t) + "</h3>" + (hot.s || eff(hot) ? "<p>" + esc(hot.s || "") + " " + eff(hot) + "</p>" : "") + '<div class="ln-meta">' + esc(hot.v || "") + "</div>"
+    + (hot.cm ? '<div class="ln-cm"><b>베스트 댓글</b>' + esc(hot.cm) + "</div>" : "") + "</div></div>"
+    + rest.map((x, i) => '<div class="ln-row"><span class="ln-rk">' + (i + 2) + '</span><div class="ln-t"><h4>' + esc(x.t) + '</h4><div class="ln-meta">' + esc(x.s ? x.s + " · " : "") + esc(x.v || "") + " " + eff(x) + '</div></div><div class="ln-ic" style="background-image:url(\'' + x.img + '\')"></div></div>').join("")
+    + '<button class="btn primary" id="nwOk">확인</button></div></div>';
+  const d = opsPop(html);
+  d.querySelector("#nwOk").onclick = () => { S.news = []; save(); d.remove(); done(); };
+}
 const opsPop = html => { const d = document.createElement("div"); d.className = "k-dim k-month"; d.innerHTML = html; document.body.appendChild(d); return d; };
 function opsMonthPops() {
   if (document.querySelector(".k-month")) return;
-  if ((S.news || []).length) {
-    const d = opsPop(`<div class="k-pop" style="text-align:left"><h3 style="text-align:center">이번 달 소식</h3><div>${S.news.map(t => `<div class="k-nw">${esc(t)}</div>`).join("")}</div><button class="btn primary" id="nwOk" style="text-align:center">확인</button></div>`);
-    d.querySelector("#nwOk").onclick = () => { S.news = []; save(); d.remove(); opsMonthPops(); };
-    return;
-  }
+  if ((S.news || []).length) return opsNewsPop(opsMonthPops);
   const by = opsByeBlock();
   if (by) {
     const d = opsPop(`<div class="k-pop" style="text-align:left">${by}<button class="btn primary" id="byOk" style="text-align:center">확인</button></div>`);
@@ -30479,6 +30606,21 @@ const EV = {
       ["st", "방송국에서 연락이 왔습니다. 법률 상담 코너에 한 번 나와 달라고 합니다.", "방송국에서 법률 상담 코너에 한 번 나와 달라는 연락이 왔다."]],
     btns: () => [["방송에 나간다", () => { S.evGuest = (S.evGuest || 0) + 3; return { say: [["st", "방송이 나가고 나서 사무실 전화가 계속 울립니다.", "방송이 나가고 나서 사무실 전화가 계속 울린다."]], res: "방송을 보고 다음 달 손님이 많이 늘어납니다." }; }],
       ["다음 기회로 미룬다", () => ({ say: [["st", "방송국에는 다음 기회에 하겠다고 말씀드렸습니다.", "방송국에는 다음 기회에 하겠다고 했다."]] })]] },
+  awardSoon: { t: "올해의 로펌 시상식 예고",
+    sc: () => { const a = awardRows(), i = a.findIndex(x => x.me), gap = i === 0 ? a[0].rev - a[1].rev : a[0].rev - a[i].rev;
+      return i === 0 ? [["st", `대표님, 다음 달이 올해의 로펌 시상식입니다. 지금은 우리가 올해 매출 1위입니다.`, "다음 달이 올해의 로펌 시상식이다. 지금은 우리가 올해 매출 1위다."], ["st", gap < a[0].rev * 0.1 ? `다만 2위 ${awName(a[1])}${awJ(a[1], "과", "와")} 차이가 ${won(gap)}밖에 안 납니다. 이번 달이 마지막입니다.` : `2위 ${awName(a[1])}${awJ(a[1], "과", "와")} 차이는 ${won(gap)}입니다. 이대로 가면 받을 수 있습니다.`, `2위 ${awName(a[1])}${awJ(a[1], "과", "와")} 차이는 ${won(gap)}. 이번 달이 마지막이다.`]]
+        : [["st", `대표님, 다음 달이 올해의 로펌 시상식입니다. 지금 우리는 올해 매출 ${i + 1}위입니다.`, `다음 달이 올해의 로펌 시상식이다. 지금 우리는 올해 매출 ${i + 1}위다.`], ["st", `1위 ${awName(a[0])}${awJ(a[0], "과", "와")} 차이는 ${won(gap)}입니다. 이번 달이 마지막입니다.`, `1위 ${awName(a[0])}${awJ(a[0], "과", "와")} 차이는 ${won(gap)}. 이번 달이 마지막이다.`]]; },
+    btns: () => [["확인", () => false]] },
+  // 12-08 작가: 고용 변호사를 뽑을 때 짧은 면접 장면(성격에 맞춘 한 마디, 대표가 잘 해 보자고 함)
+  hire: { t: "새 고용 변호사",
+    sc: e => { const a = opsAssoc(e.a);
+      // 12-08 작가: 예전에 일했던 변호사를 다시 뽑을 때(경쟁 법인으로 옮겼다 돌아옴 / 우리가 내보냈다 다시 뽑음)
+      if (e.re) return [["st", `대표님, 예전에 우리 법인에 계셨던 ${a.name} 변호사님이 다시 오셨습니다.`, `예전에 우리 법인에 있던 ${a.name} 변호사가 다시 왔다.`],
+        ["ap", e.re.rival ? `「${shortFirm(e.re.rival)}」에 가 보니 여기만 한 데가 없더라고요. 다시 받아 주셔서 고맙습니다.` : "다시 불러 주실 줄은 몰랐습니다. 이번에는 실망시키지 않겠습니다."],
+        ["me", `${a.name} 변호사님, 다시 와 줘서 반가워요. 이번에도 잘 해 봅시다.`]];
+      return [["st", `대표님, 오늘 면접 보러 온 ${a.name} 변호사님입니다.`, `오늘 면접 보러 온 ${a.name} 변호사가 왔다.`], ["ap", ASSOC_HELLO[a.id] || "잘 부탁드립니다."], ["me", `${a.name} 변호사님, 잘 부탁합니다. 같이 잘 해 봅시다.`]]; },
+    res: e => `${opsAssoc(e.a).name} 변호사를 ${e.re ? "다시 " : ""}뽑았습니다.`,
+    btns: () => [["확인", () => false]] },
   // 12-07 작가: 법인을 같이 세운 동기(오프닝 그림의 안경 쓴 남자·묶은 머리 여자) 중 한 명이 지분 정산을 요구. 한 판에 한 번
   dgshare: { t: "동기의 지분 정산 요구",
     sc: e => { const nm = DG[e.g].name; return [["st", `대표님, ${nm} 변호사님이 오셨습니다. 법인 같이 세우신 동기분이요.`, `법인을 같이 세운 동기 ${nm} 변호사가 찾아왔다.`],
@@ -30626,6 +30768,7 @@ const opsRankLast = () => (S.day - 1) % 12 >= 6 && (S.rivals || []).every(r => (
 const missedOk = c => !!c && !isCrim(c) && !c.appeal && c.court !== "fnon" && !/^원고의 청구를 기각/.test((c.outcomes || {}).win || "");
 function opsPickEvent(last) {
   S.ev = null;
+  if (opsMonthNo() === 11 && S.awSoon !== S.day) { S.awSoon = S.day; S.ev = { k: "awardSoon" }; return; } // 전관 재계약이 겹치면 재계약은 다음 달(jgAsk 유지)
   if (S.jgAsk && S.jg) { S.jgAsk = false; S.ev = { k: "jgre" }; return; }
   if (S.day < 3 || (S.evN || 0) >= EV_MAX || Math.random() > EV_RATE || !last) return;
   const res = last.results || [], win = res.filter(x => x.res === "win"), err = res.filter(x => x.res === "lose" && x.err && !x.refund);
@@ -30683,6 +30826,7 @@ function opsEventPop() {
     cl: () => c ? { name: c.client.name, img: portrait(c) } : null,
     me: () => ({ name: S.name || heroOf().name, img: `<img src="${heroOf().img}" alt="">` }),
     jg: () => ({ name: EV_JG_NAME + " 변호사", img: `<img src="assets/story/cut/face-chair.webp" alt="">` }),
+    ap: () => e.a && opsAssoc(e.a) ? { name: opsAssoc(e.a).name + " 변호사", img: `<img src="${opsAssoc(e.a).face}" alt="">` } : null,
     dg: () => e.g != null ? { name: DG[e.g].name + " 변호사", img: `<img src="${DG[e.g].face}" alt="">` } : null
   };
   const norm = l => { const [w, t, alt] = l; if (w === "self") return [null, t]; const p = who[w](); if (p) return [p, t]; return alt != null ? [null, alt] : [null, t]; };
@@ -30712,7 +30856,7 @@ function opsEventPop() {
     };
     step();
   };
-  const end = () => { S.ev = null; save(); renderHud(); d.remove(); if (S.merged && S.opsEnd) opsFinal(); else if (onAssignScr()) opsAssign(); };
+  const end = () => { S.ev = e.back || null; save(); renderHud(); d.remove(); if (e.k === "hire") return opsAssocScr(); if (S.merged && S.opsEnd) opsFinal(); else if (onAssignScr()) opsAssign(); };
   const finish = (l, res) => {
     if (res) { draw(l, hint); d.onclick = () => resScreen(res); return; }
     draw(l, `<button class="btn primary evs-ok">확인</button>`); d.querySelector(".evs-ok").onclick = ev => { ev.stopPropagation(); end(); };
@@ -30721,7 +30865,7 @@ function opsEventPop() {
     // 고를 것이 없는 이벤트(고마운 의뢰인 등): 마지막 대사 다음에 결과 화면
     if (btns.length === 1 && btns[0][0] === "확인") {
       draw(l, hint);
-      d.onclick = () => { btns[0][1](); S.ev = null; save(); renderHud(); if (v.res) resScreen(v.res); else end(); };
+      d.onclick = () => { btns[0][1](); S.ev = e.back || null; save(); renderHud(); const vr = typeof v.res === "function" ? v.res(e) : v.res; if (vr) resScreen(vr); else end(); };
       return;
     }
     draw(l, btns.map((b, i) => `<button class="btn evs-pick" data-ev="${i}">${esc(b[0])}${b[2] ? `<small>${esc(b[2])}</small>` : ""}</button>`).join(""));
@@ -30837,7 +30981,7 @@ function opsHub() {
   S.phase = "hub";
   const myWait = S.today.filter(t => t.status === "wait" || t.status === "deal").length;
   const rep = S.reports.filter(r => r.status === "pending").length;
-  const hubG = () => opsGuide("hub", "내가 맡은 사건은 '내 의뢰인 상담'에서 직접 진행한다. 사건을 더 받으려면 '사무실 관리'에서 변호사를 뽑아야 하고, 손님을 늘리려면 광고를 켜야 한다.");
+  const hubG = () => opsGuide("hub", "내가 맡은 사건은 '내 의뢰인 상담'에서 직접 진행한다. 손님이 대표 혼자 맡을 수 있는 수(한 달 5건)보다 많아지면 '사무실 관리'에서 변호사를 뽑자. 손님을 늘리려면 광고를 켜야 한다.");
   if (isPC()) { opsHubPC(myWait, rep); return hubG(); }
   show(`<div class="ofc-banner" style="background-image:url('${sceneImage("office")}')"><div class="ofc-name">${esc(S.firm)}<small>${monthLabel(S.day)} · ${opsYear()}년차</small></div>${opsSeats()}</div>
     <div class="note" style="text-align:center;margin:4px 0">${esc(opsGoalTxt())}</div>
@@ -30905,7 +31049,7 @@ function opsMine() {
   }).join("");
   show(`<h2>내 의뢰인 ${S.today.length}명</h2><div class="visitors">${rows || `<div class="note">이번 달 직접 맡은 의뢰인이 없습니다.</div>`}</div>`,
     `<button class="btn primary" id="mBack">돌아가기</button>`);
-  on("[data-meet]", e => { S.idx = +e.currentTarget.dataset.meet; const t = S.today[S.idx]; startCase(t.id); if (t.wallet != null && C) C.wallet = t.wallet; if (C) C.wallet += (S.interior || 0) * 0.08; if (C && t.back) { C.back = true; screenConsult(); } });
+  on("[data-meet]", e => { S.idx = +e.currentTarget.dataset.meet; const t = S.today[S.idx]; startCase(t.id); if (t.wallet != null && C) C.wallet = t.wallet; if (C) C.wallet += (S.interior || 0) * 0.10; if (C && S.ads.portal) C.wallet *= 0.9; /* 12-08: 포털로 온 손님은 비싸면 쉽게 떠남 */ if (C && t.back) { C.back = true; screenConsult(); } });
   on("#mBack", opsHub);
 }
 // 재판 준비 화면에서 [준비 끝] → 저장하고 목록으로
@@ -31403,6 +31547,13 @@ function opsRun(watch) {
   // 상담 안 한 손님은 떠남, 계약만 하고 준비 안 한 손님은 기본으로 준비
   S.today.forEach(t => { if (t.status === "wait" || t.status === "deal") { t.status = "out"; S.mon.out++; } });
   S.reports.forEach(r => { if (!opsRepValid(r)) return; if (r.status === "pending") { if (!r.seen) r.seen = false; if (opsRecBack(r)) { r.status = "out"; S.mon.out++; } else r.status = "ok"; } });
+  // 12-08 작가: 진실한 의뢰인을 "숨김·거짓"으로 보고 맡긴 경우(고용 변호사 보고서를 그대로 승인했든, 대표가 잘못 고쳤든) 50% 확률로 의뢰인이 화가 나 수임 계약을 해지한다. 나쁜 소문으로 다음 달 손님 −1
+  S.mon.angry = [];
+  S.reports.forEach(r => {
+    if (r.status !== "ok" || r.angryChk) return; r.angryChk = true;
+    const c = BY_ID[r.id]; if (!c || c.truth !== "honest" || r.verdict === "honest") return;
+    if (Math.random() < 0.5) { r.status = "out"; r.angry = true; S.mon.out++; S.rumor = (S.rumor || 0) + 1; const a2 = myAssoc(r.who); S.mon.angry.push({ name: c.client.name, who: a2 ? a2.name : "" }); }
+  });
   // 보고서 적중 기록(변호사별)과 대표의 보고서 검토 정확도: 확정된 보고서마다 한 번씩 센다
   S.rv = S.rv || { n: 0, ok: 0 };
   S.reports.forEach(r => {
@@ -31414,7 +31565,7 @@ function opsRun(watch) {
     // 맞게 처리: 지는 사건을 돌려보냈거나, 이길 수 있는 사건을 진실을 알고 맡았을 때
     // 대표가 열어 보지 않고 넘긴 보고서는 검토 정확도에 넣지 않는다(예전 저장은 본 것으로)
     if (r.seen === false) return;
-    r.finOk = r.status === "out" ? !!c.doomed : !c.doomed && r.verdict === c.truth && !!(r.right || r.fixed);
+    r.finOk = r.angry ? false : r.status === "out" ? !!c.doomed : !c.doomed && r.verdict === c.truth && !!(r.right || r.fixed);
     S.rv.n++; if (r.finOk) S.rv.ok++;
   });
   const ready = S.today.filter(t => t.status === "ready"), oks = S.reports.filter(r => r.status === "ok");
@@ -31507,13 +31658,13 @@ function opsBook(c, who, res, fee, bonus, pay, slip, err) {
   const want = res === "win" ? 1 + c.tier : res === "partial" ? 0 : -(1 + c.tier);
   // 명성은 실제로 바뀐 만큼 적는다(사무실 상한에 막히면 덜 오른다)
   const repD = opsRepAdd(want);
-  if (S.press && S.press.id === c.id) { if (res === "lose") { const d2 = opsRepAdd(-2); S.suitNews = (S.suitNews || []).concat(`취재 기사가 난 ${c.client.name} 씨 사건에서 졌다는 기사가 다시 났다. 명성 ${opsRepTxt(d2)}`); } S.press = null; }
+  if (S.press && S.press.id === c.id) { if (res === "lose") { const d2 = opsRepAdd(-2); S.suitNews = (S.suitNews || []).concat({ t: `${myQ()}, 보도됐던 ${c.client.name} 씨 사건 패소`, s: "지난번 취재 기사가 난 사건이다.", bad: "명성 하락", img: "assets/court-2.webp", v: nwViews(0) }); } S.press = null; }
   S[res === "win" ? "w" : res === "partial" ? "p" : "l"] = (S[res === "win" ? "w" : res === "partial" ? "p" : "l"] || 0) + 1;
   if (b > 0) {
     const due = pay === "good" ? S.day + 1 : pay === "late" ? S.day + 1 + Math.ceil(Math.random() * 3) : S.day + 1;
     S.recv.push({ id: c.id, name: c.client.name, amt: b, due, pay, state: "wait" });
   }
-  if (res === "win") { const gk = groupOf(c); S.fieldW = S.fieldW || {}; S.fieldW[gk] = (S.fieldW[gk] || 0) + 1; if (S.fieldW[gk] % 5 === 0 && S.fieldW[gk] <= 10) S.suitNews = (S.suitNews || []).concat(`${gk} 사건을 잘한다는 소문이 났다. 이 분야 손님이 더 찾아온다`); }
+  if (res === "win") { const gk = groupOf(c); S.fieldW = S.fieldW || {}; S.fieldW[gk] = (S.fieldW[gk] || 0) + 1; if (S.fieldW[gk] % 5 === 0 && S.fieldW[gk] <= 10) S.suitNews = (S.suitNews || []).concat({ t: `"${gk} 사건은 ${myQ()}"… 입소문`, s: "이 분야 손님이 더 찾아온다.", good: "손님 증가", v: nwViews(0) }); }
   if (res === "win" && c.id !== TUT_ID) { galAdd(c.base || c.id, { m: S.day, money: fee + b }); S.wonLog = (S.wonLog || []).concat({ id: c.id, day: S.day }); }
   // 판단을 잘못해 진 사건: 의뢰인이 항의해 35% 확률로 착수금 30%를 돌려준다
   let refund = 0;
@@ -31558,12 +31709,13 @@ function opsResults() {
       <div class="vm">${esc(opsName(x.who))} · 착수금 ${won(x.fee)}${x.bonus ? ` · 성공보수 ${won(x.bonus)}은 추후 입금` : ""}${x.refund ? ` · 항의로 착수금 ${won(x.refund)} 돌려줌` : ""}${x.slip ? " · 업무 실수(사무장 보조 못 받음) −2" : ""}${x.vs ? ` · <b class="k-vs">vs ${esc(shortFirm(x.vs))}</b>` : ""}</div>${fb(x)}${x.why ? `<div class="vm k-fb">${esc(x.why)}</div>` : ""}</div></div>`;
   }).join("");
   // 돌려보낸 보고서 사건: 돌려보낸 판단이 맞았는지
-  const outs = (S.reports || []).filter(r => r.status === "out" && BY_ID[r.id]);
+  const outs = (S.reports || []).filter(r => r.status === "out" && !r.angry && BY_ID[r.id]);
   const outRows = outs.map(r => { const c = BY_ID[r.id]; return `<div class="mk-res"><img src="${opsFace(r.who)}" alt=""><div><div class="vn"><b class="tag p">맡지 않음</b> ${esc(c.client.name)} · ${esc(c.category)}</div>
       <div class="vm k-fb">${c.doomed ? "이길 수 없는 사건이었습니다. 맡지 않은 판단이 맞았습니다." : "이길 수 있는 사건이었습니다."}</div></div></div>`; }).join("");
   const fin = (S.reports || []).filter(r => r.cnt && r.finOk != null), unseen = (S.reports || []).filter(r => r.cnt && r.seen === false).length;
   show(`<h2>${monthLabel(S.day)} 사건 결과</h2><div class="visitors">${rows || `<div class="note">이번 달 재판이 없었습니다.</div>`}</div>
     ${outRows ? `<div class="k-sec" style="margin-top:10px">맡지 않은 사건</div><div class="visitors">${outRows}</div>` : ""}
+    ${(S.mon.angry || []).map(x => `<div class="pn warn">${esc(x.name)} 씨가 "저를 안 믿는 분한테 사건을 맡길 수는 없습니다"라며 수임 계약을 해지했습니다.${x.who ? ` (보고서: ${esc(x.who)} 변호사)` : ""} 나쁜 소문이 돌아 다음 달 손님이 줄어듭니다.</div>`).join("")}
     ${fin.length || unseen ? `<div class="pn">${fin.length ? `이번 달 검토한 보고서 ${fin.length}건 가운데 ${fin.filter(r => r.finOk).length}건을 맞게 처리했습니다.` : ""}${unseen ? ` 열어 보지 않고 넘긴 보고서 ${unseen}건은 검토 정확도에 넣지 않았습니다.` : ""}${S.rv && S.rv.n ? ` 지금까지 검토 정확도 ${Math.round(S.rv.ok / S.rv.n * 100)}%` : ""}</div>` : ""}
     ${(S.mon.up || []).length ? `<div class="pn">${S.mon.up.map(esc).join(", ")} 변호사가 한 단계 성장했습니다.</div>` : ""}`,
     `<button class="btn primary" id="toSettle">이번 달 정산</button>`);
@@ -31578,7 +31730,7 @@ function opsSettle() {
     let bonus = 0;
     S.recv.forEach(x => {
       if (x.state === "wait" && x.due <= S.day) { if (x.pay === "bad") x.state = "bad"; else { x.state = "paid"; bonus += x.amt; } }
-      if (x.state === "suit" && x.due <= S.day) { const c = BY_ID[x.id]; const rich = !!c && payStyle(c) !== "poor", hid = rich && Math.random() >= (x.rate || 1), ok = rich && !hid; if (ok) { x.state = "paid"; bonus += x.amt; } else x.state = "lost"; /* 12-04 작가: 독촉하는 사이 재산을 빼돌릴 확률이 올라간다(rate = 받을 확률) */ S.suitNews = (S.suitNews || []).concat(ok ? `${x.name} 씨에 대한 지급명령이 확정되어 강제집행으로 ${won(x.amt)}을 받았다` : hid ? `${x.name} 씨에 대한 지급명령은 확정됐지만, 독촉하는 사이 재산을 빼돌려 강제집행으로도 받지 못했다` : `${x.name} 씨에 대한 지급명령은 확정됐지만, 재산이 없어 강제집행으로도 받지 못했다`); }
+      if (x.state === "suit" && x.due <= S.day) { const c = BY_ID[x.id]; const rich = !!c && payStyle(c) !== "poor", hid = rich && Math.random() >= (x.rate || 1), ok = rich && !hid; if (ok) { x.state = "paid"; bonus += x.amt; } else x.state = "lost"; /* 12-04 작가: 독촉하는 사이 재산을 빼돌릴 확률이 올라간다(rate = 받을 확률) */ S.suitNews = (S.suitNews || []).concat(ok ? { t: `${myQ()}, ${x.name} 씨 상대 밀린 보수 강제집행`, s: `지급명령이 확정되어 ${won(x.amt)}을 받았다.`, img: "assets/court-2.webp", v: nwViews(0) } : { t: `${x.name} 씨, 지급명령 확정에도 보수 안 내`, s: hid ? "독촉하는 사이 재산을 빼돌려 강제집행으로도 받지 못했다." : "재산이 없어 강제집행으로도 받지 못했다.", bad: "보수 못 받음", img: "assets/court-2.webp", v: nwViews(0) }); }
     });
     // 독촉으로 이번 달 받은 돈(이미 현금에 들어감)도 성공보수 매출에 넣는다
     S.money += bonus; S.mon.bonus = bonus + (S.mon.late || 0);
@@ -31587,7 +31739,7 @@ function opsSettle() {
     S.mon.cost = opsCostSum() || opsCost();
     S.mon.tax = Math.round(Math.max(0, S.mon.fee + S.mon.bonus) * TAX_RATE / 10) * 10;
     S.money -= S.mon.cost + S.mon.tax;
-    if (S.ads.tv) opsRepAdd(1);
+    // 12-08: 방송의 명성 +1은 없앰(3단계 손님 가중치로 대신)
     // 폐업 조건: 정산 뒤 현금이 다음 달 고정비보다 적은 달이 석 달 이어짐
     S.low = S.day < OPS_MONTHS && S.money < opsCost() ? (S.low || 0) + 1 : 0; /* 12-04: 마지막 달에는 다음 달 월세가 없으므로 폐업 판정을 하지 않는다 */
     S.mon.settled = true;
@@ -31829,7 +31981,7 @@ function opsOffice() {
   on("#oInt", () => {
     if (S.interior >= 2) return;
     if (S.money < intCost) return toast("돈이 모자랍니다.");
-    S.money -= intCost; S.interior = (S.interior || 0) + 1; save(); opsOffice(); toast("인테리어를 바꿨습니다. 다시 찾아오는 손님이 늘고, 상담 때 수임료를 조금 더 받을 수 있습니다.");
+    S.money -= intCost; S.interior = (S.interior || 0) + 1; save(); opsOffice(); toast("인테리어를 바꿨습니다. 손님이 늘고, 다시 찾아오는 손님도 늘고, 상담 때 수임료를 조금 더 받을 수 있습니다.");
   });
   on("#oMove", () => { if (nx && mv) opsMovePop(); });
 }
@@ -31909,7 +32061,7 @@ function opsAssocScr(pickMode) {
   const cap = ASSOC_CAP[S.office || 0];
   const card = (a, hiredNow) => `<div class="k-card"><div class="portrait"><img src="${a.face}" alt="" style="width:100%;height:100%;object-fit:cover;object-position:50% 12%"></div>
     <div><div class="nm">${esc(a.name)} <small class="note">${TRAIT[a.trait]}${a.field ? "(" + a.field + ")" : ""} · ${a.lvl}단계</small></div>
-    <div class="ct">월급 ${won(a.pay)} · 한 달 ${assocCap(a)}건 · 질문 ${assocQ(a)}개${hiredNow ? ` · 승소 ${Math.floor(a.wins || 0)}${a.lvl < 3 ? ` · 다음 단계까지 ${Math.ceil(Math.max(0, LVL_NEED[a.lvl] - (a.prog || 0)))}승` : ""} · ${opsAccTxt(a)}` : ""}</div>
+    <div class="ct">월급 ${won(a.pay)} · 한 달 ${assocCap(a)}건 · 질문 ${assocQ(a)}개${hiredNow ? ` · 승소 ${Math.floor(a.wins || 0)}${a.lvl < 3 ? ` · 다음 단계까지 ${Math.ceil(Math.max(0, LVL_NEED[a.lvl] - (a.prog || 0)))}승` : ""}<br>${opsAccTxt(a)}` : ""}</div>
     ${!hiredNow && (S.gone || {})[a.id] ? `<div class="ct">${S.gone[a.id].rival ? `「${esc(shortFirm(S.gone[a.id].rival))}」에서 나와 다시 일자리를 찾고 있습니다.` : "예전에 우리 법인에서 일했습니다."}</div>` : ""}<div style="margin-top:6px">${hiredNow ? `<button class="mini" data-fire="${a.id}">내보내기</button>` : `<button class="mini gold" data-hire="${a.id}">뽑기</button>`}</div></div></div>`;
   if (pickMode) {
     // 후보는 그달에 한 번만 정한다. 화면을 다시 열어도 같은 세 명이고, 다음 달에 새로 온다
@@ -31924,7 +32076,9 @@ function opsAssocScr(pickMode) {
   on("[data-hire]", e => {
     if (opsAssocN() >= cap) return toast("고용 변호사 자리가 없습니다.");
     const a = ASSOC_POOL.find(x => x.id === e.currentTarget.dataset.hire); if (!a || myAssoc(a.id) || opsGoneNow(a.id)) return;
-    S.assocs.push({ ...a, wins: 0, prog: 0, since: S.day }); if (S.gone) delete S.gone[a.id]; opsCostTouch(); save(); opsAssocScr();
+    const was = S.gone && S.gone[a.id] ? { rival: S.gone[a.id].rival || "" } : null; // 예전에 우리 법인에서 일했던 변호사
+    S.assocs.push({ ...a, wins: 0, prog: 0, since: S.day }); if (S.gone) delete S.gone[a.id]; opsCostTouch(); opsAssocScr();
+    S.ev = { k: "hire", a: a.id, re: was, back: S.ev || null }; save(); opsEventPop(); // 12-08: 면접 장면
   });
   on("[data-fire]", e => {
     const id = e.currentTarget.dataset.fire;
