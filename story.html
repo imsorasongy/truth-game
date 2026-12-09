@@ -138,6 +138,8 @@ html.pc .sheet.pick h3 { top: -16px; margin-top: -16px; padding-top: 16px; }
 /* 얼굴 크기는 주인공 그림에 맞춘다. 증인 그림(상반신)은 조금 당겨 보여 준다. 검사·상대 대리인 기본 그림은 원본이 머리 위가 잘린 클로즈업이라 줄이지 않는다 */
 .court .side img:not([src*="/expr/"]):not([src*="hero-"]), .log-line .ava img:not([src*="/expr/"]):not([src*="hero-"]), .ci-face img:not([src*="/expr/"]):not([src*="hero-"]) { transform: scale(1.15); transform-origin: 50% 24%; }
 .court .side img[src*="/cut/h1-"], .log-line .ava img[src*="/cut/h1-"], .ci-face img[src*="/cut/h1-"] { transform: scale(1.3); transform-origin: 50% 20%; }
+/* 특별검사 배경 지운 그림은 머리 위 빈칸이 커서 얼굴이 카드 아래쪽에 놓인다. 위로 올린다 */
+.court .side img:not([src*="/expr/"]):not([src*="hero-"])[src*="/cut/face-special"], .log-line .ava img:not([src*="/expr/"]):not([src*="hero-"])[src*="/cut/face-special"], .ci-face img:not([src*="/expr/"]):not([src*="hero-"])[src*="/cut/face-special"] { transform: translateY(-11%) scale(1.15); }
 .court .side span { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: calc(11.5px * var(--pcf)); line-height: 1.5; background: #000b; padding: 2px; }
 .court .side.opp { border-color: var(--lose); } .court .side.us { border-color: var(--win); }
 .court.hit-us .side.us, .court.hit-opp .side.opp { animation: shake .45s; }
