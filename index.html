@@ -613,7 +613,7 @@ html.pc .mv-g, html.pc .mv-t { font-size: calc(16px * var(--pcf)); gap: 2px 16px
 .slot span { min-width: 0; }
 .slot.empty span { color: var(--muted); }
 /* 12-08 모드 카드·저장 칸 그림: 오른쪽에 그림, 왼쪽은 어둡게 덮어 글을 읽게 한다(두께는 그대로) */
-.md-img { position: relative; isolation: isolate; overflow: hidden; text-align: left !important; padding-left: 16px; padding-right: 74px; background: #140e09; }
+.md-img { position: relative; isolation: isolate; overflow: hidden; text-align: left !important; padding-left: 16px; padding-right: 16px; background: #140e09; }
 .md-img > i { position: absolute; z-index: -2; right: 0; top: 0; bottom: 0; width: 72%; background-size: cover; }
 .md-img::before { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, #140e09 30%, rgba(20,14,9,.75) 52%, rgba(20,14,9,.15) 100%); }
 .md-img > span { display: block; font-family: var(--f-display); color: #f3d38a; text-shadow: 0 2px 8px #000; }
@@ -627,6 +627,16 @@ html.pc .mv-g, html.pc .mv-t { font-size: calc(16px * var(--pcf)); gap: 2px 16px
 .slot.cur { border-color: #e0b85a; outline: 1px solid #e0b85a; outline-offset: -2px; }
 .slot-dim { position: fixed; inset: 0; z-index: 20; background: rgba(6,4,2,.72); }
 html:not(.pc) .title-pop.slot-pop { position: fixed; z-index: 21; left: 14px; right: 14px; top: 110px; bottom: auto; max-height: calc(100% - 140px); background: #1d140d; border: 1.5px solid #b08a46; border-radius: 22px; padding: 18px 14px 14px; }
+/* 12-09 작가: 칸이 많아도 닫기까지 한 화면에 보이게. 창은 위로 붙이고, 칸 목록만 안에서 스크롤 */
+html:not(.pc) .title-pop.slot-pop { top: 48px; max-height: calc(100% - 64px); display: flex; flex-direction: column; overflow: hidden; }
+html:not(.pc) .title-pop.slot-pop > p { flex: none; margin: 0 0 6px; }
+html:not(.pc) .title-pop.slot-pop .slots { flex: 0 1 auto; min-height: 0; overflow-y: auto; margin: 4px 0 10px; }
+html:not(.pc) .title-pop.slot-pop > .btn { flex: none; }
+html:not(.pc) .title-pop.slot-pop .slot { padding: 6px 10px; }
+html:not(.pc) .sp-card { max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); }
+html:not(.pc) .sp-card .slots { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+html:not(.pc) .sp-card > * { flex-shrink: 0; }
+html:not(.pc) .sp-card > .slots { flex-shrink: 1; }
 html.pc .pc-title .title-pop.slot-pop { z-index: 21; background: #1d140d; top: 50%; bottom: auto; transform: translateY(-50%); max-height: 88%; }
 .slot b, .slot span, .staff-pop .btn.slotrow { text-shadow: 0 1px 4px #000; }
 .rec-list { display: flex; flex-direction: column; gap: 4px; }
@@ -877,6 +887,10 @@ html body .btn { border:1px solid #c9a24a88; border-image:none; border-radius:10
   min-height:42px; padding:10px 14px; font-size: calc(15px * var(--pcf)); line-height:1.4; text-align:center; display:block; }
 @media (hover: hover) { html body .btn:hover:not(:disabled) { background:#3a291c; border-color:#c9a24a; filter:none; } }
 html body .btn.ghost { background:#2b1e15; border:1px solid #c9a24a88; }
+/* 12-09 작가 시안 A: 일반 버튼은 금색 이중 테두리(바깥 금선 + 안쪽 옅은 금선). 자리를 더 차지하지 않게 안쪽 그림자로 그린다 */
+html body .btn:not(.primary):not(.md-img) { background:#2a1d13; border-color:#c9a24a; border-radius:8px; box-shadow: inset 0 0 0 3px #2a1d13, inset 0 0 0 4px #c9a24a66; }
+@media (hover: hover) { html body .btn:not(.primary):not(.md-img):hover:not(:disabled) { background:#36261a; box-shadow: inset 0 0 0 3px #36261a, inset 0 0 0 4px #c9a24a99; } }
+html body .btn:not(.primary):disabled { box-shadow: inset 0 0 0 3px #2a1d13, inset 0 0 0 4px #c9a24a33; border-color:#c9a24a66; }
 html body .btn.primary { background:#d4b05a; border-color:#d4b05a; color:#1b120d; font-weight:600; min-height:46px; padding:10px 16px; }
 @media (hover: hover) { html body .btn.primary:hover:not(:disabled) { background:#ddba66; } }
 html body .btn small { color:#c9b89c; font-size: calc(12px * var(--pcf)); }
@@ -26900,7 +26914,7 @@ function pcSave() {
   ov.querySelectorAll("[data-sv]").forEach(b => b.onclick = () => {
     const n = +b.dataset.sv, v = loadSlot(n);
     if (n === SLOT || !v) return doSave(n);
-    ov.querySelector(".box").innerHTML = `<h3>${n}번 칸 덮어쓰기</h3><div class="row">${esc(v.name || "")} · ${monthLabel(v.day, v)} 기록이 지워집니다.</div><button class="btn primary" data-y style="text-align:center">덮어쓰기</button><button class="btn ghost" data-x style="text-align:center">취소</button>`;
+    ov.querySelector(".box").innerHTML = `<h3>${n}번 칸 덮어쓰기</h3><div class="row">${esc(v.name || "")} · ${monthLabel(v.day, v)} 기록이 지워집니다.</div><button class="btn ghost" data-y style="text-align:center">덮어쓰기</button><button class="btn ghost" data-x style="text-align:center">취소</button>`;
     ov.querySelector("[data-y]").onclick = () => doSave(n);
   });
 }
@@ -26932,7 +26946,7 @@ function gameMenu() {
     ov.querySelectorAll("[data-sv]").forEach(b => b.onclick = () => {
       const n = +b.dataset.sv, v = loadSlot(n);
       if (!v) return doSave(n);
-      box(`<div class="sp-row">${n}번 칸의 기록(${esc(v.name || "")} · ${monthLabel(v.day, v)})이 지워집니다.</div><button class="btn primary" data-y style="text-align:center">덮어쓰기</button><button class="btn" data-no style="text-align:center">취소</button>`);
+      box(`<div class="sp-row">${n}번 칸의 기록(${esc(v.name || "")} · ${monthLabel(v.day, v)})이 지워집니다.</div><button class="btn ghost" data-y style="text-align:center">덮어쓰기</button><button class="btn" data-no style="text-align:center">취소</button>`);
       ov.querySelector("[data-y]").onclick = () => doSave(n);
       ov.querySelector("[data-no]").onclick = saveMenu;
     });
@@ -27046,7 +27060,7 @@ function screenCover() {
   const slotThen = go => pickSlot("어느 칸에서 시작할까요?", n => {
     const v = loadSlot(n);
     if (!v) { useSlot(n); return go(); }
-    pop(`<p>${n}번 칸의 ${monthLabel(v.day, v)} 기록이 지워집니다.</p><div class="row2"><button class="btn primary" id="yesNew">지우고 시작</button><button class="btn ghost" id="noNew">취소</button></div>`);
+    pop(`<p>${n}번 칸의 ${monthLabel(v.day, v)} 기록이 지워집니다.</p><div class="row2"><button class="btn ghost" id="yesNew">지우고 시작</button><button class="btn ghost" id="noNew">취소</button></div>`);
     on("#yesNew", () => { pop(""); useSlot(n); go(); });
     on("#noNew", () => pop(""));
   });
@@ -27057,9 +27071,9 @@ function startNew(slotThen) {
   const ov = document.createElement("div");
   ov.className = "staff-pop";
   ov.innerHTML = `<div class="sp-card"><div class="sp-name">모드 고르기</div>
-    <button class="btn ghost md-opt md-img" id="mdSpeed"><i style="background-image:url('assets/op/mode-speed.webp');background-position:70% 50%"></i><span>스피드 모드<small>사건을 맡아 명성 100에 도전합니다</small></span><em>시작</em></button>
-    <button class="btn ghost md-opt md-img" id="mdOps"><i style="background-image:url('assets/op/mode-ops.webp');background-position:70% 50%"></i><span>운영 모드<small>로펌 대표로 3년간 법인을 키웁니다</small></span><em>시작</em></button>
-    <button class="btn ghost md-opt md-img" id="mdStory"><i style="background-image:url('assets/story/ch-m4.webp');background-position:60% 50%"></i><span>스토리 모드<small>이어진 사건 뒤의 진실을 밝힙니다</small></span><em>시작</em></button>
+    <button class="btn ghost md-opt md-img" id="mdSpeed"><i style="background-image:url('assets/op/mode-speed.webp');background-position:70% 50%"></i><span>스피드 모드<small>사건을 맡아 명성 100에 도전합니다</small></span></button>
+    <button class="btn ghost md-opt md-img" id="mdOps"><i style="background-image:url('assets/op/mode-ops.webp');background-position:70% 50%"></i><span>운영 모드<small>로펌 대표로 3년간 법인을 키웁니다</small></span></button>
+    <button class="btn ghost md-opt md-img" id="mdStory"><i style="background-image:url('assets/story/ch-m4.webp');background-position:60% 50%"></i><span>스토리 모드<small>이어진 사건 뒤의 진실을 밝힙니다</small></span></button>
     <button class="btn ghost" id="mdBack" style="text-align:center">닫기</button></div>`;
   document.body.appendChild(ov);
   const pick = go => { ov.remove(); if (slotThen) return slotThen(go); go(); };
@@ -27217,7 +27231,9 @@ function storyResult(res, end, step, n, hero, next) {
     const rows = [pay ? `보수 <b>${won(pay)}</b> 입금` : hero === "m" && n === 3 ? "내가 피고인이었던 사건이라 받은 보수는 없습니다." : "받은 보수가 없습니다."];
     if (S.rep > before) rows.push(`명성 ${before} → <b>${S.rep}</b>`);
     // 여주 4장 무죄: 끝은 났지만 장부의 진실은 밝히지 못한 결말
-    const altEnd = hero === "f" && n === 3 && res === "quiet" ? { title: "무죄 결말", text: "무죄 판결은 받았지만, 장부에 무엇이 적혀 있었는지는 밝혀지지 않았습니다. 진실을 밝혀 주세요." } : null;
+    const altEnd = hero === "f" && n === 3 && res === "quiet" ? { title: "무죄 결말", text: "무죄 판결은 받았지만, 장부에 무엇이 적혀 있었는지는 밝혀지지 않았습니다. 진실을 밝혀 주세요." }
+      // 12-09 작가: 남주 4장 교수님 제안 수락(공소기각) 또는 교수님을 부르지 않고 무죄
+      : hero === "m" && n === 3 && res === "quiet" ? { title: /^offer/.test(end || "") ? "공소기각 결말" : "무죄 결말", text: (/^offer/.test(end || "") ? "공소기각으로 재판은 끝났지만" : "무죄 판결은 받았지만") + ", '남산'이 누구인지는 밝혀지지 않았습니다. 진실을 밝혀 주세요." } : null;
     storyNotice("사건 종결", rows, () => over ? storyEnd(null, altEnd) : next());
   }
 }
@@ -27242,6 +27258,7 @@ const REPLAY_CH = {
 const replayEndLabel = (k, end) => {
   const r = String(end || "").split("~")[0].replace(/^(blind_|false_)/, ""), civil = k === "m2" || k === "m3";
   if (r === "win") return civil ? "승소" : "무죄";
+  if (r === "offer") return "공소기각"; // 12-09 남주 4장 교수님 제안 수락
   if (r === "partial") return civil ? "일부승소" : k === "m4" ? "선고유예" : "감형";
   if (r === "quiet") return "무죄";
   if (r === "truth") return "유죄";
@@ -27341,7 +27358,7 @@ function storyStartAt(h, n, cancel) {
   if (cancel && a && !a.ended) {
     const ov = document.createElement("div"); ov.className = "staff-pop"; ov.style.zIndex = 9100;
     ov.innerHTML = `<div class="sp-card"><div class="sp-name">새로 시작할까요?</div><div class="sp-row">진행 중인 ${autoName(sl)} 이야기(${monthLabel(a.day, a)} · 명성 ${a.rep})가 지워집니다. 저장 칸 1~5번에 남긴 기록은 그대로 있습니다.</div>
-      <div class="row2"><button class="btn primary" data-k="yes">지우고 시작</button><button class="btn" data-k="no">취소</button></div></div>`;
+      <div class="row2"><button class="btn ghost" data-k="yes">지우고 시작</button><button class="btn" data-k="no">취소</button></div></div>`;
     document.body.appendChild(ov);
     ov.querySelector('[data-k="yes"]').onclick = () => { ov.remove(); storyStartAt(h, n); };
     ov.querySelector('[data-k="no"]').onclick = () => { ov.remove(); cancel(); };
@@ -27367,7 +27384,7 @@ function storyStartAt(h, n, cancel) {
   const ov = document.createElement("div");
   ov.className = "staff-pop";
   ov.innerHTML = `<div class="sp-card"><div class="sp-name">튜토리얼</div><div class="sp-row">이미 해 본 튜토리얼 사건부터 다시 할까요?</div>
-    <div class="row2"><button class="btn primary" id="tutAgain">다시 하기</button><button class="btn ghost" id="tutSkip">건너뛰기</button></div></div>`;
+    <div class="row2"><button class="btn ghost" id="tutAgain">다시 하기</button><button class="btn ghost" id="tutSkip">건너뛰기</button></div></div>`;
   document.body.appendChild(ov);
   ov.querySelector("#tutAgain").onclick = () => { ov.remove(); begin(true); };
   ov.querySelector("#tutSkip").onclick = () => { ov.remove(); begin(false); };
@@ -27402,7 +27419,7 @@ function hiddenStart(back) {
   const ov = document.createElement("div"); ov.className = "staff-pop";
   const ask = () => {
     ov.innerHTML = `<div class="sp-card"><div class="sp-name">마지막 사건</div><div class="sp-row">진행 중인 기록이 있습니다.</div>
-      <div class="row2"><button class="btn primary" data-k="go">이어서 하기</button><button class="btn" data-k="new">처음부터</button></div>
+      <div class="row2"><button class="btn ghost" data-k="go">이어서 하기</button><button class="btn" data-k="new">처음부터</button></div>
       <div class="row2"><button class="btn" data-k="back">뒤로</button></div></div>`;
     ov.querySelector('[data-k="go"]').onclick = () => {
       ov.remove();
@@ -27417,7 +27434,7 @@ function hiddenStart(back) {
   };
   const confirmNew = () => {
     ov.innerHTML = `<div class="sp-card"><div class="sp-name">처음부터 할까요?</div><div class="sp-row">진행 중인 기록(자동 저장)이 지워집니다. 저장 칸 1~5번에 남긴 기록은 그대로 있습니다.</div>
-      <div class="row2"><button class="btn primary" data-k="yes">처음부터</button><button class="btn" data-k="no">취소</button></div></div>`;
+      <div class="row2"><button class="btn ghost" data-k="yes">처음부터</button><button class="btn" data-k="no">취소</button></div></div>`;
     ov.querySelector('[data-k="yes"]').onclick = () => { dropOldH1(); ov.remove(); playHidden(); };
     ov.querySelector('[data-k="no"]').onclick = ask;
   };
@@ -27435,7 +27452,7 @@ const hiddenEnd = res => {
   const win = res === "win", title = win ? "마지막 사건 완결" : "배드 엔딩", line = win ? "한서준과 윤서연의 마지막 사건이 끝났습니다." : "마지막 재판을 이기지 못했습니다. 이야기는 여기서 끝납니다.";
   const ov = document.createElement("div"); ov.className = "staff-pop";
   ov.innerHTML = `<div class="sp-card"><div class="sp-name">${title}</div><div class="sp-row">${line}</div>
-    <div class="row2"><button class="btn" id="stShare">결과 공유하기</button><button class="btn primary" id="stTitle">처음 화면으로</button></div></div>`;
+    <div class="row2"><button class="btn" id="stShare">결과 공유하기</button><button class="btn ghost" id="stTitle">처음 화면으로</button></div></div>`;
   document.body.appendChild(ov);
   ov.querySelector("#stTitle").onclick = () => { ov.remove(); screenCover(); };
   ov.querySelector("#stShare").onclick = () => shareResult({ kicker: win ? "스토리 모드 올 클리어" : "마지막 사건", title, line, art: "assets/end-top-m.webp" });
@@ -27480,7 +27497,7 @@ function confirmStoryLoad(n, go) {
   if (!storyLoadAsk(n)) return go();
   const ov = document.createElement("div"); ov.className = "staff-pop"; ov.style.zIndex = 60;
   ov.innerHTML = `<div class="sp-card"><div class="sp-name">불러올까요?</div><div class="sp-row">지금 진행 중인 ${autoName(autoSlotOf(loadSlot(n)))} 이야기(자동 저장)가 ${n}번 칸의 기록으로 바뀝니다. 저장하지 않은 진행은 사라집니다.</div>
-    <div class="row2"><button class="btn primary" data-k="yes">불러오기</button><button class="btn" data-k="no">취소</button></div></div>`;
+    <div class="row2"><button class="btn ghost" data-k="yes">불러오기</button><button class="btn" data-k="no">취소</button></div></div>`;
   document.body.appendChild(ov);
   ov.querySelector('[data-k="yes"]').onclick = () => { ov.remove(); go(); };
   ov.querySelector('[data-k="no"]').onclick = () => ov.remove();
@@ -27501,7 +27518,7 @@ function storyEnd(bad, alt) {
   const ov = document.createElement("div");
   ov.className = "staff-pop";
   ov.innerHTML = `<div class="sp-card"><div class="sp-name">${alt ? alt.title : bad ? "배드 엔딩" : "스토리 완결"}</div>${alt ? `<div class="sp-row">${alt.text}</div>` : ""}${bad ? `<div class="sp-row">${bad}.</div>` : ""}<div class="sp-row">${esc(S.name || heroOf().name)} 변호사의 이야기${bad ? "는 여기서" : "가"} 끝났습니다.</div>${bad ? `<div class="sp-row">새로 시작 → 스토리 모드에서 이 장을 골라 다시 할 수 있습니다.</div>` : ""}
-    <div class="row2"><button class="btn" id="stShare">결과 공유하기</button><button class="btn primary" id="stTitle">처음 화면으로</button></div></div>`;
+    <div class="row2"><button class="btn" id="stShare">결과 공유하기</button><button class="btn ghost" id="stTitle">처음 화면으로</button></div></div>`;
   document.body.appendChild(ov);
   ov.querySelector("#stTitle").onclick = () => { ov.remove(); screenCover(); };
   ov.querySelector("#stShare").onclick = () => shareResult({ name: `${S.name || heroOf().name} 변호사`, office: S.firm || "", kicker: "스토리 모드", title: alt ? alt.title : bad ? "배드 엔딩" : "스토리 완결", line: alt ? alt.text : `${S.name || heroOf().name} 변호사의 이야기${bad ? "는 여기서 끝났습니다." : "를 끝까지 봤습니다."}`, art: `assets/end-top-${who().hero || "m"}.webp` });
@@ -27546,7 +27563,7 @@ function screenCreate() {
     const ov = document.createElement("div");
     ov.className = "staff-pop";
     ov.innerHTML = `<div class="sp-card"><div class="sp-name">튜토리얼</div><div class="sp-row">이미 해 본 튜토리얼 사건부터 다시 할까요?</div>
-      <div class="row2"><button class="btn primary" id="tutAgain">다시 하기</button><button class="btn ghost" id="tutSkip">건너뛰기</button></div></div>`;
+      <div class="row2"><button class="btn ghost" id="tutAgain">다시 하기</button><button class="btn ghost" id="tutSkip">건너뛰기</button></div></div>`;
     document.body.appendChild(ov);
     ov.querySelector("#tutAgain").onclick = () => { ov.remove(); begin(true); };
     ov.querySelector("#tutSkip").onclick = () => { ov.remove(); begin(false); };
@@ -27629,7 +27646,7 @@ function screenOpening(next, i = 0, doneLabel = "개업하기", cards = OPENING)
   const o = cards[i], last = i === cards.length - 1, hero = heroOf();
   const name = who().name || hero.name, firm = who().firm || (cards === OPS_OPENING ? "새벽 법무법인" : "새벽 법률사무소");
   const img = typeof o.img === "function" ? o.img(heroKey()) : o.img;
-  const btns = `<div class="row2"><button class="btn primary" id="opNext">${last ? doneLabel : "다음"}</button><button class="btn ghost" id="opSkip">${last ? "처음 장으로" : "건너뛰기"}</button></div>`;
+  const btns = `<div class="row2"><button class="btn ghost" id="opNext">${last ? doneLabel : "다음"}</button><button class="btn ghost" id="opSkip">${last ? "처음 장으로" : "건너뛰기"}</button></div>`;
   const bind = () => {
     on("#opNext", () => last ? next() : screenOpening(next, i + 1, doneLabel, cards));
     on("#opSkip", () => last ? screenOpening(next, 0, doneLabel, cards) : next());
@@ -27807,7 +27824,7 @@ function screenDayIntro() {
     ${S.rumorShown ? `<div class="pn warn">나쁜 소문이 돌아 이번 달 손님이 ${S.rumorShown}명 줄었습니다.</div>` : ""}
     ${noGuests() ? `<div class="pn warn">'의뢰인 비밀 법정에서 폭로한 변호사' 기사가 나간 뒤로 사무실 전화가 울리지 않습니다. 이번 달에도 찾아온 의뢰인이 없습니다.</div>` : ""}
 `,
-    monthDone() ? `<button class="btn primary" id="toEnd">이번 달 장부 보기</button>`
+    monthDone() ? `<button class="btn ghost" id="toEnd">이번 달 장부 보기</button>`
       : `<button class="btn ghost" id="closeMonth">남은 손님은 돌려보내고 달 마감</button>`);
   on("[data-meet]", e => {
     const k = +e.currentTarget.dataset.meet;
@@ -27830,7 +27847,7 @@ function screenDayIntro() {
     const waitN = S.today.filter(t => t.status === "wait").length;
     if (!waitN) return close();
     const ov = document.createElement("div"); ov.className = "staff-pop";
-    ov.innerHTML = `<div class="sp-card"><div class="sp-row">기다리는 손님 ${waitN}명을 돌려보내고 이번 달을 마칠까요?</div><div class="row2"><button class="btn primary" data-k="yes">달 마감</button><button class="btn" data-k="no">취소</button></div></div>`;
+    ov.innerHTML = `<div class="sp-card"><div class="sp-row">기다리는 손님 ${waitN}명을 돌려보내고 이번 달을 마칠까요?</div><div class="row2"><button class="btn ghost" data-k="yes">달 마감</button><button class="btn" data-k="no">취소</button></div></div>`;
     document.body.appendChild(ov);
     ov.querySelector("[data-k=yes]").onclick = () => { ov.remove(); close(); };
     ov.querySelector("[data-k=no]").onclick = () => ov.remove();
@@ -27884,7 +27901,7 @@ function glossPop(t) {
   glossAdd(t);
   document.querySelectorAll(`.term[data-term="${CSS.escape(t)}"]`).forEach(el => el.classList.add("seen"));
   const ov = document.createElement("div"); ov.className = "staff-pop gl-pop";
-  ov.innerHTML = `<div class="sp-card"><div class="gl-k">용어 풀이</div><div class="gl-t">${esc(glName(t))}</div><div class="gl-line"></div><div class="gl-d">${esc(GLOSSARY[t])}</div><button class="btn" id="glOk" style="text-align:center">닫기</button></div>`;
+  ov.innerHTML = `<div class="sp-card"><div class="gl-k">용어 풀이</div><div class="gl-t">${esc(glName(t))}</div><div class="gl-line"></div><div class="gl-d">${esc(GLOSSARY[t])}</div><button class="btn primary" id="glOk" style="text-align:center">닫기</button></div>`;
   document.body.appendChild(ov);
   const close = e => { e.stopPropagation(); ov.remove(); };
   ov.querySelector("#glOk").addEventListener("click", close);
@@ -28212,7 +28229,7 @@ function screenConsult() {
     if (S.judgeN > 3 || Object.keys(C.seen || {}).length) return screenJudge();
     const ov = document.createElement("div"); ov.className = "staff-pop";
     ov.innerHTML = `<div class="sp-card"><div class="sp-name">증거를 아직 열어 보지 않았습니다</div><div class="sp-row">증거 카드를 눌러 자세한 내용을 읽어야 의뢰인의 말이 맞는지 알 수 있습니다.</div>
-      <div class="row2"><button class="btn primary" id="evSee">증거 보기</button><button class="btn ghost" id="evSkip">그래도 판단한다</button></div></div>`;
+      <div class="row2"><button class="btn ghost" id="evSee">증거 보기</button><button class="btn ghost" id="evSkip">그래도 판단한다</button></div></div>`;
     document.body.appendChild(ov);
     ov.querySelector("#evSee").onclick = () => { ov.remove(); const tab = document.querySelector('#tabs [data-tab="ev"]'); if (tab && typeof showEv !== "undefined" && !showEv && !isPC()) tab.click(); };
     ov.querySelector("#evSkip").onclick = () => { ov.remove(); screenJudge(); };
@@ -28457,7 +28474,7 @@ function screenFee(extra) {
         <span class="amt"><input id="offerB" inputmode="numeric" value="${C.offerB.toLocaleString()}"><span class="unit">만원</span></span>
         <button data-adj="B" data-d="1" aria-label="성공보수 올리기">+</button></div>
     </div>`,
-    `<div class="row2"><button class="btn primary" id="propose">이 금액으로 제시</button><button class="btn ghost" id="refuse">돌려보낸다</button></div>`);
+    `<div class="row2"><button class="btn ghost" id="propose">이 금액으로 제시</button><button class="btn ghost" id="refuse">돌려보낸다</button></div>`);
   const read = id => Math.max(0, parseInt(document.getElementById(id).value.replace(/[^\d]/g, ""), 10) || 0);
   const sync = () => { C.offerF = read("offerF"); C.offerB = read("offerB"); };
   document.querySelectorAll("#offerF, #offerB").forEach(el => el.addEventListener("input", sync));
@@ -29194,7 +29211,7 @@ function firmPop() {
   ov.className = "staff-pop";
   ov.innerHTML = `<div class="sp-card"><div class="sp-name">사무소 이름</div>
     <label class="field" style="width:100%"><input id="firmNew" maxlength="12" value="${esc(S.firm || "")}"></label>
-    <div class="row2"><button class="btn ghost" id="fnCancel">취소</button><button class="btn primary" id="fnOk">바꾸기</button></div></div>`;
+    <div class="row2"><button class="btn ghost" id="fnCancel">취소</button><button class="btn ghost" id="fnOk">바꾸기</button></div></div>`;
   document.body.appendChild(ov);
   const close = () => ov.remove();
   ov.addEventListener("click", e => { if (e.target === ov) close(); });
@@ -29218,7 +29235,7 @@ function officePop(i) {
     <div class="sp-row">${isStory() ? "" : `직원 정원 ${i + 1}명 · `}한 달 수임 ${o.cap}건</div>
     <div class="sp-row">사건 규모 ${tierTxt(o.tiers)} · 명성 상한 ${o.repCap}${o.up ? ` · 수임료 +${Math.round(o.up * 100)}%` : ""}</div>
     ${need}
-    <div class="row2">${isNext && canMove() ? `<button class="btn primary" id="opMove">${won(o.cost)} 내고 이전</button>` : ""}<button class="btn ghost" id="opClose">닫기</button></div></div>`;
+    <div class="row2">${isNext && canMove() ? `<button class="btn ghost" id="opMove">${won(o.cost)} 내고 이전</button>` : ""}<button class="btn ghost" id="opClose">닫기</button></div></div>`;
   document.body.appendChild(ov);
   const close = () => ov.remove();
   ov.addEventListener("click", e => { if (e.target === ov) close(); });
@@ -29238,7 +29255,7 @@ function staffPop(k) {
   ov.innerHTML = `<div class="sp-card"><div class="sp-face"><img src="assets/staff/${who.face}.webp" alt=""></div>
     <div class="sp-name">${esc(who.name)} <small>${role}</small></div>
     <div class="sp-row">월급 ${won(who.pay)}</div><div class="sp-row">${who.desc}</div>
-    <div class="row2"><button class="btn ghost" id="spFire">내보내기</button><button class="btn primary" id="spClose">닫기</button></div></div>`;
+    <div class="row2"><button class="btn ghost" id="spFire">내보내기</button><button class="btn ghost" id="spClose">닫기</button></div></div>`;
   document.body.appendChild(ov);
   const close = () => ov.remove();
   ov.addEventListener("click", e => { if (e.target === ov) close(); });
@@ -29363,7 +29380,7 @@ function screenDayEnd() {
     ${S.moveNote ? `<div class="pn on">명성 ${nextOffice().need} 달성 · ${esc(nextOffice().name)}${josaRo(nextOffice().name)} 이전할 수 있습니다.</div>` : ""}
     <button class="btn ghost" id="toOffice">사무실 관리</button>
     <p class="note">다음 달 예상 손님 ${visitorRange(S.rep).map((n, i) => Math.max(1, n + office().guests - (S.rumor || 0)) + (hired("kang") ? (Math.min(...office().tiers) === 1 ? 2 : 1) : 0) + (hired("yoon") ? 1 : 0) + (hired("jo") ? (i ? 3 : 1) : 0)).join("~")}명 · 수임료 배율 ×${feeMult(S.rep).toFixed(2)}</p>`,
-    `<button class="btn primary" id="nextDay">다음 달로</button>`);
+    `<button class="btn ghost" id="nextDay">다음 달로</button>`);
   on("#toOffice", () => { officeBack = null; screenOffice(); });
   on("#nextDay", () => { S.day++; S.moveNote = false; planDay(); save(); monthFlip(screenDayIntro); });
 }
@@ -29472,7 +29489,7 @@ async function lbReveal(kind, score, done) {
       <div class="lb-two">${improved ? `<div><small>이번 주</small><b>${week.rank > 0 ? week.rank + "위" : "-"}</b></div>` : `<div><small>이번 기록</small><b>${kind === "speed" ? lbSpeedParts(mine).m + "개월" : won(mine)}</b>${kind === "speed" ? `<small>승률 ${lbSpeedParts(mine).r}% · ${lbSpeedParts(mine).c}건</small>` : ""}</div>`}<div><small>${improved ? "내 기록" : "최고 기록"}</small><b>${kind === "speed" ? lbSpeedParts(meScore).m + "개월" : won(meScore)}</b>${kind === "speed" ? `<small>승률 ${lbSpeedParts(meScore).r}% · ${lbSpeedParts(meScore).c}건</small>` : ""}</div></div>
       <div class="lb-list lb-view"><div class="lb-roll" id="lbAbove"></div>${lbRow(kind, { rank: from, name: (list[meIdx] && list[meIdx].name) || "", score: meScore }, true)}<div class="lb-roll" id="lbBelow"></div></div>
       <div class="lb-gap" id="lbGap" hidden>${up ? lbGap(kind, up.rank, up.score, meScore) : "지금 1위입니다."}</div>
-      <div class="lb-btns"><button class="btn" id="lbTop">상위 랭킹 보기</button><button class="btn primary" id="lbGo">계속</button></div>`;
+      <div class="lb-btns"><button class="btn" id="lbTop">상위 랭킹 보기</button><button class="btn ghost" id="lbGo">계속</button></div>`;
     document.body.appendChild(d); lbShown = true;
     // 연출(12-04 작가): 내 줄은 가운데에 두고, 순위 숫자가 한 칸씩 오를 때마다 위아래 사람들이 한 줄씩 밀려 내려간다(한 명씩 제치는 모양)
     const num = d.querySelector("#lbNum"), above = d.querySelector("#lbAbove"), below = d.querySelector("#lbBelow"), meNum = d.querySelector(".lb-view .lb-row.me b");
@@ -29581,7 +29598,7 @@ async function shareResult(card) {
   const text = `${card.title}! ${card.line || ""} 의뢰인의 거짓말을 가려내 재판에서 이기는 법정 게임 「의뢰인의 진실」 ${SHARE_URL}`;
   const d = document.createElement("div"); d.className = "k-dim k-month share-pop";
   d.innerHTML = `<div class="k-pop"><img src="${url}" alt="결과 카드" style="width:100%;border-radius:8px;display:block">
-    <div class="row2" style="margin-top:12px"><button class="btn" id="shClose">닫기</button><button class="btn primary" id="shGo">공유하기</button></div></div>`;
+    <div class="row2" style="margin-top:12px"><button class="btn" id="shClose">닫기</button><button class="btn ghost" id="shGo">공유하기</button></div></div>`;
   document.body.appendChild(d);
   d.querySelector("#shClose").onclick = () => { d.remove(); URL.revokeObjectURL(url); };
   d.querySelector("#shGo").onclick = async () => {
@@ -29620,7 +29637,7 @@ function screenEnding() {
     <div class="se-sub"><span>${S.w}승 ${S.p}일부 ${S.l}패</span><span>모은 돈 <b>${won(S.money)}</b></span></div>
     <div class="se-sub"><span>이 휴대폰의 스피드 기록</span><span><b>${rank}위</b> / ${recs.length}판</span></div>
     <div class="se-btns"><button class="btn ghost" id="endShare">결과 공유하기</button><button class="btn ghost" id="endArchive">사건 갤러리 · ${Object.keys(galLoad()).length}건</button></div>
-  </section>`, `<button class="btn primary" id="cont">계속하기</button>`, "end-top", "ending");
+  </section>`, `<button class="btn ghost" id="cont">계속하기</button>`, "end-top", "ending");
   on("#endArchive", () => screenArchive(screenEnding));
   lbTry("speed", lbSpeedScore(S.day, winRate(), trials())); // 12-04 작가: 전체 랭킹 등록 화면(앱에서만)
   on("#endShare", () => shareResult({ kicker: "스피드 모드 엔딩", title: "대한민국 최고의 변호사", name: `${S.name || heroOf().name} 변호사`, office: S.firm || "", line: `${S.day}개월 동안 사건 ${trials()}건을 맡아 ${S.w}건을 이겼습니다.`, art: `assets/end-top-${who().hero || "m"}.webp` }));
@@ -31247,7 +31264,7 @@ function opsAssign() {
     : `<div class="sec staff-say"><div class="sf"><img src="${heroOf().img}" alt=""></div><div><div class="who">${esc(S.name || heroOf().name)}</div>"이번 달에는 ${kCount(S.list.length)}의 손님이 왔다. 사건들을 맡을지 결정해 보자."</div></div>`;
   show(`${hello}<div class="k-head"><h2>${monthLabel(S.day)} 의뢰인 ${S.list.length}명</h2><div class="k-cap">${capHtml()}</div></div>
     <div class="k-list">${S.list.map(card).join("")}</div>`,
-    `<div class="row2"><button class="btn" id="asAuto">자동 배정</button><button class="btn primary" id="asDone">이대로 맡기기</button></div>`);
+    `<div class="row2"><button class="btn" id="asAuto">자동 배정</button><button class="btn ghost" id="asDone">이대로 맡기기</button></div>`);
   opsMonthPops();
   opsGuide("assign", "사건마다 얼굴 칸을 누르면 그 사람에게 맡기고, ✕를 누르면 돌려보낸다." + (S.assocs.length ? "" : ` 지금은 변호사가 나 혼자라 이번 달에는 ${opsMeCap()}건까지만 맡을 수 있다.` + (S.list.length > opsMeCap() ? " 맡을 사람이 없는 사건은 돌려보낼 수밖에 없다." : "")));
   // 자동 배정: 아직 안 정한 사건만. 분야 맞는 사건은 그 변호사에게, 큰 사건 두 건은 대표, 나머지는 고용 변호사 → 남으면 대표
@@ -31291,7 +31308,7 @@ function opsAssign() {
 // 12-03: 변호사·직원을 내보내기 전에 묻는다
 function opsAskFire(msg, yes) {
   const ov = document.createElement("div"); ov.className = "staff-pop";
-  ov.innerHTML = `<div class="sp-card"><div class="sp-row">${msg}</div><div class="row2"><button class="btn primary" data-k="yes">내보낸다</button><button class="btn" data-k="no">취소</button></div></div>`;
+  ov.innerHTML = `<div class="sp-card"><div class="sp-row">${msg}</div><div class="row2"><button class="btn ghost" data-k="yes">내보낸다</button><button class="btn" data-k="no">취소</button></div></div>`;
   document.body.appendChild(ov);
   ov.querySelector("[data-k=yes]").onclick = () => { ov.remove(); yes(); };
   ov.querySelector("[data-k=no]").onclick = () => ov.remove();
@@ -31724,7 +31741,7 @@ function opsJoint(i) {
     S.joint--; r.extra = q; r.joint = `${c.questions[q].q} — ${c.questions[q].a}`; save();
     show(`${clientCard(c)}
       <div class="talk"><div class="bubble me">${esc(c.questions[q].q)}</div><div class="bubble">${esc(c.questions[q].a)}</div></div>`,
-      `<button class="btn primary" id="jDone">보고서로</button>`);
+      `<button class="btn ghost" id="jDone">보고서로</button>`);
     on("#jDone", () => opsReport(i));
   });
 }
@@ -31800,7 +31817,7 @@ function opsWhy(i) {
     };
     const same = ok && r.verdict === c.truth && (r.verdict === "honest" || r.pickI === (c.truth === "hiding" ? c.hiddenIndex : c.lieIndex));
     const fixedMsg = () => {
-      d.innerHTML = `<div class="k-pop k-why">${head(same ? "보고서 판단과 같습니다. 보고서대로 진행하겠습니다." : "대표님 말씀대로 보고서를 고치겠습니다.")}<button class="btn primary" id="wOk">보고서 보기</button></div>`;
+      d.innerHTML = `<div class="k-pop k-why">${head(same ? "보고서 판단과 같습니다. 보고서대로 진행하겠습니다." : "대표님 말씀대로 보고서를 고치겠습니다.")}<button class="btn ghost" id="wOk">보고서 보기</button></div>`;
       d.querySelector("#wOk").onclick = () => { close(); opsReport(i); };
     };
     // 고용 변호사가 근거를 들어 반박할 수 있다: 지적이 틀렸으면 50%, 맞았어도 20%(꼼꼼한 변호사는 30%)
@@ -31829,7 +31846,7 @@ function opsGoAsk() {
     ${left ? `<div class="sub" style="color:var(--lose)">상담 안 한 의뢰인 ${left}명은 다른 법인으로 갑니다</div>` : ""}
     ${firstGo ? `<div class="sub">진행하면 이번 달이 끝나고 월세·월급·광고비가 나갑니다. 남은 현금이 다음 달 고정비보다 적은 달이 석 달 이어지면 폐업합니다.</div>` : ""}
     ${pendL.length ? `<div class="sub">검토 안 한 보고서 ${pendL.length}건: 보고서대로 진행 ${pendGo}건${pendBack ? ` · 돌려보냄 ${pendBack}건` : ""}</div>` : ""}
-    ${mine ? `<button class="btn primary" id="gWatch" style="text-align:center">내 재판을 본다</button><button class="btn ghost" id="gSkip" style="text-align:center">결과만 본다</button>` : `<button class="btn primary" id="gSkip" style="text-align:center">결과 보기</button>`}<button class="btn ghost" id="gNo" style="text-align:center">취소</button></div>`;
+    ${mine ? `<button class="btn ghost" id="gWatch" style="text-align:center">내 재판을 본다</button><button class="btn ghost" id="gSkip" style="text-align:center">결과만 본다</button>` : `<button class="btn ghost" id="gSkip" style="text-align:center">결과 보기</button>`}<button class="btn ghost" id="gNo" style="text-align:center">취소</button></div>`;
   document.body.appendChild(d);
   const close = () => d.remove();
   d.querySelector("#gNo").onclick = close;
@@ -32270,7 +32287,7 @@ function opsFinal() {
       <div class="pn" style="text-align:center;font-family:var(--f-display);font-size:calc(22px * var(--pcf));color:var(--brass)">${g.t}</div>
       <button class="btn ghost" id="finShare">결과 공유하기</button>
     </div>`,
-    `<div class="row2"><button class="btn" id="finLedger">결산 보기</button><button class="btn primary" id="toTitle">처음으로</button></div>`, "end-ops-" + g.g.toLowerCase(), "ending");
+    `<div class="row2"><button class="btn" id="finLedger">결산 보기</button><button class="btn ghost" id="toTitle">처음으로</button></div>`, "end-ops-" + g.g.toLowerCase(), "ending");
   on("#finLedger", () => {
     const d = opsPop(`<div class="k-pop"><div class="pn k-big"><div class="l">순자산</div><div class="v">${won(net)}</div></div>
       <div class="ledger"><span>현금</span><span class="r">${won(S.money)}</span><span>받을 돈의 절반</span><span class="r">${won(Math.round(recv / 2))}</span><span>사무실 이전에 쓴 돈의 절반(시설 가치)</span><span class="r">${won(Math.round(moved / 2))}</span>
@@ -32345,7 +32362,7 @@ function opsMovePop() {
     <div class="mv-t"><span></span><span class="r mv-m">지금</span><span class="r mv-m">이전 후</span>${rows.map(r => `<span>${r[0]}</span><span class="r">${r[1]}</span><span class="r">${r[2]}</span>`).join("")}</div>
     <div class="mv-h">알아 둘 것</div>
     <div class="mv-n">${notes.map(esc).join("<br>")}</div>
-    <div class="row2">${need.length ? "" : `<button class="btn primary" id="mvOk">${won(mv.cost)} 내고 이전</button>`}<button class="btn ghost" id="mvNo">닫기</button></div></div>`;
+    <div class="row2">${need.length ? "" : `<button class="btn ghost" id="mvOk">${won(mv.cost)} 내고 이전</button>`}<button class="btn ghost" id="mvNo">닫기</button></div></div>`;
   document.body.appendChild(ov);
   const close = () => ov.remove();
   ov.addEventListener("click", e => { if (e.target === ov) close(); });
@@ -32402,7 +32419,7 @@ function opsAssocScr(pickMode) {
     show(`<h2>고용 변호사 후보</h2><div class="note">꼼꼼: 보고서가 정확함 · 덜렁: 한 달 1건 더 맡지만 실수가 많음 · 사람 좋음: 진실한 의뢰인은 거의 다 알아보고, 보수를 늦게 주는 의뢰인도 절반은 제때 받아 냄 · 분야통: 자기 분야 사건은 정확하고 재판에 강함. 뽑으면 이번 달 월급부터 나갑니다. 후보는 달마다 바뀝니다.</div><div class="k-list">${cand.map(a => card(a, false)).join("") || `<div class="note">이번 달에는 더 볼 후보가 없습니다.</div>`}</div>`, `<button class="btn ghost" id="aBack">돌아가기</button>`);
   } else {
     show(`<h2>고용 변호사 ${opsAssocN()} / ${cap}${myAssoc("jg") ? " · 전관 1명" : ""}</h2><div class="k-list">${S.assocs.map(a => card(a, true)).join("") || `<div class="note">아직 없습니다.</div>`}</div>`,
-      `${opsAssocN() < cap ? `<button class="btn primary" id="aPick">새로 뽑기</button>` : ""}<button class="btn ghost" id="aBack">돌아가기</button>`);
+      `${opsAssocN() < cap ? `<button class="btn ghost" id="aPick">새로 뽑기</button>` : ""}<button class="btn ghost" id="aBack">돌아가기</button>`);
   }
   on("[data-hire]", e => {
     if (opsAssocN() >= cap) return toast("고용 변호사 자리가 없습니다.");
