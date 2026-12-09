@@ -27256,7 +27256,7 @@ const REPLAY_CH = {
   f: [["책도둑", "ch-f1"], ["바람의 그림자", "ch-f2"], ["눈감은 자들의 도시", "ch-f3"], ["남산의 이름", "ch-f4"], ["그리고 아무도 말하지 않았다", "ch-h1"]]
 };
 const replayEndLabel = (k, end) => {
-  const r = String(end || "").split("~")[0].replace(/^(blind_|false_)/, ""), civil = k === "m2" || k === "m3";
+  const r = String(end || "").split("~")[0].replace(/^(blind_|false_)/, "").replace(/^win_(thin|debt)$/, "win"), civil = k === "m2" || k === "m3"; // 12-09: 남주 4장 win_thin·win_debt도 이긴 결말
   if (r === "win") return civil ? "승소" : "무죄";
   if (r === "offer") return "공소기각"; // 12-09 남주 4장 교수님 제안 수락
   if (r === "partial") return civil ? "일부승소" : k === "m4" ? "선고유예" : "감형";
@@ -27824,8 +27824,8 @@ function screenDayIntro() {
     ${S.rumorShown ? `<div class="pn warn">나쁜 소문이 돌아 이번 달 손님이 ${S.rumorShown}명 줄었습니다.</div>` : ""}
     ${noGuests() ? `<div class="pn warn">'의뢰인 비밀 법정에서 폭로한 변호사' 기사가 나간 뒤로 사무실 전화가 울리지 않습니다. 이번 달에도 찾아온 의뢰인이 없습니다.</div>` : ""}
 `,
-    monthDone() ? `<button class="btn ghost" id="toEnd">이번 달 장부 보기</button>`
-      : `<button class="btn ghost" id="closeMonth">남은 손님은 돌려보내고 달 마감</button>`);
+    monthDone() ? `<button class="btn primary" id="toEnd">이번 달 장부 보기</button>`
+      : `<button class="btn primary" id="closeMonth">남은 손님은 돌려보내고 달 마감</button>`);
   on("[data-meet]", e => {
     const k = +e.currentTarget.dataset.meet;
     // 튜토리얼을 하기로 했으면 배수철 씨 상담부터
@@ -29380,7 +29380,7 @@ function screenDayEnd() {
     ${S.moveNote ? `<div class="pn on">명성 ${nextOffice().need} 달성 · ${esc(nextOffice().name)}${josaRo(nextOffice().name)} 이전할 수 있습니다.</div>` : ""}
     <button class="btn ghost" id="toOffice">사무실 관리</button>
     <p class="note">다음 달 예상 손님 ${visitorRange(S.rep).map((n, i) => Math.max(1, n + office().guests - (S.rumor || 0)) + (hired("kang") ? (Math.min(...office().tiers) === 1 ? 2 : 1) : 0) + (hired("yoon") ? 1 : 0) + (hired("jo") ? (i ? 3 : 1) : 0)).join("~")}명 · 수임료 배율 ×${feeMult(S.rep).toFixed(2)}</p>`,
-    `<button class="btn ghost" id="nextDay">다음 달로</button>`);
+    `<button class="btn primary" id="nextDay">다음 달로</button>`);
   on("#toOffice", () => { officeBack = null; screenOffice(); });
   on("#nextDay", () => { S.day++; S.moveNote = false; planDay(); save(); monthFlip(screenDayIntro); });
 }
@@ -29637,7 +29637,7 @@ function screenEnding() {
     <div class="se-sub"><span>${S.w}승 ${S.p}일부 ${S.l}패</span><span>모은 돈 <b>${won(S.money)}</b></span></div>
     <div class="se-sub"><span>이 휴대폰의 스피드 기록</span><span><b>${rank}위</b> / ${recs.length}판</span></div>
     <div class="se-btns"><button class="btn ghost" id="endShare">결과 공유하기</button><button class="btn ghost" id="endArchive">사건 갤러리 · ${Object.keys(galLoad()).length}건</button></div>
-  </section>`, `<button class="btn ghost" id="cont">계속하기</button>`, "end-top", "ending");
+  </section>`, `<button class="btn primary" id="cont">계속하기</button>`, "end-top", "ending");
   on("#endArchive", () => screenArchive(screenEnding));
   lbTry("speed", lbSpeedScore(S.day, winRate(), trials())); // 12-04 작가: 전체 랭킹 등록 화면(앱에서만)
   on("#endShare", () => shareResult({ kicker: "스피드 모드 엔딩", title: "대한민국 최고의 변호사", name: `${S.name || heroOf().name} 변호사`, office: S.firm || "", line: `${S.day}개월 동안 사건 ${trials()}건을 맡아 ${S.w}건을 이겼습니다.`, art: `assets/end-top-${who().hero || "m"}.webp` }));
@@ -31741,7 +31741,7 @@ function opsJoint(i) {
     S.joint--; r.extra = q; r.joint = `${c.questions[q].q} — ${c.questions[q].a}`; save();
     show(`${clientCard(c)}
       <div class="talk"><div class="bubble me">${esc(c.questions[q].q)}</div><div class="bubble">${esc(c.questions[q].a)}</div></div>`,
-      `<button class="btn ghost" id="jDone">보고서로</button>`);
+      `<button class="btn primary" id="jDone">보고서로</button>`);
     on("#jDone", () => opsReport(i));
   });
 }
@@ -31817,7 +31817,7 @@ function opsWhy(i) {
     };
     const same = ok && r.verdict === c.truth && (r.verdict === "honest" || r.pickI === (c.truth === "hiding" ? c.hiddenIndex : c.lieIndex));
     const fixedMsg = () => {
-      d.innerHTML = `<div class="k-pop k-why">${head(same ? "보고서 판단과 같습니다. 보고서대로 진행하겠습니다." : "대표님 말씀대로 보고서를 고치겠습니다.")}<button class="btn ghost" id="wOk">보고서 보기</button></div>`;
+      d.innerHTML = `<div class="k-pop k-why">${head(same ? "보고서 판단과 같습니다. 보고서대로 진행하겠습니다." : "대표님 말씀대로 보고서를 고치겠습니다.")}<button class="btn primary" id="wOk">보고서 보기</button></div>`;
       d.querySelector("#wOk").onclick = () => { close(); opsReport(i); };
     };
     // 고용 변호사가 근거를 들어 반박할 수 있다: 지적이 틀렸으면 50%, 맞았어도 20%(꼼꼼한 변호사는 30%)
