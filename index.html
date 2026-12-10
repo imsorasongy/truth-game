@@ -27340,17 +27340,21 @@ function storyPick(back, tab) {
     <div style="padding:26px 4px 10px"><div style="font-size:calc(22px * var(--pcf));font-weight:700">스토리 모드</div><div style="color:#b9a78a;font-size:calc(13px * var(--pcf));margin-top:4px">시작할 장을 고르세요. 고른 장부터 이야기가 이어집니다</div></div>
     <div style="display:flex;margin:8px 0 12px;border:1px solid #5a4630;border-radius:10px;overflow:hidden">${tabBtn("m")}${tabBtn("f")}</div>
     ${[1, 2, 3, 4, 5].map(card).join("")}
+    <div id="pkPw" style="display:none;gap:8px;margin:4px 0 10px"><input id="pkPwIn" type="password" inputmode="numeric" maxlength="8" placeholder="코드 입력" autocomplete="off" style="flex:1 1 auto;min-width:0;padding:10px 12px;font-size:calc(16px * var(--pcf));border-radius:8px;border:1px solid #6b5338;background:#120c08;color:#f3e7d3"><button id="pkPwOk" style="padding:10px 14px;border-radius:8px;border:0;background:#b8892c;color:#1a120a;font-weight:700">확인</button></div>
     <div style="margin:6px 4px;color:#a8967a;font-size:calc(12px * var(--pcf));line-height:1.5">진행은 자동으로 저장됩니다. 저장 칸에 남기려면 이야기 중 ≡ 메뉴의 저장을 쓰세요.</div>
     <button id="pkBack" style="width:100%;margin-top:10px;padding:11px;border:1px solid #5a4630;border-radius:10px;background:none;color:#c9b796;font-size:calc(15px * var(--pcf));cursor:pointer">뒤로</button></div>`;
   document.body.appendChild(ov);
   ov.querySelector("#pkBack").onclick = () => { ov.remove(); back(); };
   ov.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { ov.remove(); storyPick(back, b.dataset.tab); });
   ov.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { ov.remove(); const n = +b.dataset.go; if (n === 5) return hiddenStart(() => storyPick(back, h)); storyStartAt(h, n, () => storyPick(back, h)); });
-  // 잠긴 장을 누르면 안내 한 줄만 띄운다(12-04: 마지막 사건의 테스트 비밀번호 칸은 없앰)
+  // 잠긴 장을 누르면 안내 한 줄을 띄운다. 12-10 작가: 예전 체험판으로 하던 분들을 위해 마지막 사건은 코드(9981)로도 열 수 있게 코드 칸을 다시 둔다
   ov.querySelectorAll("[data-lock]").forEach(b => b.onclick = () => {
-    // 12-04 작가: 마지막 사건의 테스트 비밀번호 칸을 없앰(출시 전 정리). 잠김을 누르면 안내 한 줄만 띄운다
     toast(b.dataset.lock === "5" ? "주인공들의 이야기를 클리어하면 열립니다." : "앞 장을 깨면 열립니다."); const t = [...document.querySelectorAll(".k-toast")].pop(); if (t) t.style.zIndex = 9500; // 장 고르기 창(9000) 위에 보이게
+    if (b.dataset.lock === "5") { ov.querySelector("#pkPw").style.display = "flex"; ov.querySelector("#pkPwIn").focus(); }
   });
+  const tryPw = () => { if (ov.querySelector("#pkPwIn").value.trim() === "9981") { ov.remove(); hiddenStart(() => storyPick(back, h)); } else ov.querySelector("#pkPwIn").value = ""; };
+  ov.querySelector("#pkPwOk").onclick = tryPw;
+  ov.querySelector("#pkPwIn").onkeydown = e => { if (e.key === "Enter") tryPw(); };
 }
 // 고른 장부터 본 게임을 시작한다. 앞 장의 결과는 그 장을 깼을 때의 기록을 쓴다
 function storyStartAt(h, n, cancel) {
