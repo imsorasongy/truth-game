@@ -20,6 +20,10 @@ img { max-width: 100%; }
 </style>
 </head>
 <body>
+<!-- 12-11 작가: 게임을 켜면 흰 화면에 가로등 로고가 흐릿하게 번지듯 나타났다가 사라진다(시안 ②, 사라지는 것은 조금 느리게) -->
+<style>#logoSplash{position:fixed;inset:0;z-index:20000;background:#fff;display:flex;align-items:center;justify-content:center;transition:opacity .6s ease}#logoSplash img{width:min(62vw,320px);height:auto;opacity:0;animation:lsIn 1.4s ease-out forwards}#logoSplash.out img{animation:lsOut 2s ease-in forwards}#logoSplash.gone{opacity:0;pointer-events:none}@keyframes lsIn{0%{opacity:0;filter:blur(14px);transform:scale(1.04)}100%{opacity:1;filter:blur(0);transform:scale(1)}}@keyframes lsOut{0%{opacity:1;filter:blur(0)}100%{opacity:0;filter:blur(14px)}}@media (prefers-reduced-motion:reduce){#logoSplash img{animation-duration:.01s!important}}</style>
+<div id="logoSplash"><img src="assets/logo-garodeung.png" alt="가로등"></div>
+<script>(()=>{const sp=document.getElementById('logoSplash');if(!sp)return;setTimeout(()=>sp.classList.add('out'),2300);setTimeout(()=>sp.classList.add('gone'),4300);setTimeout(()=>sp.remove(),5000);})();</script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
