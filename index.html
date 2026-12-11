@@ -27637,13 +27637,17 @@ const HOWTO = [
   ["사건 갤러리", [
     "이긴 사건은 갤러리에 분류별로 모입니다. 새 게임을 시작해도 남습니다."]]
 ];
+// 12-11 작가: 게임 방법은 게임 화면(아래 탭이 있는 사무실 화면)이 아니라 처음 화면 위에 따로 뜨는 창으로 연다
 function screenHowto(back) {
-  show(`<div><div class="eyebrow">벼넥시트 외전 : 의뢰인의 진실</div><h2>게임 방법</h2></div>
-    <p class="note howto-tip">궁금한 항목을 누르면 설명이 펼쳐집니다.</p>${HOWTO.map(([h, ps]) => `<details class="pn howto"><summary class="pn-name">${esc(h)}</summary>${ps.map(p => `<p class="note">${esc(p)}</p>`).join("")}</details>`).join("")}`,
-    `<button class="btn primary" id="howBack">돌아가기</button>`, "office");
-  on("#howBack", back);
-  // 아래 탭에서 갤러리를 열었다가 돌아오면 다시 게임 방법 화면으로
-  screenBack = () => screenHowto(back);
+  const ov = document.createElement("div");
+  ov.className = "howto-ov";
+  ov.style.cssText = "position:fixed;inset:0;z-index:9000;background:#0f0b08;color:#f1e6d0;overflow:auto;display:flex;justify-content:center";
+  ov.innerHTML = `<div style="width:100%;max-width:440px;padding:0 16px 24px;box-sizing:border-box">
+    <div style="padding:26px 4px 10px"><div style="font-size:calc(22px * var(--pcf));font-weight:700">게임 방법</div><div style="color:#b9a78a;font-size:calc(13px * var(--pcf));margin-top:4px">궁금한 항목을 누르면 설명이 펼쳐집니다</div></div>
+    ${HOWTO.map(([h, ps]) => `<details style="border:1px solid #6b5338;border-radius:12px;margin:0 0 10px;background:#1a130d"><summary style="padding:12px 14px;font-size:calc(16px * var(--pcf));font-weight:700;cursor:pointer;color:#f1e6d0">${esc(h)}</summary><div style="padding:0 14px 12px">${ps.map(p => `<p style="margin:8px 0 0;font-size:calc(14.5px * var(--pcf));line-height:1.6;color:#e3d6bd">${esc(p)}</p>`).join("")}</div></details>`).join("")}
+    <button id="howBack" style="width:100%;margin-top:10px;padding:11px;border:1px solid #5a4630;border-radius:10px;background:none;color:#c9b796;font-size:calc(15px * var(--pcf));cursor:pointer">닫기</button></div>`;
+  document.body.appendChild(ov);
+  ov.querySelector("#howBack").onclick = () => { ov.remove(); if (back && back !== screenCover) back(); };
 }
 var screenBack = null;
 function screenOpening(next, i = 0, doneLabel = "개업하기", cards = OPENING) {
