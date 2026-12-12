@@ -35,7 +35,13 @@ body:has(.pop) .panel .hint { visibility: hidden; }
 .pop-k { font-size: calc(13px * var(--pcf)); color: var(--brass); }
 .pop-card h3 { margin: 0; font-family: var(--f-d); font-weight: 400; font-size: calc(22px * var(--pcf)); line-height: 1.3; color: var(--text); text-align: center; }
 .pop-b { font-size: calc(15px * var(--pcf)); line-height: 1.6; color: #e6dac6; text-align: center; }
-.pop-pic { width: 150px; height: 150px; object-fit: cover; border-radius: 10px; border: 2px solid var(--brass); }
+.pop-pic { width: 150px; height: 150px; object-fit: cover; border-radius: 10px; border: 2px solid var(--brass); cursor: zoom-in; }
+/* 12-12: 평면도처럼 글씨를 읽어야 하는 그림(big)은 자르지 않고 창 너비로. 그림을 누르면 전체 화면에서 두 배로 키워 밀어 볼 수 있다 */
+.pop-card:has(.pop-pic.big) { width: min(100%, 440px); }
+.pop-pic.big { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; background: #000; }
+.zoomv { position: fixed; inset: 0; z-index: 60; overflow: auto; background: #000e; -webkit-overflow-scrolling: touch; animation: popin .2s; }
+.zoomv img { display: block; width: max(270vw, 120vh); max-width: none; }
+.zoomv .zx { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); right: 12px; padding: 8px 14px; border: 1px solid var(--brass); border-radius: 10px; background: #1f150fe6; color: var(--text); font: inherit; font-size: 15px; }
 .pop-ico svg { width: 42px; height: 42px; fill: none; stroke: var(--brass); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .pop-btns { width: 100%; display: flex; flex-direction: column; gap: 6px; margin-top: 4px; position: sticky; bottom: -18px; background: #1f150f; padding: 8px 0 18px; margin-bottom: -18px; } /* 설명이 길어도 버튼은 창 아래에 늘 보인다 */
 .pop-btns .btn { text-align: center; border-left-width: 1px; }
@@ -315,6 +321,8 @@ html.pc .pop-k { font-size: calc(15px * var(--pcf)); text-align: center; }
 html.pc .pop-card h3 { font-size: calc(26px * var(--pcf)); }
 html.pc .pop-b { font-size: calc(17px * var(--pcf)); }
 html.pc .pop-pic { width: 220px; height: 220px; align-self: center; }
+html.pc .pop-pic.big { width: 100%; height: auto; }
+html.pc .zoomv img { width: max(150vw, 150vh); }
 /* 법정: 왼쪽에 판사·양쪽 대리인·심증 막대, 오른쪽 패널에 대사와 선택지 */
 html.pc #app.court { right: 40vw; bottom: 0; }
 /* 법정 대사는 왼쪽 아래 대사창, 선택지는 오른쪽 패널 아래, 그 위에 재판 기록 */
@@ -471,14 +479,26 @@ function card(title, sub, hold, then) {
 }
 const busy = () => $("fade").classList.contains("on");
 // 팝업. btns: [[글자, 동작, 모양]]
-function popup({ k = "", t, body = "", pic = "", ico = "", btns = [["확인", null, "go"]] }) {
+function popup({ k = "", t, body = "", pic = "", big = false, ico = "", btns = [["확인", null, "go"]] }) {
   const o = document.createElement("div");
   o.className = "pop";
-  o.innerHTML = `<div class="pop-card">${pic ? `<img class="pop-pic" src="${pic}" alt="" onerror="var n=this.nextElementSibling;if(n)n.hidden=false;this.remove()">` : ""}${ico ? `<div class="pop-ico" ${pic ? "hidden" : ""}>${ico}</div>` : ""}${k ? `<div class="pop-k">${k}</div>` : ""}<h3>${t}</h3>${body ? `<div class="pop-b">${body}</div>` : ""}<div class="pop-btns">${btns.map((b, i) => `<button class="btn ${b[2] || ""}" data-pb="${i}"${/here/.test(b[2] || "") ? " disabled" : ""}>${b[0]}</button>`).join("")}</div></div>`;
+  o.innerHTML = `<div class="pop-card">${pic ? `<img class="pop-pic${big ? " big" : ""}" src="${pic}" alt="" onerror="var n=this.nextElementSibling;if(n)n.hidden=false;this.remove()">` : ""}${ico ? `<div class="pop-ico" ${pic ? "hidden" : ""}>${ico}</div>` : ""}${k ? `<div class="pop-k">${k}</div>` : ""}<h3>${t}</h3>${body ? `<div class="pop-b">${body}</div>` : ""}<div class="pop-btns">${btns.map((b, i) => `<button class="btn ${b[2] || ""}" data-pb="${i}"${/here/.test(b[2] || "") ? " disabled" : ""}>${b[0]}</button>`).join("")}</div></div>`;
   document.body.appendChild(o);
+  const pp = o.querySelector(".pop-pic"); if (pp) pp.onclick = e => { e.stopPropagation(); zoomPic(pic); };
   o.querySelectorAll("[data-pb]").forEach(b => b.onclick = e => { e.stopPropagation(); o.remove(); const f = btns[+b.dataset.pb][1]; if (f) f(); });
   // 창 바깥을 누르면 닫는다: 아무 동작 없는 버튼(닫기·다시 고른다)이 있을 때만
   if (btns.some(b => !b[1])) o.onclick = e => { if (e.target === o) { e.stopPropagation(); o.remove(); } };
+}
+// 12-12: 그림 크게 보기. 가운데에서 시작하고, 손가락으로 밀어 보고, 닫기나 그림을 누르면 닫힌다
+function zoomPic(src) {
+  const z = document.createElement("div"); z.className = "zoomv";
+  z.innerHTML = `<img src="${src}" alt=""><button class="zx">닫기</button>`;
+  let sx = 0, sy = 0; // 누른 자리와 뗀 자리가 거의 같으면(밀지 않고 눌렀으면) 닫는다
+  z.addEventListener("pointerdown", e => { sx = e.clientX; sy = e.clientY; });
+  z.onclick = e => { e.stopPropagation(); if (e.target.classList.contains("zx") || Math.hypot(e.clientX - sx, e.clientY - sy) < 10) z.remove(); };
+  document.body.appendChild(z);
+  const im = z.querySelector("img"), mid = () => { z.scrollLeft = (z.scrollWidth - z.clientWidth) / 2; z.scrollTop = (z.scrollHeight - z.clientHeight) / 2; };
+  im.complete ? mid() : im.onload = mid;
 }
 // 증거·갈 곳 안내 팝업을 차례로
 function gains(list, then) {
@@ -489,7 +509,7 @@ function gains(list, then) {
 const GV = it => typeof it.gives === "function" ? (typeof G !== "undefined" && G ? it.gives(G) : null) : it.gives;
 // gives는 [id, 카드] 하나 또는 [[id, 카드], [id, 카드]] 여러 개
 const GVS = it => { const g = GV(it); return !g || !g.length ? [] : Array.isArray(g[0]) ? g : [g]; };
-const evGain = (key, e) => ({ k: "증거 획득", t: e.n, body: e.d, pic: evSrc(key, e), ico: `<svg viewBox="0 0 24 24">${ICONS[evKind(e.n)]}</svg>` });
+const evGain = (key, e) => ({ k: "증거 획득", t: e.n, body: e.d, pic: evSrc(key, e), big: !!e.big, ico: `<svg viewBox="0 0 24 24">${ICONS[evKind(e.n)]}</svg>` });
 const placeGain = p => ({ k: "갈 곳 추가", t: p.n });
 function playScenes(list, then) {
   G.prologue = true;
@@ -1074,7 +1094,7 @@ function doTopic(it, who, back) {
     if (it.leave) (G.leaveQ = G.leaveQ || []).push(...[].concat(typeof it.leave === "function" ? it.leave(G) : it.leave)); // leave: 그 장소를 떠날 때(이동을 고른 뒤, 배경이 바뀌기 전) 나오는 서술
     const pops = [];
     // 조사한 물건을 그림으로 보여 줄 때(증거는 아님)
-    if (it.pic) pops.push({ k: "조사", t: it.picT || "", pic: `${A}story/${it.pic}` });
+    if (it.pic) pops.push({ k: "조사", t: it.picT || "", pic: `${A}story/${it.pic}`, big: !!it.picBig });
     { for (const gv of GVS(it)) { G.cards[gv[0]] = gv[1]; pops.push(evGain(gv[0], gv[1])); } }
     // 12-06: 다음 기일부터 갈 수 있는 곳(round가 지금보다 큼)은 목록에만 넣어 두고, 안내는 그 기일 준비가 시작될 때 한다
     (it.opens || []).forEach(x => { if (G.c.places[x] && !G.open.includes(x)) { G.open.push(x); if ((G.c.places[x].round || 0) <= (G.round || 0)) pops.push(placeGain(G.c.places[x])); } });
@@ -1204,7 +1224,7 @@ const evSrc = (k, e) => e.img ? `${A}story/${e.img}` : EV_IMG[k] ? `${A}story/${
 const evThumb = (k, e) => `<span class="evt"><svg viewBox="0 0 24 24">${ICONS[evKind(e.n)]}</svg>${evSrc(k, e) ? `<img src="${evSrc(k, e)}" alt="" onerror="this.remove()">` : ""}</span>`;
 function evDetail(k, pick, label) {
   const e = G.cards[k];
-  popup({ k: "증거", t: e.n, body: e.d + ((e.bad || e.contra) && G.confessed ? '<br><b style="color:var(--lose)">의뢰인의 말과 맞지 않는 자료다.</b>' : ""), pic: evSrc(k, e), ico: `<svg viewBox="0 0 24 24">${ICONS[evKind(e.n)]}</svg>`,
+  popup({ k: "증거", t: e.n, body: e.d + ((e.bad || e.contra) && G.confessed ? '<br><b style="color:var(--lose)">의뢰인의 말과 맞지 않는 자료다.</b>' : ""), pic: evSrc(k, e), big: !!e.big, ico: `<svg viewBox="0 0 24 24">${ICONS[evKind(e.n)]}</svg>`,
     btns: pick ? [[label || "이것을 보여 준다", pick, "go"], ["다시 고른다", null, "ghost"]] : [["닫기", null, "ghost"]] });
 }
 // 12-10 인물편람: 장마다 c.cast = [[이름, 역할, 소개, { face, show: G => 보일지 }], ...]. show가 없으면 이 장에서 만나 대화한 사람(의뢰인 포함)만 보인다
@@ -7956,7 +7976,7 @@ CH.h1 = { hero: "m", speaker: "f", title: "마지막 사건 · 그리고 아무�
         { id: "chast", q: "참고인 차윤희 진술조서를 읽는다", req: ["t:recok"], a: ["참고인 차윤희. 법무법인 목멱 변호사. 강도윤 사건 변호인단.", "'9월 8일 공판이 끝난 뒤 복도에서 고영진 변호사가 강 대표님께 그 기록에 자기 이름이 있느냐고 물었습니다. 그 기록 하나로 자기는 끝이라고, 특검이 압수하러 오기 전에 없애 달라고 했습니다.'", "'강 대표님은 내지도 않고 태우지도 않는다고 하셨습니다.'", "'저는 그날 밤 22시 9분까지 605호에서 해외 의뢰인과 화상회의를 하고, 메일을 쓰다가 22시 15분에 퇴근했습니다. 601호 쪽에서 무슨 소리를 듣지는 못했습니다.'"],
           gives: ["chast", { n: "차윤희 진술조서", d: "9. 8. 복도에서 고영진이 '그 기록에 제 이름이 들어가 있습니까', '그 기록이 나오면 저는 끝입니다', '특검이 압수하러 오기 전에 없애 주십시오'라고 함. 강도윤은 '내지도 않고 태우지도 않는다'고 함. 차윤희는 그날 밤 22:09까지 605호에서 화상회의, 22:15 퇴근, 601호 쪽 소리는 듣지 못함.", img: "ev/h1-chast.webp" }] },
         { q: "수사보고서 1권을 읽는다", req: ["t:recok"], a: ["'601호에는 복도 쪽 정문과 비상계단·화물 엘리베이터 홀 쪽 뒷문이 있다. 발견 당시 둘 다 잠겨 있었다.'", "'피의자는 2회 조사에서 뒷문 도어락이 열림 상태였다고 주장하나, 뒷문은 닫히면 자동으로 잠기고 발견 당시 잠겨 있었다. 진술의 신빙성 없음.'", "'지하 주차장 CCTV는 8. 25.부터 고장. 비상계단은 카메라 없음.'", "뒷문 도어락이 어떤 기종인지는 적혀 있지 않다. 건물 관리실에 가서 물어봐야겠다.", "보고서 뒤에 601호 평면도가 붙어 있다."], opens: ["mokb"],
-          gives: ["plan", { n: "601호 평면도", d: "수사보고서 첨부 평면도. 왼쪽부터 탕비실, 비서실(정문), 대표실, 회의실(뒷문). 대표실 책상은 창을 등지고, 회의실로 통하는 문은 책상 오른쪽 뒤 창 쪽 끝. 시신은 책상 오른쪽 바닥. 손님용 소파는 책상 정면에, 탁자를 사이에 두고 마주 놓여 있음.", img: "ev/h1-plan.webp" }] },
+          gives: ["plan", { n: "601호 평면도", d: "수사보고서 첨부 평면도. 왼쪽부터 탕비실, 비서실(정문), 대표실, 회의실(뒷문). 대표실 책상은 창을 등지고, 회의실로 통하는 문은 책상 오른쪽 뒤 창 쪽 끝. 시신은 책상 오른쪽 바닥. 손님용 소파는 책상 정면에, 탁자를 사이에 두고 마주 놓여 있음.", img: "ev/h1-plan.webp", big: 1 }] },
         { id: "eominq", q: "발견 경위 보고서를 읽는다", req: ["t:recok"], a: ["'9. 9. 08:41 엄수경(목멱 총무과장) 출입카드로 1층 출입문 통과. 08:52 112 신고.'", "'엄수경 진술: 08:50쯤 601호 정문을 열쇠로 열고 들어가 대표님을 발견했다.'", "'6층 복도 CCTV: 08:44 엄수경 엘리베이터에서 내림. 08:45 606호(총무과 창고)로 들어감. 08:49 606호에서 나옴. 08:50 601호 정문 엶.'", "'606호 방문 이유를 묻자 \"창고에 들를 일이 있었다\"고 함. 특이사항 없음.'"],
           gives: ["eomin", { n: "발견 경위 보고서", d: "9. 9. 08:41 엄수경 1층 출입. 08:44 6층 도착, 08:45~08:49 606호(총무과 창고), 08:50 601호 정문 엶, 08:52 신고. 606호 방문 이유는 '창고에 들를 일이 있었다'. 경찰 기재 '특이사항 없음'.", img: "ev/h1-eomin.webp" }] },
         { id: "wifeq", q: "피고인 아내 조서를 읽는다|참고인 진술조서(피고인의 아내)를 읽는다", req: ["t:recok"], a: ["'남편은 9월 8일 밤 10시 35분쯤 들어왔습니다. 들어오자마자 욕실에 가서 손을 씻었습니다.'", "'다음 날 아침 남편이 그 양복을 세탁소에 맡기라고 했습니다.'", "조사관 기재: '피의자는 귀가 직후 손을 씻고 다음 날 양복을 세탁소에 맡김. 증거 인멸 정황.'"],
@@ -8055,9 +8075,9 @@ CH.h1 = { hero: "m", speaker: "f", title: "마지막 사건 · 그리고 아무�
           { q: "요즘 점심은 어디서 드십니까?", round: 3, a: ["대표님 따라 국숫집 가던 버릇이 있어서 아직도 거기 가요. 학교 앞까지 차로 이십 분이에요.", "주인 아주머니가 대표님 자리에 예약 팻말을 올려 두셨어요. 저는 그 옆자리에 앉아요. 아주머니가 김을 따로 주시더라고요. 대표님이 그렇게 드셨대요."] },
           { q: "목멱 정리 뒤 계획에 대하여|목멱 정리 뒤에는 어디로 가실 생각입니까?", round: 4, a: ["다른 로펌 몇 군데서 연락이 왔어요. 대표님 사건 끝나기 전에는 안 정하려고요.", "기사에 제 이름이 너무 많이 나왔어요. 검사 측 증인으로요. 그걸 반기는 데는 별로 없어요. 작은 사무실을 하나 낼까 생각 중이에요."] }] }],
       looks: [
-        { q: "책상과 쓰러진 자리를 본다", pic: "ev/h1-plan.webp", picT: "601호 평면도. 왼쪽부터 탕비실, 비서실, 대표실, 회의실.", a: ["책상은 창을 등지고 있다. 감식 표시 테이프가 책상 오른쪽 바닥에 남아 있다.", "책상 위는 비어 있다. 문진이 있던 자리에 먼지가 덜 앉은 네모 자국이 있다. 책상 정면에는 손님용 소파와 탁자가 있다.", "책상 오른쪽 벽 끝, 창 쪽에 회의실로 통하는 문이 있다."] },
-        { id: "roomq", q: "탕비실까지 걸어 본다", pic: "ev/h1-plan.webp", picT: "601호 평면도. 왼쪽부터 탕비실, 비서실, 대표실, 회의실.", a: ["탕비실은 맨 왼쪽 끝 방이다. 대표실에서 비서실을 지나 문을 두 번 거쳐야 한다. 책상에서 스무 걸음 남짓 걸린다.", "탕비실 안에 서면 벽에 가려 대표실도, 그 너머 회의실도 보이지 않는다. 회의실 뒷문은 탕비실에서 가장 먼 곳에 있다.", "전기 주전자는 오래된 것이다. 물을 받아 끓여 보니 4분 50초가 걸렸다."] },
-        { id: "beepq", q: "뒷문을 본다", pic: "ev/h1-plan.webp", picT: "601호 평면도. 왼쪽부터 탕비실, 비서실, 대표실, 회의실.", a: ["뒷문은 대표실이 아니라 옆 회의실에 있다. 대표실 책상 오른쪽 뒤, 창 쪽 끝 문으로 회의실에 들어가면 복도 쪽 벽 끝에 있다. 문을 열면 비상계단과 화물 엘리베이터 홀이다.", "안쪽 도어락 아래에 작은 버튼이 있다. 눌러 보았다. '띠리릭.' 세 음이 울리고 화면에 '열림 고정'이 떴다. 한 번 더 누르니 같은 '띠리릭'과 함께 '자동 잠금'.", "문을 열고 닫아 보았다. 열 때는 소리가 없다. 닫히면 '철컥' 하고 잠긴다."],
+        { q: "책상과 쓰러진 자리를 본다", pic: "ev/h1-plan.webp", picBig: 1, picT: "601호 평면도. 왼쪽부터 탕비실, 비서실, 대표실, 회의실.", a: ["책상은 창을 등지고 있다. 감식 표시 테이프가 책상 오른쪽 바닥에 남아 있다.", "책상 위는 비어 있다. 문진이 있던 자리에 먼지가 덜 앉은 네모 자국이 있다. 책상 정면에는 손님용 소파와 탁자가 있다.", "책상 오른쪽 벽 끝, 창 쪽에 회의실로 통하는 문이 있다."] },
+        { id: "roomq", q: "탕비실까지 걸어 본다", pic: "ev/h1-plan.webp", picBig: 1, picT: "601호 평면도. 왼쪽부터 탕비실, 비서실, 대표실, 회의실.", a: ["탕비실은 맨 왼쪽 끝 방이다. 대표실에서 비서실을 지나 문을 두 번 거쳐야 한다. 책상에서 스무 걸음 남짓 걸린다.", "탕비실 안에 서면 벽에 가려 대표실도, 그 너머 회의실도 보이지 않는다. 회의실 뒷문은 탕비실에서 가장 먼 곳에 있다.", "전기 주전자는 오래된 것이다. 물을 받아 끓여 보니 4분 50초가 걸렸다."] },
+        { id: "beepq", q: "뒷문을 본다", pic: "ev/h1-plan.webp", picBig: 1, picT: "601호 평면도. 왼쪽부터 탕비실, 비서실, 대표실, 회의실.", a: ["뒷문은 대표실이 아니라 옆 회의실에 있다. 대표실 책상 오른쪽 뒤, 창 쪽 끝 문으로 회의실에 들어가면 복도 쪽 벽 끝에 있다. 문을 열면 비상계단과 화물 엘리베이터 홀이다.", "안쪽 도어락 아래에 작은 버튼이 있다. 눌러 보았다. '띠리릭.' 세 음이 울리고 화면에 '열림 고정'이 떴다. 한 번 더 누르니 같은 '띠리릭'과 함께 '자동 잠금'.", "문을 열고 닫아 보았다. 열 때는 소리가 없다. 닫히면 '철컥' 하고 잠긴다."],
           gives: ["beep", { n: "601호 뒷문 소리 확인", d: "뒷문 안쪽 버튼을 누르면 '띠리릭' 세 음, '열림 고정'과 '자동 잠금'이 번갈아 바뀜. 문을 열 때는 소리 없음, 닫히면 '철컥' 하고 잠김.", img: "ev/h1-beep.webp" }] },
         { q: "서랍을 본다", a: ["책상 서랍 다섯 개. 감식 때 열린 채로 사진이 찍혔다. 지금은 닫혀 있다.", "강의안, 판례 복사본, 식당 영수증, 만년필 잉크가 들어 있다. 수첩 같은 것은 없다. 경찰 압수 목록에도 수첩은 없다.", "맨 아래 서랍 안쪽에 영수증 다발이 고무줄로 묶여 있다. 대부분 학교 앞 국숫집이다."] },
         { q: "벽의 수구여병 액자를 본다", a: ["守口如甁. 넉 자는 내 액자와 같은데 글씨가 다르다. 표구가 더 낡았다.", ["차윤희", "대표님 은사께서 써 주신 거래요. 대표님이 처음 사무실을 여시던 날 받으셨대요. 신입 변호사가 오면 이 액자 앞에서 '의뢰인 얘기는 밖에 나가서 하지 마라' 하고 첫 말씀을 하셨어요."]] },
@@ -9634,7 +9654,7 @@ CH.h1.cast = [
   ["강도윤", "피해자", "로스쿨 시절 은사, 법무법인 목멱 대표. 변호사법 위반으로 재판을 받던 중 2037년 9월 8일 1회 공판 날 밤 목멱 사무실에서 숨졌다.", { face: A + "story/face-kang.webp", show: G => true }], // 근거: h1.js 100(변호사법 위반 기소), 129-153(9. 8. 공판), 172(9. 9. 속보), 374(공소장)
   ["차윤희", "목멱 변호사", "법무법인 목멱 변호사. 강도윤 재판의 변호인이었다. 현재 목멱 대표 직무 대행.", { show: G => true }], // 근거: h1.js 129(prologue 변호인단), 157(복도), 569-573(mok, 대표 직무대행·검사 측 증인), 1006-1008(1회 증인)
   ["최강혁 검사", "검사", "이 사건의 공판 검사.", { face: A + "expr/prosecutor_neutral.webp", show: G => !!G.met["rec/pros"] || (G.round || 0) >= 1 }], // 근거: h1.js 74(benchWho), 476(rec/pros). 이름이 원고 인물 이름(n)과 같아야 해서 '최강혁 검사'로 씀
-  ["특별검사", "2차 특검", "타워 로비 2차 특별검사. 강도윤 교수님을 기소했다.", { show: G => true }], // 근거: h1.js 97-100, 134-150(prologue 공소장 낭독), 554-557(sp)
+  ["특별검사", "2차 특검", "타워 로비 2차 특별검사. 강도윤 교수님을 기소했다.", { face: H1F.sp, show: G => true }], // 12-12: 법정 people에 없어 얼굴이 비었음. 근거: h1.js 97-100, 134-150(prologue 공소장 낭독), 554-557(sp)
   ["심재곤", "국회의원", "국회의원, 법제사법위원장. 강도윤 교수님 빈소에 수행비서를 데리고 조문을 왔다.", { show: G => true }], // 근거: h1.js 97(법사위원장), 183-186(빈소). 법정 증인은 5회(1712)
   ["이수아", "윤서연 전 의뢰인", "전 도원컨설팅 경리. 증거인멸 사건 때 윤서연 변호사의 의뢰인이었다. 교수님 일을 뉴스에서 보고 사무실에 찾아왔다.", { face: A + "story/face-lee.webp", show: G => true }], // 근거: h1.js 194-199(prologue 방문, 195), f2.js 7(client "전 도원컨설팅 직원")
   ["성리나", "열람 담당", "공소청 열람복사실 직원."], // 근거: h1.js 462(rec/desk)
