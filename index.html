@@ -26930,6 +26930,61 @@ new MutationObserver(pcPanel).observe(document.getElementById("app") || document
 applyPC();
 PC_MQ.addEventListener("change", () => { applyPC(); const sc = document.documentElement.dataset.scene; if (sc) setScene(sc); if (document.querySelector(".title")) screenCover(); });
 // 컴퓨터용: 알림, 불러오기, 설정
+// 12-14 기록 내보내기·가져오기: 게임 기록(lawyer-game-*, truth-*)을 파일 하나로 옮긴다. 기기마다 다른 값(음악 받아 둔 목록, 컴퓨터 화면 설정)은 빼고 옮긴다
+const SAVE_SKIP = ["truth-bgm-files", "truth-pc"];
+const saveKeys = () => { const r = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^(lawyer-game|truth-)/.test(k) && !SAVE_SKIP.includes(k)) r.push(k); } } catch (e) {} return r; };
+async function saveExport() {
+  const data = {}; saveKeys().forEach(k => { data[k] = localStorage.getItem(k); });
+  if (!Object.keys(data).length) return pcToast("내보낼 기록이 없습니다.");
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  const name = `의뢰인의진실-기록-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}.json`;
+  const json = JSON.stringify({ app: "truth-game", v: 1, at: d.toISOString(), data });
+  const P = window.Capacitor && window.Capacitor.Plugins;
+  if (window.IS_APP && P && P.Filesystem && P.Share) {
+    try {
+      const w = await P.Filesystem.writeFile({ path: name, data: json, directory: "CACHE", encoding: "utf8" });
+      await P.Share.share({ title: "의뢰인의 진실 기록", files: [w.uri] });
+    } catch (e) { if (!/cancel/i.test(String(e && e.message))) pcToast("기록 파일을 만들지 못했습니다."); }
+    return;
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([json], { type: "application/json" })); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  pcToast("기록 파일을 저장했습니다.");
+}
+function saveImport() {
+  const inp = document.createElement("input"); inp.type = "file"; inp.accept = "application/json,.json"; inp.style.display = "none";
+  document.body.appendChild(inp);
+  inp.onchange = () => {
+    const file = inp.files && inp.files[0]; inp.remove(); if (!file) return;
+    file.text().then(t => {
+      let o = null; try { o = JSON.parse(t); } catch (e) {}
+      if (!o || o.app !== "truth-game" || !o.data || typeof o.data !== "object") return pcToast("이 게임의 기록 파일이 아닙니다.");
+      const keys = Object.keys(o.data).filter(k => /^(lawyer-game|truth-)/.test(k) && !SAVE_SKIP.includes(k) && typeof o.data[k] === "string");
+      if (!keys.length) return pcToast("파일에 기록이 없습니다.");
+      const d = new Date(o.at), when = isNaN(d) ? "" : `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}. `;
+      const ov = document.createElement("div"); ov.className = "staff-pop";
+      ov.innerHTML = `<div class="sp-card"><div class="sp-name">기록 가져오기</div><div class="sp-row">${when}내보낸 기록으로 바꿉니다. 지금 이 기기에 있는 저장 칸과 기록은 모두 지워집니다.</div><button class="btn ghost" data-y style="text-align:center">바꾸기</button><button class="btn" data-n style="text-align:center">취소</button></div>`;
+      document.body.appendChild(ov);
+      ov.querySelector("[data-n]").onclick = () => ov.remove();
+      ov.querySelector("[data-y]").onclick = () => {
+        try { saveKeys().forEach(k => localStorage.removeItem(k)); keys.forEach(k => localStorage.setItem(k, o.data[k])); }
+        catch (e) { ov.remove(); return pcToast("기록을 넣지 못했습니다. 저장 공간을 확인해 주세요."); }
+        location.reload();
+      };
+    });
+  };
+  inp.click();
+}
+// 메뉴 안의 "기록 옮기기" 창
+function saveIOPop(back) {
+  const ov = document.createElement("div"); ov.className = "staff-pop";
+  ov.onclick = e => { if (e.target === ov) ov.remove(); };
+  ov.innerHTML = `<div class="sp-card"><div class="sp-name">기록 옮기기</div><div class="sp-row">기기를 바꾸거나 앱을 지우기 전에 기록을 파일로 내보내 두세요. 새 기기에서 그 파일을 가져오면 이어서 할 수 있습니다.</div><button class="btn" data-ex style="text-align:center">기록 내보내기</button><button class="btn" data-im style="text-align:center">기록 가져오기</button><button class="btn ghost" data-x style="text-align:center">닫기</button></div>`;
+  document.body.appendChild(ov);
+  ov.querySelector("[data-ex]").onclick = () => { ov.remove(); saveExport(); };
+  ov.querySelector("[data-im]").onclick = () => { ov.remove(); saveImport(); };
+  ov.querySelector("[data-x]").onclick = () => { ov.remove(); if (back) back(); };
+}
 function pcToast(t) { const d = document.createElement("div"); d.className = "pc-toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
 function pcPop(html) { const ov = document.createElement("div"); ov.className = "pc-pop"; ov.innerHTML = `<div class="box">${html}<button class="btn ghost" data-x style="text-align:center;margin-top:6px">닫기</button></div>`; document.body.appendChild(ov); ov.addEventListener("click", e => { if (e.target === ov || e.target.closest("[data-x]")) ov.remove(); }); return ov; }
 function pcLoad() {
@@ -26954,7 +27009,9 @@ function pcSave() {
 function pcSettings() {
   const ov = pcPop(`<h3>설정</h3>
     <div class="row">음악 <span class="seg"><button data-snd="1" class="${soundOn ? "on" : ""}">켬</button><button data-snd="0" class="${soundOn ? "" : "on"}">끔</button></span></div>
+    <div class="row">기록 <button class="btn ghost" data-io style="width:auto;padding:8px 14px">기록 옮기기</button></div>
     <div class="row">처음 화면 <button class="btn ghost" data-home style="width:auto;padding:8px 14px">처음 화면으로</button></div>`);
+  ov.querySelector("[data-io]").onclick = () => { ov.remove(); saveIOPop(); };
   ov.querySelectorAll("[data-snd]").forEach(b => b.onclick = () => { if ((b.dataset.snd === "1") !== soundOn) toggleSound(); ov.remove(); pcSettings(); renderTabs(); });
   ov.querySelector("[data-home]").onclick = () => { ov.remove(); C = null; screenCover(); };
 }
@@ -26970,8 +27027,9 @@ function gameMenu() {
     box(`${isStory() ? '<button class="btn" data-a="save" style="text-align:center">저장</button>' : ""}
       <button class="btn" data-a="load" style="text-align:center">불러오기</button>
       <button class="btn" data-a="snd" style="text-align:center">음악 ${soundOn ? "끄기" : "켜기"}</button>
+      <button class="btn" data-a="io" style="text-align:center">기록 옮기기</button>
       <button class="btn" data-a="home" style="text-align:center">처음 화면으로</button>`);
-    ov.querySelectorAll("[data-a]").forEach(b => b.onclick = () => ({ save: saveMenu, load: loadMenu, snd: () => { toggleSound(); renderTabs(); main(); }, home: () => { close(); C = null; screenCover(); } })[b.dataset.a]());
+    ov.querySelectorAll("[data-a]").forEach(b => b.onclick = () => ({ save: saveMenu, load: loadMenu, io: () => { close(); saveIOPop(); }, snd: () => { toggleSound(); renderTabs(); main(); }, home: () => { close(); C = null; screenCover(); } })[b.dataset.a]());
   };
   const saveMenu = () => {
     box(`<div class="sp-row">어느 칸에 저장할까요?</div>${slots([1, 2, 3, 4, 5].map(n => slotBtn(n, loadSlot(n), "data-sv", n === SLOT)).join(""))}`);
@@ -27084,11 +27142,18 @@ function screenCover() {
   const anySave = [1, 2, 3, 4, 5].some(n => loadSlot(n)) || AUTO_SLOTS.some(n => loadSlot(n));
   document.querySelectorAll("#cont").forEach(b => b.classList.toggle("nosave", !anySave));
   on("#cont", () => {
-    if (!anySave) return toast("저장된 게임이 없습니다.");
+    if (!anySave) {
+      pop(`<p>저장된 게임이 없습니다.<br>다른 기기에서 내보낸 기록 파일이 있으면 가져올 수 있습니다.</p><button class="btn ghost" id="slotIm">기록 가져오기</button><button class="btn ghost" id="slotX">닫기</button>`, "slot-pop");
+      on("#slotIm", () => { pop(""); saveImport(); });
+      on("#slotX", () => pop("")); on("#slotDim", () => pop(""));
+      return;
+    }
     pickSlot("어느 게임을 불러올까요?", n => {
       const v = loadSlot(n); if (!v) return;
       confirmStoryLoad(n, () => { loadGame(n); resume(); });
     }, autoRows().map(([n, a]) => autoBtn(n, a, "data-slot")).join(""), true);
+    const sl = document.querySelector("#titlePop .slots");
+    if (sl) { const b = document.createElement("button"); b.className = "btn ghost"; b.textContent = "기록 옮기기"; b.style.marginTop = "8px"; b.onclick = () => { pop(""); saveIOPop(); }; sl.after(b); }
   });
   const slotThen = go => pickSlot("어느 칸에서 시작할까요?", n => {
     const v = loadSlot(n);
