@@ -585,6 +585,15 @@ html:not(.pc) body #app.vn:not(.court) > .vn-bottom .stack > .btn { min-height: 
 html:not(.pc) body #app.vn:not(.court):has(> .vn-bottom > .stack > .btn) { --nl-win: 156px; }
 html:not(.pc) body #app.vn:not(.court):has(> .vn-bottom > .stack > .btn) > .vn-bottom > .talk { padding-bottom: 14px !important; }
 html:not(.pc) body #app.vn:not(.court) > .vn-bottom .stack > .btn { min-height: 38px !important; height: 38px !important; padding-top: 8px !important; padding-bottom: 8px !important; }
+/* 개업 전(변호사 등록·오프닝): 아래 탭(증거·대화 기록·갤러리·사무실·힌트)을 통째로 숨기고, 개업하기 단추와 본문을 그만큼 내린다 */
+html:not(.pc) body:has(#app .heroes, #app .op) #tabs { display: none !important; }
+html:not(.pc) body:has(#app .heroes, #app .op) #dock { bottom: env(safe-area-inset-bottom, 0px) !important; }
+html:not(.pc) body:has(#app .heroes, #app .op) #app { bottom: 0 !important; }
+/* 상담: 대화창 아래 30px 여백 때문에 넘기기 줄(이전·질문 n/m·다음)이 대화창 밖으로 나가 사건 꼬리표에 가려졌다. 대화창 안 맨 아래로 올린다 */
+html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .talk + .talk-pager { margin-top: -56px !important; margin-bottom: 34px !important; height: 22px; }
+html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .talk + .talk-pager .tp-btn { height: 22px; }
+/* 상담: '사연 다시 보기' 꼬리표는 원래 금색 바탕에 검은 글자라, 어두운 꼬리표로 바꾸면 글자가 안 보였다. 금색 글자로 */
+html:not(.pc) body #app.vn:not(.court) > .scene .chips .chip.tale { color: var(--nl-brass) !important; border-color: #d2ab5a99 !important; }
 
 </style>
 </head>
@@ -33581,6 +33590,10 @@ if ("serviceWorker" in navigator) {
     if (im.complete) fit(im); if (!im.dataset.nlFit) { im.dataset.nlFit = 1; im.addEventListener("load", () => fit(im)); }
   });
   new MutationObserver(scan).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] }); scan();
+  // 상담 화면이 미끄러져 들어오는 동안 잰 크기는 틀리므로, 움직임이 끝난 뒤와 화면 크기가 바뀐 뒤 다시 잰다
+  const refit = () => document.querySelectorAll("#app.vn:not(.court) > .scene .portrait img").forEach(im => { if (im.complete) fit(im); });
+  document.addEventListener("animationend", refit, true); document.addEventListener("transitionend", refit, true); addEventListener("resize", refit);
+  new MutationObserver(() => { setTimeout(refit, 450); setTimeout(refit, 1000); }).observe(document.getElementById("app") || document.body, { attributes: true, attributeFilter: ["class"] });
 })();
 
 </script>
