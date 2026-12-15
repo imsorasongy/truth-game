@@ -173,7 +173,7 @@ html.pc .sheet.pick h3 { top: -16px; margin-top: -16px; padding-top: 16px; }
 .court .log-wrap { position: absolute; left: 10px; right: 10px; bottom: 8px; z-index: 3; max-height: calc(100% - 140px); overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
 .log-line { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: start; background: #140d09f0; border: 1.5px solid var(--brass); border-radius: 12px; padding: 12px; font-size: calc(18px * var(--pcf)); line-height: 1.5; box-shadow: 0 6px 18px #000a; animation: pop .25s ease-out; }
 @keyframes pop { from { transform: translateY(6px); opacity: .3; } }
-.brl { margin-left: -.5em; } .brr { margin-right: -.5em; } /* 12-04: 법정 대사 「」 빈칸 줄이기 */
+.brl, .brr { margin: 0; } /* 12-04에 「」 앞뒤를 -.5em 당겼는데, 법정 대사 글꼴(Pretendard)은 「」 폭이 좁아 글자가 겹쳤다 → 12-15 당기지 않음 */
 .log-line.has-ava { grid-template-columns: 36px 1fr auto; }
 .log-line.rebut { border-color: var(--win); }
 .log-line.asking { font-size: calc(16px * var(--pcf)); padding: 10px 12px; }

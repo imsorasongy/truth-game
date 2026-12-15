@@ -282,7 +282,7 @@ html[data-scene="court"] #backdrop::after { background: linear-gradient(180deg, 
 .bench .no { font-family: var(--f-doc); font-size: calc(13px * var(--pcf)); color: var(--ink-soft); }
 .bench .tt { font-family: var(--f-doc); font-weight: 700; font-size: calc(17px * var(--pcf)); }
 .bench .who { font-size: calc(12px * var(--pcf)); color: var(--ink-soft); }
-.brl { margin-left: -.5em; } .brr { margin-right: -.5em; } /* 12-04: 법정 대사 「」 빈칸 줄이기 */
+.brl, .brr { margin: 0; } /* 12-04에 「」 앞뒤를 -.5em 당겼는데, 법정 대사 글꼴(Pretendard)은 「」 폭이 좁아 글자가 겹쳤다 → 12-15 당기지 않음 */
 .log-line.has-ava { grid-template-columns: 36px 1fr auto; }
 .log-line .ava { width: 36px; height: 36px; border-width: 1.5px; }
 .stamp { color: #c8322b; border-style: double; border-width: 7px; background: #f1eadb22; text-shadow: none; }
@@ -981,12 +981,12 @@ body.has-dock #app:not(.vn) { padding-bottom: 96px; }
 .vn .vn-bottom > div > .eyebrow, .vn .vn-bottom h2 { text-shadow: 0 2px 6px #000; }
 
 /* 증거 서랍 */
-/* 12-11: 서랍 바닥이 밝은 크림색이라 열 때 화면이 하얗게 바뀌었다 → 게임 색(어두운 갈색)으로. 증거 카드는 다른 화면처럼 종이색 그대로 */
-.ev-drawer { position: absolute; left: 0; right: 0; bottom: 0; height: 70%; z-index: 6; background: #1d140ef7; border-top: 1.5px solid var(--brass); border-radius: 18px 18px 0 0; padding: 10px 14px 16px; overflow-y: auto; transform: translateY(105%); visibility: hidden; box-shadow: 0 -10px 30px #000a; }
+/* 12-15 작가: 12-11에 어두운 갈색으로 바꿨던 서랍 바닥을 원래 크림색으로 되돌림 */
+.ev-drawer { position: absolute; left: 0; right: 0; bottom: 0; height: 70%; z-index: 6; background: #f1e9d8; border-radius: 18px 18px 0 0; padding: 10px 14px 16px; overflow-y: auto; transform: translateY(105%); visibility: hidden; box-shadow: 0 -10px 30px #000a; }
 #app.anim .ev-drawer { transition: transform .28s ease, visibility .28s; }
 .show-ev .ev-drawer { transform: none; visibility: visible; }
-.ev-drawer::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 2px; background: #8a6d3e; margin: 0 auto 8px; }
-.ev-drawer .section-head .eyebrow { color: var(--brass); font-size: calc(13px * var(--pcf)); letter-spacing: .04em; }
+.ev-drawer::before { content: ""; display: block; width: 40px; height: 4px; border-radius: 2px; background: #b9ab90; margin: 0 auto 8px; }
+.ev-drawer .section-head .eyebrow { text-shadow: none; color: #6b4a1e; font-size: calc(13px * var(--pcf)); letter-spacing: .04em; }
 .ev-drawer .ev { box-shadow: none; border: 1px solid #d7c9ab; background: #fffaf0; }
 
 /* 법정: 판사 위, 상대 왼쪽·우리 오른쪽, 게이지, 아래 대화창 */
