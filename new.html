@@ -617,6 +617,21 @@ html:not(.pc) body #app.vn:not(.court):has(> .vn-bottom > .stack > .section-head
 html:not(.pc) body #app.vn:not(.court):has(> .vn-bottom > .stack > .section-head) > .vn-bottom > .talk { margin-bottom: 8px !important; }
 html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .talk + .talk-pager { margin-top: -34px !important; margin-bottom: 12px !important; }
 html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .stack:not(.ev-drawer) > .btn.nl-asked:not(.primary) { color: #8d8270 !important; -webkit-text-fill-color: #8d8270 !important; }
+/* 12-16: 대화 화면(상담·판단)은 아래 칸을 내용 높이만큼만 아래에 붙이고, 남는 위쪽은 모두 인물 칸으로 쓴다.
+   글자 크기 설정이나 판단 화면처럼 아래 내용이 달라져도 빈칸 없이 인물이 커진다 */
+html:not(.pc) body #app.vn:not(.court):has(> .vn-bottom > .stack > .section-head, > .vn-bottom [data-v]) { --nl-win: 156px; }
+html:not(.pc) body #app.vn:not(.court):has(> .vn-bottom > .stack > .section-head, > .vn-bottom [data-v]) > .vn-bottom { top: auto !important; bottom: 6px !important; max-height: calc(100% - 200px); }
+html:not(.pc) body #app.vn:not(.court):has(> .vn-bottom [data-v]) > .vn-bottom > .talk { margin-bottom: 10px !important; }
+/* 질문 머리줄 왼쪽: 사건 종류·규모 */
+html:not(.pc) body #app.vn:not(.court) .section-head .nl-case { color: #c9bca5; letter-spacing: 0; text-transform: none; }
+html:not(.pc) body #app.vn:not(.court) .section-head .nl-stars { color: var(--nl-brass); letter-spacing: -1px; }
+/* 기회를 다 써서 못 한 질문 */
+html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .stack:not(.ev-drawer) > .btn:disabled:not(.nl-asked) { opacity: .4 !important; }
+/* 12-16: 대화창 아래(질문 목록·판단 고르기)는 그림이 비치지 않게 어두운 바탕을 깐다(시안). 대화창 가운데쯤부터 어두워진다 */
+html:not(.pc) body #app.vn:not(.court):has(> .vn-bottom > .stack > .section-head, > .vn-bottom [data-v]) > .vn-bottom {
+  background: linear-gradient(to bottom, transparent 0, transparent 70px, #120d0a 150px) !important;
+  box-shadow: 0 40px 0 #120d0a !important;
+}
 
 </style>
 </head>
@@ -28926,7 +28941,7 @@ function screenConsult() {
     <div class="talk" id="talk">${talk}</div>${pager}
     <div class="stack">
       <div class="section-head"><span class="eyebrow">질문하기</span><span class="eyebrow">남은 기회 <b>${left}</b>${hired("jin") ? " · 진하늘 변호사" : ""}</span></div>
-      ${left > 0 ? qs : `<p class="note">상담 시간이 다 됐습니다.</p>`}
+      ${qs}
     </div>
     <div class="stack">
       <div class="section-head"><span class="eyebrow">가져온 증거 ${c.evidence.length}건</span></div>
@@ -33590,7 +33605,7 @@ if ("serviceWorker" in navigator) {
 // 얼굴만 그린 그림처럼 칸 아래까지 닿지 않으면 칸을 채울 만큼 키운다.
 (() => {
   const FACES = {"cut/f-c1":[10,44],"cut/f-c2":[10,50],"cut/f-c3":[10,62],"cut/f-c4":[10,55],"cut/f-c5":[10,55],"cut/f-c6":[10,57],"cut/f-c7":[15,48],"cut/f-c8":[16,47],"cut/f-chef":[12,55],"cut/f-exec":[13,55],"cut/f-father":[13,52],"cut/f-mom":[10,55],"cut/f-pd":[15,50],"cut/f-ptf":[10,52],"cut/f-ptm":[6,55],"cut/f-pw":[5,62],"cut/f-rep":[10,57],"cut/f-seong":[2,52],"cut/f-vic":[12,56],"cut/h1-eom":[10,55],"cut/h1-eom_confident":[10,55],"cut/h1-eom_flustered":[10,55],"cut/h1-eom_neutral":[10,55],"cut/h1-eom_serious":[10,55],"cut/h1-evid":[8,52],"cut/h1-forensic":[8,55],"cut/h1-ko":[7,55],"cut/h1-ko_confident":[7,55],"cut/h1-ko_flustered":[7,55],"cut/h1-ko_neutral":[7,55],"cut/h1-ko_serious":[7,55],"cut/h1-manager":[8,55],"cut/h1-no":[5,55],"cut/h1-no_confident":[5,55],"cut/h1-no_flustered":[5,55],"cut/h1-no_neutral":[5,55],"cut/h1-no_serious":[5,55],"cut/h1-pharmacist":[7,55],"cut/h1-shim":[7,55],"cut/h1-shim_confident":[7,55],"cut/h1-shim_flustered":[7,55],"cut/h1-shim_neutral":[7,55],"cut/h1-shim_serious":[7,55],"cut/h1-tak-scar":[7,58],"cut/h1-tak-suui":[5,55],"cut/h1-tak-suui_confident":[5,55],"cut/h1-tak-suui_flustered":[5,55],"cut/h1-tak-suui_neutral":[5,55],"cut/h1-tak-suui_serious":[5,55],"cut/h1-tak":[5,55],"cut/h1-tak_confident":[5,55],"cut/h1-tak_flustered":[5,55],"cut/h1-tak_neutral":[5,55],"cut/h1-tak_serious":[5,55],"cut/m-baesang":[8,58],"cut/m-father":[7,55],"cut/m-mom":[7,55],"cut/m01":[0,63],"cut/m02":[3,63],"cut/m03":[12,44],"cut/m04":[11,50],"cut/m05":[0,82],"cut/m06":[0,70],"cut/m07":[10,55],"cut/m08":[7,57],"cut/m09":[7,57],"cut/m10":[5,63],"cut/m11":[12,47],"cut/m12":[12,44],"cut/m13":[0,72],"cut/m14":[5,63],"cut/m15":[5,63],"cut/m16":[10,52],"cut/m18":[0,67],"cut/m19":[5,63],"cut/m20":[0,72],"cut/m21":[10,50],"cut/m22":[2,62],"cut/m23":[5,63],"cut/m24":[5,63],"cut/m25":[0,63],"cut/m26":[5,47],"cut/m27":[0,63],"cut/m28":[0,75],"cut/m29":[0,70],"cut/m30":[0,70],"cut/n20f1":[3,65],"cut/n20f2":[3,65],"cut/n20f3":[3,65],"cut/n20f4":[3,65],"cut/n20m1":[3,65],"cut/n20m2":[3,65],"cut/n20m3":[3,65],"cut/n20m4":[3,65],"cut/n30f1":[3,65],"cut/n30f2":[3,65],"cut/n30f3":[8,63],"cut/n30f4":[3,63],"cut/n30m1":[3,63],"cut/n30m2":[5,65],"cut/n30m3":[3,65],"cut/n30m4":[3,65],"cut/n40f1":[3,63],"cut/n40f2":[3,63],"cut/n40f3":[3,63],"cut/n40f4":[5,65],"cut/n40m1":[5,67],"cut/n40m2":[3,65],"cut/n40m3":[5,67],"cut/n40m4":[5,67],"cut/n50f1":[3,65],"cut/n50f2":[3,67],"cut/n50f3":[3,65],"cut/n50f4":[3,65],"cut/n50m1":[3,65],"cut/n50m2":[8,67],"cut/n50m3":[5,65],"cut/n50m4":[5,67],"cut/n60f1":[3,67],"cut/n60f2":[3,67],"cut/n60f3":[5,67],"cut/n60f4":[5,67],"cut/n60m1":[5,65],"cut/n60m2":[8,68],"cut/n60m3":[5,67],"cut/n60m4":[5,65],"cut/p-f2-boss":[8,67],"cut/p-f2-clerk":[8,62],"cut/p-f2-gear":[5,60],"cut/p-f2-mom":[5,62],"cut/p-f2-owner":[10,65],"cut/p-f3-acct":[7,62],"cut/p-f3-comp":[7,62],"cut/p-f3-desk":[5,62],"cut/p-f3-guard":[3,62],"cut/p-f3-legal":[5,62],"cut/p-f3-outside":[5,62],"cut/p-f3-peer":[3,60],"cut/p-f3-sec":[7,60],"cut/p-f3-union":[5,62],"cut/p-f4-arch":[5,62],"cut/p-f4-books":[5,62],"cut/p-f4-clerk2":[5,60],"cut/p-f4-clerkgu":[5,62],"cut/p-f4-desk":[3,60],"cut/p-f4-ethics":[3,60],"cut/p-f4-guard":[3,58],"cut/p-f4-nurse":[3,58],"cut/p-f4-reporter":[3,58],"cut/p-h1-cln":[3,62],"cut/p-h1-drvp":[5,62],"cut/p-h1-fmd":[5,60],"cut/p-h1-fmd_flustered":[5,60],"cut/p-h1-grd":[3,62],"cut/p-h1-guest":[5,62],"cut/p-h1-lnd":[5,62],"cut/p-h1-nb":[5,62],"cut/p-h1-ndl":[3,62],"cut/p-h1-ndp":[5,60],"cut/p-h1-prs":[3,58],"cut/p-h1-sgp":[5,58],"cut/p-h1-tka":[3,60],"cut/p-m3-civil":[3,58],"cut/p-m4-keeper":[3,60],"cut/p-m4-kimbap":[3,62],"cut/p-mok-mgr":[5,58],"story/face-bang":[5,62],"story/face-baechang-plain":[5,40],"story/face-choi":[3,57],"story/face-im":[5,52],"story/face-yoo":[3,57],"cut2/m05":[10,60],"cut2/m06":[12,60],"cut2/m13":[8,58],"cut2/m18":[10,68],"cut2/m20":[10,62],"cut2/m28":[8,68],"cut2/m30":[10,55],"cut2/m29":[5,62]};
-  const TOP = 8, R = 1.9; // 칸 위 여백(px), 머리끝~가슴 위 = 얼굴 길이의 R배
+  const TOP = 6, R = 1.5; // 칸 위 여백(px), 머리끝~가슴 위 = 얼굴 길이의 R배
   // 얼굴만 그린 그림은 가슴까지 다시 그린 그림(_기획/새화면/img/cut2)으로 바꿔 쓴다
   const REDRAWN = new Set(["m05", "m06", "m13", "m18", "m20", "m28", "m29", "m30"]);
   const swap = im => { const m = /assets\/cut\/([a-z0-9-]+)\.webp/.exec(im.getAttribute("src") || ""); if (m && REDRAWN.has(m[1])) im.src = "_기획/새화면/img/cut2/" + m[1] + ".webp"; };
@@ -33601,6 +33616,9 @@ if ("serviceWorker" in navigator) {
     if (talk) { p.style.setProperty("bottom", "auto", "important"); p.style.setProperty("height", Math.max(120, talk.getBoundingClientRect().top - p.getBoundingClientRect().top) + "px", "important"); }
     const chips = document.querySelector("#app.vn:not(.court) > .scene .chips");
     if (talk && chips) chips.style.setProperty("top", (talk.getBoundingClientRect().bottom + 6) + "px", "important");
+    // 이름표는 대화창 위 테두리에 걸치게 붙인다(아래 칸 높이가 화면마다 달라도 떨어지지 않게)
+    const plate = p.parentElement.querySelector(".plate");
+    if (talk && plate) { const sc = p.parentElement.getBoundingClientRect(); plate.style.setProperty("top", (talk.getBoundingClientRect().top - sc.top - 15) + "px", "important"); plate.style.setProperty("bottom", "auto", "important"); }
     const key = (/(?:assets|img)\/((?:cut2?|story)\/[^/?]+)\.webp/.exec(decodeURIComponent(im.src)) || [])[1], f = FACES[key] || [8, 55];
     const W = p.clientWidth, H = p.clientHeight, t = f[0] / 100, face = (f[1] - f[0]) / 100;
     let h = (H - TOP) / R / face; if (TOP - t * h + h < H) h = (H - TOP) / (1 - t);
@@ -33629,8 +33647,9 @@ if ("serviceWorker" in navigator) {
       const kind = chips.querySelector(".chip.crim, .chip.civ"), size = [...chips.querySelectorAll(".chip")].find(c => /규모/.test(c.textContent));
       const cat = kind ? kind.textContent.split(" · ").slice(1).join(" · ").replace(/\(.*?\)/g, "").trim() : "";
       meta.dataset.nl = 1;
-      if (cat) meta.append(" · " + cat);
-      if (size) { const st = document.createElement("span"); st.className = "nl-stars"; st.textContent = size.textContent.replace("규모", "").trim(); meta.append(" ", st); }
+      // 이름표에 다 넣으면 넘쳐서(12-16 작가), 사건 종류·규모는 질문 목록 머리줄 왼쪽('질문하기' 자리)에 둔다
+      const head = app.querySelector(".vn-bottom .stack > .section-head .eyebrow");
+      if (head && cat) { head.textContent = ""; const k = document.createElement("span"); k.className = "nl-case"; k.textContent = cat; head.append(k); if (size) { const st = document.createElement("span"); st.className = "nl-stars"; st.textContent = " " + size.textContent.replace("규모", "").trim(); head.append(st); } }
     }
     const dock = document.getElementById("dockInner"), judge = dock && dock.querySelector("#judge"), tale = chips && chips.querySelector(".chip.tale");
     if (!judge) return;
