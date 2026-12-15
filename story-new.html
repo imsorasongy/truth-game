@@ -116,6 +116,7 @@ html.dream .stage img.who { filter: sepia(.45) saturate(.8) drop-shadow(0 0 18px
 .btn:disabled { opacity: .4; cursor: default; }
 .btn.go { background: linear-gradient(#e4c46e, #b38a34); color: #2a1c0c; border: 1px solid #f1d98f; text-align: center; font-weight: 600; }
 .btn.ghost { background: #0d0806cc; text-align: center; border-left-width: 1px; }
+.btn.more { text-align: center; color: var(--brass); background: #0d0806cc; border-left-width: 1px; }
 .btn.lock { border-color: var(--warn); }
 .lbl { font-size: calc(13.5px * var(--pcf)); color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
 .lbl b { color: var(--brass); }
@@ -415,7 +416,6 @@ html:not(.pc) body #app.court .log-line:not(.asking) .d { position: absolute; ri
 /* ── 대화 장면: 인물은 크게 위에, 대화창은 아래 같은 자리·같은 크기 ── */
 html:not(.pc) body { --nl-brass: #d2ab5a; --nl-ink: #efe6d6; --nl-sub: #a89a84; }
 html:not(.pc) body #app:not(.court) > .stage:not(:empty) { flex: 1 1 0 !important; height: auto !important; min-height: 0 !important; align-items: flex-end !important; }
-html:not(.pc) body #app:not(.court) > .stage:not(:empty):not(.picon) + .panel { flex: 0 0 auto !important; max-height: 62%; }
 html:not(.pc) body #app:not(.court) > .stage img.who { --sz: min(310px, 80vw) !important; width: var(--sz) !important; height: var(--sz) !important; max-height: 100%; }
 /* 이름·나이 꼬리표: 금색 명패 */
 html:not(.pc) body #app:not(.court) > .stage .tag { position: absolute; left: 12px; bottom: 10px; background: linear-gradient(#e2c07a, #c49a48) !important; color: #1b140c !important; border: 0 !important; border-radius: 6px !important; font: 600 12.5px var(--f-body, sans-serif) !important; padding: 4px 10px !important; box-shadow: 0 2px 8px #0009 !important; text-shadow: none !important; transform: none !important; }
@@ -448,11 +448,8 @@ html:not(.pc) body .sgd-b { background: #100c09 !important; border: 1.5px solid 
 /* ── 위쪽 제목줄 ── */
 html:not(.pc) body #app:not(.court) > .top { background: linear-gradient(#0b0806f0, #0b080600); margin: -10px -14px 0; padding: 10px 14px 12px; }
 html:not(.pc) body #app > .top .tt { font-size: 16px !important; }
-/* 대화창이 없을 때도 인물은 같은 자리(대화창 높이만큼 비워 둔다) */
-html:not(.pc) body #app:not(.court) > .stage:not(:empty):not(.picon) + .panel:empty { min-height: 186px !important; display: block !important; }
 html:not(.pc) body .pop-card .pop-k, html:not(.pc) body .pop-card h3 { text-align: left !important; align-self: stretch; }
 html:not(.pc) body .pop-card h3 { font-family: var(--f-body, sans-serif) !important; font-weight: 700 !important; }
-html:not(.pc) body:has(.pop) #app:not(.court) > .stage:not(:empty):not(.picon) + .panel:empty { min-height: 300px !important; }
 
 /* ── 아래 탭: Codex 금속 아이콘(일반 사건 시험판과 같은 결) ── */
 html:not(.pc) body #tabs { background: linear-gradient(#15100c, #0b0806) !important; border-top: 1px solid #d2ab5a33 !important; }
@@ -472,7 +469,6 @@ html:not(.pc) body #tabs .tab.on::before, html:not(.pc) body #tabs .tab.gl::befo
 html:not(.pc) body #app:not(.court) .panel > .say:not(:has(p)) { min-height: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 0 6px !important; }
 html:not(.pc) body #app:not(.court) .panel > .say:not(:has(p))::after { display: none; }
 html:not(.pc) body #app:not(.court) .panel > .say:not(:has(p)) .n { position: static; display: inline-block; background: #0d0907cc; color: var(--nl-brass) !important; border: 1px solid #d2ab5a55; }
-html:not(.pc) body #app:not(.court) > .stage:not(:empty):not(.picon) + .panel:has(> .say:only-child:not(:has(p))) { min-height: 186px !important; }
 
 /* 누구와 이야기할까: 얼굴 동그라미 + 이름 */
 html:not(.pc) body .pop-card.nl-who .pop-btns .btn:not(.ghost) { display: flex !important; align-items: center; gap: 12px; padding-top: 10px !important; padding-bottom: 10px !important; }
@@ -486,8 +482,6 @@ html:not(.pc) body .pop-card .nl-here { position: absolute; right: 16px; top: 50
 html:not(.pc) body #app:not(.court) > .stage .nl-group { display: flex; justify-content: center; align-items: flex-end; width: 100%; height: 100%; }
 html:not(.pc) body #app:not(.court) > .stage .nl-group img { width: min(220px, 56vw); height: min(240px, 60vw); object-fit: contain; object-position: 50% 100%; margin: 0 -26px; filter: drop-shadow(0 10px 18px #000c); -webkit-mask-image: linear-gradient(#000 80%, transparent 100%); mask-image: linear-gradient(#000 80%, transparent 100%); }
 html:not(.pc) body #app:not(.court) > .stage:has(.nl-group) { flex: 1 1 0 !important; height: auto !important; }
-html:not(.pc) body:has(.pop) #app:not(.court) > .stage:has(.nl-group) + .panel:empty { min-height: 300px !important; display: block !important; }
-html:not(.pc) body:has(.pop) #app:not(.court) > .stage:not(:empty):not(.picon) + .panel { min-height: 300px !important; }
 /* 갈 곳이 많을 때(7곳 이상): 두 줄 칸으로 촘촘히, 넘치면 목록 안에서만 스크롤. 법원·그만둔다는 아래에 늘 보이게 */
 html:not(.pc) body .pop-card.nl-many { max-height: calc(100dvh - 130px); display: flex !important; flex-direction: column; }
 html:not(.pc) body .pop-card.nl-many .pop-btns { display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px !important; padding: 8px 14px 0; overflow-y: auto; min-height: 0; flex: 1 1 auto; }
@@ -511,6 +505,77 @@ html:not(.pc) body .pop-card.nl-many .nl-foot .btn.go { width: calc(100% - 32px)
 html:not(.pc) body .pop-card.nl-many .nl-foot { align-self: stretch !important; width: 100% !important; }
 /* 지금 있는 곳: 글씨 표시 없이 색만(금색 칸) */
 html:not(.pc) body .pop-card.nl-where .pop-btns .btn.here { background: #d2ab5a26 !important; color: var(--nl-brass) !important; border-color: #d2ab5a99 !important; }
+
+/* ══ 12-16 작가: 아래 창은 대사·질문·고르기·증거 모두 같은 자리·같은 크기(--nl-zone), 인물은 그 위 한 자리에서 움직이지 않는다 ══ */
+html:not(.pc) body { --nl-zone: 238px; --nl-tabs: calc(62px + env(safe-area-inset-bottom, 0px)); }
+html:not(.pc) body #app:not(.court) > .stage { flex: 1 1 0 !important; height: auto !important; min-height: 0 !important; align-items: flex-end !important; margin-bottom: -14px; }
+html:not(.pc) body #app:not(.court) > .stage.picon { align-items: center !important; padding-bottom: 20px; height: auto !important; }
+html:not(.pc) body #app:not(.court) > .stage + .panel { flex: 0 0 calc(var(--nl-zone) + 14px) !important; height: calc(var(--nl-zone) + 14px) !important; min-height: 0 !important; max-height: none !important; display: block !important; position: relative; z-index: 2; overflow: visible !important; }
+html:not(.pc) body #app:not(.court) > .stage img.who { --sz: min(370px, 88vw) !important; }
+html:not(.pc) body #app:not(.court) .stage + .panel > .say:has(p) { height: var(--nl-zone); min-height: 0 !important; box-sizing: border-box; overflow: visible; margin-top: 14px !important; }
+html:not(.pc) body:has(.pop:not(.smenu-pop)) #app:not(.court) > .stage + .panel { visibility: hidden; }
+/* 사람 이름표는 대화창 이름표와 같은 자리, 장소 이름은 오른쪽 */
+html:not(.pc) body #app:not(.court) > .stage .tag { left: 14px; bottom: 0; z-index: 3; }
+html:not(.pc) body:has(.pop:not(.smenu-pop)) #app:not(.court) > .stage .tag { display: none; }
+html:not(.pc) body #app:not(.court) .panel > .say:not(:has(p)) { text-align: right; margin-top: 0 !important; }
+/* 고르기·증거 창: 대화창과 같은 상자 */
+html:not(.pc) body .pop:not(.smenu-pop) { padding: 0 14px calc(var(--nl-tabs) + 8px) !important; background: linear-gradient(#0000 40%, #0007) !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card { position: relative; box-sizing: border-box; display: flex !important; flex-direction: column; align-items: stretch !important; gap: 0 !important; width: 100% !important; max-width: 452px !important; min-height: var(--nl-zone); max-height: calc(100dvh - var(--nl-tabs) - 84px) !important; overflow: visible !important; padding: 18px 0 10px !important; background: #120d09 !important; border: 1.5px solid var(--nl-brass) !important; border-radius: 12px !important; box-shadow: 0 10px 30px #000a !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card .pop-k { position: absolute; top: -13px; left: 14px; padding: 3px 12px !important; border-radius: 6px; background: var(--nl-brass); color: #1b140c !important; font-weight: 700; font-size: 12.5px !important; line-height: 1.6; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card h3 { flex: none; padding: 0 18px 6px !important; font-size: 16px !important; line-height: 1.4 !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card .pop-b { padding: 0 18px 8px; text-align: left !important; font-size: 14.5px !important; line-height: 1.55 !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card .pop-btns { position: static !important; flex: 1 1 auto !important; min-height: 0; overflow-y: auto; margin: 0 !important; padding: 0 !important; background: none !important; justify-content: flex-start; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card .pop-btns .btn { flex: 1 0 auto; max-height: 60px; min-height: 40px !important; display: flex !important; align-items: center; padding: 6px 36px 6px 18px !important; font-size: 15px !important; line-height: 1.35 !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card .pop-btns .btn.go { flex: none; min-height: 44px !important; margin: 8px 16px 0 !important; padding: 8px !important; }
+/* 끝내기·판단 같은 단추는 맨 아래 한 줄 */
+html:not(.pc) body .pop:not(.smenu-pop) .nl-foot { flex: none !important; display: flex !important; flex-direction: row !important; gap: 8px; width: auto !important; padding: 8px 12px 0 !important; border-top: 1px solid #ffffff14; margin-top: auto; }
+html:not(.pc) body .pop:not(.smenu-pop) .nl-foot .btn { flex: 1 1 0 !important; width: auto !important; min-height: 42px !important; margin: 0 !important; padding: 4px 8px !important; display: flex !important; align-items: center; justify-content: center !important; text-align: center !important; font-size: 14.5px !important; line-height: 1.3 !important; border-radius: 10px !important; border: 1px solid #d2ab5a66 !important; background: none !important; color: var(--nl-ink) !important; box-shadow: none !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .nl-foot .btn.ghost { border-color: #ffffff22 !important; color: var(--nl-sub) !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .nl-foot .btn.go { flex: 2 1 0 !important; border: 0 !important; background: #d2ab5a !important; color: #1d150b !important; font-weight: 700 !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .nl-foot .btn::after { display: none !important; }
+/* 다섯 개가 넘으면 두 칸씩 */
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-two .pop-btns { display: grid !important; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(38px, 1fr); gap: 5px !important; padding: 2px 12px 8px !important; align-content: stretch; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-two .pop-btns .btn { min-height: 38px !important; padding: 4px 8px 4px 12px !important; border: 1px solid #ffffff1c !important; border-radius: 9px !important; font-size: 13.5px !important; line-height: 1.25 !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-two .pop-btns .btn::after { display: none; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-two.nl-where .pop-btns .btn::before { left: 8px !important; width: 15px; height: 15px; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-two.nl-where .pop-btns .btn { padding-left: 28px !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card .nl-face { width: 34px; height: 34px; }
+/* 증거·갈 곳 안내: 왼쪽 그림, 오른쪽 글. 큰 그림만 위로 늘어난다 */
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card:has(> .pop-pic:not(.big)), html:not(.pc) body .pop:not(.smenu-pop) .pop-card:has(> .pop-ico:not([hidden])) { display: grid !important; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr auto; column-gap: 0; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card > .pop-pic:not(.big) { grid-column: 1; grid-row: 1 / 3; width: 124px; height: 124px; margin: 4px 0 0 16px; align-self: start; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card > .pop-ico:not([hidden]) { grid-column: 1; grid-row: 1 / 3; margin: 4px 0 0 16px; align-self: start; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card:has(> .pop-pic:not(.big), > .pop-ico:not([hidden])) > h3 { grid-column: 2; grid-row: 1; padding: 2px 16px 4px 14px !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card:has(> .pop-pic:not(.big), > .pop-ico:not([hidden])) > .pop-b { grid-column: 2; grid-row: 2; padding: 0 16px 8px 14px; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card:has(> .pop-pic:not(.big), > .pop-ico:not([hidden])) > .pop-btns { grid-column: 1 / -1; grid-row: 3; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card > .pop-pic.big { width: calc(100% - 32px) !important; margin: 4px 16px 10px; max-height: 46vh; min-height: 0; flex: 0 1 auto; }
+/* 법정: 대사·고르기도 같은 자리, 두 사람은 말할 때 밝아지기만 하고 커지거나 움직이지 않는다 */
+html:not(.pc) body #app.court .log-wrap { min-height: var(--nl-zone); justify-content: flex-end; }
+html:not(.pc) body #app.court .log-wrap:not(:has(> .evshow)) > .log-line:only-child { min-height: var(--nl-zone) !important; box-sizing: border-box; margin-top: 0; }
+html:not(.pc) body #app.court .log-wrap > .opts { flex: none; }
+html:not(.pc) body #app.court .log-wrap > .log-line.asking { flex: 1 0 auto; }
+html:not(.pc) body #app.court .opts > .btn.go { justify-content: center; text-align: center; }
+html:not(.pc) body #app.court .side { bottom: calc(var(--nl-zone) + 2px) !important; width: min(270px, 70vw, calc(100dvh - 62px - var(--nl-zone) - 170px)) !important; height: min(270px, 70vw, calc(100dvh - 62px - var(--nl-zone) - 170px)) !important; transition: filter .25s !important; }
+html:not(.pc) body #app.court .side.opp, html:not(.pc) body #app.court .side.us, html:not(.pc) body #app.court[data-spk="us"] .side.us, html:not(.pc) body #app.court[data-spk="opp"] .side.opp { transform: none !important; }
+/* 질문 줄이 있는 창은 제목을 작게 해서 줄 높이를 넉넉히 */
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card:has(> .nl-foot) h3 { font-size: 13.5px !important; font-weight: 500 !important; color: var(--nl-sub) !important; padding: 0 18px 3px !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card:has(> .nl-foot) { padding: 15px 0 8px !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card:has(> .nl-foot) .pop-btns .btn { min-height: 36px !important; padding-top: 4px !important; padding-bottom: 4px !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card > .nl-foot { padding-top: 7px !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card > .nl-foot .btn { min-height: 38px !important; }
+/* 단추만 있는 고르기(맡을까 등)는 단추를 남는 자리 가운데, 확인 하나뿐이면 맨 아래 */
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card:not(:has(> .nl-foot)) .pop-btns { justify-content: center !important; gap: 4px !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card:not(:has(> .nl-foot)) .pop-btns:has(> .btn.go:only-child) { justify-content: flex-end !important; padding-bottom: 4px !important; }
+/* 설명이 긴 증거: 그림을 작게, 글을 조금 작게 해서 되도록 같은 크기 안에 넣는다 */
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-long > .pop-pic:not(.big) { width: 84px; height: 84px; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-long > .pop-b { font-size: 13.5px !important; line-height: 1.5 !important; padding-right: 12px; padding-bottom: 2px; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-long .btn.go { min-height: 40px !important; margin-top: 4px !important; }
+/* 질문이 3개를 넘을 때: 제목 줄 오른쪽 작은 '다른 질문' */
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card > .btn.more { position: absolute; top: 10px; right: 12px; width: auto !important; min-height: 0 !important; padding: 3px 10px !important; font-size: 12.5px !important; line-height: 1.4; color: var(--nl-brass) !important; background: none !important; border: 1px solid #d2ab5a66 !important; border-radius: 7px !important; box-shadow: none !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card > .btn.more::before { content: ""; position: absolute; inset: -8px; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card:has(> .btn.more) h3 { padding: 2px 110px 8px 18px !important; }
+/* 법정 고르기: 단추를 조금 낮춰 네 개까지 같은 크기 안에 */
+html:not(.pc) body #app.court .opts > .btn { min-height: 43px !important; padding: 3px 12px !important; line-height: 1.32 !important; }
+html:not(.pc) body #app.court .log-wrap > .log-line.asking { padding: 6px 12px !important; }
 
 </style>
 </head><body><div id="bg"></div>
@@ -539,7 +604,7 @@ const EXPRS = ["confident", "flustered", "neutral", "serious"];
 const cutPic = u => cut(u);
 const cut = u => { const m = /([\w-]+)\.webp$/.exec(u || ""); return m && CUT.has(m[1]) ? `${A}story/cut/${m[1]}.webp` : u; };
 // 후일담·막간에서 말하는 사람의 얼굴
-const NAMED = { "한서준": A + "story/cut/hero-m.webp", "최강혁": A + "expr/prosecutor_neutral.webp", "윤서연": A + "story/cut/hero-f.webp", "이수아": A + "story/cut/face-lee.webp", "방재호": A + "story/face-bang.webp", "오명환": A + "story/cut/face-oh-50.webp", "정한별": A + "story/cut/face-jung-40.webp", "강도윤": A + "story/cut/face-kang.webp", "권태훈": A + "story/cut/insp.webp", "조경숙": A + "story/cut/face-mother.webp", "박진서": A + "story/cut/face-park_neutral.webp" };
+const NAMED = { "한서준": A + "story/cut/hero-m.webp", "최강혁": A + "expr/prosecutor_neutral.webp", "윤서연": A + "story/cut/hero-f.webp", "이수아": A + "story/cut/face-lee.webp", "방재호": A + "story/face-bang.webp", "오명환": A + "story/cut/face-oh-50.webp", "정한별": A + "story/cut/face-jung-40.webp", "강도윤": A + "story/cut/face-kang.webp", "차윤희": A + "story/cut/face-citylaw.webp", "권태훈": A + "story/cut/insp.webp", "조경숙": A + "story/cut/face-mother.webp", "박진서": A + "story/cut/face-park_neutral.webp" };
 const P = { judge: ["재판장", A + "judge.webp"], pros: ["검사", A + "pros.webp"] };
 // 장소별 배경(없는 곳은 사무실: 서류를 읽거나 회사에 문의하는 장면)
 const PLACE_BG = { m: { rec: "rec", hosp: "er", diner: "diner", alley: "alley" }, f: { rec: "rec", cctv: "dock", mate: "dock", rest: "rest" } };
@@ -1042,7 +1107,21 @@ function sayPre(u) { if (!u || SAY_PRE.has(u)) return; const im = new Image(); i
 function say(lines, then, who = null) {
   lines = lines.slice();
   if (!lines.length) return then();
-  let i = 0, click = null, pic = null, fb = false, wait = false;
+  let i = 0, click = null, pic = null, fb = false, wait = false, lastF = null;
+  // 12-16 작가: 대사는 있는데 얼굴이 없거나 앞사람 얼굴이 남는 장면을 없앤다
+  // 상대가 말하면 그 사람 얼굴, 주인공이 말하거나 해설이 끼면 마주한 상대 얼굴을 그대로 두고, 마주한 사람이 없으면 주인공 얼굴. 얼굴이 없는 사람(방송·전화 등)이 말하면 비운다
+  const heroLike = n => n === heroN() || /^어린 서[준연]$/.test(n);
+  const own = (n, f) => { if (!n || heroLike(n)) return null; if (f) return f; try { return faceOf(n); } catch (e) { return NAMED[n] || null; } };
+  const mark = l => { const m = typeof l === "string" ? l : typeof l[1] === "string" ? l[1] : ""; return /^[◐◑◎]/.test(m); };
+  const stays = from => { for (let j = from; j < lines.length && !mark(lines[j]); j++) { const l = lines[j]; if (!Array.isArray(l) || !l[0] || heroLike(l[0])) continue; return own(l[0], l[2]) === lastF; } return false; };
+  const pickFace = (n, f, at) => {
+    const w0 = fb ? null : who; // 회상 안에서는 지금 대화 상대 얼굴을 띄우지 않는다
+    if (n && !heroLike(n)) return lastF = own(n, f);
+    if (f) return f;
+    if (lastF && !n && !stays(at + 1)) lastF = null;
+    if (w0 && (!lastF || !stays(at + 1))) { lastF = null; return w0; }
+    return lastF || (n === heroN() ? H[G.c.hero].img : null);
+  };
   // 12-14: 말하는 사람이 바뀔 때 새 얼굴이 한 박자 늦게 떠서 화면이 깜빡였다. 이 대화에 나올 얼굴·그림을 미리 읽어 둔다
   lines.forEach(l => { const m = typeof l === "string" ? l : Array.isArray(l) && typeof l[1] === "string" ? l[1] : ""; if (m[0] === "▣" && m.length > 1) sayPre(`${A}story/${m.slice(1)}`); if (Array.isArray(l) && l[2]) sayPre(cut(l[2])); });
   if (who) sayPre(cut(who));
@@ -1053,6 +1132,7 @@ function say(lines, then, who = null) {
     // 번쩍임 표시 줄("⚡white", "⚡red"): 화면만 번쩍이고 넘어간다
     if (mk[0] === "⚡") { flash(mk.slice(1) || "white"); i++; return show(); }
     // 회상 표시 줄: "◐제목|부제|배경" → 검은 화면에 제목을 띄우고 꿈 화면(바랜 색)으로, "◑" → 원래 배경으로 돌아옴
+    if (/^[◐◑◎]/.test(mk)) lastF = null;
     if (mk[0] === "◐") { const [tt, sb, bk] = mk.slice(1).split("|"); i++; fb = true; say.prevBg = lastBg; return fade(() => { document.documentElement.classList.add("dream"); setBg(bgOf(bk)); show(); document.onclick = click; }, { title: tt, sub: sb || "", slow: true }); }
     // "◎배경": 꿈·회상 화면은 그대로 두고 배경만 바꾼다. "◎"만 쓰면 배경은 그대로 두고 페이드아웃·페이드인만 한다
     if (mk[0] === "◎") { const bk = mk.slice(1); i++; return fade(() => { if (bk) setBg(bgOf(bk)); show(); document.onclick = click; }); }
@@ -1061,7 +1141,7 @@ function say(lines, then, who = null) {
     // 그림 표시 줄("▣ev/h1-dongha.webp"): 다음 대사부터 얼굴 자리에 그림을 띄운다. "▣"만 쓰면 그림을 내린다
     if (mk[0] === "▣") { pic = mk.slice(1) || null; i++; return show(); }
     if (mk[0] === "♪") { const m = mk.slice(1) === "normal" ? themeOf() : mk.slice(1); if (TRACKS[m]) bgm(m, true); i++; return show(); }
-    const [n, t0, f, cont] = lines[i], face = f || (fb ? null : who); // 회상 안에서는 지금 대화 상대 얼굴을 띄우지 않는다
+    const [n, t0, f, cont] = lines[i], face = pickFace(n, f, i);
     let t = t0;
     if (n && G && !cont) G.log.push([n, t]);
     const topH = G && G.prologue ? '<div class="top"></div>' : topBar();
@@ -1245,31 +1325,33 @@ function talkTo(person) {
   if (back.length) G.met[key + "#back"] = true;
   say(first && person.intro ? linesOf(person.intro, person) : person.phone ? linesOf(person.again || "다시 전화를 걸었다.", null) : back, () => topicMenu(person), person.face);
 }
-function topicMenu(person) {
+function topicMenu(person, at = 0) {
   const c = G.c;
   if (person.client && !G.hired && G.asked.length >= 2 && guideHas("g2")) return guide("g2", () => topicMenu(person));
   stageView(person);
   const list = person.client ? [...avail(clientTopics()).filter(t => G.hired ? (!t.pre || t.keep) : t.pre), ...avail(person.topics || [])] : avail(person.topics);
   // 한 번에 보이는 대화는 SHOW개까지. 하나를 하면 다음 대화가 그 자리에 올라온다
-  const btns = pick(list).map(it => [qBtn(it.q), () => doTopic(it, person, it.hangup ? idle : () => topicMenu(person))]); // hangup: 그 대화 뒤 전화가 끊긴다
+  const btns = pick(list, at).map(it => [qBtn(it.q), () => doTopic(it, person, it.hangup ? idle : () => topicMenu(person))]);
+  if (list.length > SHOW) btns.push(["다른 질문", () => topicMenu(person, at + SHOW < list.length ? at + SHOW : 0), "more"]); // 3개가 넘으면 넘겨 본다
+  // hangup: 그 대화 뒤 전화가 끊긴다
   // 12-08 작가: c.judgeWhen(G)이 있으면 그 조건이 될 때만 판단 버튼을 보인다(여주 3장: 교수님 면담 뒤)
   if (person.client && G.hired && !G.round && !G.judged && c.truth !== "skip" && (!c.judgeWhen || c.judgeWhen(G))) btns.push([c.judgeQ || "의뢰인의 말을 따져 본다", judge]);
   btns.push(person.client && !G.hired ? ["이야기를 다 들었다", hire, "go"] : [person.phone ? "전화를 끊는다" : "대화를 마친다", idle, "ghost"]);
   popup({ k: person.n, t: "무엇을 물어볼까?", btns });
 }
-const SHOW = 4;
-// 4개만 보일 때 진행에 필요한 것(증거·갈 곳·보여 줄 증거·앞 조건이 있는 것)을 앞에 둔다. 같은 무리 안에서는 원래 순서
+const SHOW = 3; // 12-16 작가: 한 창에 3개까지
+// 3개만 보일 때 진행에 필요한 것(증거·갈 곳·보여 줄 증거·앞 조건이 있는 것)을 앞에 둔다. 같은 무리 안에서는 원래 순서
 // 다른 대화의 조건(req의 "t:주제id", "q3")으로 쓰이는 대화도 진행에 필요한 것으로 본다
 const RQ = new WeakMap();
 const reqd = () => { if (!G || !G.P) return new Set(); if (RQ.has(G.P)) return RQ.get(G.P); const s = new Set(), add = it => (it && it.req || []).forEach(r => typeof r === "string" && (r.startsWith("t:") ? s.add(r.slice(2)) : /^q\d+$/.test(r) && s.add(r)));
   Object.values(G.P).forEach(p => { (p.op || p.people || []).forEach(x => (x.topics || []).forEach(add)); (p.ph || []).forEach(x => (x.topics || []).forEach(add)); (p.looks || []).forEach(add); }); (G.c.qs || []).forEach(q => (q[3] || []).forEach(r => add({ req: [r] }))); RQ.set(G.P, s); return s; };
 // 열어 주는 곳이 빈 목록([])이면 없는 것으로 본다
 const KEY = it => it.repeat ? 0 : (it.gives || (Array.isArray(it.opens) ? it.opens.length : it.opens) || it.needs || (it.req && it.req.length) || (it.id && reqd().has(it.id)) || (it._k && reqd().has(it._k))) ? 1 : 2;
-const pick = l => l.map((it, i) => [KEY(it), i, it]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, SHOW).sort((a, b) => a[1] - b[1]).map(x => x[2]);
-function lookMenu() {
-  const P = G.P[G.loc];
+const pick = (l, at = 0) => l.map((it, i) => [KEY(it), i, it]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(at, at + SHOW).sort((a, b) => a[1] - b[1]).map(x => x[2]);
+function lookMenu(at = 0) {
+  const P = G.P[G.loc], looks = avail(P.looks);
   stageView(null);
-  popup({ k: P.n, t: "무엇을 조사할까?", btns: [...(P.calls || []).map(x => [x.call || `${x.n}에게 전화한다`, () => talkTo(x)]), ...pick(avail(P.looks)).map(it => [qBtn(it.q), () => doTopic(it, null, lookMenu)]), ["그만둔다", idle, "ghost"]] });
+  popup({ k: P.n, t: "무엇을 조사할까?", btns: [...(P.calls || []).map(x => [x.call || `${x.n}에게 전화한다`, () => talkTo(x)]), ...pick(looks, at).map(it => [qBtn(it.q), () => doTopic(it, null, () => lookMenu())]), ...(looks.length > SHOW ? [["다른 것", () => lookMenu(at + SHOW < looks.length ? at + SHOW : 0), "more"]] : []), ["그만둔다", idle, "ghost"]] });
 }
 // 대화·조사 한 건: 대사가 다 끝난 뒤에 증거·갈 곳 팝업
 // 대화 질문은 "버튼에 보일 짧은 질문|실제로 하는 질문"으로 쓸 수 있다. | 가 없으면 둘이 같다
@@ -1592,6 +1674,18 @@ function trial() {
   };
   const hit = k => { app.classList.remove("hit-us", "hit-opp", "quake"); void app.offsetWidth; app.classList.add(k); };
   const finishType = () => { if (typing) { typing.el.innerHTML = brHtml(typing.full); clearInterval(typing.t); typing = null; } };
+  // 상대편 자리에 누가 있는지. 12-08 작가: 증인이 나가면 다시 검사(상대 대리인) 얼굴로. 12-16: "자리로 돌아가십시오"·신문 마침·퇴정·변론 종결도 나간 것으로 보고,
+  // 피고인(의뢰인)이 답한 뒤 재판장이 변호인·검사에게 말을 돌리면 검사 얼굴로, 새 증인이 불려 나와 선서할 때는 그 증인 얼굴로 바꾼다
+  const sit = w => { if (left !== w) { left = w; fx[1] = "neutral"; } };
+  const isWho = w => !!(c.people && c.people[w]);
+  const nextWho = () => { const find = l => { for (const s of l) { if (!s) continue; if (s.k === "if") { let ok = false; try { ok = s.cond(G); } catch (e) {} const f = ok && find(s.steps || []); if (f) return f; } else if (isWho(s.w)) return s.w; } return null; }; return find(steps.slice(i)); };
+  const seat = (w, t) => {
+    if (left !== "pros") {
+      const nm = (c.people[left] || [])[0], party = nm === c.client.n || nm === hero.n; // 피고인(의뢰인 또는 피고인이 된 주인공)
+      if (w === "judge" ? /돌아가셔도 됩니다|자리로 돌아가십시오|신문을 마치겠습니다|신문은 이것으로 마치|퇴정하|변론을 종결|선고하겠습니다/.test(t) || (party && /^(변호인|검사|특별검사|원고|피고 대리인|증거 ?의견|이제)/.test(t)) : /증인석에서 (내려|일어나 나)|법정을 나갔|법정 밖으로 나갔|퇴정했/.test(t)) sit("pros");
+    }
+    if (w === "judge" && /선서하(시기|십시오)|앞으로 나(와|오)|증인석으로 나(와|오)|선서가 유지|효력은 오늘도 유지/.test(t)) { const n = nextWho(); if (n) sit(n); }
+  };
   // 대화창 한 칸. 검사·증인과 반박하는 우리 측은 작은 얼굴을 함께 보여 준다
   const show = (w, t, d = 0, cut, extra = "", top = "", cont = false) => {
     finishType();
@@ -1600,8 +1694,7 @@ function trial() {
     if ((isP || w === "pros") && w !== left) fx[1] = "neutral";
     if (!cont) G.log.push([p[0] || "해설", t]);
     if (isP) left = w; else if (w === "pros") left = "pros";
-    // 12-08 작가: 재판장이 증인을 돌려보내면 상대편 자리는 다시 검사(상대 대리인) 얼굴로
-    if (w === "judge" && /돌아가셔도 됩니다/.test(t) && left !== "pros") { left = "pros"; fx[1] = "neutral"; }
+    if (w === "judge" || w === "n") seat(w, t);
     faces();
     const ava = w === "pros" ? courtFace("opp", "confident") : isP ? witnessFace(p[1], fx[1]) : cut === "us" ? courtFace("us", "confident") : "";
     const cls = w === "judge" || w === "n" ? "null" : w === "us" ? "ours" : "opp";
@@ -1741,6 +1834,7 @@ function trial() {
       return draw();
     }
     // ask가 있으면 증인의 답을 넘긴 뒤 플레이어에게 던지는 질문을 선택지 위에 띄운다
+    if (s.k === "cross" && isWho(s.w)) sit(s.w);
     if (s.k === "cross" && s.ask) return lineThen([["us", s.q], [s.w, s.a]], () => {
       const draw = () => { G.curStep = s; prompt("변호인", s.ask, optsHtml(s.opts, s)); bindOpts(s, next, draw); };
       draw();
@@ -9990,9 +10084,21 @@ CH.m = CH.m1; CH.f = CH.f1;
         st.append(g);
       }
     }
+    // 12-16: 창 크기를 하나로 맞추려고 끝내기·판단·법원 단추는 맨 아래 한 줄로 내리고, 다섯 개부터는 두 칸씩 놓는다(휴대폰만)
+    if (!document.documentElement.classList.contains("pc") && !card.closest(".smenu-pop")) {
+      const box = card.querySelector(".pop-btns"), all = box ? [...box.children] : [];
+      const jq = (() => { try { return G.c.judgeQ || "의뢰인의 말을 따져 본다"; } catch (e) { return ""; } })();
+      const more = all.find(x => x.matches(".more")); if (more) { card.append(more); all.splice(all.indexOf(more), 1); }
+      const low = all.filter(x => x.matches(".go, .ghost") || x.textContent === jq), rows = all.filter(x => !low.includes(x));
+      if (rows.length && low.length) { const ft = document.createElement("div"); ft.className = "nl-foot"; ft.append(...low.filter(x => !x.matches(".go")), ...low.filter(x => x.matches(".go"))); card.append(ft); }
+      if (rows.length > 4 && rows.every(x => x.textContent.length <= 16)) card.classList.add("nl-two");
+      const pb = card.querySelector(".pop-b"); if (pb && pb.textContent.length > 75) card.classList.add("nl-long");
+      // 이름표에 나이·직업까지(인물 옆 꼬리표와 같은 글)
+      const k = card.querySelector(".pop-k"), tag = document.querySelector("#app:not(.court) > .stage .tag");
+      if (k && tag && tag.textContent.startsWith(k.textContent)) k.textContent = tag.textContent;
+    }
     if (/어디로/.test(h)) {
       card.classList.add("nl-where");
-      const n = card.querySelectorAll(".pop-btns .btn:not(.go):not(.ghost)").length; if (n > 6) { card.classList.add("nl-many"); const ft = document.createElement("div"); ft.className = "nl-foot"; card.querySelectorAll(".pop-btns .btn.go, .pop-btns .btn.ghost").forEach(b => ft.append(b)); card.append(ft); }
       
     }
   };
