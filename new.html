@@ -582,8 +582,8 @@ html:not(.pc) body #app.vn:not(.court) > .scene .chips { left: 12px !important; 
 html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .talk { margin-bottom: 30px !important; }
 html:not(.pc) body #app.vn:not(.court) > .vn-bottom .stack > .btn { min-height: 42px !important; height: 42px !important; padding-top: 10px !important; padding-bottom: 10px !important; }
 /* 상담(질문 목록이 있는 화면): 대화창은 글씨 4줄 그대로, 아래 빈 곳만 줄인다(174 → 154px). 질문 줄은 38px */
-html:not(.pc) body #app.vn:not(.court):has(> .vn-bottom > .stack > .btn) { --nl-win: 156px; }
-html:not(.pc) body #app.vn:not(.court):has(> .vn-bottom > .stack > .btn) > .vn-bottom > .talk { padding-bottom: 14px !important; }
+html:not(.pc) body #app.vn:not(.court):has(> .vn-bottom > .stack > .section-head) { --nl-win: 156px; }
+html:not(.pc) body #app.vn:not(.court):has(> .vn-bottom > .stack > .section-head) > .vn-bottom > .talk { padding-bottom: 14px !important; }
 html:not(.pc) body #app.vn:not(.court) > .vn-bottom .stack > .btn { min-height: 38px !important; height: 38px !important; padding-top: 8px !important; padding-bottom: 8px !important; }
 /* 개업 전(변호사 등록·오프닝): 아래 탭(증거·대화 기록·갤러리·사무실·힌트)을 통째로 숨기고, 개업하기 단추와 본문을 그만큼 내린다 */
 html:not(.pc) body:has(#app .heroes, #app .op) #tabs { display: none !important; }
@@ -594,6 +594,29 @@ html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .talk + .talk-pager { marg
 html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .talk + .talk-pager .tp-btn { height: 22px; }
 /* 상담: '사연 다시 보기' 꼬리표는 원래 금색 바탕에 검은 글자라, 어두운 꼬리표로 바꾸면 글자가 안 보였다. 금색 글자로 */
 html:not(.pc) body #app.vn:not(.court) > .scene .chips .chip.tale { color: var(--nl-brass) !important; border-color: #d2ab5a99 !important; }
+/* 상담 넘기기 줄: 시안대로 점(한 장에 점 하나, 지금 장은 긴 금색 점) */
+html:not(.pc) body .talk-pager .nl-dots { display: flex; align-items: center; gap: 6px; }
+html:not(.pc) body .talk-pager .nl-dots i { display: block; width: 6px; height: 6px; border-radius: 3px; background: #d2ab5a55; transition: width .2s, background .2s; }
+html:not(.pc) body .talk-pager .nl-dots i.on { width: 16px; background: var(--nl-brass); }
+/* 상담(시안대로): 꼬리표 줄 숨김(사건 종류·규모는 이름표 옆으로, 사연 다시는 아래 단추로) */
+html:not(.pc) body #app.vn:not(.court) > .scene .chips { display: none !important; }
+html:not(.pc) body #app.vn:not(.court) > .scene .plate .nl-stars { color: #8a6a2e; letter-spacing: -1px; }
+/* 이미 한 질문: 지우지 않고 ✓ 붙여 흐리게 */
+html:not(.pc) body #app.vn:not(.court) > .vn-bottom .stack > .btn.nl-asked { color: #8d8270 !important; opacity: 1 !important; cursor: default; }
+html:not(.pc) body #app.vn:not(.court) > .vn-bottom .stack > .btn.nl-asked::before { content: "✓ "; color: #8d8270; }
+html:not(.pc) body #app.vn:not(.court) > .vn-bottom .stack > .btn.nl-asked::after { display: none !important; }
+/* 사연 다시 + 판단 내리기 한 줄 */
+html:not(.pc) body #dockInner:has(.nl-tale) { display: flex !important; gap: 10px; align-items: stretch; }
+html:not(.pc) body #dockInner .nl-tale { flex: 0 0 auto; width: auto !important; padding: 0 18px !important; background: none !important; border: 0 !important; box-shadow: none !important; color: var(--nl-ink) !important; font-size: 15px !important; }
+html:not(.pc) body #dockInner:has(.nl-tale) #judge { flex: 1 1 auto; width: auto !important; }
+/* 첫 장(넘기기 줄이 없을 때) 대화창 오른쪽 아래 ▼ */
+html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .talk:not(:has(+ .talk-pager))::after { content: "▼"; position: absolute; right: 16px; bottom: 10px; font-size: 11px; color: #d2ab5a99; }
+html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .talk { position: relative; }
+/* 꼬리표 줄을 숨긴 자리(30px)만큼 대화창 아래 여백을 줄이고, 아래 칸 전체를 내려 인물 칸을 키운다 */
+html:not(.pc) body #app.vn:not(.court):has(> .vn-bottom > .stack > .section-head) { --nl-gap: -12px; }
+html:not(.pc) body #app.vn:not(.court):has(> .vn-bottom > .stack > .section-head) > .vn-bottom > .talk { margin-bottom: 8px !important; }
+html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .talk + .talk-pager { margin-top: -34px !important; margin-bottom: 12px !important; }
+html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .stack:not(.ev-drawer) > .btn.nl-asked:not(.primary) { color: #8d8270 !important; -webkit-text-fill-color: #8d8270 !important; }
 
 </style>
 </head>
@@ -28896,8 +28919,8 @@ function screenConsult() {
   const pages = [[openBubble(c)]].concat(C.asked.map(i => [`<div class="me-row"><div class="bubble me">${esc(c.questions[i].q)}</div><div class="ava me-ava"><img src="${heroOf().img}" alt=""></div></div>`, `<div class="bubble">${esc(c.questions[i].a)}</div>`]));
   if (C.page == null || C.page >= pages.length) C.page = pages.length - 1;
   const talk = paged ? pages[C.page].join("") : consultTalk(c);
-  const pager = paged && pages.length > 1 ? `<div class="talk-pager"><button class="tp-btn" data-tp="-1" ${C.page ? "" : "disabled"}>‹ 이전</button><span>${C.page ? `질문 ${C.page} / ${pages.length - 1}` : "처음 사연"}</span><button class="tp-btn" data-tp="1" ${C.page < pages.length - 1 ? "" : "disabled"}>다음 ›</button></div>` : "";
-  const qs = c.questions.map((q, i) => C.asked.includes(i) ? "" :
+  const pager = paged && pages.length > 1 ? `<div class="talk-pager"><button class="tp-btn" data-tp="-1" ${C.page ? "" : "disabled"}>‹ 이전</button><span class="nl-dots">${pages.map((_, i) => `<i${i === C.page ? ' class="on"' : ""}></i>`).join("")}</span><button class="tp-btn" data-tp="1" ${C.page < pages.length - 1 ? "" : "disabled"}>다음 ›</button></div>` : "";
+  const qs = c.questions.map((q, i) => C.asked.includes(i) ? `<button class="btn nl-asked" disabled>${esc(q.q)}</button>` :
     `<button class="btn" data-q="${i}" ${left <= 0 ? "disabled" : ""}>${esc(q.q)}</button>`).join("");
   show(`${clientCard(c)}
     <div class="talk" id="talk">${talk}</div>${pager}
@@ -28918,7 +28941,7 @@ function screenConsult() {
     const talkEl = document.getElementById("talk"), tp = app.querySelector(".talk-pager");
     if (!talkEl || !tp) { const y = window.scrollY; screenConsult(); window.scrollTo({ top: y }); return; }
     talkEl.innerHTML = pages[n].join("");
-    tp.querySelector("span").textContent = n ? `질문 ${n} / ${pages.length - 1}` : "처음 사연";
+    tp.querySelector("span").innerHTML = pages.map((_, i) => `<i${i === n ? ' class="on"' : ""}></i>`).join("");
     tp.querySelector('[data-tp="-1"]').disabled = !n;
     tp.querySelector('[data-tp="1"]').disabled = n >= pages.length - 1;
     const bt = app.querySelector(".vn-bottom"); if (bt && !showLog) bt.scrollTop = 0;
@@ -33594,6 +33617,28 @@ if ("serviceWorker" in navigator) {
   const refit = () => document.querySelectorAll("#app.vn:not(.court) > .scene .portrait img").forEach(im => { if (im.complete) fit(im); });
   document.addEventListener("animationend", refit, true); document.addEventListener("transitionend", refit, true); addEventListener("resize", refit);
   new MutationObserver(() => { setTimeout(refit, 450); setTimeout(refit, 1000); }).observe(document.getElementById("app") || document.body, { attributes: true, attributeFilter: ["class"] });
+})();
+
+// 상담(시안대로): 사건 종류·규모는 이름표 옆 한 줄로 붙이고 꼬리표 줄은 숨긴다. '사연 다시'는 아래 판단 내리기 왼쪽 단추로 둔다
+(() => {
+  const deco = () => {
+    if (document.documentElement.classList.contains("pc")) return;
+    const app = document.querySelector("#app.vn:not(.court)"); if (!app) return;
+    const sc = app.querySelector(":scope > .scene"), meta = sc && sc.querySelector(".plate .meta"), chips = sc && sc.querySelector(".chips");
+    if (meta && chips && !meta.dataset.nl) {
+      const kind = chips.querySelector(".chip.crim, .chip.civ"), size = [...chips.querySelectorAll(".chip")].find(c => /규모/.test(c.textContent));
+      const cat = kind ? kind.textContent.split(" · ").slice(1).join(" · ").replace(/\(.*?\)/g, "").trim() : "";
+      meta.dataset.nl = 1;
+      if (cat) meta.append(" · " + cat);
+      if (size) { const st = document.createElement("span"); st.className = "nl-stars"; st.textContent = size.textContent.replace("규모", "").trim(); meta.append(" ", st); }
+    }
+    const dock = document.getElementById("dockInner"), judge = dock && dock.querySelector("#judge"), tale = chips && chips.querySelector(".chip.tale");
+    if (!judge) return;
+    let b = dock.querySelector(".nl-tale");
+    if (tale && !b) { b = document.createElement("button"); b.className = "btn ghost nl-tale"; b.textContent = "사연 다시"; dock.insertBefore(b, judge); }
+    if (b) { if (!tale) b.remove(); else b.onclick = () => { const t = document.querySelector("#app.vn .scene .chips .chip.tale"); if (t) t.click(); }; }
+  };
+  new MutationObserver(deco).observe(document.body, { childList: true, subtree: true }); deco();
 })();
 
 </script>
