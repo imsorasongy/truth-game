@@ -246,9 +246,24 @@ html.pc #bg.wide { left: 0; width: 100vw; transform: none; box-shadow: none; }
 /* 11-29: 저장·불러오기 칸 목록은 창 아래에 붙이지 않는다(붙이면 아래 닫기 버튼을 덮음). 칸 설명은 한 줄, 지금 칸 표시는 오른쪽 위 작은 글씨 */
 .smenu-pop .pop-btns { position: static; margin-bottom: 0; padding-bottom: 4px; }
 .smenu-pop .pop-card > [data-x] { flex: none; width: 100%; margin-top: 4px; }
-.smenu-pop .slots .btn { position: relative; }
-.smenu-pop .slots .btn small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.smenu-pop .slot-tag { position: absolute; top: 6px; right: 10px; font-style: normal; font-size: calc(11px * var(--pcf)); color: var(--brass); }
+/* 12-16 작가: 저장 칸은 본 게임 처음 화면(index.html .slot·.slot-pop)과 같은 모양. 한쪽을 고치면 다른 쪽도 같이 고친다 */
+.slots { display: flex; flex-direction: column; gap: 6px; width: 100%; margin: 6px 0 10px; }
+.slot { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 28px 1fr; gap: 8px; align-items: center; text-align: left; padding: 8px 10px; border-radius: 8px; border: 1px solid #c9a24a66; background: #140e09; color: var(--text); font: inherit; font-size: calc(14px * var(--pcf)); cursor: pointer; }
+.slot b { font-family: var(--f-d); color: var(--brass); font-size: calc(18px * var(--pcf)); text-align: center; }
+.slot span { display: flex; flex-direction: column; min-width: 0; }
+.slot small { color: var(--muted); font-size: calc(12px * var(--pcf)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slot.empty span { color: var(--muted); }
+.slot b, .slot span { text-shadow: 0 1px 4px #000; }
+.slot-im { position: absolute; z-index: -1; top: 0; bottom: 0; right: 0; left: 45%; background-size: cover; background-position: center; }
+.slot-im::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #140e09 0%, rgba(20,14,9,.7) 36%, rgba(20,14,9,.1) 100%); }
+.slot-im.none::after { background: linear-gradient(90deg, #140e09 0%, rgba(20,14,9,.8) 40%, rgba(20,14,9,.5) 100%); }
+.slot-pop { position: fixed; z-index: 1; left: 14px; right: 14px; top: 48px; max-height: calc(100% - 64px); background: #1d140d; border: 1.5px solid #b08a46; border-radius: 22px; padding: 18px 14px 14px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; text-align: center; box-shadow: 0 10px 30px #000; }
+.slot-pop > p { flex: none; margin: 0 0 6px; font-size: calc(15px * var(--pcf)); line-height: 1.6; }
+.slot-pop .slots { flex: 0 1 auto; min-height: 0; overflow-y: auto; margin: 4px 0 10px; }
+.slot-pop .slot { padding: 6px 10px; }
+.smenu-pop .slot-pop > .btn.ghost { flex: none; text-align: center; background: #2a1d13; border: 1px solid #c9a24a; box-shadow: inset 0 0 0 3px #2a1d13, inset 0 0 0 4px #c9a24a66; color: #f3e6cf; font-size: calc(15px * var(--pcf)); line-height: 21px; padding: 13px 16px; }
+html.pc .smenu-pop .slot { padding: 12px 14px; grid-template-columns: 34px 1fr; font-size: calc(17px * var(--pcf)); }
+html.pc .smenu-pop .slot small { font-size: calc(14px * var(--pcf)); }
 /* 처음 하는 장의 진행 안내(주인공 혼잣말). 안내가 떠 있는 동안에는 다른 곳을 눌러도 넘어가지 않는다 */
 .sgd { position: fixed; inset: 0; z-index: 50; }
 .sgd-b { position: fixed; left: 0; right: 0; margin: 0 auto; top: calc(56px + env(safe-area-inset-top, 0px)); width: min(94vw, 460px); z-index: 51; display: grid; grid-template-columns: 46px 1fr; gap: 10px; align-items: start; background: #1f150ff5; border: 1.5px solid var(--brass); border-radius: 12px; padding: 10px 12px; color: #f1e6d0; box-shadow: 0 8px 24px #000a; }
@@ -749,14 +764,17 @@ function smenu() {
       <button class="btn" data-a="snd">음악 ${r.sound ? "끄기" : "켜기"}</button>
       <button class="btn" data-a="home">처음 화면으로</button></div>`);
     o.querySelectorAll("[data-a]").forEach(b => b.onclick = e => { e.stopPropagation(); const a = b.dataset.a;
-      if (a === "save") return pick("어느 칸에 저장할까요?", r.list, n => saveTo(n, r));
-      if (a === "load") return pick("어느 칸을 불러올까요?", r.list, n => { const it = r.list.find(x => x.n === n); if (!it || !it.label) return; loadAsk(n, it); }, true);
+      if (a === "save") return pick("어느 칸에 저장할까요?", r.saveRows, n => saveTo(n, r));
+      if (a === "load") return pick("어느 게임을 불러올까요?", r.loadRows, n => loadAsk(n, r.list.find(x => x.n === n) || {}));
       if (a === "snd") return askParent({ story: "sound" }, () => main());
       if (a === "home") { close(); askParent({ story: "home" }); }
     });
   });
-  const pick = (title, list, cb, needFull) => {
-    box(`<div class="pop-k">${title}</div><div class="pop-btns slots">${list.map(x => `<button class="btn" data-n="${x.n}" ${needFull && !x.label ? "disabled" : ""}><b>${x.n}번 칸</b>${String(x.n) === String(SLOTQ) ? "<i class=\"slot-tag\">지금 칸</i>" : ""}<small>${x.label || "빈 칸"}</small></button>`).join("")}</div>`);
+  // 12-16 작가: 저장·불러오기 칸은 처음 화면과 같은 창·같은 칸이다. 칸(rows)은 본 게임이 만들어 보내 준 것을 그대로 쓴다
+  const pick = (title, rows, cb) => {
+    const body = `<div class="slots">${rows}</div>`;
+    if (document.documentElement.classList.contains("pc")) box(`<div class="pop-k">${title}</div>${body}`);
+    else { o.innerHTML = `<div class="slot-pop"><p>${title}</p>${body}<button class="btn ghost" data-x>닫기</button></div>`; o.querySelector("[data-x]").onclick = e => { e.stopPropagation(); close(); }; }
     o.querySelectorAll("[data-n]").forEach(b => b.onclick = e => { e.stopPropagation(); cb(+b.dataset.n); });
   };
   // 불러오면 지금 진행(자동 저장)이 바뀌는 경우 먼저 묻는다(본 게임의 이어하기와 같게)

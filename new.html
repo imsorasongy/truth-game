@@ -27674,6 +27674,11 @@ function gameMenu() {
   // 칸 한 줄: 두 줄로 넘어가지 않게 짧게 쓰고, 지금 칸은 글 대신 금색 테두리로 표시한다
   const slots = h => `<div class="slots">${h}</div>`;
   const box = html => { ov.innerHTML = `<div class="sp-card"><div class="sp-name">메뉴</div>${html}<button class="btn ghost" data-x style="text-align:center">닫기</button></div>`; ov.querySelector("[data-x]").onclick = close; };
+  // 12-16 작가: 저장·불러오기 칸 창은 처음 화면과 똑같은 창(slot-pop)을 쓴다. 컴퓨터는 원래 창 그대로
+  const slotBox = (title, rows) => {
+    if (document.documentElement.classList.contains("pc")) return box(`<div class="sp-row">${title}</div>${slots(rows)}`);
+    ov.innerHTML = `<div class="title-pop slot-pop"><p>${title}</p>${slots(rows)}<button class="btn ghost" data-x>닫기</button></div>`; ov.querySelector("[data-x]").onclick = close;
+  };
   const main = () => {
     box(`${isStory() ? '<button class="btn" data-a="save" style="text-align:center">저장</button>' : ""}
       <button class="btn" data-a="load" style="text-align:center">불러오기</button>
@@ -27683,7 +27688,7 @@ function gameMenu() {
     ov.querySelectorAll("[data-a]").forEach(b => b.onclick = () => ({ save: saveMenu, load: loadMenu, io: () => { close(); saveIOPop(); }, snd: () => { toggleSound(); renderTabs(); main(); }, home: () => { close(); C = null; screenCover(); } })[b.dataset.a]());
   };
   const saveMenu = () => {
-    box(`<div class="sp-row">어느 칸에 저장할까요?</div>${slots([1, 2, 3, 4, 5].map(n => slotBtn(n, loadSlot(n), "data-sv", n === SLOT)).join(""))}`);
+    slotBox("어느 칸에 저장할까요?", [1, 2, 3, 4, 5].map(n => slotBtn(n, loadSlot(n), "data-sv", n === SLOT)).join(""));
     const doSave = n => { close(); storySaveTo(n); pcToast(`${n}번 칸에 저장했습니다.`); };
     ov.querySelectorAll("[data-sv]").forEach(b => b.onclick = () => {
       const n = +b.dataset.sv, v = loadSlot(n);
@@ -27694,7 +27699,7 @@ function gameMenu() {
     });
   };
   const loadMenu = () => {
-    box(`<div class="sp-row">어느 게임을 불러올까요?</div>${slots([1, 2, 3, 4, 5].filter(n => loadSlot(n)).map(n => slotBtn(n, loadSlot(n), "data-ld", n === SLOT)).join("") + autoRows().map(([n, a]) => autoBtn(n, a, "data-ld")).join(""))}`);
+    slotBox("어느 게임을 불러올까요?", [1, 2, 3, 4, 5].filter(n => loadSlot(n)).map(n => slotBtn(n, loadSlot(n), "data-ld", n === SLOT)).join("") + autoRows().map(([n, a]) => autoBtn(n, a, "data-ld")).join(""));
     ov.querySelectorAll("[data-ld]").forEach(b => b.onclick = () => { const n = +b.dataset.ld, v = loadSlot(n); if (!v) return; confirmStoryLoad(n, () => { close(); C = null; loadGame(n); resume(); }); });
   };
   document.body.appendChild(ov);
@@ -27873,7 +27878,7 @@ function storyFrame(query, done) {
       if (e.data.force && !same) audioMode = null; return music(e.data.mode); }
       // 스토리 ≡ 메뉴: 저장 칸 목록, 다른 칸에 저장, 불러오기, 음악, 처음 화면
       const reply = d => f.contentWindow && f.contentWindow.postMessage({ storyReply: 1, ...d }, "*");
-      if (e.data.story === "slots") return reply({ sound: soundOn, list: [1, 2, 3, 4, 5].map(n => { const v = loadSlot(n); return { n, label: v ? `${v.name || ""} · ${monthLabel(v.day, v)}${slotTag(v)}` : "" }; }) });
+      if (e.data.story === "slots") return reply({ sound: soundOn, saveRows: [1, 2, 3, 4, 5].map(n => slotBtn(n, loadSlot(n), "data-n")).join(""), loadRows: [1, 2, 3, 4, 5].filter(n => loadSlot(n)).map(n => slotBtn(n, loadSlot(n), "data-n")).join("") + autoRows().map(([n, a]) => autoBtn(n, a, "data-n")).join(""), list: [1, 2, 3, 4, 5].map(n => { const v = loadSlot(n); return { n, label: v ? `${v.name || ""} · ${monthLabel(v.day, v)}${slotTag(v)}` : "" }; }) });
       if (e.data.story === "sound") { toggleSound(); return reply({}); }
       if (e.data.story === "loadAsk") { const n = +e.data.slot; return reply({ ask: storyLoadAsk(n), who: storyLoadAsk(n) ? autoName(autoSlotOf(loadSlot(n))) : "" }); }
       if (e.data.story === "save") { if (S && !/slot=replay/.test(query)) storySaveTo(+e.data.slot); return; }
