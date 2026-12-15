@@ -27778,7 +27778,7 @@ function storyFrame(query, done) {
     // 처음 화면(저장 칸 목록)이나 지난달 장부가 이야기 밑에 남아 있으면, 장이 끝난 뒤 안내창이 그 위에 겹쳐 뜬다. 검게 닫힌 동안 빈 사무실 화면을 깔아 둔다
     try { if (S) show("", "", "office", audioMode || undefined); } catch (e) {}
     const f = document.createElement("iframe");
-    f.src = "story.html?" + query + (/slot=/.test(query) ? "" : "&slot=" + SLOT);
+    f.src = "story-new.html?" + query + (/slot=/.test(query) ? "" : "&slot=" + SLOT);
     f.title = "스토리";
     f.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#000";
     document.documentElement.classList.add("story-open");
@@ -28215,7 +28215,7 @@ function screenCreate() {
     `<button class="btn primary" id="create">개업하기</button>`, "office", "opening");
   if (S.mode === "opsNew") hud.innerHTML = ""; // 12-03: 운영 모드 등록 화면에는 스피드 모드 값(1,000만원)이 보이지 않게 위쪽 표시줄을 비운다
   const keep = () => { S.name = document.getElementById("heroName").value.trim(); S.firm = document.getElementById("firmName").value.trim(); };
-  on("[data-hero]", e => { keep(); S.hero = e.currentTarget.dataset.hero; screenCreate(); });
+  on("[data-hero]", e => { keep(); S.hero = e.currentTarget.dataset.hero; if (isPC() || S.mode === "story") return screenCreate(); document.querySelectorAll("[data-hero]").forEach(b => { const o = b.dataset.hero === S.hero; b.classList.toggle("on", o); b.setAttribute("aria-pressed", o); }); document.getElementById("heroName").placeholder = "예) " + HEROES[S.hero].name; });
   on("#create", () => {
     keep();
     // 이름은 둘 다 직접 정해야 시작한다
