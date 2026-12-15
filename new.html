@@ -563,6 +563,28 @@ html:not(.pc) body .staff-pop:has([data-a]) .btn.ghost { color: #9c8a70 !importa
 /* 장부: 접힌 모서리 그림 대신 평평한 종이(글씨 안 가림) */
 html:not(.pc) body #app.panel > .ledger:not(.vd-ledger) { background: linear-gradient(#f3e8cf, #ead9b6) !important; border: 1px solid #c9b48a !important; border-radius: 4px !important; padding: 20px 22px 22px !important; box-shadow: 0 8px 16px #000a, inset 0 0 30px #b8955a33 !important; filter: none !important; }
 html:not(.pc) body #verdict .judgment { background: linear-gradient(#f3e8cf, #ead9b6) !important; border: 1px solid #c9b48a !important; border-radius: 4px !important; padding: 16px 20px 18px !important; box-shadow: 0 8px 16px #000a, inset 0 0 30px #b8955a33 !important; filter: none !important; }
+/* 상담 인물: 위 표시줄·사건 꼬리표 아래에서 시작하게 줄임 */
+html:not(.pc) body #app.vn:not(.court) > .scene .portrait { width: min(250px, 66vw) !important; height: min(250px, 66vw) !important; max-height: calc(100% - 108px) !important; }
+/* 상담 인물: 그림 여백과 상관없이 인물이 늘 같은 칸(높이 180px)을 채운다. 크기는 new-layout.js가 그림마다 잰다 */
+html:not(.pc) body #app.vn:not(.court) > .scene .portrait { width: 300px !important; height: 180px !important; max-height: none !important; overflow: visible !important; }
+html:not(.pc) body #app.vn:not(.court) > .scene .portrait img.nl-fit { position: absolute !important; max-width: none !important; max-height: none !important; object-fit: fill !important; }
+/* 인물 칸: 화면 폭 전체, 높이 190px 고정. 칸 밖은 잘라 낸다(아래쪽은 대화창 뒤) */
+html:not(.pc) body #app.vn:not(.court) > .scene .portrait { width: 100% !important; height: 190px !important; overflow: hidden !important; }
+/* 상담 화면 칸 나누기: 위 메뉴(0~70) / 사건 꼬리표 줄(70~100) / 인물 칸(100~대화창 위) / 대화창 / 질문·단추 */
+html:not(.pc) body #app.vn:not(.court) > .scene .portrait { top: 100px !important; bottom: 24px !important; height: auto !important; width: 100% !important; overflow: hidden !important; }
+/* 사건 꼬리표는 대화창 테두리 오른쪽 위에 걸친다(이름표 반대편). 인물 칸은 위 메뉴 바로 아래부터 */
+html:not(.pc) body #app.vn:not(.court) > .scene { z-index: 5 !important; pointer-events: none; }
+html:not(.pc) body #app.vn:not(.court) > .scene .chips { left: auto !important; right: 12px !important; display: flex !important; gap: 4px; pointer-events: auto; }
+html:not(.pc) body #app.vn:not(.court) > .scene .chip { background: #241b12 !important; border: 1px solid #d2ab5a66 !important; height: 24px; display: inline-flex !important; align-items: center; padding: 0 8px !important; }
+html:not(.pc) body #app.vn:not(.court) > .scene .portrait { top: 76px !important; }
+/* 사건 꼬리표는 대화창 바로 아래 줄(왼쪽)에 따로 둔다 */
+html:not(.pc) body #app.vn:not(.court) > .scene .chips { left: 12px !important; right: auto !important; }
+html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .talk { margin-bottom: 30px !important; }
+html:not(.pc) body #app.vn:not(.court) > .vn-bottom .stack > .btn { min-height: 42px !important; height: 42px !important; padding-top: 10px !important; padding-bottom: 10px !important; }
+/* 상담(질문 목록이 있는 화면): 대화창은 글씨 4줄 그대로, 아래 빈 곳만 줄인다(174 → 154px). 질문 줄은 38px */
+html:not(.pc) body #app.vn:not(.court):has(> .vn-bottom > .stack > .btn) { --nl-win: 156px; }
+html:not(.pc) body #app.vn:not(.court):has(> .vn-bottom > .stack > .btn) > .vn-bottom > .talk { padding-bottom: 14px !important; }
+html:not(.pc) body #app.vn:not(.court) > .vn-bottom .stack > .btn { min-height: 38px !important; height: 38px !important; padding-top: 8px !important; padding-bottom: 8px !important; }
 
 </style>
 </head>
@@ -33529,6 +33551,36 @@ if ("serviceWorker" in navigator) {
     const d = document.createElement("div"); d.className = "nl-bar"; d.innerHTML = `<i style="width:${Math.min(100, 100 * m[1] / m[2])}%"></i>`; pn.append(d);
   };
   new MutationObserver(bar).observe(document.body, { childList: true, subtree: true }); bar();
+})();
+
+// 상담 인물: 화면을 위 메뉴 / 인물 칸 / 대화창 / 나머지로 나눠 두고, 인물 칸은 머리끝~가슴 위가 채운다.
+// 그림마다 머리끝·턱 위치(그림 높이의 %)를 눈으로 읽어 둔 표(FACES, _기획/새화면/faces.json)로 얼굴 길이를 모두 같게 맞춘다.
+// 얼굴만 그린 그림처럼 칸 아래까지 닿지 않으면 칸을 채울 만큼 키운다.
+(() => {
+  const FACES = {"cut/f-c1":[10,44],"cut/f-c2":[10,50],"cut/f-c3":[10,62],"cut/f-c4":[10,55],"cut/f-c5":[10,55],"cut/f-c6":[10,57],"cut/f-c7":[15,48],"cut/f-c8":[16,47],"cut/f-chef":[12,55],"cut/f-exec":[13,55],"cut/f-father":[13,52],"cut/f-mom":[10,55],"cut/f-pd":[15,50],"cut/f-ptf":[10,52],"cut/f-ptm":[6,55],"cut/f-pw":[5,62],"cut/f-rep":[10,57],"cut/f-seong":[2,52],"cut/f-vic":[12,56],"cut/h1-eom":[10,55],"cut/h1-eom_confident":[10,55],"cut/h1-eom_flustered":[10,55],"cut/h1-eom_neutral":[10,55],"cut/h1-eom_serious":[10,55],"cut/h1-evid":[8,52],"cut/h1-forensic":[8,55],"cut/h1-ko":[7,55],"cut/h1-ko_confident":[7,55],"cut/h1-ko_flustered":[7,55],"cut/h1-ko_neutral":[7,55],"cut/h1-ko_serious":[7,55],"cut/h1-manager":[8,55],"cut/h1-no":[5,55],"cut/h1-no_confident":[5,55],"cut/h1-no_flustered":[5,55],"cut/h1-no_neutral":[5,55],"cut/h1-no_serious":[5,55],"cut/h1-pharmacist":[7,55],"cut/h1-shim":[7,55],"cut/h1-shim_confident":[7,55],"cut/h1-shim_flustered":[7,55],"cut/h1-shim_neutral":[7,55],"cut/h1-shim_serious":[7,55],"cut/h1-tak-scar":[7,58],"cut/h1-tak-suui":[5,55],"cut/h1-tak-suui_confident":[5,55],"cut/h1-tak-suui_flustered":[5,55],"cut/h1-tak-suui_neutral":[5,55],"cut/h1-tak-suui_serious":[5,55],"cut/h1-tak":[5,55],"cut/h1-tak_confident":[5,55],"cut/h1-tak_flustered":[5,55],"cut/h1-tak_neutral":[5,55],"cut/h1-tak_serious":[5,55],"cut/m-baesang":[8,58],"cut/m-father":[7,55],"cut/m-mom":[7,55],"cut/m01":[0,63],"cut/m02":[3,63],"cut/m03":[12,44],"cut/m04":[11,50],"cut/m05":[0,82],"cut/m06":[0,70],"cut/m07":[10,55],"cut/m08":[7,57],"cut/m09":[7,57],"cut/m10":[5,63],"cut/m11":[12,47],"cut/m12":[12,44],"cut/m13":[0,72],"cut/m14":[5,63],"cut/m15":[5,63],"cut/m16":[10,52],"cut/m18":[0,67],"cut/m19":[5,63],"cut/m20":[0,72],"cut/m21":[10,50],"cut/m22":[2,62],"cut/m23":[5,63],"cut/m24":[5,63],"cut/m25":[0,63],"cut/m26":[5,47],"cut/m27":[0,63],"cut/m28":[0,75],"cut/m29":[0,70],"cut/m30":[0,70],"cut/n20f1":[3,65],"cut/n20f2":[3,65],"cut/n20f3":[3,65],"cut/n20f4":[3,65],"cut/n20m1":[3,65],"cut/n20m2":[3,65],"cut/n20m3":[3,65],"cut/n20m4":[3,65],"cut/n30f1":[3,65],"cut/n30f2":[3,65],"cut/n30f3":[8,63],"cut/n30f4":[3,63],"cut/n30m1":[3,63],"cut/n30m2":[5,65],"cut/n30m3":[3,65],"cut/n30m4":[3,65],"cut/n40f1":[3,63],"cut/n40f2":[3,63],"cut/n40f3":[3,63],"cut/n40f4":[5,65],"cut/n40m1":[5,67],"cut/n40m2":[3,65],"cut/n40m3":[5,67],"cut/n40m4":[5,67],"cut/n50f1":[3,65],"cut/n50f2":[3,67],"cut/n50f3":[3,65],"cut/n50f4":[3,65],"cut/n50m1":[3,65],"cut/n50m2":[8,67],"cut/n50m3":[5,65],"cut/n50m4":[5,67],"cut/n60f1":[3,67],"cut/n60f2":[3,67],"cut/n60f3":[5,67],"cut/n60f4":[5,67],"cut/n60m1":[5,65],"cut/n60m2":[8,68],"cut/n60m3":[5,67],"cut/n60m4":[5,65],"cut/p-f2-boss":[8,67],"cut/p-f2-clerk":[8,62],"cut/p-f2-gear":[5,60],"cut/p-f2-mom":[5,62],"cut/p-f2-owner":[10,65],"cut/p-f3-acct":[7,62],"cut/p-f3-comp":[7,62],"cut/p-f3-desk":[5,62],"cut/p-f3-guard":[3,62],"cut/p-f3-legal":[5,62],"cut/p-f3-outside":[5,62],"cut/p-f3-peer":[3,60],"cut/p-f3-sec":[7,60],"cut/p-f3-union":[5,62],"cut/p-f4-arch":[5,62],"cut/p-f4-books":[5,62],"cut/p-f4-clerk2":[5,60],"cut/p-f4-clerkgu":[5,62],"cut/p-f4-desk":[3,60],"cut/p-f4-ethics":[3,60],"cut/p-f4-guard":[3,58],"cut/p-f4-nurse":[3,58],"cut/p-f4-reporter":[3,58],"cut/p-h1-cln":[3,62],"cut/p-h1-drvp":[5,62],"cut/p-h1-fmd":[5,60],"cut/p-h1-fmd_flustered":[5,60],"cut/p-h1-grd":[3,62],"cut/p-h1-guest":[5,62],"cut/p-h1-lnd":[5,62],"cut/p-h1-nb":[5,62],"cut/p-h1-ndl":[3,62],"cut/p-h1-ndp":[5,60],"cut/p-h1-prs":[3,58],"cut/p-h1-sgp":[5,58],"cut/p-h1-tka":[3,60],"cut/p-m3-civil":[3,58],"cut/p-m4-keeper":[3,60],"cut/p-m4-kimbap":[3,62],"cut/p-mok-mgr":[5,58],"story/face-bang":[5,62],"story/face-baechang-plain":[5,40],"story/face-choi":[3,57],"story/face-im":[5,52],"story/face-yoo":[3,57],"cut2/m05":[10,60],"cut2/m06":[12,60],"cut2/m13":[8,58],"cut2/m18":[10,68],"cut2/m20":[10,62],"cut2/m28":[8,68],"cut2/m30":[10,55],"cut2/m29":[5,62]};
+  const TOP = 8, R = 1.9; // 칸 위 여백(px), 머리끝~가슴 위 = 얼굴 길이의 R배
+  // 얼굴만 그린 그림은 가슴까지 다시 그린 그림(_기획/새화면/img/cut2)으로 바꿔 쓴다
+  const REDRAWN = new Set(["m05", "m06", "m13", "m18", "m20", "m28", "m29", "m30"]);
+  const swap = im => { const m = /assets\/cut\/([a-z0-9-]+)\.webp/.exec(im.getAttribute("src") || ""); if (m && REDRAWN.has(m[1])) im.src = "_기획/새화면/img/cut2/" + m[1] + ".webp"; };
+  const fit = im => {
+    swap(im); if (/cut2\//.test(im.src) && !im.complete) return;
+    const p = im.closest(".portrait"); if (!p || !im.naturalWidth || document.documentElement.classList.contains("pc")) return;
+    const talk = document.querySelector("#app.vn > .vn-bottom > .talk");
+    if (talk) { p.style.setProperty("bottom", "auto", "important"); p.style.setProperty("height", Math.max(120, talk.getBoundingClientRect().top - p.getBoundingClientRect().top) + "px", "important"); }
+    const chips = document.querySelector("#app.vn:not(.court) > .scene .chips");
+    if (talk && chips) chips.style.setProperty("top", (talk.getBoundingClientRect().bottom + 6) + "px", "important");
+    const key = (/(?:assets|img)\/((?:cut2?|story)\/[^/?]+)\.webp/.exec(decodeURIComponent(im.src)) || [])[1], f = FACES[key] || [8, 55];
+    const W = p.clientWidth, H = p.clientHeight, t = f[0] / 100, face = (f[1] - f[0]) / 100;
+    let h = (H - TOP) / R / face; if (TOP - t * h + h < H) h = (H - TOP) / (1 - t);
+    const w = h * im.naturalWidth / im.naturalHeight;
+    im.classList.add("nl-fit");
+    const st = { width: w + "px", height: h + "px", left: (W / 2 - w / 2) + "px", top: (TOP - t * h) + "px" };
+    for (const k in st) im.style.setProperty(k, st[k], "important");
+  };
+  const scan = () => document.querySelectorAll("#app.vn:not(.court) > .scene .portrait img").forEach(im => {
+    if (im.complete) fit(im); if (!im.dataset.nlFit) { im.dataset.nlFit = 1; im.addEventListener("load", () => fit(im)); }
+  });
+  new MutationObserver(scan).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] }); scan();
 })();
 
 </script>
