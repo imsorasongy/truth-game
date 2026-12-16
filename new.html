@@ -923,6 +923,94 @@ html:not(.pc) body #app .ev.ev.pick, html:not(.pc) body #app .ev.ev.pick.card-k,
 html:not(.pc) body #app .ev.ev.pick:has(input:not(:checked)) { background-image: url("_기획/새화면/img/ev_crumple.webp") !important; filter: brightness(.84) saturate(.7) drop-shadow(0 3px 4px #0008); transform: rotate(-.8deg) scale(.97); }
 html:not(.pc) body #app .ev.ev.pick:has(input:not(:checked)) :is(.ev-name, .ev-desc) { opacity: 1 !important; color: #2a2118 !important; }
 
+/* ══ 12-16 작가 "그래픽 전반적으로 검토" ══ */
+/* 작은 글자에 굵은 제목 글꼴(Black Han Sans)을 쓰면 획이 뭉친다 → 20px 아래는 본문 글꼴 */
+html:not(.pc) body #app .ofc-name.ofc-name, html:not(.pc) body #app .ofc-name.ofc-name small, html:not(.pc) body #app details.pn[data-gr] > summary.pn-name, html:not(.pc) body #app details.pn[data-gr] > summary small { font-family: var(--f-body) !important; }
+html:not(.pc) body #app .ofc-name.ofc-name { font-weight: 700 !important; font-size: 16px !important; letter-spacing: 0 !important; }
+html:not(.pc) body #app details.pn[data-gr] > summary.pn-name { font-weight: 700 !important; font-size: 16.5px !important; letter-spacing: 0 !important; }
+/* 증거 창도 기록 창·재판 준비와 같은 어두운 바탕 + 종이 카드 */
+html:not(.pc) body #app .ev-drawer.ev-drawer { background: #1a120d !important; border-top: 1px solid #c9a24a80 !important; }
+html:not(.pc) body #app .ev-drawer.ev-drawer::before { background: #6b5640 !important; }
+html:not(.pc) body #app .ev-drawer.ev-drawer .section-head .eyebrow { color: #e0bd72 !important; font-size: 14px !important; }
+html:not(.pc) body #app .ev-drawer.ev-drawer .ev { background: url("_기획/새화면/img/ev_flat.webp") center / 100% 100% no-repeat !important; border: 0 !important; border-radius: 2px !important; padding: 13px 18px !important; color: #2a2118 !important; box-shadow: 0 4px 10px -4px #000c !important; }
+html:not(.pc) body #app .ev-drawer.ev-drawer .ev .ev-desc { color: #4a3d2e !important; }
+html:not(.pc) body #app .ev-drawer.ev-drawer .ev .ev-hint { color: #6f5a3c !important; font-size: 12.5px !important; right: 16px; top: 13px; }
+/* 창 뒤의 글이 비치지 않게 */
+html:not(.pc) body #app .log-drawer.log-drawer { background: #1a120d !important; }
+html:not(.pc) body #app #verdict:not(:empty) { background-color: #0f0a07 !important; }
+/* 단추 두 개가 위아래로 붙던 곳: 나란히, 할 일은 금색 */
+html:not(.pc) body #dock :has(> #aPick), html:not(.pc) body #dock:has(> #aPick) { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px !important; }
+html:not(.pc) body #dock :has(> #aPick) > .btn, html:not(.pc) body #dock:has(> #aPick) > .btn { margin: 0 !important; width: 100% !important; }
+html:not(.pc) body #dock #aPick.btn { order: 2; border: 0 !important; border-image: none !important; background: #d2ab5a !important; color: #1d150b !important; border-radius: 10px !important; text-shadow: none !important; }
+html:not(.pc) body #dock #aPick.btn ~ #aBack.btn { border: 1px solid #ffffff3d !important; border-image: none !important; background: #17110c !important; color: #e6dac4 !important; border-radius: 10px !important; }
+/* 빈 목록 안내 */
+html:not(.pc) body #app.panel > h2 + .note:last-child, html:not(.pc) body #app.panel > .k-list > .note:only-child { display: grid; place-items: center; min-height: 132px; padding: 20px !important; box-sizing: border-box; text-align: center; font-size: 15px !important; color: #cdbd9f !important; background: #17110ce6; border: 1px dashed #c9a24a66; border-radius: 10px; }
+/* 수임료 기준표: '비싸게'가 두 줄로 꺾이지 않게 */
+html:not(.pc) body #app .k-due > span:first-child { flex: none; white-space: nowrap; }
+html:not(.pc) body #app .k-due > span:last-child:not(:first-child) { text-align: right; }
+/* 수임료 화면의 사실 카드: 화면 끝에 붙지 않게 */
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .evlist:has(> .ev.card-k) { padding-left: 14px !important; padding-right: 14px !important; }
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .evlist > .ev.card-k { border-radius: 6px !important; }
+/* 게임 방법: 다른 화면과 같은 바탕·제목·단추 */
+html:not(.pc) .howto-ov { background: linear-gradient(#0d0907e0, #0d0907f2), url("assets/office-0-m.webp") center / cover no-repeat #0f0b08 !important; }
+html:not(.pc) .howto-ov > div { max-width: 792px !important; display: flex; flex-direction: column; min-height: 100%; }
+html:not(.pc) .howto-ov > div > div:first-child > div:first-child { font-family: var(--f-display); font-weight: 400 !important; font-size: 24px !important; color: var(--brass); }
+html:not(.pc) .howto-ov > div > div:first-child > div:last-child { font-size: 14px !important; }
+html:not(.pc) .howto-ov details { background: #1a130df2 !important; border: 1px solid #c9a24a55 !important; border-left: 3px solid var(--brass) !important; border-radius: 10px !important; flex: none; }
+html:not(.pc) .howto-ov details > summary { list-style: none; position: relative; padding-right: 40px !important; }
+html:not(.pc) .howto-ov details > summary::-webkit-details-marker { display: none; }
+html:not(.pc) .howto-ov details > summary::after { content: "+"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--brass); font-weight: 600; }
+html:not(.pc) .howto-ov details[open] > summary::after { content: "−"; }
+html:not(.pc) .howto-ov #howBack { position: sticky; bottom: 10px; flex: none; margin-top: auto !important; padding: 10px !important; border: 0 !important; background: #d2ab5a !important; color: #1d150b !important; font-weight: 700; box-shadow: 0 0 0 12px #0f0a07; }
+/* 폴드: 첫 화면 양옆 검은 띠를 같은 그림으로 채운다 */
+@media (min-width: 600px) {
+  html:not(.pc) body .title::before { content: ""; position: absolute; inset: -40px; background: url("assets/title.webp") center 40% / cover no-repeat; filter: blur(18px) brightness(.5); }
+  html:not(.pc) body .title .title-box > img { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%); }
+}
+html:not(.pc) body #dock#dock #aPick.btn, html:not(.pc) body #dock#dock #aBack.btn { box-shadow: none !important; outline: 0 !important; padding: 8px 12px !important; min-height: 36px !important; background-clip: border-box !important; }
+html:not(.pc) body #dock#dock :is(#aPick, #aBack).btn::before, html:not(.pc) body #dock#dock :is(#aPick, #aBack).btn::after { display: none !important; }
+html:not(.pc) body #app .log-drawer.log-drawer .section-head .eyebrow { color: #e0bd72 !important; font-size: 14px !important; }
+/* 판단·숨김·거짓·추궁: 제목 글꼴과 되돌아가기 단추를 같은 모양으로 */
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .nl-jhead h2 { font: 700 20px/1.3 var(--f-body) !important; color: var(--nl-ink) !important; text-shadow: none !important; margin: 2px 0 0 !important; letter-spacing: 0 !important; }
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom:has(.stack.proof) > #back { border: 1px solid #d2ab5a55 !important; border-radius: 8px !important; text-decoration: none !important; font-size: 13px !important; line-height: 1 !important; color: var(--nl-sub) !important; -webkit-text-fill-color: var(--nl-sub) !important; background: none !important; }
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .stack:not(.ev-drawer) > .btn:not(.primary)::after { color: #b79a62 !important; }
+/* 수임료: 돌려보낸다도 단추로 보이게 */
+html:not(.pc) body:has(#app.vn:not(.court)) #dock .row2 > .btn.ghost:not(:first-child) { border: 1px solid #ffffff3d !important; border-radius: 10px !important; background: #17110c !important; color: #e6dac4 !important; }
+/* 사무실: 관리 칸 여섯 개가 한 화면에 들어오게 그림 높이를 줄인다 */
+html:not(.pc) body #app.panel:has(> .mk-tiles) > .ofc-banner { aspect-ratio: auto !important; flex: 1 1 0 !important; min-height: 120px !important; max-height: 46vh; background-position: center 34% !important; }
+html:not(.pc) body #app.panel:has(> .mk-tiles) > .mk-tiles { flex: none; }
+/* 한 달 화면: 아이콘 세 개의 높이를 맞춘다 */
+html:not(.pc) body .k-mb:not(.go) br { display: none; }
+html:not(.pc) body .k-mb:not(.go) { white-space: nowrap; letter-spacing: -.02em; }
+/* 직원: 얼굴 옆 굵은 세로줄이 동그라미와 겹쳐 보이던 것 */
+html:not(.pc) body .staff-row { border-left: 1px solid #ffffff14 !important; padding-left: 10px !important; }
+html:not(.pc) body .staff-row .sf { border: 1.5px solid #d2ab5a !important; }
+html:not(.pc) body .staff-row .sf img { border: 0 !important; border-radius: 0 !important; }
+/* 광고: 제목 먼저, 켬·끔·잠김 단추 폭을 같게 */
+html:not(.pc) body #app.panel:has(> .mk-ads) > h2 { order: -2; }
+html:not(.pc) body #app.panel:has(> .mk-ads) > .eyebrow { order: -1; letter-spacing: 0 !important; font-size: 13.5px !important; }
+html:not(.pc) body .mk-ad .sw { min-width: 50px; box-sizing: border-box; text-align: center; }
+html:not(.pc) body .mk-ad { border: 1px solid #c9a24a33 !important; background: linear-gradient(#211811, #17110c) !important; }
+html:not(.pc) body .mk-ad:not(.lock) .sw:not(.on) { color: #e6dac4 !important; border-color: #c9a24aaa !important; }
+/* 손님이 온 달 첫 화면: 얼굴 뒤 흰 원을 어둡게, 말은 대화창에 */
+html:not(.pc) body #app .op-hero .op-face { background: #2a1f16 !important; }
+html:not(.pc) body #app.panel > .op-hero + .op-line { margin: 0 !important; padding: 16px 18px !important; background: #120d09f2; border: 1.5px solid #d2ab5aaa; border-radius: 10px; min-height: 92px; box-sizing: border-box; }
+/* 오프닝 위 진행 막대가 비 내리는 하늘에 묻히지 않게 */
+html:not(.pc) body #app .op-full::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 60px; background: linear-gradient(#0d0907d9, #0d090700); z-index: 1; pointer-events: none; }
+html:not(.pc) body #app .op-full .op-dots { z-index: 2; }
+/* 장부: 줄이 가운데에서 끊기지 않게 */
+html:not(.pc) body #app.panel > .ledger { column-gap: 0 !important; }
+html:not(.pc) body #app.panel > .ledger .r { padding-left: 14px; }
+/* 사무실 이전: 조건의 수치를 아래 표와 같은 오른쪽 끝에 */
+html:not(.pc) body .mv-card .mv-g > span:nth-child(3n) { text-align: right; }
+html:not(.pc) body #app.panel:has(> .mk-tiles) > .ofc-banner { flex: none !important; height: clamp(118px, calc(100dvh - 540px), 46vh) !important; min-height: 0 !important; }
+html:not(.pc) body .staff-row { position: relative; }
+html:not(.pc) body .staff-row [data-crew] { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); margin: 0 !important; }
+html:not(.pc) body .staff-row:has([data-crew]) .note, html:not(.pc) body .staff-row:has([data-crew]) .pn-top > span { padding-right: 62px; }
+/* 증거 종이의 제목을 아래 글과 같은 줄에서 시작 */
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .stack.proof .ev .ev-name.ev-name { padding-left: 0 !important; }
+html:not(.pc) body #app#app.panel .evlist:has(.ev.pick) > .ev.pick .ev-name.ev-name { padding-left: 0 !important; }
+
 /* ══ 12-16 작가: 메뉴 창 디자인(일반사건·스토리 공용, menu.css). 나무 테두리와 금장식이 있는 가죽 판, 단추마다 금색 아이콘, 닫기는 황동 명판 ══ */
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card) { position: relative; width: min(100%, 344px) !important; max-width: none !important; max-height: calc(100dvh - 40px) !important; box-sizing: border-box; border: 0 solid transparent !important; border-radius: 16px !important; background: none !important; box-shadow: none !important; filter: drop-shadow(0 14px 26px #000d); padding: 26px 30px 28px !important; gap: 9px !important; display: flex !important; flex-direction: column; align-items: stretch !important; isolation: isolate; overflow: visible !important; }
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card)::before { content: "" !important; display: block !important; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; border: 58px solid transparent; border-image: url("_기획/새화면/img/menu_frame.webp") 98 98 98 98 fill / 58px / 0 stretch; pointer-events: none; }
@@ -31381,7 +31469,7 @@ const opsCrewDesc = p => OPS_CREW_DESC[p.id] || p.desc;
 const OPS_CREW_SHORT = {
   kang: "서류 보조 한 달 10건",
   yoon: "서류 보조 한 달 8건 · 독촉 성공률 60%",
-  jo: "서류 보조 한 달 8건 · 지급명령 비용 25만 원",
+  jo: "서류 보조 한 달 8건 · 지급명령 비용 25만원",
   han: "의뢰인 형편 짐작",
   oh: "의뢰인 신빙성 짐작",
   moon: "떠나려는 의뢰인을 한 번 붙잡음",
@@ -32413,7 +32501,7 @@ function opsHub() {
   show(`<div class="ofc-banner" style="background-image:url('${sceneImage("office")}')"><div class="ofc-name">${esc(S.firm)}<small>${monthLabel(S.day)} · ${opsYear()}년차</small></div>${opsSeats()}</div>
     <div class="note" style="text-align:center;margin:4px 0">${esc(opsGoalTxt())}</div>
     <div class="k-menu">
-      <button class="k-mb" id="mMine">${OPS_IC.talk}내 의뢰인<br>상담${myWait ? `<span class="bd">${myWait}</span>` : ""}</button>
+      <button class="k-mb" id="mMine">${OPS_IC.talk}내 의뢰인 <br>상담${myWait ? `<span class="bd">${myWait}</span>` : ""}</button>
       <button class="k-mb" id="mRep">${OPS_IC.doc}보고서 검토${rep ? `<span class="bd">${rep}</span>` : ""}</button>
       <button class="k-mb" id="mOfc">${OPS_IC.office}사무실 관리</button>
       <button class="k-mb go" id="mGo">${OPS_IC.go}진행</button>
@@ -33952,6 +34040,9 @@ if ("serviceWorker" in navigator) {
     // 판단 화면: 상담으로 돌아가기를 제목 줄(이 의뢰인은…) 오른쪽으로 옮긴다
     const ch = app.querySelector("#choices"), back = app.querySelector(".vn-bottom > #back"), head = ch && ch.previousElementSibling;
     if (ch && back && head && !head.contains(back)) { head.classList.add("nl-jhead"); const tw = document.createElement("div"); tw.className = "nl-jtitle"; while (head.firstChild) tw.appendChild(head.firstChild); head.appendChild(tw); back.textContent = "‹ 상담으로"; head.appendChild(back); }
+    // 12-16: 숨김·거짓 화면의 '다시 생각하기'도 판단 화면과 같은 자리(제목 줄 오른쪽)에 같은 모양으로
+    const st = !ch && !app.querySelector(".stack.proof") && back && [...app.querySelectorAll(".vn-bottom > div:not([class])")].find(d => d.querySelector("h2"));
+    if (st) { st.classList.add("nl-jhead"); const tw = document.createElement("div"); tw.className = "nl-jtitle"; while (st.firstChild) tw.appendChild(st.firstChild); st.appendChild(tw); back.textContent = "‹ 다시 생각하기"; st.appendChild(back); }
   };
   new MutationObserver(deco).observe(document.body, { childList: true, subtree: true }); deco();
 })();
