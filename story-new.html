@@ -35,12 +35,13 @@ body:has(.pop) .panel .hint { visibility: hidden; }
 .pop-k { font-size: calc(13px * var(--pcf)); color: var(--brass); }
 .pop-card h3 { margin: 0; font-family: var(--f-d); font-weight: 400; font-size: calc(22px * var(--pcf)); line-height: 1.3; color: var(--text); text-align: center; }
 .pop-b { font-size: calc(15px * var(--pcf)); line-height: 1.6; color: #e6dac6; text-align: center; }
-.pop-pic { width: 150px; height: 150px; object-fit: cover; border-radius: 10px; border: 2px solid var(--brass); cursor: zoom-in; }
+.pop-pic { width: 150px; height: 150px; object-fit: cover; border-radius: 10px; border: 2px solid var(--brass); }
+.pop-pic.big { cursor: zoom-in; }
 /* 12-12: 평면도처럼 글씨를 읽어야 하는 그림(big)은 자르지 않고 창 너비로. 그림을 누르면 전체 화면에서 두 배로 키워 밀어 볼 수 있다 */
 .pop-card:has(.pop-pic.big) { width: min(100%, 440px); }
 .pop-pic.big { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; background: #000; }
-.zoomv { position: fixed; inset: 0; z-index: 60; overflow: auto; background: #000e; -webkit-overflow-scrolling: touch; animation: popin .2s; }
-.zoomv img { display: block; width: max(270vw, 120vh); max-width: none; }
+.zoomv { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; overflow: hidden; background: #000e; animation: popin .2s; }
+.zoomv img { display: block; width: 100vw; height: 100vh; object-fit: contain; }
 .zoomv .zx { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); right: 12px; padding: 8px 14px; border: 1px solid var(--brass); border-radius: 10px; background: #1f150fe6; color: var(--text); font: inherit; font-size: 15px; }
 .pop-ico svg { width: 42px; height: 42px; fill: none; stroke: var(--brass); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .pop-btns { width: 100%; display: flex; flex-direction: column; gap: 6px; margin-top: 4px; position: sticky; bottom: -18px; background: #1f150f; padding: 8px 0 18px; margin-bottom: -18px; } /* 설명이 길어도 버튼은 창 아래에 늘 보인다 */
@@ -341,7 +342,6 @@ html.pc .pop-card h3 { font-size: calc(26px * var(--pcf)); }
 html.pc .pop-b { font-size: calc(17px * var(--pcf)); }
 html.pc .pop-pic { width: 220px; height: 220px; align-self: center; }
 html.pc .pop-pic.big { width: 100%; height: auto; }
-html.pc .zoomv img { width: max(150vw, 150vh); }
 /* 법정: 왼쪽에 판사·양쪽 대리인·심증 막대, 오른쪽 패널에 대사와 선택지 */
 html.pc #app.court { right: 40vw; bottom: 0; }
 /* 법정 대사는 왼쪽 아래 대사창, 선택지는 오른쪽 패널 아래, 그 위에 재판 기록 */
@@ -861,6 +861,24 @@ html:not(.pc) body .tbtn:is(:active, .lit)::after:not(#a#a#a#a#a#a#a#a#a#a#a) { 
 @media (min-width: 600px) { html:not(.pc) body { --tp-h: 44px; } }
 @media (min-width: 600px) { html:not(.pc) body .title-box::before { -webkit-mask-image: linear-gradient(90deg, #0000, #000 22%, #000 78%, #0000); mask-image: linear-gradient(90deg, #0000, #000 22%, #000 78%, #0000); } }
 
+/* 12-16 작가: 창 아래 노란 버튼은 어느 창에서나 같은 자리·같은 높이·같은 너비 나눔 */
+html:not(.pc) body .pop:not(.smenu-pop) .nl-foot .nb:not(#a#a#a#a#a#a#a#a) { margin: 0 !important; flex: 1 1 0 !important; min-width: 0 !important; height: 42px !important; min-height: 42px !important; max-height: 42px !important; padding: 0 8px !important; white-space: nowrap !important; font-size: var(--ff, 15px) !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.pop-card > .nl-foot:not(#a#a#a#a#a#a#a#a) { align-self: stretch !important; width: auto !important; margin: auto 0 0 !important; padding: 7px 16px 0 !important; }
+/* 12-16 작가: 선택지도 어느 창에서나 질문 바로 아래에서 시작하고, 칸 높이 38px·사이 5px로 같다. 글이 많아 줄인 창(data-cf 2~5)만 예외 */
+html:not(.pc) body .pop:not(.smenu-pop):not(.evl) .pop-card:not(.nl-who):not(.nl-two):not(.nl-many):not([data-cf="2"]):not([data-cf="3"]):not([data-cf="4"]):not([data-cf="5"]) .pop-btns:has(> .ch):not(#a#a#a#a#a#a#a#a) { justify-content: flex-start !important; gap: 0 !important; padding-top: 5px !important; border-top: 0 !important; }
+html:not(.pc) body .pop:not(.smenu-pop):not(.evl) .pop-card:not(.nl-who):not(.nl-two):not(.nl-many):not([data-cf="2"]):not([data-cf="3"]):not([data-cf="4"]):not([data-cf="5"]) .pop-btns > .ch:not(#a#a#a#a#a#a#a#a#a) { min-height: 38px !important; margin-top: 0 !important; margin-bottom: 5px !important; padding: 2px 34px 2px 18px !important; font-size: 15px !important; line-height: 1.25 !important; }
+html:not(.pc) body .pop.ctp:not(.evl) .pop-card[data-cf] .pop-btns:has(> .ch):not(#a#a#a#a#a#a#a#a) { justify-content: flex-start !important; border-top: 0 !important; }
+/* 12-16 작가: 아래 버튼과 창 바닥 사이도 어느 창에서나 8px. 글이 긴 버튼(법원으로 간다 · 제1회 공판기일)은 같은 크기 안에서 두 줄로 쓴다 */
+html:not(.pc) body .pop.pop:not(.smenu-pop) .pop-card.pop-card:has(> .nl-foot):not(#a#a#a#a#a#a#a#a) { padding-bottom: 8px !important; border-bottom-width: 1px !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .nl-foot .nb.nl-2:not(#a#a#a#a#a#a#a#a#a) { white-space: pre-line !important; line-height: 1.2 !important; font-size: 13px !important; }
+/* 그림이 있는 창(두 칸 배치)에서도 아래 버튼 줄은 창 전체 폭으로 맨 아래 */
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.pop-card > .nl-foot:not(#a#a#a#a#a#a#a#a) { grid-column: 1 / -1 !important; grid-row: 3 !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card:has(> .nl-foot) > .pop-btns:empty { display: none !important; }
+/* 12-16 작가: 선택지와 아래 버튼의 좌우 끝을 맞춘다(창 안쪽 16px). 두 칸 목록은 아래 버튼 두 개와 열도 같다. 사이 실선은 없앤다 */
+html:not(.pc) body .pop.pop:not(.smenu-pop):not(.evl) .pop-card.pop-card:not(.nl-two):not(.nl-many) > .pop-btns > .ch:not(#a#a#a#a#a#a#a#a#a#a) { width: auto !important; align-self: stretch !important; margin-left: 16px !important; margin-right: 16px !important; }
+html:not(.pc) body .pop.pop:not(.smenu-pop):not(.evl) .pop-card.pop-card:is(.nl-two, .nl-many) > .pop-btns:not(#a#a#a#a#a#a#a#a#a#a) { padding-left: 16px !important; padding-right: 16px !important; column-gap: 8px !important; }
+html:not(.pc) body .pop.pop:not(.smenu-pop) .pop-card.pop-card > .nl-foot:not(#a#a#a#a#a#a#a#a#a#a) { border-top: 0 !important; gap: 8px !important; }
+
 </style>
 </head><body><div id="bg"></div>
 <div id="fade" class="on"></div>
@@ -990,21 +1008,17 @@ function popup({ k = "", t, body = "", pic = "", big = false, ico = "", btns = [
   o.className = "pop";
   o.innerHTML = `<div class="pop-card">${pic ? `<img class="pop-pic${big ? " big" : ""}" src="${pic}" alt="" onerror="var n=this.nextElementSibling;if(n)n.hidden=false;this.remove()">` : ""}${ico ? `<div class="pop-ico" ${pic ? "hidden" : ""}>${ico}</div>` : ""}${k ? `<div class="pop-k">${k}</div>` : ""}<h3>${t}</h3>${body ? `<div class="pop-b">${body}</div>` : ""}<div class="pop-btns">${btns.map((b, i) => `<button class="btn ${b[2] || ""}" data-pb="${i}"${/here/.test(b[2] || "") ? " disabled" : ""}>${b[0]}</button>`).join("")}</div></div>`;
   document.body.appendChild(o);
-  const pp = o.querySelector(".pop-pic"); if (pp) pp.onclick = e => { e.stopPropagation(); zoomPic(pic); };
+  const pp = o.querySelector(".pop-pic"); if (pp && big) pp.onclick = e => { e.stopPropagation(); zoomPic(pic); };
   o.querySelectorAll("[data-pb]").forEach(b => b.onclick = e => { e.stopPropagation(); o.remove(); const f = btns[+b.dataset.pb][1]; if (f) f(); });
   // 창 바깥을 누르면 닫는다: 아무 동작 없는 버튼(닫기·다시 고른다)이 있을 때만
   if (btns.some(b => !b[1])) o.onclick = e => { if (e.target === o) { e.stopPropagation(); o.remove(); } };
 }
-// 12-12: 그림 크게 보기. 가운데에서 시작하고, 손가락으로 밀어 보고, 닫기나 그림을 누르면 닫힌다
+// 12-16 작가: 크게 보기는 평면도(big)만. 화면 안에 다 들어오는 크기로 보여 주고, 아무 데나 누르면 닫힌다
 function zoomPic(src) {
   const z = document.createElement("div"); z.className = "zoomv";
   z.innerHTML = `<img src="${src}" alt=""><button class="zx">닫기</button>`;
-  let sx = 0, sy = 0; // 누른 자리와 뗀 자리가 거의 같으면(밀지 않고 눌렀으면) 닫는다
-  z.addEventListener("pointerdown", e => { sx = e.clientX; sy = e.clientY; });
-  z.onclick = e => { e.stopPropagation(); if (e.target.classList.contains("zx") || Math.hypot(e.clientX - sx, e.clientY - sy) < 10) z.remove(); };
+  z.onclick = e => { e.stopPropagation(); z.remove(); };
   document.body.appendChild(z);
-  const im = z.querySelector("img"), mid = () => { z.scrollLeft = (z.scrollWidth - z.clientWidth) / 2; z.scrollTop = (z.scrollHeight - z.clientHeight) / 2; };
-  im.complete ? mid() : im.onload = mid;
 }
 // 증거·갈 곳 안내 팝업을 차례로
 function gains(list, then) {
@@ -1276,20 +1290,20 @@ function openingOnly(h) {
 const F_TERMINAL = [{ bg: A + "story/story-dock.webp", lines: [
   [null, "1월 중순 아침. 택배 터미널 접수 창구 앞에 설 선물 상자가 줄지어 쌓여 있었다."],
   [null, "모자를 눌러쓰고 목도리로 얼굴 아래쪽을 가린 여자가 줄 끝에 서서 납작한 상자 하나를 두 손으로 안고 있었다. 여자는 줄이 줄어드는 동안 계속 뒤를 돌아보았다."],
-  ["직원", "다음 분이요. 송장 쓰시고요. 품목도 적어 주세요."],
+  ["직원", "다음 분이요. 송장 쓰시고요. 품목도 적어 주세요.", A + "cut/n40f4.webp"],
   ["여자", "…품목이요?", A + "story/f1-silhouette.webp"],
-  ["직원", "안에 뭐 들었는지 쓰시면 돼요."],
+  ["직원", "안에 뭐 들었는지 쓰시면 돼요.", A + "cut/n40f4.webp"],
   [null, "볼펜이 품목 칸에서 멈췄다."],
   ["여자", "…홍삼 세트요.", A + "story/f1-silhouette.webp"],
-  ["직원", "물품가액은요? 비싼 거면 적어 두셔야 분실 때 보상받으세요."],
+  ["직원", "물품가액은요? 비싼 거면 적어 두셔야 분실 때 보상받으세요.", A + "cut/n40f4.webp"],
   ["여자", "안 적을게요.", A + "story/f1-silhouette.webp"],
-  ["직원", "설 물량이라 사나흘 걸려요."],
+  ["직원", "설 물량이라 사나흘 걸려요.", A + "cut/n40f4.webp"],
   ["여자", "괜찮아요. 도착만 하면 돼요.", A + "story/f1-silhouette.webp"],
   [null, "상자는 레일을 따라 안쪽으로 들어갔다. 여자는 휴대폰을 꺼내 문자 한 통을 보내고, 상자가 보이지 않을 때까지 창구 앞에서 움직이지 않았다."]] }];
 // 오프닝: 메인 게임 마지막 장면(박진서 긴급체포)에서 그대로 이어진다
 const OPENING = h => [
   { bg: A + "story/op-police.webp", who: A + "story/face-park_neutral.webp", lines: [["박진서", "참… 대단하군. 이름 없는 변호사 나부랭이가…"]] },
-  { bg: A + "story/op-police.webp", who: A + "story/op-insp.webp", lines: [["수사관", "박진서 씨, 장현우 살해 혐의로 긴급체포합니다."]] },
+  { bg: A + "story/op-police.webp", who: A + "story/op-insp.webp", lines: [["수사관", "박진서 씨, 장현우 살해 혐의로 긴급체포합니다.", A + "story/op-insp.webp"]] },
   { bg: A + "story/op-police.webp", lines: [
     [null, "박진서. 검사장까지 지내고 옷을 벗은 뒤, 변호사 배지를 달고 수많은 사건을 사고팔던 사람."],
     [null, "그가 세운 도원컨설팅. 도원컨설팅은 컨설팅회사가 아니었다. 돈을 받고 판검사와 고위 공무원들에게 줄을 대 주는 연결 창구였다."],
@@ -1412,22 +1426,16 @@ function sayPre(u) { if (!u || SAY_PRE.has(u)) return; const im = new Image(); i
 function say(lines, then, who = null) {
   lines = lines.slice();
   if (!lines.length) return then();
-  let i = 0, click = null, pic = null, fb = false, wait = false, lastF = null, mine = false;
+  let i = 0, click = null, pic = null, fb = false, wait = false, lastF = null;
   // 12-16 작가: 대사는 있는데 얼굴이 없거나 앞사람 얼굴이 남는 장면을 없앤다
-  // 말하는 사람 얼굴이 나온다(주인공이 말하면 주인공 얼굴). 해설이 끼면 마주한 상대 얼굴, 마주한 사람이 없으면 방금 말한 주인공 얼굴을 그대로 둔다. 얼굴이 없는 사람(방송 등)이 말하면 비운다
+  // 12-16 작가: 말하는 사람 얼굴만 나온다. 설명문(말하는 사람이 없는 글)이 나올 때는 아무 얼굴도 띄우지 않는다. 얼굴이 없는 사람(방송 등)이 말해도 비운다
   const heroLike = n => n === heroN() || /^어린 서[준연]$/.test(n);
   const own = (n, f) => { if (!n || heroLike(n)) return null; if (f) return f; try { return faceOf(n); } catch (e) { return NAMED[n] || null; } };
-  const mark = l => { const m = typeof l === "string" ? l : typeof l[1] === "string" ? l[1] : ""; return /^[◐◑◎]/.test(m); };
-  const stays = from => { for (let j = from; j < lines.length && !mark(lines[j]); j++) { const l = lines[j]; if (!Array.isArray(l) || !l[0] || heroLike(l[0])) continue; return own(l[0], l[2]) === lastF; } return false; };
-  const pickFace = (n, f, at) => {
-    const w0 = fb ? null : who; // 회상 안에서는 지금 대화 상대 얼굴을 띄우지 않는다
-    if (n && !heroLike(n)) { mine = false; return lastF = own(n, f); }
-    if (n && n !== heroN() && heroLike(n)) return f || NAMED[n] || null; // 12-16 작가: 회상 속 어린 주인공은 제 얼굴로. 앞에 말한 아빠·어머니 얼굴이 남지 않게
-    if (n === heroN()) { mine = true; return f || H[G.c.hero].img; }
-    if (f) return f;
-    if (lastF && !n && !stays(at + 1)) lastF = null;
-    if (w0 && (!lastF || !stays(at + 1))) { lastF = null; return w0; }
-    return lastF || (mine && !n ? H[G.c.hero].img : null);
+  const pickFace = (n, f) => {
+    if (!n) return null;
+    if (!heroLike(n)) return lastF = own(n, f);
+    if (n !== heroN()) return f || NAMED[n] || null; // 12-16 작가: 회상 속 어린 주인공은 제 얼굴로. 앞에 말한 아빠·어머니 얼굴이 남지 않게
+    return f || H[G.c.hero].img;
   };
   // 12-14: 말하는 사람이 바뀔 때 새 얼굴이 한 박자 늦게 떠서 화면이 깜빡였다. 이 대화에 나올 얼굴·그림을 미리 읽어 둔다
   lines.forEach(l => { const m = typeof l === "string" ? l : Array.isArray(l) && typeof l[1] === "string" ? l[1] : ""; if (m[0] === "▣" && m.length > 1) sayPre(`${A}story/${m.slice(1)}`); if (Array.isArray(l) && l[2]) sayPre(cut(l[2])); });
@@ -1447,7 +1455,7 @@ function say(lines, then, who = null) {
     // 번쩍임 표시 줄("⚡white", "⚡red"): 화면만 번쩍이고 넘어간다
     if (mk[0] === "⚡") { flash(mk.slice(1) || "white"); i++; return show(); }
     // 회상 표시 줄: "◐제목|부제|배경" → 검은 화면에 제목을 띄우고 꿈 화면(바랜 색)으로, "◑" → 원래 배경으로 돌아옴
-    if (/^[◐◑◎]/.test(mk)) { lastF = null; mine = false; seg++; fSide = ""; }
+    if (/^[◐◑◎]/.test(mk)) { lastF = null; seg++; fSide = ""; }
     if (mk[0] === "◐") { const [tt, sb, bk] = mk.slice(1).split("|"); i++; fb = true; say.prevBg = lastBg; return fade(() => { document.documentElement.classList.add("dream"); setBg(bgOf(bk)); show(); document.onclick = click; }, { title: tt, sub: sb || "", slow: true }); }
     // "◎배경": 꿈·회상 화면은 그대로 두고 배경만 바꾼다. "◎"만 쓰면 배경은 그대로 두고 페이드아웃·페이드인만 한다
     if (mk[0] === "◎") { const bk = mk.slice(1); i++; return fade(() => { if (bk) setBg(bgOf(bk)); show(); document.onclick = click; }); }
@@ -1456,7 +1464,7 @@ function say(lines, then, who = null) {
     // 그림 표시 줄("▣ev/h1-dongha.webp"): 다음 대사부터 얼굴 자리에 그림을 띄운다. "▣"만 쓰면 그림을 내린다
     if (mk[0] === "▣") { pic = mk.slice(1) || null; i++; return show(); }
     if (mk[0] === "♪") { const m = mk.slice(1) === "normal" ? themeOf() : mk.slice(1); if (TRACKS[m]) bgm(m, true); i++; return show(); }
-    const [n, t0, f, cont] = lines[i], face = pickFace(n, f, i);
+    const [n, t0, f, cont] = lines[i], face = pickFace(n, f);
     let t = t0;
     if (n && G && !cont) G.log.push([n, t]);
     const topH = G && G.prologue ? '<div class="top"></div>' : topBar();
@@ -1661,19 +1669,19 @@ function talkTo(person) {
   if (back.length) G.met[key + "#back"] = true;
   say(first && person.intro ? linesOf(person.intro, person) : person.phone ? linesOf(person.again || "다시 전화를 걸었다.", null) : back, () => topicMenu(person), person.face);
 }
-function topicMenu(person, at = 0) {
+function topicMenu(person) {
   const c = G.c;
   if (person.client && !G.hired && G.asked.length >= 2 && guideHas("g2")) return guide("g2", () => topicMenu(person));
   stageView(person);
   const list = person.client ? [...avail(clientTopics()).filter(t => G.hired ? (!t.pre || t.keep) : t.pre), ...avail(person.topics || [])] : avail(person.topics);
   // 한 번에 보이는 대화는 SHOW개까지. 하나를 하면 다음 대화가 그 자리에 올라온다
-  const btns = pick(list, at).map(it => [qBtn(it.q), () => doTopic(it, person, it.hangup ? idle : () => topicMenu(person))]);
-  if (list.length > SHOW) btns.push(["다른 질문", () => topicMenu(person, at + SHOW < list.length ? at + SHOW : 0), "more"]); // 3개가 넘으면 넘겨 본다
+  const btns = pick(list).map(it => [qBtn(it.q), () => doTopic(it, person, it.hangup ? idle : () => topicMenu(person))]);
+  // 12-16 작가: "다른 질문" 버튼은 두지 않는다. 물으면 다음 질문이 올라오고, 막힌 질문은 눌러 보면 뒤로 간다(pick)
   // hangup: 그 대화 뒤 전화가 끊긴다
   // 12-08 작가: c.judgeWhen(G)이 있으면 그 조건이 될 때만 판단 버튼을 보인다(여주 3장: 교수님 면담 뒤)
   if (person.client && G.hired && !G.round && !G.judged && c.truth !== "skip" && (!c.judgeWhen || c.judgeWhen(G))) btns.push([c.judgeQ || "의뢰인의 말을 따져 본다", judge]);
   btns.push(person.client && !G.hired ? ["이야기를 다 들었다", hire, "go"] : [person.phone ? "전화를 끊는다" : "대화를 마친다", idle, "ghost"]);
-  popup({ k: person.n, t: "무엇을 물어볼까?", btns });
+  popup({ k: person.n, t: list.length ? "무엇을 물어볼까?" : "지금은 더 물어볼 것이 없다.", btns });
 }
 const SHOW = 3; // 12-16 작가: 한 창에 3개까지
 // 3개만 보일 때 진행에 필요한 것(증거·갈 곳·보여 줄 증거·앞 조건이 있는 것)을 앞에 둔다. 같은 무리 안에서는 원래 순서
@@ -1683,17 +1691,19 @@ const reqd = () => { if (!G || !G.P) return new Set(); if (RQ.has(G.P)) return R
   Object.values(G.P).forEach(p => { (p.op || p.people || []).forEach(x => (x.topics || []).forEach(add)); (p.ph || []).forEach(x => (x.topics || []).forEach(add)); (p.looks || []).forEach(add); }); (G.c.qs || []).forEach(q => (q[3] || []).forEach(r => add({ req: [r] }))); RQ.set(G.P, s); return s; };
 // 열어 주는 곳이 빈 목록([])이면 없는 것으로 본다
 const KEY = it => it.repeat ? 0 : (it.gives || (Array.isArray(it.opens) ? it.opens.length : it.opens) || it.needs || (it.req && it.req.length) || (it.id && reqd().has(it.id)) || (it._k && reqd().has(it._k))) ? 1 : 2;
-const pick = (l, at = 0) => l.map((it, i) => [KEY(it), i, it]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(at, at + SHOW).sort((a, b) => a[1] - b[1]).map(x => x[2]);
-function lookMenu(at = 0) {
+const tried = it => (G.tries || {})[it._k] || 0; // 눌러 봤는데 남아 있는 것(증거가 모자라 막힌 것, 다시 물을 수 있는 것)은 뒤로
+const pick = l => l.map((it, i) => [KEY(it), i, it]).sort((a, b) => tried(a[2]) - tried(b[2]) || a[0] - b[0] || a[1] - b[1]).slice(0, SHOW).sort((a, b) => a[1] - b[1]).map(x => x[2]);
+function lookMenu() {
   const P = G.P[G.loc], looks = avail(P.looks);
   stageView(null);
-  popup({ k: P.n, t: "무엇을 조사할까?", btns: [...(P.calls || []).map(x => [x.call || `${x.n}에게 전화한다`, () => talkTo(x)]), ...pick(looks, at).map(it => [qBtn(it.q), () => doTopic(it, null, () => lookMenu())]), ...(looks.length > SHOW ? [["다른 것", () => lookMenu(at + SHOW < looks.length ? at + SHOW : 0), "more"]] : []), ["그만둔다", idle, "ghost"]] });
+  popup({ k: P.n, t: "무엇을 조사할까?", btns: [...(P.calls || []).map(x => [x.call || `${x.n}에게 전화한다`, () => talkTo(x)]), ...pick(looks).map(it => [qBtn(it.q), () => doTopic(it, null, () => lookMenu())]), ["그만둔다", idle, "ghost"]] });
 }
 // 대화·조사 한 건: 대사가 다 끝난 뒤에 증거·갈 곳 팝업
 // 대화 질문은 "버튼에 보일 짧은 질문|실제로 하는 질문"으로 쓸 수 있다. | 가 없으면 둘이 같다
 const qBtn = q => String(q).split("|")[0];
 const qSay = q => { const s = String(q), i = s.indexOf("|"); return i < 0 ? s : s.slice(i + 1); };
 function doTopic(it, who, back) {
+  (G.tries = G.tries || {})[it._k] = tried(it) + 1;
   // 12-16 작가: "기록 열람을 신청한다"처럼 행동을 적은 선택지는 주인공 대사가 아니라 서술로 보여 준다
   const qs = qSay(it.q), act = /(^|[^니])다\.?$/.test(qs);
   const ask = who && !it.silent ? [act ? [null, qs.replace(/\.?$/, ".")] : [heroN(), qs]] : [];
@@ -10474,7 +10484,9 @@ CH.m = CH.m1; CH.f = CH.f1;
       const evl = !!card.closest(".evl"); // 증거 목록의 "돌아가기"는 다른 창의 닫기처럼 맨 아래
       const more = !evl && all.find(x => x.matches(".more")); if (more) { card.append(more); all.splice(all.indexOf(more), 1); }
       const low = all.filter(x => x.matches(".go, .ghost") || (evl && x.matches(".more")) || x.textContent === jq), rows = all.filter(x => !low.includes(x));
-      if ((rows.length || evl) && low.length) { const ft = document.createElement("div"); ft.className = "nl-foot"; ft.append(...low.filter(x => !x.matches(".go")), ...low.filter(x => x.matches(".go"))); card.append(ft); }
+      low.forEach(x => { if (x.textContent === jq) x.classList.add("ghost"); }); // 12-16 작가: 따져 본다도 대화를 마친다와 같은 노란 버튼
+      // 어떤 창이든 노란 버튼은 늘 맨 아래 같은 자리·같은 높이(12-16 작가)
+      if (low.length) { const ft = document.createElement("div"); ft.className = "nl-foot"; ft.append(...low.filter(x => !x.matches(".go")), ...low.filter(x => x.matches(".go"))); card.append(ft); }
       if (!card.closest(".ctp, .evl") && rows.length > 4 && rows.every(x => x.textContent.length <= 16)) card.classList.add("nl-two");
       const pb = card.querySelector(".pop-b"); if (pb && pb.textContent.length > 75) card.classList.add("nl-long");
       // 이름표에 나이·직업까지(인물 옆 꼬리표와 같은 글)
@@ -10510,7 +10522,20 @@ CH.m = CH.m1; CH.f = CH.f1;
     card.dataset.cf = 1; const b = card.querySelector(".pop-btns");
     for (let i = 2; i < 6 && (card.offsetHeight > zone() + 1 || b.scrollHeight > b.clientHeight + 1); i++) card.dataset.cf = i;
   };
-  new MutationObserver(() => { deco(); fitCard(); fitCourt(); }).observe(document.body, { childList: true, subtree: true });
+  // 아래 노란 버튼은 늘 한 줄, 높이 42px. 글이 길면 글자만 줄인다(12-16 작가)
+  // 나란한 버튼은 글자 크기도 같게 한다. 글꼴이 늦게 들어오면 들어온 뒤에 잰다
+  const fitFoot = () => {
+    if (!phone()) return;
+    if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(() => document.querySelectorAll(".pop .nl-foot[data-ff]").forEach(f => { delete f.dataset.ff; fitFoot(); }));
+    document.querySelectorAll(".pop .nl-foot:not([data-ff])").forEach(f => {
+      f.dataset.ff = 1; const bs = [...f.children], ok = x => { const g = document.createRange(); g.selectNodeContents(x); return g.getBoundingClientRect().width <= x.clientWidth - 16; };
+      for (let s = 15; s >= 11; s -= .5) {
+        f.style.setProperty("--ff", s + "px"); const over = bs.filter(x => !ok(x)); if (!over.length) break;
+        const cutable = s <= 13 && over.find(x => x.textContent.includes(" · ")); if (cutable) { cutable.textContent = cutable.textContent.replace(" · ", "\n"); cutable.classList.add("nl-2"); s += .5; }
+      }
+    });
+  };
+  new MutationObserver(() => { deco(); fitCard(); requestAnimationFrame(() => { fitCourt(); fitFoot(); }); /* 버튼 모양(btn.js)이 입혀진 뒤, 화면에 그리기 직전에 잰다 */ }).observe(document.body, { childList: true, subtree: true });
   // 12-16 검수: 높게 열리는 창(증거 목록·장소 많은 이동)에서는 뒤 사람의 정수리만 남지 않게 숨긴다
   const tall = () => { const c = document.querySelector(".pop:not(.smenu-pop):not(.ctp) .pop-card"); document.body.classList.toggle("nl-tall", !!c && phone() && c.offsetHeight > zone() + 12); };
   new MutationObserver(() => requestAnimationFrame(tall)).observe(document.body, { childList: true });
@@ -10544,7 +10569,7 @@ CH.m = CH.m1; CH.f = CH.f1;
   const app = document.getElementById("app"), Q = ".stage img.who"; if (!app) return;
   let cur = null;
   new MutationObserver(() => {
-    const n = app.querySelector(Q); if (n === cur) return;
+    const n = app.querySelector(Q); if (!n || n === cur) return; // 설명문 동안 얼굴이 없어도 앞 그림을 기억해 뒀다 다시 쓴다
     if (n && cur && !cur.isConnected && n.getAttribute("src") === cur.getAttribute("src") && n.className === cur.className) { n.replaceWith(cur); return; }
     cur = n;
   }).observe(app, { childList: true, subtree: true });
@@ -10558,7 +10583,7 @@ new MutationObserver(() => {
 
 // 12-16 작가: 버튼 통일. 버튼이면 nb(노랑), 선택지면 ch(갈색)를 붙인다. 모양은 btn.css 한 곳에만 있다. 의뢰인 대화의 질문 목록(data-q)은 예전 줄 목록 그대로(12-16 작가)
 (() => {
-  const NOT = ".slotrow, .md-opt, .evp, .evb, .evtile, .smenu-b, .gmenu-b, .zx, .stack > .btn[data-q], .stack > .btn.nl-asked";
+  const NOT = ".slotrow, .md-opt, .evp, .evtile, .smenu-b, .gmenu-b, .zx, .stack > .btn[data-q], .stack > .btn.nl-asked";
   const CHOICE = ".stack .btn:not(.primary):not(.ghost), #press, #letgo, #choices .btn, .evs-pick, .k-mb:not(.go), .arg.pick, .mini[data-pr]:not(.gold), .btn:is([data-q], [data-v], [data-l], [data-sc], [data-ra], [data-jq], [data-ev]), .btn[data-o]:not([data-o=x]), .btn[data-f]:not([data-f=x]), .mk-ad .sw:not(.on)";
   const paint = () => document.querySelectorAll("button.btn, button.mini, .tbtn, #howBack, .replay-ov [data-go], #pkBack, #pkPwOk, .tutb-next, .er-skip, .k-mb, .mk-ad .sw, .arg.pick").forEach(b => {
     if (b.matches(NOT)) { if (b.matches(".ch, .nb")) b.classList.remove("ch", "nb", "nb-s"); return; }
