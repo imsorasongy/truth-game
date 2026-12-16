@@ -1049,24 +1049,24 @@ html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card > :is(p, .pop-b), .staff-pop:has([data-y]) .sp-card.sp-card > .sp-row) { padding: 0 2px 6px !important; text-align: center !important; color: #f0e2c6 !important; font-size: 15px !important; line-height: 1.6 !important; border: 0 !important; background: none !important; }
 html:not(.pc) body :is(.smenu-pop, .staff-pop) .btn.btn[data-y] { color: #2b1a08 !important; text-shadow: none !important; background: linear-gradient(#efcf86, #c99a45) !important; border-color: #f0d48c !important; box-shadow: 0 3px 6px #0009 !important; }
 
-/* ══ 12-16 작가: 버튼 통일(일반사건·스토리 공용, btn.css + btn.js). 버튼은 전부 음영 있는 노란 그림(btn_y, 초안 3안), 선택지는 같은 모양의 갈색 그림(btn_c). 다른 모양을 새로 만들지 않는다 ══ */
-html:not(.pc) body .nb:not(#a#a#a#a#a#a#a) { box-sizing: border-box !important; min-height: 42px !important; border: 1px solid transparent !important; border-radius: 8px !important; border-image: url("_기획/새화면/img/btn_y.webp") 45 fill / 14px / 0 stretch !important; background: linear-gradient(#fbc423 82%, #a85c0a 88%) padding-box !important; box-shadow: none !important; filter: none !important; opacity: 1 !important; color: #2a1a08 !important; -webkit-text-fill-color: #2a1a08 !important; font-family: Pretendard, sans-serif !important; font-weight: 700 !important; font-size: 16px !important; line-height: 1.25 !important; letter-spacing: 0 !important; text-shadow: none !important; text-align: center !important; padding: 5px 12px 9px !important; }
+/* ══ 12-16 작가: 버튼 통일(일반사건·스토리 공용, btn.css + btn.js). 버튼은 전부 살짝 볼록한 조금 어두운 노랑(입체 초안 1안), 선택지는 같은 모양의 갈색. 그림 파일 없이 여기서 그린다. 다른 모양을 새로 만들지 않는다 ══ */
+html:not(.pc) body .nb:not(#a#a#a#a#a#a#a) { box-sizing: border-box !important; min-height: 42px !important; border: 0 !important; border-radius: 13px !important; border-image: none !important; background: linear-gradient(#e6bf52, #d8ab38 50%, #c79829) !important; box-shadow: inset 0 1px 0 #fbe6a3, inset 0 -2px 2px #8a611080, 0 2px 4px #000a !important; filter: none !important; opacity: 1 !important; color: #2a1a08 !important; -webkit-text-fill-color: #2a1a08 !important; font-family: Pretendard, sans-serif !important; font-weight: 700 !important; font-size: 16px !important; line-height: 1.25 !important; letter-spacing: 0 !important; text-shadow: none !important; text-align: center !important; padding: 7px 13px !important; }
 html:not(.pc) body .nb:not(#a#a#a#a#a#a#a):not([data-a])::before, html:not(.pc) body .nb:not(#a#a#a#a#a#a#a)::after { display: none !important; }
 html:not(.pc) body .nb.nb:not(.k-mb):not(.sw):not(#a#a#a#a#a#a#a) { height: auto !important; display: inline-flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 0 6px !important; }
 html:not(.pc) body .nb:not(#a#a#a#a#a#a#a) * { color: inherit !important; -webkit-text-fill-color: inherit !important; letter-spacing: 0 !important; text-shadow: none !important; opacity: 1; }
 html:not(.pc) body .nb:not(#a#a#a#a#a#a#a) svg { stroke: #2a1a08 !important; }
 html:not(.pc) body #dock .nb:not(#a#a#a#a#a#a#a) { min-height: 40px !important; }
-html:not(.pc) body .nb.nb-s:not(#a#a#a#a#a#a#a) { min-height: 34px !important; padding: 3px 12px 7px !important; border-image-width: 11px !important; font-size: 14px !important; }
+html:not(.pc) body .nb.nb-s:not(#a#a#a#a#a#a#a) { min-height: 34px !important; padding: 5px 13px !important; border-radius: 10px !important; font-size: 14px !important; }
 html:not(.pc) body .nb:is(:disabled, .nosave):not(#a#a#a#a#a#a#a) { filter: saturate(.35) brightness(.5) !important; }
 html:not(.pc) body .mk-ad.lock .sw:not(#a#a#a#a#a#a#a) { filter: saturate(.4) brightness(.7) !important; }
 html:not(.pc) body .nb:active:not(:disabled):not(#a#a#a#a#a#a#a) { filter: brightness(.88) !important; }
 html:not(.pc) body .tbtn.nb:not(#a#a#a#a#a#a#a) { font-size: 17px !important; }
 /* 선택지 */
-html:not(.pc) body .ch:not(#a#a#a#a#a#a#a) { border: 1px solid transparent !important; border-image: url("_기획/새화면/img/btn_c.webp") 45 fill / 14px / 0 stretch !important; border-radius: 8px !important; background: linear-gradient(#45281a, #3c2216) center / calc(100% - 10px) calc(100% - 14px) no-repeat !important; box-shadow: none !important; color: #f6ead6 !important; -webkit-text-fill-color: #f6ead6 !important; font-weight: 600 !important; text-shadow: 0 1px 2px #0009 !important; opacity: 1 !important; }
+html:not(.pc) body .ch:not(#a#a#a#a#a#a#a) { border: 0 !important; border-image: none !important; border-radius: 13px !important; background: linear-gradient(#643f29, #533320 50%, #452819) !important; box-shadow: inset 0 1px 0 #a1765680, inset 0 -2px 2px #1e0f0799, 0 2px 4px #000a !important; color: #f6ead6 !important; -webkit-text-fill-color: #f6ead6 !important; font-weight: 600 !important; text-shadow: 0 1px 2px #0009 !important; opacity: 1 !important; }
 html:not(.pc) body .ch:not(#a#a#a#a#a#a#a)::after { color: #e9c98a !important; }
 html:not(.pc) body .ch:is(.nl-asked, .here, :disabled):not(#a#a#a#a#a#a#a) { color: #a8967c !important; -webkit-text-fill-color: #a8967c !important; filter: brightness(.72) !important; }
 html:not(.pc) body .ch:active:not(:disabled):not(#a#a#a#a#a#a#a) { filter: brightness(1.2) !important; }
-html:not(.pc) body .ch.nb-s:not(#a#a#a#a#a#a#a) { min-height: 34px !important; padding: 3px 12px 6px !important; border-image-width: 11px !important; font-size: 14px !important; text-align: center !important; }
+html:not(.pc) body .ch.nb-s:not(#a#a#a#a#a#a#a) { min-height: 34px !important; padding: 5px 13px !important; border-radius: 10px !important; font-size: 14px !important; text-align: center !important; }
 html:not(.pc) body .arg.ch:has(:checked):not(#a#a#a#a#a#a#a) { filter: brightness(1.3) !important; }
 /* 메뉴 창: 네 모서리 장식 없는 판, 노란 버튼 위 아이콘은 짙은 색 */
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card)::before { border-image-source: url("_기획/새화면/img/menu_frame2.webp") !important; }
@@ -1078,10 +1078,16 @@ html:not(.pc) body #app .top .smenu-b.smenu-b:not(#a#a#a#a#a#a)::after { content
 html:not(.pc) body #app.court .top .smenu-b.smenu-b:not(#a#a#a#a#a#a) { margin-top: -6px !important; margin-bottom: -6px !important; }
 /* 선택지 폭은 아래 버튼과 같게(화면 끝·창 테두리에 닿지 않게) */
 html:not(.pc) body :is(.vn-bottom > .stack:not(.proof):not(#choices), .pop-btns) > .ch:not(.nl-many *):not(.nl-two *):not(.smenu-pop *):not(#a#a#a#a#a#a#a) { width: calc(100% - 28px) !important; margin-left: 14px !important; margin-right: 14px !important; }
-@media (max-height: 700px) { html:not(.pc) body .tbtn.nb:not(#a#a#a#a#a#a#a) { min-height: 34px !important; padding: 2px 10px 6px !important; border-image-width: 11px !important; font-size: 15.5px !important; } }
+@media (max-height: 700px) { html:not(.pc) body .tbtn.nb:not(#a#a#a#a#a#a#a) { min-height: 34px !important; padding: 4px 11px !important; font-size: 15.5px !important; } }
 /* 12-16 작가: 메뉴 창 항목은 갈색, 닫기는 노란색 */
-html:not(.pc) body :is(.smenu-pop .pop-card, .staff-pop:has([data-a]) .sp-card) .ch:not(#a#a#a#a#a#a#a#a) { width: 100% !important; min-height: 48px !important; margin: 0 !important; padding: 6px 46px 8px !important; align-self: stretch !important; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; font-size: 17px !important; }
+html:not(.pc) body :is(.smenu-pop .pop-card, .staff-pop:has([data-a]) .sp-card) .ch:not(#a#a#a#a#a#a#a#a) { width: 100% !important; min-height: 48px !important; margin: 0 !important; padding: 7px 46px !important; align-self: stretch !important; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; font-size: 17px !important; }
 html:not(.pc) body :is(.smenu-pop .pop-card, .staff-pop:has([data-a]) .sp-card) .ch:not(#a#a#a#a#a#a#a#a)::after { display: none !important; }
+/* 선택지끼리 맞닿지 않게 위아래 2px은 비워 둔다(틈이 0인 목록이 있어서). 바깥 그림자는 틈을 메우므로 뺀다 */
+html:not(.pc) body .ch:not(.k-mb):not(.nb-s):not(#a#a#a#a#a#a#a#a) { border: 0 solid transparent !important; border-width: 2px 0 !important; border-radius: 13px / 15px !important; background-clip: padding-box !important; box-shadow: inset 0 1px 0 #a1765680, inset 0 -2px 2px #1e0f0799 !important; }
+@media (max-height: 700px) { html:not(.pc) body .tbtn.nb:not(#a#a#a#a#a#a#a#a) { border: 0 solid transparent !important; border-width: 1px 0 !important; background-clip: padding-box !important; box-shadow: inset 0 1px 0 #fbe6a3, inset 0 -2px 2px #8a611080 !important; } }
+/* 12-16 작가: 선택지가 적어도 칸이 두꺼워지지 않게 늘리지 않는다 */
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card:not(.nl-two):not(.nl-many) .pop-btns > .ch:not(#a#a#a#a#a#a#a#a) { flex: 0 0 auto !important; }
+html:not(.pc) body .pop:not(.smenu-pop):not(.ctp) .pop-card:not(.nl-two):not(.nl-many):not(:has(> .nl-foot)) .pop-btns > .ch:not(#a#a#a#a#a#a#a#a) { min-height: 46px !important; }
 
 </style>
 </head>
@@ -34219,12 +34225,12 @@ document.addEventListener("click", e => {
   }).observe(app, { childList: true, subtree: true });
 })();
 
-// 12-16 작가: 버튼 통일. 버튼이면 nb(노랑), 선택지면 ch(갈색)를 붙인다. 모양은 btn.css 한 곳에만 있다
+// 12-16 작가: 버튼 통일. 버튼이면 nb(노랑), 선택지면 ch(갈색)를 붙인다. 모양은 btn.css 한 곳에만 있다. 의뢰인 대화의 질문 목록(data-q)은 예전 줄 목록 그대로(12-16 작가)
 (() => {
-  const NOT = ".slotrow, .md-opt, .evp, .evb, .evtile, .smenu-b, .gmenu-b, .zx";
+  const NOT = ".slotrow, .md-opt, .evp, .evb, .evtile, .smenu-b, .gmenu-b, .zx, .stack > .btn[data-q], .stack > .btn.nl-asked";
   const CHOICE = ".stack .btn:not(.primary):not(.ghost), #press, #letgo, #choices .btn, .evs-pick, .k-mb:not(.go), .arg.pick, .mini[data-pr]:not(.gold), .btn:is([data-q], [data-v], [data-l], [data-sc], [data-ra], [data-jq], [data-ev]), .btn[data-o]:not([data-o=x]), .btn[data-f]:not([data-f=x]), .mk-ad .sw:not(.on)";
   const paint = () => document.querySelectorAll("button.btn, button.mini, .tbtn, #howBack, .k-mb, .mk-ad .sw, .arg.pick").forEach(b => {
-    if (b.matches(NOT)) return;
+    if (b.matches(NOT)) { if (b.matches(".ch, .nb")) b.classList.remove("ch", "nb", "nb-s"); return; }
     const ch = b.matches(CHOICE) || (b.matches("[data-a]") && !!b.closest(".smenu-pop, .staff-pop")) || !!(b.closest(".pop:not(.smenu-pop)") && !b.matches(".go, .ghost, .more, [data-no], [data-y], [data-x]"));
     if (b.id === "back" && /^다시 생각하기/.test(b.textContent)) b.textContent = "‹ 다시 생각하기";
     const c = b.classList, s = b.matches(".mini, #back, .sw");
