@@ -1025,6 +1025,11 @@ html:not(.pc) body #opsg .tutb-next { position: absolute; right: 12px; bottom: 1
 html:not(.pc) body #opsg .tutb-body .tn { pointer-events: none; }
 html:not(.pc) body #opsg#opsg { padding: 17px 16px 44px !important; } html:not(.pc) body #opsg .tutb-next { bottom: 8px; }
 
+/* ══ 12-16 작가: 대화창은 새로 그리지 않고 글만 바뀐다. 글이 튀거나 흐려지는 효과, 화면 전체가 흔들리는 효과는 쓰지 않는다 ══ */
+html:not(.pc) body #app.court #log .log-line, html:not(.pc) body #app.vn .bubble { animation: none !important; }
+html:not(.pc) body #app.quake { animation: none !important; }
+html:not(.pc) body #app.court.hit-us .side.us, html:not(.pc) body #app.court.hit-opp .side.opp { animation: none !important; }
+
 /* ══ 12-16 작가: 메뉴 창 디자인(일반사건·스토리 공용, menu.css). 나무 테두리와 금장식이 있는 가죽 판, 단추마다 금색 아이콘, 닫기는 황동 명판 ══ */
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card) { position: relative; width: min(100%, 344px) !important; max-width: none !important; max-height: calc(100dvh - 40px) !important; box-sizing: border-box; border: 0 solid transparent !important; border-radius: 16px !important; background: none !important; box-shadow: none !important; filter: drop-shadow(0 14px 26px #000d); padding: 26px 30px 28px !important; gap: 9px !important; display: flex !important; flex-direction: column; align-items: stretch !important; isolation: isolate; overflow: visible !important; }
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card)::before { content: "" !important; display: block !important; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; border: 58px solid transparent; border-image: url("_기획/새화면/img/menu_frame.webp") 98 98 98 98 fill / 58px / 0 stretch; pointer-events: none; }
@@ -34172,6 +34177,17 @@ document.addEventListener("click", e => {
     }, true);
   };
   new MutationObserver(fit).observe(document.body, { childList: true });
+})();
+
+// 12-16 작가: 화면이 바뀌어도 같은 사람 그림이면 있던 그림을 그대로 쓴다(새로 읽느라 한순간 비는 것을 막는다)
+(() => {
+  const app = document.getElementById("app"), Q = ".scene .portrait img, .scene img.portrait"; if (!app) return;
+  let cur = null;
+  new MutationObserver(() => {
+    const n = app.querySelector(Q); if (n === cur) return;
+    if (n && cur && !cur.isConnected && n.getAttribute("src") === cur.getAttribute("src") && n.className === cur.className) { n.replaceWith(cur); return; }
+    cur = n;
+  }).observe(app, { childList: true, subtree: true });
 })();
 
 /* ══ 12-16 작가: 스토리모드 대화 인물의 얼굴 크기 통일. 그림마다 [머리 끝, 턱] 위치(위에서 몇 %)를 재어, 머리 끝~턱 길이와 턱 높이가 모두 같게 놓는다. 값이 없는 그림은 기본값 ══ */

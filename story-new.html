@@ -643,7 +643,7 @@ html:not(.pc) body #app.court .bench .who, html:not(.pc) body #app.court .bench.
 html:not(.pc) body #app.court .gw { top: calc(87px + env(safe-area-inset-top, 0px)) !important; left: 14px !important; right: 14px !important; padding: 7px 10px 2px; box-sizing: border-box; background: #0d0907b8; border-radius: 9px; }
 html:not(.pc) body #app.court .gauge-labels { margin-top: 2px !important; font-size: 11.5px !important; line-height: 1.35; color: #e6dac4 !important; }
 /* 2) 증거 목록이 열려 있는 동안 사건 정보와 막대를 숨긴다 */
-html:not(.pc) body:has(.pop.evl) #app.court :is(.bench, .gw) { visibility: hidden; }
+html:not(.pc) body.nl-evtall:has(.pop.evl) #app.court :is(.bench, .gw) { visibility: hidden; }
 /* 3) 우리 쪽 이름표는 오른쪽(점수는 반대쪽) */
 html:not(.pc) body #app.court .log-line.ours:not(.asking) .who { left: auto; right: 14px; }
 html:not(.pc) body #app.court .log-line.ours:not(.asking) .d { right: auto; left: 10px; }
@@ -776,6 +776,11 @@ html:not(.pc) body .sgd-b button { position: absolute; right: 12px; bottom: 11px
 /* 안내하는 동안 같은 자리의 고르기 창은 감춘다(두 창이 겹쳐 보이지 않게) */
 html:not(.pc) body:has(.sgd-b) .pop:not(.smenu-pop) { visibility: hidden; }
 html:not(.pc) body .sgd-b { padding: 18px 18px 45px !important; } html:not(.pc) body .sgd-b p { line-height: 1.55; } html:not(.pc) body .sgd-b button { bottom: 9px; }
+
+/* ══ 12-16 작가: 대화창은 새로 그리지 않고 글만 바뀐다. 창이 튀거나 흐려지는 효과, 화면 전체가 흔들리는 효과는 쓰지 않는다 ══ */
+html:not(.pc) body #app.court .log-line { animation: none !important; }
+html:not(.pc) body #app.quake { animation: none !important; }
+html:not(.pc) body .pop.ctp { animation: none !important; }
 
 /* ══ 12-16 작가: 메뉴 창 디자인(일반사건·스토리 공용, menu.css). 나무 테두리와 금장식이 있는 가죽 판, 단추마다 금색 아이콘, 닫기는 황동 명판 ══ */
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card) { position: relative; width: min(100%, 344px) !important; max-width: none !important; max-height: calc(100dvh - 40px) !important; box-sizing: border-box; border: 0 solid transparent !important; border-radius: 16px !important; background: none !important; box-shadow: none !important; filter: drop-shadow(0 14px 26px #000d); padding: 26px 30px 28px !important; gap: 9px !important; display: flex !important; flex-direction: column; align-items: stretch !important; isolation: isolate; overflow: visible !important; }
@@ -1313,6 +1318,27 @@ function pageText(el, txt, br) {
   el.innerHTML = orig; el.style.display = keep;
   return out;
 }
+// 12-16 작가: 크기가 같은 대화창은 새로 그리지 않는다. 있던 창을 그대로 두고 바뀐 글·이름·얼굴만 갈아 끼운다(시험판 휴대폰에서만).
+// 단추가 들어 있는 칸은 누르기 연결이 남지 않게 예전처럼 통째로 바꾼다
+function keepBox(box, html) {
+  const t = document.createElement("template"); t.innerHTML = html;
+  if (!NL() || !box.firstElementChild || box.querySelector("button") || t.content.querySelector("button")) { box.innerHTML = html; return; }
+  const sync = (a, b) => {
+    const A = [...a.childNodes], B = [...b.childNodes];
+    B.forEach((n, i) => {
+      const o = A[i];
+      if (!o) return a.append(n);
+      if (o.nodeType !== n.nodeType || o.nodeName !== n.nodeName) return o.replaceWith(n);
+      if (n.nodeType === 3) { if (o.data !== n.data) o.data = n.data; return; }
+      if (n.nodeType !== 1) return;
+      [...o.attributes].forEach(x => { if (!n.hasAttribute(x.name)) o.removeAttribute(x.name); });
+      [...n.attributes].forEach(x => { if (o.getAttribute(x.name) !== x.value) o.setAttribute(x.name, x.value); });
+      sync(o, n);
+    });
+    A.slice(B.length).forEach(x => x.remove());
+  };
+  sync(box, t.content);
+}
 function pcLog() {
   if (!isPC() || !app.classList.contains("court")) return;
   let el = document.getElementById("pclog");
@@ -1389,7 +1415,7 @@ function say(lines, then, who = null) {
         const old = stage.querySelector("img");
         if (!src) stage.replaceChildren();
         else if (!old || old.getAttribute("src") !== src || old.className !== cls) { const el = im || new Image(); el.className = cls; el.alt = ""; if (!im) el.src = src; stage.replaceChildren(el); }
-        panel.innerHTML = panelH;
+        keepBox(panel, panelH);
         renderTabs(); pcSide();
       }
       const pe = app.querySelector(".say p");
@@ -1972,7 +1998,7 @@ function trial() {
     faces();
     const ava = w === "pros" ? courtFace("opp", fx[1]) : isP ? witnessFace(p[1], fx[1]) : cut === "us" ? courtFace("us", "confident") : "";
     const cls = w === "judge" || w === "n" ? "null" : w === "us" ? "ours" : "opp";
-    $("logw").innerHTML = `${top}<div class="log-line ${cls} ${ava ? "has-ava" : ""} ${cut === "us" ? "rebut" : ""} ${/evshow/.test(top) ? "pic" : ""}">${ava ? `<div class="ava"><img src="${cutPic(ava)}" alt=""></div>` : ""}<div>${p[0] ? `<span class="who">${p[0]}</span>` : ""}<span class="tx"></span></div><span class="d ${d > 0 ? "pos" : d < 0 ? "neg" : ""}">${d > 0 ? "+" + d : d < 0 ? "−" + -d : ""}</span>${extra ? "" : '<span class="more">▼</span>'}</div>${extra}`;
+    keepBox($("logw"), `${top}<div class="log-line ${cls} ${ava ? "has-ava" : ""} ${cut === "us" ? "rebut" : ""} ${/evshow/.test(top) ? "pic" : ""}">${ava ? `<div class="ava"><img src="${cutPic(ava)}" alt=""></div>` : ""}<div>${p[0] ? `<span class="who">${p[0]}</span>` : ""}<span class="tx"></span></div><span class="d ${d > 0 ? "pos" : d < 0 ? "neg" : ""}">${d > 0 ? "+" + d : d < 0 ? "−" + -d : ""}</span>${extra ? "" : '<span class="more">▼</span>'}</div>${extra}`);
     const tx = $("logw").querySelector(".tx");
     pcLog();
     let rest = [];
@@ -10448,6 +10474,23 @@ CH.m = CH.m1; CH.f = CH.f1;
   };
   new MutationObserver(fit).observe(document.body, { childList: true });
 })();
+
+// 12-16 작가: 화면이 바뀌어도 같은 사람 그림이면 있던 그림을 그대로 쓴다(새로 읽느라 한순간 비는 것을 막는다)
+(() => {
+  const app = document.getElementById("app"), Q = ".stage img.who"; if (!app) return;
+  let cur = null;
+  new MutationObserver(() => {
+    const n = app.querySelector(Q); if (n === cur) return;
+    if (n && cur && !cur.isConnected && n.getAttribute("src") === cur.getAttribute("src") && n.className === cur.className) { n.replaceWith(cur); return; }
+    cur = n;
+  }).observe(app, { childList: true, subtree: true });
+})();
+
+// 12-16 작가: 증거 제시 창이 사건명·막대를 실제로 가릴 만큼 높을 때만 그 둘을 감춘다(낮은 창인데도 사라졌다 나타나던 것)
+new MutationObserver(() => {
+  const c = document.querySelector(".pop.evl .pop-card"), g = document.querySelector("#app.court .gw");
+  if (c) document.body.classList.toggle("nl-evtall", !!g && c.getBoundingClientRect().top - 14 < g.getBoundingClientRect().bottom);
+}).observe(document.body, { childList: true });
 
 /* ══ 12-16 작가: 스토리모드 대화 인물의 얼굴 크기 통일. 그림마다 [머리 끝, 턱] 위치(위에서 몇 %)를 재어, 머리 끝~턱 길이와 턱 높이가 모두 같게 놓는다. 값이 없는 그림은 기본값 ══ */
 (() => {
