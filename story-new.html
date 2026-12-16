@@ -636,6 +636,46 @@ html:not(.pc) body #app:not(.court) > .stage:not(.picon) { justify-content: flex
 html:not(.pc) body #app:not(.court) > .stage img.who.rt { margin: 0 0 0 auto !important; }
 html:not(.pc) body #app:not(.court) .panel > .say.rt .n { left: auto; right: 14px; }
 html:not(.pc) body #app:not(.court) .stage > img.who:not([src$="judge.webp"]) { -webkit-mask-image: linear-gradient(#000 84%, transparent 100%), linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); mask-image: linear-gradient(#000 84%, transparent 100%), linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+/* 12-16 앤티그래비티 검수 8건 */
+/* 1·4) 재판 위쪽: 사건 정보는 두 줄 한 칸, 막대와 글자는 어두운 바탕 위에. 배경은 위쪽 기준으로 맞춰 재판장 얼굴이 막대 아래로 내려온다 */
+html:not(.pc) body:has(#app.court) #bg.court { background-position: center top; }
+html:not(.pc) body #app.court .bench { top: calc(38px + env(safe-area-inset-top, 0px)) !important; width: max-content !important; max-width: calc(100% - 28px); display: flex !important; flex-direction: row !important; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 8px !important; padding: 3px 14px 4px; box-sizing: border-box; background: #0d0907c7; border-radius: 9px; z-index: 6; }
+html:not(.pc) body #app.court .bench > * { background: none !important; padding: 0 !important; border-radius: 0 !important; white-space: nowrap; line-height: 1.45 !important; }
+html:not(.pc) body #app.court .bench .no { flex: 0 0 100%; }
+html:not(.pc) body #app.court .bench .tt { font-size: 14px !important; }
+html:not(.pc) body #app.court .bench .who, html:not(.pc) body #app.court .bench.tight .who { display: block !important; }
+html:not(.pc) body #app.court .gw { top: calc(87px + env(safe-area-inset-top, 0px)) !important; left: 14px !important; right: 14px !important; padding: 7px 10px 2px; box-sizing: border-box; background: #0d0907b8; border-radius: 9px; }
+html:not(.pc) body #app.court .gauge-labels { margin-top: 2px !important; font-size: 11.5px !important; line-height: 1.35; color: #e6dac4 !important; }
+/* 2) 증거 목록이 열려 있는 동안 사건 정보와 막대를 숨긴다 */
+html:not(.pc) body:has(.pop.evl) #app.court :is(.bench, .gw) { visibility: hidden; }
+/* 3) 우리 쪽 이름표는 오른쪽(점수는 반대쪽) */
+html:not(.pc) body #app.court .log-line.ours:not(.asking) .who { left: auto; right: 14px; }
+html:not(.pc) body #app.court .log-line.ours:not(.asking) .d { right: auto; left: 10px; }
+html:not(.pc) body .pop.ctp:not(.smenu-pop):not(.evl) .pop-card:not(:has(> .pop-b)) .pop-k { left: auto; right: 14px; }
+/* 5) 어깨 옆선은 넓게 흐리고, 아래는 대화창 뒤까지 이어지게 */
+html:not(.pc) body #app.court .side img { -webkit-mask-image: linear-gradient(#000 84%, transparent 100%), linear-gradient(90deg, #000 78%, transparent 99%); mask-image: linear-gradient(#000 84%, transparent 100%), linear-gradient(90deg, #000 78%, transparent 99%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+html:not(.pc) body #app:not(.court) .stage > img.who:not([src$="judge.webp"]) { position: relative; top: 14px; -webkit-mask-image: linear-gradient(#000 92%, transparent 100%), linear-gradient(90deg, transparent 0, #000 16%, #000 84%, transparent 100%); mask-image: linear-gradient(#000 92%, transparent 100%), linear-gradient(90deg, transparent 0, #000 16%, #000 84%, transparent 100%); }
+/* 6) 이동 창: 지금 있는 곳은 흐리게, '현재 위치' 표시. 아래 메뉴도 다른 창과 같게 */
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where .pop-btns .btn.here { background: none !important; color: #8d8170 !important; border-color: #ffffff14 !important; cursor: default; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where .pop-btns .btn.here::before { filter: grayscale(1) brightness(.6); }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where .pop-btns .btn.here::after { content: "현재 위치" !important; display: block !important; position: absolute; right: 16px; left: auto; top: 50%; bottom: auto; width: auto; height: auto; transform: translateY(-50%); font-size: 12px; font-weight: 400; color: #8d8170; opacity: 1; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where.nl-two .pop-btns .btn.here::after { right: 7px; top: 2px; transform: none; font-size: 10px; }
+html:not(.pc) body:has(.pop-card.nl-where) #tabs :is(#tab-move, #tab-talk, #tab-look) { color: #5e5446 !important; }
+html:not(.pc) body:has(.pop-card.nl-where) #tabs :is(#tab-move, #tab-talk, #tab-look)::before { filter: grayscale(1) brightness(.45); }
+/* 7) 재판장·해설이 말할 때는 양쪽 다 어둡게, 고를 때는 우리 쪽만 밝게 */
+html:not(.pc) body #app.court[data-spk="none"] .side, html:not(.pc) body #app.court:not([data-spk]) .side { filter: brightness(.5) saturate(.8) drop-shadow(0 8px 18px #000b) !important; }
+html:not(.pc) body:has(.pop.ctp) #app.court .side.opp { filter: brightness(.5) saturate(.8) drop-shadow(0 8px 18px #000b) !important; }
+html:not(.pc) body:has(.pop.ctp) #app.court .side.us { filter: brightness(1) drop-shadow(0 10px 22px #000c) !important; }
+/* 8) 다시 고른다·넘어간다 */
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card .btn.ghost { color: #d8cbb4 !important; border-color: #ffffff3d !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card > .pop-btns:has(> .btn + .btn) > .btn.ghost, html:not(.pc) body .pop:not(.smenu-pop) .nl-foot .btn { padding-left: 8px !important; padding-right: 8px !important; justify-content: center !important; text-align: center !important; }
+html:not(.pc) body .pop.ctp:not(.smenu-pop) .btn.pass { color: #d8cbb4 !important; }
+html:not(.pc) body #app.court .bench { width: calc(100% - 28px) !important; padding-left: 8px; padding-right: 8px; }
+html:not(.pc) body #app.court .gauge .needle { top: -4px !important; height: 15px !important; }
+html:not(.pc) body #app.court > .top { margin: -10px -14px 0; padding: 10px 14px 10px; background: linear-gradient(#0b0806d0, #0b080600); z-index: 5; }
+@media (max-width: 345px) { html:not(.pc) body #app.court .bench { gap: 0 5px !important; padding-left: 4px; padding-right: 4px; } html:not(.pc) body #app.court .bench .who { font-size: 10px !important; } html:not(.pc) body #app.court .bench .tt { font-size: 13px !important; } }
+html:not(.pc) body #app.court .top .smenu-b { position: relative; height: 26px !important; min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; line-height: 1 !important; margin-top: -3px; }
+html:not(.pc) body #app.court .top .smenu-b::before { content: ""; position: absolute; inset: -8px; }
 
 </style>
 </head><body><div id="bg"></div>
