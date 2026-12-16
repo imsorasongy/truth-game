@@ -612,12 +612,11 @@ html:not(.pc) body .pop.ctp:not(.smenu-pop):not(.evl) .pop-card:is([data-cf="3"]
 html:not(.pc) body .pop.ctp:not(.smenu-pop):not(.evl) .pop-card:is([data-cf="4"],[data-cf="5"]) .pop-btns .btn { min-height: 27px !important; font-size: 13.5px !important; line-height: 1.2 !important; padding-right: 26px !important; }
 html:not(.pc) body .pop.ctp:not(.smenu-pop):not(.evl) .pop-card[data-cf="5"] .pop-btns .btn { min-height: 24px !important; font-size: 13px !important; padding-top: 0 !important; padding-bottom: 0 !important; }
 html:not(.pc) body #app.court #logw { box-sizing: border-box; left: 14px !important; right: 14px !important; margin-left: 0 !important; margin-right: 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
-/* 12-16 작가: 팝업은 얼굴을 가려도 된다 → 대화창 바로 위에 띄워 대사는 그대로 보이게 */
-html:not(.pc) body .pop.ctp:not(.smenu-pop) { z-index: 15; bottom: calc(var(--nl-tabs) + var(--nl-zone) + 24px); padding-bottom: 0 !important; background: linear-gradient(#0000 10%, #0009) !important; align-items: flex-end !important; }
-html:not(.pc) body:has(.pop.ctp) #app.court #logw .more { visibility: hidden; }
+/* 12-16 작가: 팝업이 뜬 동안 뒤의 대사는 없어도 된다 → 대화창을 숨기고 그 자리에 띄운다. 증거 목록은 얼굴을 가리고 크게 */
+html:not(.pc) body .pop.ctp:not(.smenu-pop) { z-index: 15; bottom: var(--nl-tabs); padding-bottom: 8px !important; align-items: flex-end !important; }
+html:not(.pc) body:has(.pop.ctp) #app.court #logw { visibility: hidden; }
 /* 증거 목록: 지금처럼 세 칸, 큰 그림. 많으면 안에서 밀어 본다 */
-html:not(.pc) body .pop.evl:not(.smenu-pop) .pop-card { --evh: calc(100dvh - var(--nl-tabs) - var(--nl-zone) - 84px); height: var(--evh) !important; max-height: none !important; padding: 17px 0 0 !important; }
-html:not(.pc) body .pop.evl:not(.smenu-pop):not(.ctp) .pop-card { --evh: min(480px, calc(100dvh - var(--nl-tabs) - 84px)); }
+html:not(.pc) body .pop.evl:not(.smenu-pop) .pop-card { height: auto !important; max-height: calc(100dvh - var(--nl-tabs) - 68px) !important; padding: 17px 0 0 !important; }
 html:not(.pc) body .pop.evl:not(.smenu-pop) .pop-card h3 { font-size: 15.5px !important; line-height: 1.38 !important; padding: 0 16px 8px !important; color: var(--nl-ink) !important; font-weight: 700 !important; }
 html:not(.pc) body .pop.evl:not(.smenu-pop) .pop-card:has(> .btn.more) h3 { padding-right: 98px !important; }
 html:not(.pc) body .pop.evl:not(.smenu-pop) .pop-card > .btn.more { top: 15px; }
@@ -1581,7 +1580,7 @@ function evSheet(title, onPick, cancel, tab) {
 function present(title, fn, list, cancel) { NL() ? evPop(title, fn, cancel) : evSheet(title, fn, cancel); }
 // 12-16 작가: 재판에서도 대화는 대화창에, 증거와 선택지는 팝업으로. 새 화면 시험판의 휴대폰에서만 쓴다(지금 게임·PC는 예전 그대로)
 const NL = () => !!document.getElementById("new-layout") && !document.documentElement.classList.contains("pc");
-// 법정 팝업: 대화창 바로 위(얼굴 위)에 뜬다. 방금 한 대사는 대화창에 그대로 보이고 아래 탭도 누를 수 있다
+// 법정 팝업: 떠 있는 동안 대화창은 숨긴다. 아래 탭(증거·대화 기록)은 그대로 누를 수 있다
 function courtPop(o) { (o || [...document.querySelectorAll(".pop")].pop()).classList.add("ctp"); }
 function evPop(title, fn, cancel, top = 0) {
   const court = app.classList.contains("court"), list = Object.entries(G.cards);
