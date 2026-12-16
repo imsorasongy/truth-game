@@ -878,6 +878,21 @@ html:not(.pc) body .pop:not(.smenu-pop) .pop-card:has(> .nl-foot) > .pop-btns:em
 html:not(.pc) body .pop.pop:not(.smenu-pop):not(.evl) .pop-card.pop-card:not(.nl-two):not(.nl-many) > .pop-btns > .ch:not(#a#a#a#a#a#a#a#a#a#a) { width: auto !important; align-self: stretch !important; margin-left: 16px !important; margin-right: 16px !important; }
 html:not(.pc) body .pop.pop:not(.smenu-pop):not(.evl) .pop-card.pop-card:is(.nl-two, .nl-many) > .pop-btns:not(#a#a#a#a#a#a#a#a#a#a) { padding-left: 16px !important; padding-right: 16px !important; column-gap: 8px !important; }
 html:not(.pc) body .pop.pop:not(.smenu-pop) .pop-card.pop-card > .nl-foot:not(#a#a#a#a#a#a#a#a#a#a) { border-top: 0 !important; gap: 8px !important; }
+/* 12-16 작가: 폭 정렬. 운영 모드 상담·판단·추궁·수임료·재판 준비의 대화창·선택지·증거도 아래 노란 버튼과 같은 좌우 16px */
+html:not(.pc) body #app#app.vn:not(.court):not(#a#a#a#a#a#a#a#a#a) > .vn-bottom > .talk { margin-left: 16px !important; margin-right: 16px !important; width: auto !important; }
+html:not(.pc) body #app#app.vn:not(.court):not(#a#a#a#a#a#a#a#a#a#a) > .vn-bottom > .stack:not(.proof):not(#choices) > .ch { width: auto !important; align-self: stretch !important; margin-left: 16px !important; margin-right: 16px !important; }
+html:not(.pc) body #app#app.vn:not(.court):not(#a#a#a#a#a#a#a#a#a) > .vn-bottom > #choices { padding-left: 16px !important; padding-right: 16px !important; }
+html:not(.pc) body #app#app.vn:not(.court):not(#a#a#a#a#a#a#a#a#a) > .vn-bottom > .stack.proof { margin-left: 16px !important; margin-right: 16px !important; }
+html:not(.pc) body .staff-pop .mv-card .row2 > .nb:not(#a#a#a#a#a#a#a#a) { flex: 1 1 0 !important; width: auto !important; max-width: none !important; margin: 0 !important; }
+html:not(.pc) body .staff-pop .mv-card .row2:not(#a#a#a#a#a#a#a#a) { display: flex !important; width: 100% !important; gap: 8px !important; }
+html:not(.pc) .howto-ov > div:not(#a#a#a#a) { padding-bottom: 4px !important; }
+html:not(.pc) .howto-ov #howBack:not(#a#a#a#a#a#a#a#a) { bottom: 4px !important; }
+html:not(.pc) body #app#app.panel:has(.arg.pick):not(#a#a#a#a#a#a) > .stack { padding: 0 4px !important; }
+html:not(.pc) body #app#app.vn:not(.court):not(#a#a#a#a#a#a#a#a#a) > .vn-bottom > .evlist { margin-left: 2px !important; margin-right: 2px !important; }
+/* 아래 노란 버튼 줄의 높이 자리도 모든 화면에서 같게(아래 여백 4px) */
+html:not(.pc) body.has-dock:has(#app.vn:not(.court) > .vn-bottom > .stack > .section-head) #dock .wrap:not(#a#a#a#a), html:not(.pc) body.has-dock:has(#app.court) #dock .wrap:not(#a#a#a#a) { padding-block: 10px 4px !important; }
+/* 추궁 화면의 '다시 생각하기'는 대화창과 증거 사이에 끼지 않게 낮게, 오른쪽 끝도 16px */
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom:has(.stack.proof) > #back.nb.nb-s:not(#a#a#a#a#a#a#a#a#a) { height: 26px !important; min-height: 26px !important; padding: 0 12px !important; right: 16px !important; }
 
 </style>
 </head><body><div id="bg"></div>
@@ -2723,6 +2738,7 @@ CH.m1 = { hero: "m", title: "남주 1장 · 운수 좋은 날", no: "2030고단1
       ["강도윤", "처음엔 다 그래. 의뢰인이 뭐라고 했든 그건 네 입에서 끝나는 거다. 넌 네 일을 한 거야. 이번 주말에 밥 먹으러 와라."],
       ["한서준", "네, 교수님."],
       "전화를 끊고 남은 떡을 냉장고에 넣었다.",
+      "◎diner-baekban",
       "토요일 점심, 교수님이 목멱 근처 설렁탕집으로 부르셨다.",
       ["강도윤", "김첨지 얘기를 했으니 설렁탕을 먹어야지. 깍두기 더 달라고 해라. 여기는 깍두기가 맛있다."],
       ["한서준", "교수님, 오늘은 제가 내겠습니다. 수임료 받았습니다."],

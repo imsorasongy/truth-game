@@ -846,10 +846,10 @@ html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom:has(.stack.proof) > #bac
   html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .stack.proof .ev .ev-name { font-size: 15px !important; }
   html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom:has(.stack.proof) > #back { right: 26px !important; }
   html:not(.pc) body #app#app.vn:not(.court) > .scene .plate { left: 36px !important; height: 30px !important; } html:not(.pc) body #app#app.vn:not(.court) > .scene .plate .name { font-size: 16px !important; } html:not(.pc) body #app#app.vn:not(.court) > .scene .plate .meta { font-size: 13.5px !important; }
-  html:not(.pc) body #dock .wrap { max-width: none !important; padding-left: 20px !important; padding-right: 20px !important; }
+  html:not(.pc) body #dock .wrap { max-width: none !important; padding-left: 16px !important; padding-right: 16px !important; }
   html:not(.pc) body #tabs .tab span { font-size: 13px !important; }
   /* 재판 준비: 증거를 세 칸으로 */
-  html:not(.pc) body #app.panel:has(.arg.pick) { padding: 6px 20px 6px !important; }
+  html:not(.pc) body #app.panel:has(.arg.pick) { padding: 6px 12px 6px !important; }
   html:not(.pc) body #app.panel:has(.arg.pick) .evlist:has(.ev.pick) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 10px !important; }
   html:not(.pc) body #app.panel:has(.arg.pick) .evlist:has(.ev.pick) > .ev.pick .ev-name { font-size: 15px !important; }
   html:not(.pc) body #app.panel:has(.arg.pick) .arg.pick { padding: 13px 18px !important; margin-bottom: 8px !important; }
@@ -1129,6 +1129,21 @@ html:not(.pc) body .pop:not(.smenu-pop) .pop-card:has(> .nl-foot) > .pop-btns:em
 html:not(.pc) body .pop.pop:not(.smenu-pop):not(.evl) .pop-card.pop-card:not(.nl-two):not(.nl-many) > .pop-btns > .ch:not(#a#a#a#a#a#a#a#a#a#a) { width: auto !important; align-self: stretch !important; margin-left: 16px !important; margin-right: 16px !important; }
 html:not(.pc) body .pop.pop:not(.smenu-pop):not(.evl) .pop-card.pop-card:is(.nl-two, .nl-many) > .pop-btns:not(#a#a#a#a#a#a#a#a#a#a) { padding-left: 16px !important; padding-right: 16px !important; column-gap: 8px !important; }
 html:not(.pc) body .pop.pop:not(.smenu-pop) .pop-card.pop-card > .nl-foot:not(#a#a#a#a#a#a#a#a#a#a) { border-top: 0 !important; gap: 8px !important; }
+/* 12-16 작가: 폭 정렬. 운영 모드 상담·판단·추궁·수임료·재판 준비의 대화창·선택지·증거도 아래 노란 버튼과 같은 좌우 16px */
+html:not(.pc) body #app#app.vn:not(.court):not(#a#a#a#a#a#a#a#a#a) > .vn-bottom > .talk { margin-left: 16px !important; margin-right: 16px !important; width: auto !important; }
+html:not(.pc) body #app#app.vn:not(.court):not(#a#a#a#a#a#a#a#a#a#a) > .vn-bottom > .stack:not(.proof):not(#choices) > .ch { width: auto !important; align-self: stretch !important; margin-left: 16px !important; margin-right: 16px !important; }
+html:not(.pc) body #app#app.vn:not(.court):not(#a#a#a#a#a#a#a#a#a) > .vn-bottom > #choices { padding-left: 16px !important; padding-right: 16px !important; }
+html:not(.pc) body #app#app.vn:not(.court):not(#a#a#a#a#a#a#a#a#a) > .vn-bottom > .stack.proof { margin-left: 16px !important; margin-right: 16px !important; }
+html:not(.pc) body .staff-pop .mv-card .row2 > .nb:not(#a#a#a#a#a#a#a#a) { flex: 1 1 0 !important; width: auto !important; max-width: none !important; margin: 0 !important; }
+html:not(.pc) body .staff-pop .mv-card .row2:not(#a#a#a#a#a#a#a#a) { display: flex !important; width: 100% !important; gap: 8px !important; }
+html:not(.pc) .howto-ov > div:not(#a#a#a#a) { padding-bottom: 4px !important; }
+html:not(.pc) .howto-ov #howBack:not(#a#a#a#a#a#a#a#a) { bottom: 4px !important; }
+html:not(.pc) body #app#app.panel:has(.arg.pick):not(#a#a#a#a#a#a) > .stack { padding: 0 4px !important; }
+html:not(.pc) body #app#app.vn:not(.court):not(#a#a#a#a#a#a#a#a#a) > .vn-bottom > .evlist { margin-left: 2px !important; margin-right: 2px !important; }
+/* 아래 노란 버튼 줄의 높이 자리도 모든 화면에서 같게(아래 여백 4px) */
+html:not(.pc) body.has-dock:has(#app.vn:not(.court) > .vn-bottom > .stack > .section-head) #dock .wrap:not(#a#a#a#a), html:not(.pc) body.has-dock:has(#app.court) #dock .wrap:not(#a#a#a#a) { padding-block: 10px 4px !important; }
+/* 추궁 화면의 '다시 생각하기'는 대화창과 증거 사이에 끼지 않게 낮게, 오른쪽 끝도 16px */
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom:has(.stack.proof) > #back.nb.nb-s:not(#a#a#a#a#a#a#a#a#a) { height: 26px !important; min-height: 26px !important; padding: 0 12px !important; right: 16px !important; }
 
 </style>
 </head>
@@ -28854,7 +28869,7 @@ function screenHowto(back) {
   ov.className = "howto-ov";
   ov.style.cssText = "position:fixed;inset:0;z-index:9000;background:#0f0b08;color:#f1e6d0;overflow:auto;display:flex;justify-content:center";
   ov.innerHTML = `<div style="width:100%;max-width:440px;padding:0 16px 24px;box-sizing:border-box">
-    <div style="padding:26px 4px 10px"><div style="font-size:calc(22px * var(--pcf));font-weight:700">게임 방법</div><div style="color:#b9a78a;font-size:calc(13px * var(--pcf));margin-top:4px">궁금한 항목을 누르면 설명이 펼쳐집니다</div></div>
+    <div style="padding:26px 4px 10px"><div style="font-size:calc(22px * var(--pcf));font-weight:700">게임방법</div><div style="color:#b9a78a;font-size:calc(13px * var(--pcf));margin-top:4px">궁금한 항목을 누르면 설명이 펼쳐집니다</div></div>
     ${HOWTO.map(([h, ps]) => `<details style="border:1px solid #6b5338;border-radius:12px;margin:0 0 10px;background:#1a130d"><summary style="padding:12px 14px;font-size:calc(16px * var(--pcf));font-weight:700;cursor:pointer;color:#f1e6d0">${esc(h)}</summary><div style="padding:0 14px 12px">${ps.map(p => `<p style="margin:8px 0 0;font-size:calc(14.5px * var(--pcf));line-height:1.6;color:#e3d6bd">${esc(p)}</p>`).join("")}</div></details>`).join("")}
     <button id="howBack" style="width:100%;margin-top:10px;padding:11px;border:1px solid #5a4630;border-radius:10px;background:none;color:#c9b796;font-size:calc(15px * var(--pcf));cursor:pointer">닫기</button></div>`;
   document.body.appendChild(ov);
