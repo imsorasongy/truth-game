@@ -816,6 +816,10 @@ html:not(.pc) body #app#app.vn:not(.court):not(.x):not(.y):not(.z) > .vn-bottom 
 /* 추궁: 되돌아가기 줄을 낮춰 증거 네 장이 다 보이게 */
 html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom:has(.stack.proof) > #back { height: 28px !important; min-height: 0 !important; margin: 2px auto 0 !important; padding: 0 12px !important; }
 html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .stack.proof .ev :is(.ev-desc, .ev-detail) { line-height: 1.2 !important; }
+/* 메뉴 아이콘: 줄 세 개를 동그라미 한가운데에(숨긴 '메뉴' 글자가 칸을 차지해 위로 밀렸음), 동그라미는 옆 글자와 같은 높이에 */
+html:not(.pc) body #hud .gmenu-b { top: calc(12px + env(safe-area-inset-top, 0px)) !important; width: 32px !important; height: 32px !important; min-height: 0 !important; overflow: hidden; }
+html:not(.pc) body #hud .gmenu-b::before { position: absolute !important; left: 50% !important; top: 50% !important; transform: translate(-50%, -50%) !important; margin: 0 !important; }
+@media (max-width: 400px) { html:not(.pc) body #hud .gmenu-b { top: calc(9px + env(safe-area-inset-top, 0px)) !important; } }
 
 </style>
 </head>
