@@ -33452,7 +33452,6 @@ function opsAds() {
   const lvl = S.office || 0, onCost = ADS.filter(a => S.ads[a.k]).reduce((x, a) => x + a.cost, 0);
   const monAd = S.mon && !S.mon.settled ? Object.entries(S.mon.costs || {}).filter(([k]) => k.startsWith("ad:")).reduce((a, [, v]) => a + v[1], 0) : null;
   show(`<div class="eyebrow">켜 둔 광고 월 ${won(onCost)}${monAd != null ? ` · 이번 달 낼 광고비 ${won(monAd)}` : ""}</div><h2>광고</h2>
-    <div class="note">광고는 켠 다음 달 손님부터 효과가 있습니다. 이번 달에 한 번이라도 켠 광고는 꺼도 이번 달 광고비를 냅니다. 지금 한 달에 맡을 수 있는 사건은 ${opsCapAll()}건입니다. 맡을 사람이 모자라면 광고로 늘어난 손님은 다른 법인으로 갑니다.</div>
     <div class="mk-ads">${ADS.map(a => {
       const lock = lvl < a.from, on_ = !!S.ads[a.k];
       const extra = a.k === "yt" && S.subs ? ` · 구독자 ${(S.subs / 10000).toFixed(1)}만명` : a.k === "blog" && on_ ? ` · ${(S.adAge || {}).blog || 0}달째` : "";
