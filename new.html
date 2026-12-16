@@ -553,13 +553,7 @@ html:not(.pc) body .staff-row b { color: #f3e6cc; font-size: 17px; }
 html:not(.pc) body .staff-row .mini.gold { background: #d2ab5a !important; color: #1d150b !important; border: 0 !important; font-weight: 700; border-radius: 9px !important; padding: 7px 14px !important; }
 html:not(.pc) body .staff-row:not(.on) { border-left-color: #6b5a44 !important; }
 
-/* ===== 메뉴: 스토리 모드처럼 아래에서 올라오는 목록 ===== */
-html:not(.pc) body .staff-pop:has([data-a]) { align-items: flex-end !important; padding: 0 !important; }
-html:not(.pc) body .staff-pop:has([data-a]) .sp-card { width: 100% !important; max-width: none !important; border-radius: 16px 16px 0 0 !important; border: 0 !important; border-top: 1px solid #d2ab5a55 !important; background: #110d0af7 !important; padding: 14px 0 calc(10px + env(safe-area-inset-bottom)) !important; margin: 0 !important; box-shadow: 0 -10px 30px #000c !important; }
-html:not(.pc) body .staff-pop:has([data-a]) .sp-name { text-align: left !important; padding: 0 20px 10px; font-size: 19px !important; }
-html:not(.pc) body .staff-pop:has([data-a]) .btn { display: block; width: 100% !important; margin: 0 !important; text-align: left !important; background: none !important; border: 0 !important; border-image: none !important; border-top: 1px solid #ffffff12 !important; border-radius: 0 !important; padding: 15px 20px !important; color: #efe3cb !important; font-size: 16px !important; position: relative; box-shadow: none !important; }
-html:not(.pc) body .staff-pop:has([data-a]) .btn:not(.ghost)::after { content: "›"; position: absolute; right: 20px; color: #8c7a5e; }
-html:not(.pc) body .staff-pop:has([data-a]) .btn.ghost { color: #9c8a70 !important; text-align: center !important; }
+/* 메뉴: 12-16 작가: 아래에서 올라오지 않고 예전처럼 화면 가운데 팝업으로 */
 /* 장부: 접힌 모서리 그림 대신 평평한 종이(글씨 안 가림) */
 html:not(.pc) body #app.panel > .ledger:not(.vd-ledger) { background: linear-gradient(#f3e8cf, #ead9b6) !important; border: 1px solid #c9b48a !important; border-radius: 4px !important; padding: 20px 22px 22px !important; box-shadow: 0 8px 16px #000a, inset 0 0 30px #b8955a33 !important; filter: none !important; }
 html:not(.pc) body #verdict .judgment { background: linear-gradient(#f3e8cf, #ead9b6) !important; border: 1px solid #c9b48a !important; border-radius: 4px !important; padding: 16px 20px 18px !important; box-shadow: 0 8px 16px #000a, inset 0 0 30px #b8955a33 !important; filter: none !important; }
@@ -34021,6 +34015,13 @@ new MutationObserver(() => {
   const im = new Image(); im.className = "who rt"; im.alt = ""; im.src = a.getAttribute("src").replace("assets/story/face-", "assets/story/cut/face-"); im.onerror = () => { im.onerror = null; im.src = a.getAttribute("src"); }; st.append(im);
 }).observe(document.body, { childList: true });
 
+/* ══ 12-16 작가: 개업 오프닝은 화면 아무 데나 눌러도 다음으로 넘어간다(단추는 그대로) ══ */
+document.addEventListener("click", e => {
+  if (!document.querySelector(".op-full") || e.target.closest("button, a, input")) return;
+  if (!(e.target.closest(".op-full") || e.target.contains(document.querySelector(".op-full")))) return; // 위에 뜬 창을 누른 것은 빼고
+  const b = document.getElementById("opNext"); if (b && !b.disabled) b.click();
+});
+
 /* ══ 12-16 작가: 스토리모드 대화 인물의 얼굴 크기 통일. 그림마다 [머리 끝, 턱] 위치(위에서 몇 %)를 재어, 머리 끝~턱 길이와 턱 높이가 모두 같게 놓는다. 값이 없는 그림은 기본값 ══ */
 (() => {
   const T = {}; `hero-m 3,62 hero-f 3,63 hero-f_confident 3,65 face-oh-50 4,60 face-kang 1,59 face-kang-casual 1,60 face-jung-40 1,64 face-bang 2,61 face-mother 1,64 face-baechang-plain 1,39 face-baechang-court 6,61 face-lee 1,68 face-lee-suui 0,68 face-choi 1,62 insp 1,64 face-citylaw 0,64 face-pf 0,66 face-im 1,50 face-park 7,65 face-park-suui 7,66 face-yoo 2,62 face-special 16,72 face-namki 1,47 face-anjae 2,55 face-yang 1,54 face-baeseong 1,47 face-domi 1,53 face-mun 1,52 face-gowife 1,51 prosecutor2 2,65
@@ -34031,7 +34032,7 @@ h1-eom 2,48 h1-evid 3,55 h1-shim 1,47 h1-pharmacist 1,50 h1-ko 2,45 h1-tak 1,51 
   const geo = k => T[k] || T[k.replace(/_(confident|flustered|neutral|serious)$/, "")] || [3, 64];
   const fit = () => {
     if (document.documentElement.classList.contains("pc")) return;
-    const face = innerWidth >= 600 ? 200 : Math.min(176, innerWidth * .43), mid = face * .86, gap = face * .3; // 얼굴 길이, 얼굴 가운데 자리, 턱에서 대화창까지
+    const face = innerWidth >= 600 ? 200 : Math.min(176, innerWidth * .43), mid = face * .56, gap = face * .3; // 얼굴 길이, 얼굴 가운데 자리, 턱에서 대화창까지
     document.querySelectorAll("#app:not(.court) > .stage > img.who, .kscene .ks-stage img.who").forEach(im => {
       const k = key(im.getAttribute("src")); if (!k || /^judge$|silhouette/.test(k)) { if (im.dataset.nlF) { im.dataset.nlF = ""; im.removeAttribute("style"); } return; }
       const id = k + innerWidth; if (im.dataset.nlF === id) return; im.dataset.nlF = id;

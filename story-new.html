@@ -712,8 +712,29 @@ html:not(.pc) body #app:not(.court) > .stage + .panel > .say.mono:not(:has(p))::
 }
 
 /* 12-16 작가: 인물 얼굴 크기 통일(story-faces.js). 대화창 위 선에서 몸을 자른다 */
-html:not(.pc) body #app:not(.court) > .stage:has(> img.who[data-nl-f]:not([data-nl-f=""])) { position: relative; overflow: visible !important; clip-path: inset(-400px 0 -12px 0); margin-bottom: -14px; }
+html:not(.pc) body #app:not(.court) > .stage:has(> img.who[data-nl-f]:not([data-nl-f=""])) { position: relative; overflow: visible !important; clip-path: inset(-400px -14px -12px -14px); margin-bottom: -14px; }
 html:not(.pc) body #app:not(.court) > .stage > img.who[data-nl-f]:not([data-nl-f=""]) { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 88%, transparent 100%) !important; mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 88%, transparent 100%) !important; }
+
+/* 12-16 작가: 메뉴(저장·불러오기 창 포함)는 예전처럼 화면 가운데 팝업 */
+html:not(.pc) body .pop.smenu-pop { align-items: center !important; padding: 20px !important; background: #000a !important; }
+html:not(.pc) body .pop.smenu-pop .pop-card.pop-card { width: min(100%, 330px) !important; max-width: none !important; max-height: 86% !important; border: 1px solid var(--brass) !important; border-radius: 14px !important; background: #1f150f !important; padding: 18px !important; box-shadow: 0 14px 36px #000c !important; }
+html:not(.pc) body .pop.smenu-pop .pop-card.pop-card h3 { text-align: center !important; padding: 0 0 4px !important; }
+html:not(.pc) body .pop.smenu-pop .pop-card.pop-card > p, html:not(.pc) body .pop.smenu-pop .pop-card.pop-card .pop-b { padding: 0 0 4px !important; }
+html:not(.pc) body .pop.smenu-pop .pop-card.pop-card .pop-btns { gap: 8px !important; background: none !important; }
+html:not(.pc) body .pop.smenu-pop .pop-card.pop-card .pop-btns .btn, html:not(.pc) body .pop.smenu-pop .pop-card.pop-card > [data-x] { width: 100% !important; margin: 0 !important; padding: 13px 16px !important; display: block !important; text-align: center !important; border: 1px solid #c9a24a88 !important; border-radius: 10px !important; background: #2a1d13 !important; color: #f3e6cf !important; font-size: 16px !important; }
+html:not(.pc) body .pop.smenu-pop .pop-card.pop-card .pop-btns .btn.go { background: #d2ab5a !important; color: #1d150b !important; }
+html:not(.pc) body .pop.smenu-pop .pop-card.pop-card > [data-x] { border-color: #ffffff2a !important; background: none !important; color: #d8cbb4 !important; }
+html:not(.pc) body .pop.smenu-pop .pop-card.pop-card .btn::after { display: none !important; }
+html:not(.pc) body #app { overflow-x: clip; }
+
+/* 12-16 작가: 갈 곳 추가가 잘 보이게. 그 장소 그림을 창에 채우고 이름을 크게 */
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.pop-card.nl-gain { display: flex !important; flex-direction: column; height: var(--nl-zone) !important; padding: 10px 10px 10px !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.pop-card.nl-gain > .pop-pic { flex: 1 1 0 !important; min-height: 0; width: 100% !important; height: auto !important; max-height: none !important; margin: 0 !important; aspect-ratio: auto; object-fit: cover; object-position: 50% 55%; border: 0 !important; border-radius: 9px; -webkit-mask-image: none; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.pop-card.nl-gain > .pop-k { z-index: 2; font-size: 15px !important; padding: 4px 14px !important; top: -16px; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.pop-card.nl-gain > h3 { position: relative; z-index: 1; margin: -62px 0 0 !important; padding: 22px 12px 10px 46px !important; min-height: 62px; box-sizing: border-box; display: flex; align-items: center; font-size: 21px !important; font-weight: 800 !important; line-height: 1.25 !important; color: #ffe3a0 !important; text-shadow: 0 2px 6px #000; background: url("_기획/새화면/img/icons/tab_move.webp") 12px calc(50% + 6px) / 26px 26px no-repeat, linear-gradient(#0000, #000d 55%) !important; border-radius: 0 0 9px 9px; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.pop-card.nl-gain:not(:has(> .pop-pic)) > h3 { margin: auto 0 !important; font-size: 23px !important; background-image: url("_기획/새화면/img/icons/tab_move.webp") !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.pop-card.nl-gain > .pop-btns { flex: none !important; padding: 8px 0 0 !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.pop-card.nl-gain > .pop-btns .btn.go { margin: 0 !important; }
 
 </style>
 </head><body><div id="bg"></div>
@@ -870,7 +891,7 @@ const GV = it => typeof it.gives === "function" ? (typeof G !== "undefined" && G
 // gives는 [id, 카드] 하나 또는 [[id, 카드], [id, 카드]] 여러 개
 const GVS = it => { const g = GV(it); return !g || !g.length ? [] : Array.isArray(g[0]) ? g : [g]; };
 const evGain = (key, e) => ({ k: "증거 획득", t: e.n, body: e.d, pic: evSrc(key, e), big: !!e.big, ico: `<svg viewBox="0 0 24 24">${ICONS[evKind(e.n)]}</svg>` });
-const placeGain = p => ({ k: "갈 곳 추가", t: p.n });
+const placeGain = p => { let pic = ""; try { if (!document.documentElement.classList.contains("pc")) { pic = placeBg(Object.keys(G.c.places).find(x => G.c.places[x] === p)) || ""; if (pic === BG[G.c.hero]) pic = ""; } } catch (e) {} return { k: "갈 곳 추가", t: p.n, pic }; };
 function playScenes(list, then) {
   G.prologue = true;
   let i = 0, last = null;
@@ -10258,6 +10279,7 @@ CH.m = CH.m1; CH.f = CH.f1;
     const card = document.querySelector(".pop .pop-card:not([data-nl])"); if (!card) return;
     const h = (card.querySelector("h3") || {}).textContent || "";
     card.dataset.nl = 1;
+    if ((card.querySelector(".pop-k") || {}).textContent === "갈 곳 추가") card.classList.add("nl-gain");
     if (/누구와/.test(h)) {
       card.classList.add("nl-who");
       let ppl = []; try { ppl = (G.P[G.loc] || {}).people || []; } catch (e) {}
@@ -10332,7 +10354,7 @@ h1-eom 2,48 h1-evid 3,55 h1-shim 1,47 h1-pharmacist 1,50 h1-ko 2,45 h1-tak 1,51 
   const geo = k => T[k] || T[k.replace(/_(confident|flustered|neutral|serious)$/, "")] || [3, 64];
   const fit = () => {
     if (document.documentElement.classList.contains("pc")) return;
-    const face = innerWidth >= 600 ? 200 : Math.min(176, innerWidth * .43), mid = face * .86, gap = face * .3; // 얼굴 길이, 얼굴 가운데 자리, 턱에서 대화창까지
+    const face = innerWidth >= 600 ? 200 : Math.min(176, innerWidth * .43), mid = face * .56, gap = face * .3; // 얼굴 길이, 얼굴 가운데 자리, 턱에서 대화창까지
     document.querySelectorAll("#app:not(.court) > .stage > img.who, .kscene .ks-stage img.who").forEach(im => {
       const k = key(im.getAttribute("src")); if (!k || /^judge$|silhouette/.test(k)) { if (im.dataset.nlF) { im.dataset.nlF = ""; im.removeAttribute("style"); } return; }
       const id = k + innerWidth; if (im.dataset.nlF === id) return; im.dataset.nlF = id;
