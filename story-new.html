@@ -1768,6 +1768,15 @@ function trial() {
     }
     if (w === "judge" && /선서하(시기|십시오)|앞으로 나(와|오)|증인석으로 나(와|오)|선서가 유지|효력은 오늘도 유지/.test(t)) { const n = nextWho(); if (n) sit(n); }
   };
+  // 12-16 작가: 검사(상대 대리인)는 말할 때마다 소리치지 않는다. 이의·반박만 소리치고, 동의·질문·절차는 차분하게, 다투는 주장과 우리 점수를 깎는 말은 굳은 얼굴, 말문이 막히면 당황
+  const oppMood = (t, d, cut) => {
+    if (/동의합니다|이의(는|에는)? 없습니다|다투지 않겠습니다|인정합니다/.test(t) && !/이의 있습니다|부동의합니다/.test(t)) return "neutral";
+    if (cut === "opp" || /^(재판장님, )?이의 있습니다|^말도 안 됩니다|^검사는 반대합니다/.test(t)) return "confident";
+    if (d < 0) return "serious";
+    if (/^…|유념하겠습니다|정정해 내겠습니다/.test(t)) return "flustered";
+    if (/(\?|이상입니다\.|신청합니다\.|제출합니다\.)$/.test(t)) return "neutral";
+    return /뿐입니다|수 없|지 않습니다|부동의|부인합니다|보십시오|거짓|맞지 않|근거는|증거는 (어디|나오)|구형합니다|그대로 남/.test(t) ? "serious" : "neutral";
+  };
   // 대화창 한 칸. 검사·증인과 반박하는 우리 측은 작은 얼굴을 함께 보여 준다
   const show = (w, t, d = 0, cut, extra = "", top = "", cont = false) => {
     finishType();
@@ -1777,8 +1786,10 @@ function trial() {
     if (!cont) G.log.push([p[0] || "해설", t]);
     if (isP) left = w; else if (w === "pros") left = "pros";
     if (w === "judge" || w === "n") seat(w, t);
+    if (w === "pros") { if (!cont) fx[1] = oppMood(t, d, cut); }
+    else if (w !== left && fx[1] === "confident") fx[1] = "neutral"; // 소리친 얼굴은 그 말을 할 때만
     faces();
-    const ava = w === "pros" ? courtFace("opp", "confident") : isP ? witnessFace(p[1], fx[1]) : cut === "us" ? courtFace("us", "confident") : "";
+    const ava = w === "pros" ? courtFace("opp", fx[1]) : isP ? witnessFace(p[1], fx[1]) : cut === "us" ? courtFace("us", "confident") : "";
     const cls = w === "judge" || w === "n" ? "null" : w === "us" ? "ours" : "opp";
     $("logw").innerHTML = `${top}<div class="log-line ${cls} ${ava ? "has-ava" : ""} ${cut === "us" ? "rebut" : ""} ${/evshow/.test(top) ? "pic" : ""}">${ava ? `<div class="ava"><img src="${cutPic(ava)}" alt=""></div>` : ""}<div>${p[0] ? `<span class="who">${p[0]}</span>` : ""}<span class="tx"></span></div><span class="d ${d > 0 ? "pos" : d < 0 ? "neg" : ""}">${d > 0 ? "+" + d : d < 0 ? "−" + -d : ""}</span>${extra ? "" : '<span class="more">▼</span>'}</div>${extra}`;
     const tx = $("logw").querySelector(".tx");
