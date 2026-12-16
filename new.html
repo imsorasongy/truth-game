@@ -668,6 +668,61 @@ html:not(.pc) body #app .evlist:has(.ev.pick) > .ev.pick { height: 108px !import
 html:not(.pc) body #app .evlist:has(.ev.pick) > .ev.pick .ev-name { white-space: normal !important; display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-overflow: clip !important; max-width: calc(100% - 30px) !important; font-size: 14px !important; line-height: 1.3 !important; padding-bottom: 3px !important; }
 html:not(.pc) body #app .evlist:has(.ev.pick) > .ev.pick .ev-desc { -webkit-line-clamp: 2; margin-top: 3px !important; }
 
+/* ══ 12-16 일반사건 재판: 두 사람 크기·자리를 스토리모드 재판과 똑같이(story-layout.css의 .side와 같은 식), 위쪽 사건 정보도 같은 두 줄 ══ */
+html:not(.pc) body #app.court[class] .side.opp, html:not(.pc) body #app.court[class] .side.us, html:not(.pc) body #app.court[data-spk][class] .side.opp, html:not(.pc) body #app.court[data-spk][class] .side.us {
+  bottom: 158px !important; transform: none !important; transition: filter .25s !important;
+  width: min(232px, 59vw, calc(100dvh - 470px)) !important; height: min(232px, 59vw, calc(100dvh - 470px)) !important;
+}
+html:not(.pc) body #app.court .side img { -webkit-mask-image: linear-gradient(#000 84%, transparent 100%), linear-gradient(90deg, #000 78%, transparent 99%) !important; mask-image: linear-gradient(#000 84%, transparent 100%), linear-gradient(90deg, #000 78%, transparent 99%) !important; -webkit-mask-composite: source-in; mask-composite: intersect; }
+html:not(.pc) body #app.court[data-spk="none"] .side, html:not(.pc) body #app.court:not([data-spk]) .side { filter: brightness(.5) saturate(.8) drop-shadow(0 8px 18px #000b) !important; }
+html:not(.pc) body:has(#app.court) #hud .rk > span { visibility: hidden; }
+html:not(.pc) body:has(#app.court) #backdrop { background-position: center top !important; }
+html:not(.pc) body #app.court .bench { top: calc(44px + env(safe-area-inset-top, 0px)) !important; left: 14px !important; right: 14px !important; width: auto !important; max-width: none !important; transform: none !important; z-index: 6; background: #0d0907c7 !important; border-radius: 9px !important; }
+html:not(.pc) body #app.court .bench > div { display: flex !important; flex-flow: row wrap; justify-content: center; align-items: baseline; gap: 0 8px; width: 100% !important; box-sizing: border-box; background: none !important; padding: 3px 10px 4px !important; }
+html:not(.pc) body #app.court .bench > div > * { margin: 0 !important; line-height: 1.45 !important; white-space: nowrap; }
+html:not(.pc) body #app.court .bench .no { flex: 0 0 100%; text-align: center; font-size: 12.5px !important; overflow: hidden; text-overflow: ellipsis; }
+html:not(.pc) body #app.court .bench .tt { font-size: 14.5px !important; }
+html:not(.pc) body #app.court .bench .who { font-size: 12.5px !important; }
+html:not(.pc) body #app.court > div:has(> .gauge) { top: calc(93px + env(safe-area-inset-top, 0px)) !important; left: 14px !important; right: 14px !important; padding: 7px 10px 2px !important; box-sizing: border-box; background: #0d0907b8 !important; border-radius: 9px; }
+html:not(.pc) body #app.court .gauge .needle { top: -4px !important; height: 15px !important; }
+html:not(.pc) body #app.court .gauge-labels { margin-top: 2px !important; font-size: 12px !important; line-height: 1.35 !important; color: #e6dac4 !important; }
+html:not(.pc) body #app.court #log .log-line .d:empty { display: none !important; }
+html:not(.pc) body #app.court #log .log-line.ours .who { left: auto !important; right: -4px !important; }
+html:not(.pc) body #app.court #log .log-line.ours .d { right: auto !important; left: -4px !important; }
+
+/* ══ 12-16 가독성 ══ */
+/* 긴 사연·답: 창 밑으로 잘리지 않게 글자를 조금씩 줄인다(new-layout.js가 --tf를 정함) */
+html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .talk .bubble:not(.me):not(.sys) { font-size: var(--tf, 17px) !important; line-height: var(--tl, 1.7) !important; }
+/* 재판 준비의 증거 카드: 설명을 크고 진하게, 세 줄까지 */
+html:not(.pc) body #app .evlist:has(.ev.pick) { grid-auto-rows: 124px !important; }
+html:not(.pc) body #app .evlist:has(.ev.pick) > .ev.pick { height: 124px !important; min-height: 124px !important; max-height: 124px !important; padding: 8px 10px 10px 13px !important; }
+html:not(.pc) body #app .evlist:has(.ev.pick) > .ev.pick .ev-desc { font-size: 13px !important; line-height: 1.38 !important; color: #3d2f1e !important; -webkit-line-clamp: 3 !important; }
+html:not(.pc) body #app .evlist:has(.ev.pick) > .ev.pick .ev-info { color: #6f5a38 !important; font-size: 14px !important; }
+/* 위 정보줄: 좁은 휴대폰에서 '수임 0/5'가 메뉴 단추에 가리지 않게 */
+@media (max-width: 400px) {
+  html:not(.pc) body #hud .pill { padding: 0 8px !important; font-size: 14px !important; }
+  html:not(.pc) body #hud .pill.r { font-size: 12px !important; padding-right: 0 !important; white-space: nowrap; }
+  html:not(.pc) body #hud .pill i { width: 18px !important; height: 18px !important; }
+}
+/* 흐린 글자: 꺼진 것은 구분되게 어둡되 읽히게 */
+html:not(.pc) body #tabs .tab span { font-size: 12px !important; }
+html:not(.pc) body #tabs .tab.off, html:not(.pc) body #tabs .tab:disabled { opacity: 1 !important; }
+html:not(.pc) body #tabs .tab.off span, html:not(.pc) body #tabs .tab:disabled span { color: #8b7e6b !important; }
+html:not(.pc) body #dock .btn.primary:disabled { opacity: 1 !important; color: #a3957e !important; }
+html:not(.pc) body .mk-ad.lock { opacity: 1 !important; }
+html:not(.pc) body .mk-ad.lock :is(.t, .d, .sw, .note) { color: #9c8f7b !important; }
+html:not(.pc) body #hud .rk, html:not(.pc) body #hud .rk > span { color: #a89a84 !important; }
+html:not(.pc) body #hud .pill small { color: #a3967f !important; }
+/* 목록 화면(광고·직원·결과·정산 등): 글이 그림 위에 바로 얹히므로 뒤 그림을 더 어둡게 */
+html:not(.pc) body:has(#app:not(.vn):not(.court)) #backdrop { filter: brightness(.45) !important; }
+html:not(.pc) body #app:not(.vn):not(.court) > .note { color: #d3c7b2 !important; }
+/* 재판 중에는 위 정보줄을 한 줄로(아래 사건번호가 그림자에 묻히지 않게) */
+html:not(.pc) body:has(#app.court) #hud { padding-bottom: 2px !important; background: linear-gradient(#0b0806f5, #0b0806b0) !important; }
+html:not(.pc) body:has(#app.court) #hud .rk { height: 0 !important; margin: 0 !important; min-height: 0 !important; }
+/* 증거 카드 이름: 좁은 휴대폰에서도 두 줄 안에 들어가게 자간·크기를 줄인다 */
+html:not(.pc) body #app .evlist:has(.ev.pick) > .ev.pick .ev-name { letter-spacing: -.03em !important; line-height: 18px !important; word-spacing: -.08em; padding-bottom: 0 !important; }
+@media (max-width: 400px) { html:not(.pc) body #app .evlist:has(.ev.pick) > .ev.pick .ev-name { font-size: 13px !important; padding-left: 4px !important; font-size: 12.5px !important; max-width: calc(100% - 31px) !important; } }
+
 </style>
 </head>
 <body>
@@ -33697,6 +33752,21 @@ if ("serviceWorker" in navigator) {
     if (ch && back && head && !head.contains(back)) { head.classList.add("nl-jhead"); const tw = document.createElement("div"); tw.className = "nl-jtitle"; while (head.firstChild) tw.appendChild(head.firstChild); head.appendChild(tw); back.textContent = "‹ 상담으로"; head.appendChild(back); }
   };
   new MutationObserver(deco).observe(document.body, { childList: true, subtree: true }); deco();
+})();
+
+// 긴 사연·답이 대화창 밑으로 잘리지 않게, 넘칠 때만 글자를 조금씩 줄인다(12-16)
+(() => {
+  const STEP = [["17px", "1.7"], ["16.5px", "1.6"], ["16px", "1.55"], ["15.5px", "1.5"], ["15px", "1.45"], ["14.5px", "1.42"]];
+  let last = "";
+  const fit = () => {
+    if (document.documentElement.classList.contains("pc")) return;
+    const t = document.querySelector("#app.vn:not(.court) > .vn-bottom > .talk:not(.refs-talk)") || document.querySelector("#app.vn:not(.court) > .vn-bottom > .talk");
+    if (!t || !t.clientHeight) return;
+    const key = t.textContent + t.clientWidth + "x" + t.clientHeight; if (key === last && t.style.getPropertyValue("--tf")) return; last = key;
+    for (const [f, l] of STEP) { t.style.setProperty("--tf", f); t.style.setProperty("--tl", l); if (t.scrollHeight <= t.clientHeight + 1) break; }
+  };
+  new MutationObserver(fit).observe(document.body, { childList: true, subtree: true }); addEventListener("resize", () => { last = ""; fit(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { last = ""; fit(); }); fit();
 })();
 
 </script>
