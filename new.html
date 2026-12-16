@@ -28075,9 +28075,7 @@ function pcSave() {
 function pcSettings() {
   const ov = pcPop(`<h3>설정</h3>
     <div class="row">음악 <span class="seg"><button data-snd="1" class="${soundOn ? "on" : ""}">켬</button><button data-snd="0" class="${soundOn ? "" : "on"}">끔</button></span></div>
-    <div class="row">기록 <button class="btn ghost" data-io style="width:auto;padding:8px 14px">기록 옮기기</button></div>
     <div class="row">처음 화면 <button class="btn ghost" data-home style="width:auto;padding:8px 14px">처음 화면으로</button></div>`);
-  ov.querySelector("[data-io]").onclick = () => { ov.remove(); saveIOPop(); };
   ov.querySelectorAll("[data-snd]").forEach(b => b.onclick = () => { if ((b.dataset.snd === "1") !== soundOn) toggleSound(); ov.remove(); pcSettings(); renderTabs(); });
   ov.querySelector("[data-home]").onclick = () => { ov.remove(); C = null; screenCover(); };
 }
@@ -28098,7 +28096,6 @@ function gameMenu() {
     box(`${isStory() ? '<button class="btn" data-a="save" style="text-align:center">저장</button>' : ""}
       <button class="btn" data-a="load" style="text-align:center">불러오기</button>
       <button class="btn" data-a="snd" style="text-align:center">음악 ${soundOn ? "끄기" : "켜기"}</button>
-      <button class="btn" data-a="io" style="text-align:center">기록 옮기기</button>
       <button class="btn" data-a="home" style="text-align:center">처음 화면으로</button>`);
     ov.querySelectorAll("[data-a]").forEach(b => b.onclick = () => ({ save: saveMenu, load: loadMenu, io: () => { close(); saveIOPop(); }, snd: () => { toggleSound(); renderTabs(); main(); }, home: () => { close(); C = null; screenCover(); } })[b.dataset.a]());
   };
@@ -28214,8 +28211,7 @@ function screenCover() {
   document.querySelectorAll("#cont").forEach(b => b.classList.toggle("nosave", !anySave));
   on("#cont", () => {
     if (!anySave) {
-      pop(`<p>저장된 게임이 없습니다.<br>다른 기기에서 내보낸 기록 파일이 있으면 가져올 수 있습니다.</p><button class="btn ghost" id="slotIm">기록 가져오기</button><button class="btn ghost" id="slotX">닫기</button>`, "slot-pop");
-      on("#slotIm", () => { pop(""); saveImport(); });
+      pop(`<p>저장된 게임이 없습니다.</p><button class="btn ghost" id="slotX">닫기</button>`, "slot-pop");
       on("#slotX", () => pop("")); on("#slotDim", () => pop(""));
       return;
     }
@@ -28224,7 +28220,6 @@ function screenCover() {
       confirmStoryLoad(n, () => { loadGame(n); resume(); });
     }, autoRows().map(([n, a]) => autoBtn(n, a, "data-slot")).join(""), true);
     const sl = document.querySelector("#titlePop .slots");
-    if (sl) { const b = document.createElement("button"); b.className = "btn ghost"; b.textContent = "기록 옮기기"; b.style.marginTop = "8px"; b.onclick = () => { pop(""); saveIOPop(); }; sl.after(b); }
   });
   const slotThen = go => pickSlot("어느 칸에서 시작할까요?", n => {
     const v = loadSlot(n);
