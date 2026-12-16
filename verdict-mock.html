@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex">
 <title>판결 장면 시안</title>
 <style>
+@font-face { font-family: "Black Han Sans"; src: url("assets/fonts/BlackHanSans-Regular.woff2") format("woff2"); }
 @font-face { font-family: "Pre"; src: url("assets/fonts/Pretendard-SemiBold.woff2") format("woff2"); }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: #14100c; color: #f0e3c8; font-family: "Pre", sans-serif; overflow: hidden; }
@@ -32,17 +33,19 @@ button { font: inherit; font-size: 16px; height: 48px; border: 0; border-radius:
 .vd.beat .pulse { animation: pulse .6s; }
 @keyframes kick { 0% { transform: scale(1); } 14% { transform: scale(1.045); } 34% { transform: scale(1.005); } 50% { transform: scale(1.028); } 100% { transform: scale(1); } }
 @keyframes pulse { 0% { opacity: 0; } 14% { opacity: 1; } 34% { opacity: .3; } 50% { opacity: .75; } 100% { opacity: 0; } }
-.vd .black { position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity .12s; }
-.vd.hold .black { opacity: 1; } .vd.hold .txt { opacity: 0; }
-.res { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: #14100c; animation: hit .35s; font-size: 17px; text-align: center; line-height: 1.7; }
-.res b { display: block; font-size: 52px; color: #d9b25c; letter-spacing: .1em; }
-@keyframes hit { 0% { transform: scale(1.12); } 100% { transform: scale(1); } }
+.vd.still .txt { opacity: 0; }
+/* 게임의 판결 도장과 같은 모양. 얼굴을 가리지 않게 턱 아래에 찍는다 */
+.vd .stamp { position: absolute; left: 50%; width: 168px; height: 104px; margin-left: -84px; display: grid; place-items: center; font-family: "Black Han Sans"; font-size: 54px; line-height: 1; letter-spacing: .06em; color: #c8322b; border: 9px double currentColor; border-radius: 12px; background: #f1eadbf0; box-shadow: 0 8px 24px #000a; transform: rotate(-6deg); animation: stamp .35s cubic-bezier(.2,1.6,.5,1); }
+@keyframes stamp { from { transform: rotate(-6deg) scale(2.2); opacity: 0; } }
+.vd.hit .kick { animation: hit .3s; }
+@keyframes hit { 0% { transform: scale(1); } 30% { transform: scale(1.03); } 100% { transform: scale(1); } }
+.vd { transition: opacity .35s; } .vd.out { opacity: 0; }
 </style>
 </head>
 <body>
 <main>
   <h1>판결 장면 시안</h1>
-  <p>소리를 켜고 눌러 보세요. 수정안은 심장 소리가 점점 빨라지고, 뛸 때마다 판사에게 조금씩 다가갑니다. 마지막에 소리와 화면이 잠깐 끊겼다가 결과가 나옵니다. 도중에 누르면 바로 결과로 넘어갑니다.</p>
+  <p>소리를 켜고 눌러 보세요. 수정안은 심장 소리가 점점 빨라지고, 뛸 때마다 판사에게 조금씩 다가갑니다. 심장 소리가 멎으면 판사 얼굴이 보이는 채로 판결 도장이 찍히고, 게임에서는 이어서 원래의 판결 결과 화면이 나옵니다. 도중에 누르면 바로 도장이 찍힙니다.</p>
   <button id="a">지금 게임</button>
   <button id="b">수정안</button>
 </main>
@@ -60,35 +63,38 @@ function thump(at, vol, f = 1) {
   }
 }
 const add = (cls, html) => { const d = document.createElement("div"); d.className = cls; d.innerHTML = html; document.body.appendChild(d); return d; };
-function result() {
-  const r = add("res", "<div><b>무죄</b>판결 결과 화면이 나오는 자리입니다.<br>누르면 처음으로 돌아갑니다.</div>");
-  setTimeout(() => r.onclick = () => r.remove(), 300);
-}
 document.getElementById("a").onclick = () => {
   const o = add("now", '<div><img src="assets/judge-close.webp" alt=""></div><span>판결을 선고합니다</span>');
-  setTimeout(() => { o.style.opacity = 0; setTimeout(() => { o.remove(); result(); }, 300); }, 1500);
+  setTimeout(() => { o.style.opacity = 0; setTimeout(() => { o.remove(); }, 300); }, 1500);
 };
 // [언제(초), 확대]. 처음에는 머리 폭이 화면의 절반, 마지막에도 얼굴 전체가 보인다
 const BEATS = [[.5, 1], [1.5, 1.1], [2.35, 1.2], [3.05, 1.3], [3.6, 1.4], [4.05, 1.5]];
-const DARK = 4.45, END = 5.2;
+const STILL = 4.5, STAMP = 5, LEAVE = 6.8; // 심장 소리가 멎음 → 도장 → 게임의 판결 결과 화면으로
 const pic = new Image(); pic.src = "assets/pc/judge-close.webp";
 document.getElementById("b").onclick = async () => {
   on(); try { await pic.decode(); } catch (e) {}
   const W = innerWidth, H = innerHeight, EX = .358, EY = .42; // 그림에서 두 눈 사이의 자리
   const w = Math.min(W * .5 / .275, H * 16 / 9 * .8), h = w * 9 / 16, left = W / 2 - w * EX, top = H * .44 - h * EY;
-  const o = add("vd", `<div class="kick"><div class="cam"><img src="${pic.src}" alt="" style="width:${w}px;height:${h}px;left:${left}px;top:${top}px"></div></div><div class="shade"></div><div class="pulse"></div><div class="txt">판결을 선고합니다</div><div class="black"></div>`);
+  const o = add("vd", `<div class="kick"><div class="cam"><img src="${pic.src}" alt="" style="width:${w}px;height:${h}px;left:${left}px;top:${top}px"></div></div><div class="shade"></div><div class="pulse"></div><div class="txt">판결을 선고합니다</div>`);
   const cam = o.querySelector(".cam"), ey = top + h * EY;
   cam.style.transformOrigin = `${W / 2}px ${ey}px`;
   const T = []; let over = false;
-  const end = () => { if (over) return; over = true; T.forEach(clearTimeout); o.remove(); thump(0, 1, .8); if (navigator.vibrate) navigator.vibrate(120); result(); };
+  const quit = () => { if (over) return; over = true; T.forEach(clearTimeout); o.classList.add("out"); setTimeout(() => o.remove(), 350); };
+  const hit = () => {
+    if (o.querySelector(".stamp")) return quit();
+    T.forEach(clearTimeout); cam.style.transform = "scale(1.5)"; o.classList.remove("beat"); o.classList.add("still", "hit");
+    const s = document.createElement("div"); s.className = "stamp"; s.textContent = "무죄"; s.style.top = Math.min(H - 130, ey + h * 1.5 * .27) + "px"; o.appendChild(s);
+    thump(.08, 1, .8); if (navigator.vibrate) navigator.vibrate(120);
+    T.push(setTimeout(quit, (LEAVE - STAMP) * 1000));
+  };
   BEATS.forEach(([s, z], i) => T.push(setTimeout(() => {
     const v = .55 + i * .09; thump(0, v); thump(.17, v * .7, .85);
     if (navigator.vibrate) navigator.vibrate([45, 90, 30]);
     cam.style.transform = `scale(${z})`;
     o.classList.remove("beat"); void o.offsetWidth; o.classList.add("beat");
   }, s * 1000)));
-  T.push(setTimeout(() => o.classList.add("hold"), DARK * 1000), setTimeout(end, END * 1000));
-  setTimeout(() => { o.onclick = end; }, 400);
+  T.push(setTimeout(() => o.classList.add("still"), STILL * 1000), setTimeout(hit, STAMP * 1000));
+  setTimeout(() => { o.onclick = hit; }, 400);
 };
 </script>
 </body>
