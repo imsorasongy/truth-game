@@ -24,15 +24,13 @@ button { font: inherit; font-size: 16px; height: 48px; border: 0; border-radius:
 .vd { position: fixed; inset: 0; z-index: 20; background: #000; overflow: hidden; animation: in .35s; }
 @keyframes in { from { opacity: 0; } }
 .vd .cam, .vd .kick { position: absolute; inset: 0; }
-.vd .cam { transition: transform .5s cubic-bezier(.15,.8,.3,1); }
-.vd .cam img { position: absolute; max-width: none; -webkit-mask-image: linear-gradient(#0000, #000 12%, #000 70%, #0000), linear-gradient(90deg, #0000, #000 10%, #000 85%, #0000); mask-image: linear-gradient(#0000, #000 12%, #000 70%, #0000), linear-gradient(90deg, #0000, #000 10%, #000 85%, #0000); -webkit-mask-composite: source-in; mask-composite: intersect; }
-.vd .shade { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 42%, #0000 25%, #000c 78%); }
-.vd .pulse { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 42%, #0000 35%, #7a0f0faa 100%); opacity: 0; }
+.vd .cam { transform-origin: 0 0; transition: transform 2.9s cubic-bezier(.3,.1,.3,1); }
+.vd .cam img { position: absolute; max-width: none; }
+.vd .shade { position: absolute; inset: 0; background: linear-gradient(#0000 55%, #0d0806cc 85%); }
 .vd .txt { position: absolute; left: 0; right: 0; bottom: 15%; text-align: center; font-size: 22px; letter-spacing: .12em; text-shadow: 0 2px 8px #000; transition: opacity .4s; }
 .vd.beat .kick { animation: kick .42s; }
-.vd.beat .pulse { animation: pulse .6s; }
-@keyframes kick { 0% { transform: scale(1); } 14% { transform: scale(1.045); } 34% { transform: scale(1.005); } 50% { transform: scale(1.028); } 100% { transform: scale(1); } }
-@keyframes pulse { 0% { opacity: 0; } 14% { opacity: 1; } 34% { opacity: .3; } 50% { opacity: .75; } 100% { opacity: 0; } }
+@keyframes kick { 0%, 34%, 100% { transform: scale(1); } 14% { transform: scale(1.014); } 50% { transform: scale(1.008); } }
+
 .vd.still .txt { opacity: 0; }
 /* 게임의 판결 도장과 같은 모양. 얼굴을 가리지 않게 턱 아래에 찍는다 */
 .vd .stamp { position: absolute; left: 50%; width: 168px; height: 104px; margin-left: -84px; display: grid; place-items: center; font-family: "Black Han Sans"; font-size: 54px; line-height: 1; letter-spacing: .06em; color: #c8322b; border: 9px double currentColor; border-radius: 12px; background: #f1eadbf0; box-shadow: 0 8px 24px #000a; transform: rotate(-6deg); animation: stamp .35s cubic-bezier(.2,1.6,.5,1); }
@@ -45,7 +43,7 @@ button { font: inherit; font-size: 16px; height: 48px; border: 0; border-radius:
 <body>
 <main>
   <h1>판결 장면 시안</h1>
-  <p>소리를 켜고 눌러 보세요. 수정안은 심장 소리가 점점 빨라지고, 뛸 때마다 판사에게 조금씩 다가갑니다. 심장 소리가 멎으면 판사 얼굴이 보이는 채로 판결 도장이 찍히고, 게임에서는 이어서 원래의 판결 결과 화면이 나옵니다. 도중에 누르면 바로 도장이 찍힙니다.</p>
+  <p>소리를 켜고 눌러 보세요. 수정안은 심장 소리가 점점 빨라지는 동안 법정에서 판사 쪽으로 천천히 다가갑니다. 심장 소리가 멎으면 판사 얼굴이 보이는 채로 판결 도장이 찍히고, 게임에서는 이어서 원래의 판결 결과 화면이 나옵니다. 도중에 누르면 바로 도장이 찍힙니다.</p>
   <button id="a">지금 게임</button>
   <button id="b">수정안</button>
 </main>
@@ -67,30 +65,29 @@ document.getElementById("a").onclick = () => {
   const o = add("now", '<div><img src="assets/judge-close.webp" alt=""></div><span>판결을 선고합니다</span>');
   setTimeout(() => { o.style.opacity = 0; setTimeout(() => { o.remove(); }, 300); }, 1500);
 };
-// [언제(초), 확대]. 처음에는 머리 폭이 화면의 절반, 마지막에도 얼굴 전체가 보인다
-const BEATS = [[.5, 1], [1.5, 1.1], [2.35, 1.2], [3.05, 1.3], [3.6, 1.4], [4.05, 1.5]];
-const STILL = 4.5, STAMP = 5, LEAVE = 6.8; // 심장 소리가 멎음 → 도장 → 게임의 판결 결과 화면으로
-const pic = new Image(); pic.src = "assets/pc/judge-close.webp";
+// 심장 소리가 나는 때(초). 카메라는 법정에서 판사 쪽으로 천천히 한 번에 다가간다
+const BEATS = [.4, 1.25, 1.95, 2.5, 2.95], ZOOM = 1.8;
+const STILL = 3.2, STAMP = 3.7, LEAVE = 5.3; // 심장 소리가 멎음 → 도장 → 게임의 판결 결과 화면으로
+const pic = new Image(); pic.src = "assets/court-verdict.webp";
 document.getElementById("b").onclick = async () => {
   on(); try { await pic.decode(); } catch (e) {}
-  const W = innerWidth, H = innerHeight, EX = .358, EY = .42; // 그림에서 두 눈 사이의 자리
-  const w = Math.min(W * .5 / .275, H * 16 / 9 * .8), h = w * 9 / 16, left = W / 2 - w * EX, top = H * .44 - h * EY;
-  const o = add("vd", `<div class="kick"><div class="cam"><img src="${pic.src}" alt="" style="width:${w}px;height:${h}px;left:${left}px;top:${top}px"></div></div><div class="shade"></div><div class="pulse"></div><div class="txt">판결을 선고합니다</div>`);
-  const cam = o.querySelector(".cam"), ey = top + h * EY;
-  cam.style.transformOrigin = `${W / 2}px ${ey}px`;
+  const W = innerWidth, H = innerHeight, EY = .231, DESK = .3395; // 법정 그림에서 판사 눈과 법대 윗선의 높이
+  const w = Math.max(W, H / 2), h = w * 2, left = (W - w) / 2;
+  const eye = Math.min(H * .36, h * EY * ZOOM), far = "translate(0, 0) scale(1)", near = `translate(${W / 2 * (1 - ZOOM)}px, ${eye - h * EY * ZOOM}px) scale(${ZOOM})`;
+  const o = add("vd", `<div class="kick"><div class="cam"><img src="${pic.src}" alt="" style="width:${w}px;height:${h}px;left:${left}px;top:0"></div></div><div class="shade"></div><div class="txt">판결을 선고합니다</div>`);
+  const cam = o.querySelector(".cam"); cam.style.transform = far; void cam.offsetWidth; cam.style.transform = near;
   const T = []; let over = false;
   const quit = () => { if (over) return; over = true; T.forEach(clearTimeout); o.classList.add("out"); setTimeout(() => o.remove(), 350); };
   const hit = () => {
     if (o.querySelector(".stamp")) return quit();
-    T.forEach(clearTimeout); cam.style.transform = "scale(1.5)"; o.classList.remove("beat"); o.classList.add("still", "hit");
-    const s = document.createElement("div"); s.className = "stamp"; s.textContent = "무죄"; s.style.top = Math.min(H - 130, ey + h * 1.5 * .27) + "px"; o.appendChild(s);
+    T.forEach(clearTimeout); if (over) return; o.classList.remove("beat"); o.classList.add("still", "hit");
+    const s = document.createElement("div"); s.className = "stamp"; s.textContent = "무죄"; s.style.top = Math.min(H - 130, eye + h * (DESK - EY) * ZOOM + 24) + "px"; o.appendChild(s);
     thump(.08, 1, .8); if (navigator.vibrate) navigator.vibrate(120);
     T.push(setTimeout(quit, (LEAVE - STAMP) * 1000));
   };
-  BEATS.forEach(([s, z], i) => T.push(setTimeout(() => {
+  BEATS.forEach((s, i) => T.push(setTimeout(() => {
     const v = .55 + i * .09; thump(0, v); thump(.17, v * .7, .85);
     if (navigator.vibrate) navigator.vibrate([45, 90, 30]);
-    cam.style.transform = `scale(${z})`;
     o.classList.remove("beat"); void o.offsetWidth; o.classList.add("beat");
   }, s * 1000)));
   T.push(setTimeout(() => o.classList.add("still"), STILL * 1000), setTimeout(hit, STAMP * 1000));
