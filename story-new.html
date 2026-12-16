@@ -596,7 +596,7 @@ html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-fit > .pop-btns:has(> .btn 
 html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-fit > .pop-btns:has(> .btn + .btn) > .btn::after { display: none !important; }
 html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-fit > .pop-btns:has(> .btn + .btn) > .btn.ghost { border: 1px solid #ffffff22 !important; border-radius: 10px !important; text-align: center !important; justify-content: center !important; }
 /* 이야기 속 법정 장면의 재판장: 배경이 있는 그림이라 가장자리를 흐린다 */
-html:not(.pc) body #app:not(.court) .stage > img.who[src$="judge.webp"] { -webkit-mask-image: radial-gradient(ellipse 50% 62% at 50% 55%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 50% 62% at 50% 55%, #000 62%, transparent 100%); }
+html:not(.pc) body #app:not(.court) .stage > img.who[src$="judge2.webp"] { -webkit-mask-image: radial-gradient(ellipse 50% 62% at 50% 55%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 50% 62% at 50% 55%, #000 62%, transparent 100%); }
 /* ══ 12-16 작가: 재판에서도 대화는 대화창에, 증거·선택지는 팝업 ══ */
 html:not(.pc) body .pop.ctp:not(.smenu-pop):not(.evl) .pop-card:not(:has(> .pop-b)) { height: var(--nl-zone) !important; }
 html:not(.pc) body .pop.ctp:not(.smenu-pop):not(.evl) .pop-card:not(:has(> .pop-b)) { padding: 17px 0 5px !important; }
@@ -631,7 +631,7 @@ html:not(.pc) body #app:not(.court) > .stage + .panel > .say.mono:has(> .n)::aft
 html:not(.pc) body #app:not(.court) > .stage:not(.picon) { justify-content: flex-start !important; padding-left: 2px; padding-right: 2px; box-sizing: border-box; }
 html:not(.pc) body #app:not(.court) > .stage img.who.rt { margin: 0 0 0 auto !important; }
 html:not(.pc) body #app:not(.court) .panel > .say.rt .n { left: auto; right: 14px; }
-html:not(.pc) body #app:not(.court) .stage > img.who:not([src$="judge.webp"]) { -webkit-mask-image: linear-gradient(#000 84%, transparent 100%), linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); mask-image: linear-gradient(#000 84%, transparent 100%), linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+html:not(.pc) body #app:not(.court) .stage > img.who:not([src$="judge2.webp"]) { -webkit-mask-image: linear-gradient(#000 84%, transparent 100%), linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); mask-image: linear-gradient(#000 84%, transparent 100%), linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); -webkit-mask-composite: source-in; mask-composite: intersect; }
 /* 12-16 앤티그래비티 검수 8건 */
 /* 1·4) 재판 위쪽: 사건 정보는 두 줄 한 칸, 막대와 글자는 어두운 바탕 위에. 배경은 위쪽 기준으로 맞춰 재판장 얼굴이 막대 아래로 내려온다 */
 html:not(.pc) body:has(#app.court) #bg.court { background-position: center top; }
@@ -650,7 +650,7 @@ html:not(.pc) body #app.court .log-line.ours:not(.asking) .d { right: auto; left
 html:not(.pc) body .pop.ctp:not(.smenu-pop):not(.evl) .pop-card:not(:has(> .pop-b)) .pop-k { left: auto; right: 14px; }
 /* 5) 어깨 옆선은 넓게 흐리고, 아래는 대화창 뒤까지 이어지게 */
 html:not(.pc) body #app.court .side img { -webkit-mask-image: linear-gradient(#000 84%, transparent 100%), linear-gradient(90deg, #000 78%, transparent 99%); mask-image: linear-gradient(#000 84%, transparent 100%), linear-gradient(90deg, #000 78%, transparent 99%); -webkit-mask-composite: source-in; mask-composite: intersect; }
-html:not(.pc) body #app:not(.court) .stage > img.who:not([src$="judge.webp"]) { position: relative; top: 14px; -webkit-mask-image: linear-gradient(#000 92%, transparent 100%), linear-gradient(90deg, transparent 0, #000 16%, #000 84%, transparent 100%); mask-image: linear-gradient(#000 92%, transparent 100%), linear-gradient(90deg, transparent 0, #000 16%, #000 84%, transparent 100%); }
+html:not(.pc) body #app:not(.court) .stage > img.who:not([src$="judge2.webp"]) { position: relative; top: 14px; -webkit-mask-image: linear-gradient(#000 92%, transparent 100%), linear-gradient(90deg, transparent 0, #000 16%, #000 84%, transparent 100%); mask-image: linear-gradient(#000 92%, transparent 100%), linear-gradient(90deg, transparent 0, #000 16%, #000 84%, transparent 100%); }
 /* 6) 이동 창: 지금 있는 곳은 흐리게, '현재 위치' 표시. 아래 메뉴도 다른 창과 같게 */
 html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where .pop-btns .btn.here { background: none !important; color: #8d8170 !important; border-color: #ffffff14 !important; cursor: default; }
 html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where .pop-btns .btn.here::before { filter: grayscale(1) brightness(.6); }
@@ -922,7 +922,7 @@ const cutPic = u => cut(u);
 const cut = u => { const m = /([\w-]+)\.webp$/.exec(u || ""); return m && CUT.has(m[1]) ? `${A}story/cut/${m[1]}.webp` : u; };
 // 후일담·막간에서 말하는 사람의 얼굴
 const NAMED = { "어린 서연": A + "cut/f-kid.webp", "어린 서준": A + "cut/m-kid.webp", "한서준": A + "story/cut/hero-m.webp", "최강혁": A + "expr/prosecutor2_neutral.webp", "윤서연": A + "story/cut/hero-f.webp", "이수아": A + "story/cut/face-lee.webp", "방재호": A + "story/face-bang.webp", "오명환": A + "story/cut/face-oh-50.webp", "정한별": A + "story/cut/face-jung-40.webp", "강도윤": A + "story/cut/face-kang.webp", "차윤희": A + "story/cut/face-citylaw.webp", "권태훈": A + "story/cut/insp.webp", "조경숙": A + "story/cut/face-mother.webp", "박진서": A + "story/cut/face-park_neutral.webp" };
-const P = { judge: ["재판장", A + "judge.webp"], pros: ["검사", A + "pros.webp"] };
+const P = { judge: ["재판장", A + "judge2.webp"], pros: ["검사", A + "pros.webp"] };
 // 장소별 배경(없는 곳은 사무실: 서류를 읽거나 회사에 문의하는 장면)
 const PLACE_BG = { m: { rec: "rec", hosp: "er", diner: "diner", alley: "alley" }, f: { rec: "rec", cctv: "dock", mate: "dock", rest: "rest" } };
 const placeBg = id => { const b = G.c.places[id].bg; if (b) return bgOf(b); const n = (PLACE_BG[G.k.replace(/1$/, "")] || {})[id]; return n ? `${A}story/story-${n}.webp` : BG[G.c.hero]; };
@@ -7021,8 +7021,8 @@ CH.m4 = { winAt: 110, endBg: "f4-court-press", // 11-23 난이도 조정: 승소
       "◎m4-court",
       [null, "다음 날, 박진서 특검 재판. 특별검사는 미리 의견서를 냈다. 중대한 공익상 필요가 있으니 변호사라도 이번 증언은 거부할 수 없다는 내용이었다."],
       [null, "오명환 쪽은 전날 저녁 '증언을 승낙하지 않는다'는 서면을 냈다. 재판장은 두 서면을 다 읽었다고 했다."],
-      ["재판장", "형사소송법 제149조에 따라 증인은 변호사로서 업무상 알게 된 남의 비밀에 대해 증언을 거부할 수 있습니다. 다만 그 비밀의 주인이 승낙했거나 중대한 공익상 필요가 있으면 그렇지 않습니다.", A + "judge.webp"],
-      ["재판장", "재판부는 장부의 '오 과장 정리비 5000' 항목이 공소사실 입증에 꼭 필요하고, 달리 확인할 방법이 없다는 특별검사의 소명을 받아들입니다. 이 항목에 한해서는 증언 거부를 인정하지 않겠습니다.", A + "judge.webp"],
+      ["재판장", "형사소송법 제149조에 따라 증인은 변호사로서 업무상 알게 된 남의 비밀에 대해 증언을 거부할 수 있습니다. 다만 그 비밀의 주인이 승낙했거나 중대한 공익상 필요가 있으면 그렇지 않습니다.", A + "judge2.webp"],
+      ["재판장", "재판부는 장부의 '오 과장 정리비 5000' 항목이 공소사실 입증에 꼭 필요하고, 달리 확인할 방법이 없다는 특별검사의 소명을 받아들입니다. 이 항목에 한해서는 증언 거부를 인정하지 않겠습니다.", A + "judge2.webp"],
       ["특별검사", "장부의 2030년 3월 대목에는 '오 과장 합의 3000'과 '오 과장 정리비 5000'이 나란히 적혀 있습니다. 증인이 변호한 오명환 씨의 음주운전 사건 기록에는 세탁소 주인과의 합의금이 3천만 원으로 나옵니다. 증인은 그 사건과 관련해, 오명환 씨가 합의금 말고 5천만 원을 누군가에게 건넨 일을 알고 있습니까?"],
       [null, "거부권이 없어져도 끝까지 입을 다물면 과태료를 무는 것으로 끝난다. 의뢰인의 비밀은 무덤까지 가져가라고 배웠다."]],
     q: "증언할 것인가?",
@@ -8335,18 +8335,18 @@ CH.h1 = { hero: "m", speaker: "f", title: "마지막 사건 · 그리고 아무�
       ["특별검사", "피고인은 2030. 12.경 서울 중구 소재 법무법인 목멱 사무실에서, 도원컨설팅 주식회사 측으로부터 서해광역시청 주무관 정한별이 같은 시청 과장 오명환 등을 고발한 사건이 불기소 처분으로 끝나게 해 달라는 부탁을 받았다.", H1F.sp],
       ["특별검사", "피고인은 담당 검사와 공소청 간부에게 청탁하여 불기소 처분을 받게 해 주겠다는 취지로 말한 다음, 그 무렵 수임료 명목으로 법무법인 목멱 명의 계좌로 30억 원을 송금받았다.", H1F.sp],
       ["특별검사", "이로써 피고인은 공무원이 취급하는 사건에 관하여 청탁 또는 알선을 한다는 명목으로 금품을 받았다.", H1F.sp],
-      ["재판장", "피고인, 공소사실을 인정합니까?", A + "judge.webp"],
+      ["재판장", "피고인, 공소사실을 인정합니까?", A + "judge2.webp"],
       ["강도윤", "인정합니다. 그 고발 사건 기록에 붙은 법무법인 한강로의 의견서도 제가 불러 준 대로 작성된 것입니다.", H1F.kangC],
-      ["재판장", "변호인 의견도 같습니까?", A + "judge.webp"],
+      ["재판장", "변호인 의견도 같습니까?", A + "judge2.webp"],
       ["차윤희", "같습니다. 증거에도 모두 동의합니다. 양형에 관한 의견은 다음 기일에 서면으로 내겠습니다.", H1F.cha],
-      ["재판장", "증거로 제출된 계좌 내역을 보면, 송금받은 30억 원 가운데 7억 원이 현금으로 인출됐습니다. 그 돈에 대해 지금 할 말이 있습니까?", A + "judge.webp"],
+      ["재판장", "증거로 제출된 계좌 내역을 보면, 송금받은 30억 원 가운데 7억 원이 현금으로 인출됐습니다. 그 돈에 대해 지금 할 말이 있습니까?", A + "judge2.webp"],
       ["강도윤", "없습니다.", H1F.kangC],
       ["강도윤", "다만 증거를 가지고 질문을 하신다면 거짓말은 하지 않겠습니다.", H1F.kangC],
-      ["재판장", "피고인, 그 돈을 언제 누구에게 건넸는지 적어 둔 기록이 있습니까?", A + "judge.webp"],
+      ["재판장", "피고인, 그 돈을 언제 누구에게 건넸는지 적어 둔 기록이 있습니까?", A + "judge2.webp"],
       ["강도윤", "있습니다.", H1F.kangC],
       ["특별검사", "재판장님, 형사소송법 제106조 제2항에 따라 그 기록의 제출을 명령해 주십시오.", H1F.sp],
       ["강도윤", "본 사건의 공소사실과는 관련이 없는 내용입니다. 제출하지 않겠습니다. 있느냐고 물으셔서 있다고 답한 것뿐입니다.", H1F.kangC],
-      ["재판장", "제출명령 여부는 다음 기일까지 검토하고 판단하겠습니다. 오늘 증거조사를 마쳤으니, 다음 기일인 9월 22일에 피고인신문을 하겠습니다.", A + "judge.webp"],
+      ["재판장", "제출명령 여부는 다음 기일까지 검토하고 판단하겠습니다. 오늘 증거조사를 마쳤으니, 다음 기일인 9월 22일에 피고인신문을 하겠습니다.", A + "judge2.webp"],
       [null, "방청석이 술렁였다. 재판장이 정숙을 요청하고 재판을 마쳤다."]] },
     { bg: "f4-court-press", lines: [
       [null, "재판이 끝나고 기자들은 법정 정문 앞에 몰려 있었다. 교수님은 변호인단과 뒤쪽 통로로 나왔다. 인사를 드리려고 따라 나온 윤서연 변호사와 나는 몇 걸음 뒤에 있었다."],
