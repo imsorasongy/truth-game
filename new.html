@@ -28696,7 +28696,7 @@ function storyEnd(bad, alt) {
   S.ended = true; save();
   const ov = document.createElement("div");
   ov.className = "staff-pop";
-  ov.innerHTML = `<div class="sp-card"><div class="sp-name">${alt ? alt.title : bad ? "배드 엔딩" : "스토리 완결"}</div>${alt ? `<div class="sp-row">${alt.text}</div>` : ""}${bad ? `<div class="sp-row">${bad}.</div>` : ""}<div class="sp-row">${esc(S.name || heroOf().name)} 변호사의 이야기${bad ? "는 여기서" : "가"} 끝났습니다.</div>${bad ? `<div class="sp-row">새로 시작 → 스토리 모드에서 이 장을 골라 다시 할 수 있습니다.</div>` : ""}
+  ov.innerHTML = `<div class="sp-card"><div class="sp-name">${alt ? alt.title : bad ? "배드 엔딩" : "스토리 완결"}</div>${alt ? `<div class="sp-row">${alt.text}</div>` : ""}${bad ? `<div class="sp-row">${bad}.</div>` : ""}<div class="sp-row">${esc(S.name || heroOf().name)} 변호사의 이야기${bad ? "는 여기서" : "가"} 끝났습니다.</div>${bad ? `<div class="sp-row">시작하기 → 스토리 모드에서 이 장을 골라 다시 할 수 있습니다.</div>` : ""}
     <div class="row2"><button class="btn" id="stShare">결과 공유하기</button><button class="btn ghost" id="stTitle">처음 화면으로</button></div></div>`;
   document.body.appendChild(ov);
   ov.querySelector("#stTitle").onclick = () => { ov.remove(); screenCover(); };
