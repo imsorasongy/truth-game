@@ -1307,13 +1307,12 @@ function say(lines, then, who = null) {
   lines.forEach(l => { const m = typeof l === "string" ? l : Array.isArray(l) && typeof l[1] === "string" ? l[1] : ""; if (m[0] === "▣" && m.length > 1) sayPre(`${A}story/${m.slice(1)}`); if (Array.isArray(l) && l[2]) sayPre(cut(l[2])); });
   if (who) sayPre(cut(who));
   // 12-16 작가: 얼굴은 대화창 왼쪽 위. 주고받는 장면은 상대가 왼쪽, 주인공이 오른쪽에서 번갈아 나온다(주인공이 없는 장면은 나온 순서대로 좌우). 자리는 시험판 휴대폰 CSS(.rt)에서만 쓴다
-  const others = []; let heroTalks = false, fSide = "";
-  lines.forEach(l => { if (!Array.isArray(l) || !l[0]) return; if (l[0] === heroN()) heroTalks = true; else if (!heroLike(l[0]) && own(l[0], l[2]) && !others.includes(l[0])) others.push(l[0]); });
-  const heroSide = who || others.length ? " rt" : "";
+  // 12-16 작가: 주인공이 한마디만 끼어도 나머지 둘(최강혁·윤서연)이 같은 쪽에 서던 것을 고침. 자리는 sideMaps가 장면마다 정한다
+  const segs = sideMaps(lines, who, own); let seg = 0, fSide = "";
   const sideOf = (n, face) => {
-    if (n === heroN()) return heroSide;
-    if (n) return fSide = !heroTalks && !who && others.indexOf(n) % 2 === 1 ? " rt" : "";
-    return face && face === H[G.c.hero].img ? heroSide : face && face === lastF ? fSide : "";
+    const m = segs[Math.min(seg, segs.length - 1)] || {};
+    if (n) return fSide = m[heroLike(n) ? heroN() : n] ? " rt" : "";
+    return face && face === H[G.c.hero].img ? (m[heroN()] ? " rt" : "") : face && face === lastF ? fSide : "";
   };
   const show = () => {
     if (i >= lines.length) { document.onclick = null; return then(); }
@@ -1322,7 +1321,7 @@ function say(lines, then, who = null) {
     // 번쩍임 표시 줄("⚡white", "⚡red"): 화면만 번쩍이고 넘어간다
     if (mk[0] === "⚡") { flash(mk.slice(1) || "white"); i++; return show(); }
     // 회상 표시 줄: "◐제목|부제|배경" → 검은 화면에 제목을 띄우고 꿈 화면(바랜 색)으로, "◑" → 원래 배경으로 돌아옴
-    if (/^[◐◑◎]/.test(mk)) { lastF = null; mine = false; }
+    if (/^[◐◑◎]/.test(mk)) { lastF = null; mine = false; seg++; fSide = ""; }
     if (mk[0] === "◐") { const [tt, sb, bk] = mk.slice(1).split("|"); i++; fb = true; say.prevBg = lastBg; return fade(() => { document.documentElement.classList.add("dream"); setBg(bgOf(bk)); show(); document.onclick = click; }, { title: tt, sub: sb || "", slow: true }); }
     // "◎배경": 꿈·회상 화면은 그대로 두고 배경만 바꾼다. "◎"만 쓰면 배경은 그대로 두고 페이드아웃·페이드인만 한다
     if (mk[0] === "◎") { const bk = mk.slice(1); i++; return fade(() => { if (bk) setBg(bgOf(bk)); show(); document.onclick = click; }); }
@@ -1434,6 +1433,27 @@ function normPlaces(c) {
   return P;
 }
 const heroN = () => H[G.c.hero].n;
+// 대화 인물의 좌우 자리(12-16 작가). 장면(회상·배경 전환 표시로 나눔)마다 한 사람의 자리는 바뀌지 않고, 말을 주고받는 사람끼리 되도록 마주 보게 한다.
+// 주인공은 오른쪽, 지금 이야기하는 상대(who)는 왼쪽으로 고정. 주인공 혼자 말하는 장면은 왼쪽. 결과: 장면별 { 이름: 1이면 오른쪽 }
+function sideMaps(lines, who, own) {
+  const hero = heroN(), me = n => n === hero || /^어린 서[준연]$/.test(n), lead = n => Object.values(H).some(x => x.n === n), segs = [[]];
+  lines.forEach(l => { const m = typeof l === "string" ? l : Array.isArray(l) && typeof l[1] === "string" ? l[1] : ""; if (/^[◐◑◎]/.test(m)) return segs.push([]); if (Array.isArray(l) && l[0]) segs[segs.length - 1].push([me(l[0]) ? hero : l[0], me(l[0]) ? 1 : own(l[0], l[2])]); });
+  return segs.map(g => {
+    const seen = g.filter(x => x[1]), names = [...new Set(seen.map(x => x[0]))].filter(n => n !== hero).slice(0, 10), m = {}, w = {};
+    if (names.length || who) m[hero] = 1;
+    for (let j = 1; j < seen.length; j++) { const a = seen[j - 1][0], b = seen[j][0]; if (a !== b) { const k = [a, b].sort().join("|"); w[k] = (w[k] || 0) + 1; } }
+    const fixed = who ? names.filter(n => seen.some(x => x[0] === n && x[1] === who)) : [], E = Object.entries(w).map(([k, v]) => [...k.split("|"), v]);
+    let best = null, low = 1e9;
+    for (let c = 0; c < 1 << names.length; c++) {
+      const s = { ...m }; names.forEach((n, q) => s[n] = c >> q & 1);
+      if (fixed.some(n => s[n])) continue;
+      let cost = 0; E.forEach(([a, b, v]) => { if (!!s[a] === !!s[b]) cost += v; });
+      names.forEach((n, q) => cost += lead(n) ? (s[n] ? 0 : .02) : s[n] ? .01 + q * .0001 : 0);
+      if (cost < low) { low = cost; best = s; }
+    }
+    return best || m;
+  });
+}
 const faceOf = n => n === heroN() ? null : G.c.client && n === G.c.client.n ? G.c.client.img : NAMED[n] || (Object.values(G.P || {}).flatMap(p => p.people).find(x => x.n === n) || {}).face || (Object.values(G.c.people || {}).find(p => Array.isArray(p) && (p[0] === n || String(p[0]).startsWith(n + " "))) || [])[1] || null;
 // 대사 묶음: 문자열은 말하는 사람(없으면 독백), [이름, 대사]는 그 사람, [null, 글]은 독백
 // 고백 뒤 고르는 선택지(c.confessPick). 없으면 바로 판단을 마친다
@@ -8623,8 +8643,8 @@ CH.h1 = { hero: "m", speaker: "f", title: "마지막 사건 · 그리고 아무�
         { q: "소파와 손님용 탁자를 본다", a: ["가죽 소파 두 개가 낮은 탁자를 사이에 두고 마주 놓여 있다. 탁자 위는 비어 있다. 감식 사진에는 이 탁자에 머그잔 하나가 놓여 있었다.", "정문에서 비서실을 지나 대표실 소파까지 열 걸음 남짓. 소파 가죽 팔걸이가 닳아서 하얗게 일어나 있다.", ["차윤희", "손님이 오시면 대표님은 늘 저쪽 소파에 앉으셨어요. 손님은 문 쪽에 앉게 하시고요."]] },
         { q: "책장의 사진들을 본다", a: ["책장 가운데 칸에 사진 액자가 여러 개 있다. 목멱 개소식, 후배 검사들과 찍은 사진, 학교 졸업식 사진.", "고영진은 두 장에 나온다. 두 장 다 뒷줄 끝에 서 있다. 심재곤이 나온 사진은 한 장도 없다.", "졸업식 사진 하나에 학위복을 입은 윤서연 변호사가 있다. 사무실 책상 유리 밑에 있는 것과 같은 날 찍은 사진이다."] },
         { q: "문 옆 옷걸이를 본다", a: ["회색 카디건이 걸려 있다. 팔꿈치에 천을 덧대 기웠다. 주머니에는 국숫집 영수증 한 장과 박하사탕 두 개가 들어 있다.", ["차윤희", "대표님이 사무실에서만 입으시던 거예요. 경찰이 안 가져간 건 아직 아무도 못 치웠어요."]] },
-        { id: "stairsq", q: "비상계단으로 내려가 본다|비상계단으로 지하 2층까지 내려가 본다", a: ["뒷문을 안에서 열고 나갔다. 비상계단과 화물 엘리베이터 홀이다. 휴대폰 초시계를 눌렀다.", "계단으로 지하 2층까지 걸어 내려갔다. 층마다 계단참 천장을 올려다보았다. 카메라는 없다. 화재 감지기와 비상등뿐이다.", "비상계단은 지하 2층에서 끝난다. 계단 문 옆 철문이 건물 뒤 쓰레기 반출구다. 건물이 비탈에 있어서 뒤쪽은 지하 2층이 골목과 높이가 같다.", "철문 안쪽에 안내문이 붙어 있다. '청소 용역 반출 시간 ~24:00. 이후 시건.' 안에서 밀면 열린다. 반출구 주변에도 카메라는 없다.", "철문을 밀고 골목으로 나섰을 때 초시계는 3분 6초였다."],
-          gives: ["stairs", { n: "비상계단 동선 확인", d: "601호 뒷문 → 비상계단 → 지하 2층 → 계단 문 옆 건물 뒤 쓰레기 반출구 → 뒷골목. 걸어서 3분 6초. 계단·반출구에 카메라 없음. 반출구 안내문 '반출 시간 ~24:00, 이후 시건', 안에서 밀면 열림.", img: "ev/h1-stairs.webp" }] }] },
+        { id: "stairsq", q: "비상계단으로 내려가 본다|비상계단으로 지하 2층까지 내려가 본다", a: ["뒷문을 안에서 열고 나갔다. 비상계단과 화물 엘리베이터 홀이다. 휴대폰으로 동영상을 찍기 시작했다.", "계단으로 지하 2층까지 걸어 내려갔다. 층마다 계단참 천장을 올려다보았다. 카메라는 없다. 화재 감지기와 비상등뿐이다.", "비상계단은 지하 2층에서 끝난다. 계단 문 옆 철문이 건물 뒤 쓰레기 반출구다. 건물이 비탈에 있어서 뒤쪽은 지하 2층이 골목과 높이가 같다.", "철문 안쪽에 안내문이 붙어 있다. '청소 용역 반출 시간 ~24:00. 이후 시건.' 안에서 밀면 열린다. 반출구 주변에도 카메라는 없다.", "철문을 밀고 골목으로 나와 촬영을 멈췄다. 영상 길이는 3분 6초였다."],
+          gives: ["stairs", { n: "비상계단 동선 확인", d: "601호 뒷문 → 비상계단 → 지하 2층 → 계단 문 옆 건물 뒤 쓰레기 반출구 → 뒷골목. 걸어서 3분 6초. 걸으면서 동영상으로 찍었다. 계단·반출구에 카메라 없음. 반출구 안내문 '반출 시간 ~24:00, 이후 시건', 안에서 밀면 열림.", img: "ev/h1-stairs.webp" }] }] },
     mokb: { n: "목멱 건물 관리실", s: "601호 뒷문 · 지하 주차장", bg: "h1-mgmt", gated: true,
       arrive: ["목멱 건물 1층 관리실. 6층 우편함 칸에는 테이프 자국이 네모나게 남아 있다.", "관리실 벽에 지하 주차 정산기 화면과 CCTV 모니터가 있다. 모니터 하나에 '지하 카메라 점검 중' 쪽지가 붙어 있다."],
       people: [{ id: "mng", n: "건물 관리인", face: A + "cut/p-mok-mgr.webp",
