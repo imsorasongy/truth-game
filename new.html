@@ -723,6 +723,100 @@ html:not(.pc) body:has(#app.court) #hud .rk { height: 0 !important; margin: 0 !i
 html:not(.pc) body #app .evlist:has(.ev.pick) > .ev.pick .ev-name { letter-spacing: -.03em !important; line-height: 18px !important; word-spacing: -.08em; padding-bottom: 0 !important; }
 @media (max-width: 400px) { html:not(.pc) body #app .evlist:has(.ev.pick) > .ev.pick .ev-name { font-size: 13px !important; padding-left: 4px !important; font-size: 12.5px !important; max-width: calc(100% - 31px) !important; } }
 
+/* ══ 12-16 작가: 칸 나누기 고정. 상담·판단·숨김·거짓·발뺌·추궁·수임료·떠남 화면이 모두 같은 칸을 쓴다.
+   위 정보줄 / 인물 칸(--fx-top ~ --fx-y) / 대화창(--fx-win) / 고르는 칸(--fx-desk). 내용이 길면 고르는 칸 안에서만 줄인다. 인물 칸 높이를 화면마다 재서 정하지 말 것 ══ */
+html:not(.pc) body { --fx-win: 156px; --fx-desk: 226px; --fx-top: 76px; --fx-y: calc(100dvh - 140px - env(safe-area-inset-bottom, 0px) - var(--fx-win) - var(--fx-desk)); }
+html:not(.pc) body #app#app.vn:not(.court):not(.x):not(.y) { --nl-win: var(--fx-win) !important; --nl-gap: 0px !important; }
+html:not(.pc) body #app#app.vn:not(.court):not(.x):not(.y):not(.z) > .scene { height: var(--fx-y) !important; animation: none !important; }
+html:not(.pc) body #app#app.vn:not(.court):not(.x):not(.y):not(.z) > .scene .portrait { top: var(--fx-top) !important; bottom: auto !important; height: calc(var(--fx-y) - var(--fx-top)) !important; animation: none !important; }
+html:not(.pc) body #app#app.vn:not(.court):not(.x):not(.y):not(.z) > .scene .plate { top: calc(var(--fx-y) - 15px) !important; bottom: auto !important; animation: none !important; }
+html:not(.pc) body #app#app.vn:not(.court):not(.x):not(.y):not(.z) > .vn-bottom { top: var(--fx-y) !important; bottom: 0 !important; max-height: none !important; padding-bottom: 4px !important; animation: none !important; transform: none !important; }
+html:not(.pc) body #app#app.vn:not(.court):not(.x):not(.y):not(.z) > .vn-bottom > .talk { height: var(--fx-win) !important; min-height: 0 !important; margin-bottom: 8px !important; }
+html:not(.pc) body #app#app.vn:not(.court):not(.x):not(.y) #choices { gap: 6px !important; }
+html:not(.pc) body #app#app.vn:not(.court):not(.x):not(.y) #choices .btn { min-height: 46px !important; height: 46px !important; margin: 0 !important; }
+html:not(.pc) body #app#app.vn:not(.court) { animation: none !important; transform: none !important; }
+@media (max-height: 730px) {
+  html:not(.pc) body { --fx-win: 142px; --fx-desk: 196px; --fx-top: 54px; }
+  html:not(.pc) body #app#app.vn:not(.court):not(.x) > .vn-bottom .stack > .btn { min-height: 38px !important; height: 38px !important; padding-top: 6px !important; padding-bottom: 6px !important; }
+  html:not(.pc) body #app#app.vn:not(.court):not(.x) > .vn-bottom > .talk { padding: 16px 16px 10px !important; }
+  html:not(.pc) body #app#app.vn:not(.court):not(.x):not(.y) #choices .btn { min-height: 40px !important; height: 40px !important; }
+  html:not(.pc) body:has(#app.vn:not(.court)) #hud { padding-bottom: 2px !important; } html:not(.pc) body:has(#app.vn:not(.court)) #hud .rk { height: 0 !important; margin: 0 !important; } html:not(.pc) body:has(#app.vn:not(.court)) #hud .rk > span { visibility: hidden; }
+}
+
+/* ══ 12-16 작가: 재판 준비는 증거와 주장을 한 화면에서 다 고른다(밀어 올리지 않음). 카드 높이·설명 줄 수·글자는 new-layout.js가 남은 자리에 맞춘다 ══ */
+html:not(.pc) body #app.panel:has(.arg.pick) { padding: 4px 12px 6px !important; gap: 8px !important; }
+html:not(.pc) body #app.panel:has(.arg.pick) > .stack { padding: 0 !important; margin: 0 !important; }
+html:not(.pc) body #app.panel:has(.arg.pick) .evlist:has(.ev.pick) { grid-auto-rows: var(--pk-h, 100px) !important; gap: 6px 8px !important; }
+html:not(.pc) body #app.panel:has(.arg.pick) .evlist:has(.ev.pick) > .ev.pick { height: var(--pk-h, 100px) !important; min-height: 0 !important; max-height: none !important; padding: 7px 8px 5px 12px !important; }
+html:not(.pc) body #app.panel:has(.arg.pick) .evlist:has(.ev.pick) > .ev.pick .ev-desc { -webkit-line-clamp: var(--pk-l, 2) !important; margin-top: 2px !important; padding-right: 12px; }
+html:not(.pc) body #app.panel:has(.arg.pick) .arg.pick { padding: var(--pk-p, 8px) 12px !important; margin-bottom: 5px !important; gap: 8px !important; }
+html:not(.pc) body #app.panel:has(.arg.pick) .arg.pick > span { font-size: var(--pk-f, 14px) !important; line-height: 1.32 !important; letter-spacing: -.02em; }
+html:not(.pc) body #app.panel:has(.arg.pick) .arg.pick input { width: 20px !important; height: 20px !important; }
+@media (max-height: 730px) {
+  html:not(.pc) body:has(#app.panel .arg.pick) { --hudh: 44px !important; }
+  html:not(.pc) body:has(#app.panel .arg.pick) #hud .rk { height: 0 !important; margin: 0 !important; } html:not(.pc) body:has(#app.panel .arg.pick) #hud .rk > span { visibility: hidden; }
+  html:not(.pc) body:has(#app.panel .arg.pick) #hud { padding-bottom: 2px !important; }
+  html:not(.pc) body:has(#app.panel .arg.pick) #dock .plead-st { display: none !important; }
+}
+/* 크기를 맞추기 전의 그림이 한순간 비치지 않게 */
+html:not(.pc) body #app.vn:not(.court) > .scene .portrait img:not(.nl-fit) { visibility: hidden !important; }
+/* 수임료: 착수금·성공보수가 고르는 칸 안에 다 들어오게 */
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .evlist { margin: 0 !important; }
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .evlist > .ev.card-k { padding-top: 4px !important; padding-bottom: 4px !important; }
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .evlist > .ev.card-k .ev-desc { line-height: 1.25 !important; }
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .feebox { padding-top: 4px !important; }
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .evlist ~ .feebox .eyebrow { display: none !important; }
+@media (max-height: 730px) { html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .evlist ~ .feebox .fee-row { min-height: 0 !important; height: 40px !important; padding-top: 0 !important; padding-bottom: 0 !important; } }
+/* 추궁: 증거 네 장이 한 번에 보이게 */
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .stack.proof .evlist { gap: 6px 8px !important; grid-auto-rows: 100px !important; }
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .stack.proof .ev { height: 100px !important; min-height: 0 !important; padding: 7px 8px 5px 12px !important; transform: none !important; overflow: hidden !important; display: flex !important; flex-direction: column; justify-content: flex-start !important; }
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .stack.proof .ev .ev-name::before { display: none !important; content: none !important; }
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .stack.proof .ev .ev-name { font-size: 13px !important; line-height: 1.25 !important; padding: 0 0 2px 14px !important; margin: 0 0 2px !important; letter-spacing: -.03em; flex: none; }
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .stack.proof .ev .ev-name svg { display: none !important; }
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .stack.proof .ev :is(.ev-desc, .ev-detail) { font-size: 12px !important; line-height: 1.28 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; color: #3d2f1e !important; letter-spacing: -.02em; }
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom:has(.stack.proof) > div:not([class]) { padding-top: 0 !important; padding-bottom: 4px !important; }
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom:has(.stack.proof) > div:not([class]) .eyebrow { display: none !important; }
+@media (max-height: 730px) { html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .stack.proof .evlist { grid-auto-rows: 92px !important; } html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .stack.proof .ev { height: 92px !important; } }
+html:not(.pc) body #app.panel:has(.arg.pick) .evlist:has(.ev.pick) > .ev.pick .ev-desc { font-size: var(--pk-d, 13px) !important; line-height: var(--pk-dl, 18px) !important; letter-spacing: -.02em; }
+/* 고르는 칸: 글자 뒤로 사무실 그림이 비치지 않게 */
+html:not(.pc) body #app#app.vn:not(.court):not(.x):not(.y):not(.z) > .vn-bottom { background: linear-gradient(transparent 70px, #0f0b08 110px) !important; }
+html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .talk .me-row:has(+ .bubble) { margin-bottom: 4px !important; }
+
+/* 12-16 작가: 인물 아래쪽이 투명해져 뒤의 책상·사람이 비치지 않게(index.html의 .vn .scene .portrait 흐림 끔). 몸은 대화창 윗선에서 가려진다 */
+html:not(.pc) body #app#app.vn:not(.court) > .scene .portrait { -webkit-mask-image: none !important; mask-image: none !important; }
+/* 12-16 작가: 판단 내리기·준비 끝 단추는 더 얇게(50 → 40px). 남는 10px는 대화창이 쓴다 */
+html:not(.pc) body:not(:has(#app.court)) #dock .btn { height: 40px !important; min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; font-size: 16px !important; }
+html:not(.pc) body { --fx-win: 166px; --fx-y: calc(100dvh - 130px - env(safe-area-inset-bottom, 0px) - var(--fx-win) - var(--fx-desk)); }
+html:not(.pc) body.has-dock:has(#app.vn:not(.court) > .vn-bottom > .stack > .section-head) #app.vn { bottom: calc(62px + 54px + env(safe-area-inset-bottom, 0px)) !important; }
+@media (max-height: 730px) { html:not(.pc) body { --fx-win: 152px; } }
+
+/* ══ 12-16 작가: 얼굴은 크게, 대사는 점과 겹치지 않게. 넘기기 점은 대화창 밖 '남은 기회' 줄로 빼고, 긴 대사는 글자를 줄이는 대신 눌러서 다음 장으로 넘긴다 ══ */
+html:not(.pc) body { --fx-win: 156px; --fx-desk: 214px; --fx-row: 42px; }
+html:not(.pc) body #app#app.vn:not(.court):not(.x):not(.y) > .vn-bottom > .talk { overflow: hidden !important; padding: 18px 18px 12px !important; }
+html:not(.pc) body #app#app.vn:not(.court):not(.x):not(.y) > .vn-bottom > .talk + .talk-pager { position: absolute !important; top: calc(var(--fx-win) + 14px) !important; right: 92px !important; left: auto !important; width: auto !important; height: 24px !important; margin: 0 !important; padding: 0 !important; background: none !important; z-index: 6; gap: 4px !important; }
+html:not(.pc) body #app#app.vn:not(.court):not(.x):not(.y) > .vn-bottom > .talk + .talk-pager .tp-btn { height: 24px !important; min-height: 0 !important; width: 26px !important; padding: 0 !important; }
+html:not(.pc) body #app#app.vn:not(.court):not(.x):not(.y) > .vn-bottom .stack > .btn { min-height: var(--fx-row) !important; height: var(--fx-row) !important; }
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .talk .nl-page { overflow: hidden !important; }
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .talk::after { content: none !important; }
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .talk.nl-more::after { content: "▼" !important; position: absolute; right: 14px; bottom: 7px; font-size: 13px; color: #f0c766; animation: nlMore 1s ease-in-out infinite alternate; }
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .talk.nl-end::after { content: "▲" !important; position: absolute; right: 14px; bottom: 7px; font-size: 11px; color: #d2ab5a99; }
+@keyframes nlMore { to { transform: translateY(3px); } }
+@media (max-height: 730px) {
+  html:not(.pc) body { --fx-win: 136px; --fx-desk: 184px; --fx-top: 46px; --fx-row: 35px; }
+  html:not(.pc) body #app#app.vn:not(.court):not(.x):not(.y) > .vn-bottom > .talk { padding: 16px 16px 8px !important; }
+  html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .evlist ~ .feebox .fee-row, html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .evlist ~ .feebox .feerow { min-height: 0 !important; height: 40px !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+  html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .stack.proof .evlist { grid-auto-rows: 88px !important; } html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .stack.proof .ev { height: 88px !important; }
+}
+/* 긴 사건명은 점과 닿기 전에 줄임표로, 별은 남긴다 */
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom:has(> .talk-pager) .section-head .eyebrow:has(> .nl-case) { display: flex !important; min-width: 0; max-width: calc(100% - 196px); white-space: nowrap; }
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom .section-head .nl-case { overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom .section-head .nl-stars { flex: none; margin-left: 3px; }
+/* 질문이 다섯 개인 사건도 한 칸에 */
+html:not(.pc) body #app#app.vn:not(.court):not(.x):not(.y):not(.z) > .vn-bottom .stack:has(> .btn:nth-of-type(5)) > .btn { min-height: calc(var(--fx-row) * .79) !important; height: calc(var(--fx-row) * .79) !important; padding-top: 2px !important; padding-bottom: 2px !important; }
+/* 추궁: 되돌아가기 줄을 낮춰 증거 네 장이 다 보이게 */
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom:has(.stack.proof) > #back { height: 28px !important; min-height: 0 !important; margin: 2px auto 0 !important; padding: 0 12px !important; }
+html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom > .stack.proof .ev :is(.ev-desc, .ev-detail) { line-height: 1.2 !important; }
+
 </style>
 </head>
 <body>
@@ -33700,23 +33794,17 @@ if ("serviceWorker" in navigator) {
 // 얼굴만 그린 그림처럼 칸 아래까지 닿지 않으면 칸을 채울 만큼 키운다.
 (() => {
   const FACES = {"cut/f-c1":[10,44],"cut/f-c2":[10,50],"cut/f-c3":[10,62],"cut/f-c4":[10,55],"cut/f-c5":[10,55],"cut/f-c6":[10,57],"cut/f-c7":[15,48],"cut/f-c8":[16,47],"cut/f-chef":[12,55],"cut/f-exec":[13,55],"cut/f-father":[13,52],"cut/f-mom":[10,55],"cut/f-pd":[15,50],"cut/f-ptf":[10,52],"cut/f-ptm":[6,55],"cut/f-pw":[5,62],"cut/f-rep":[10,57],"cut/f-seong":[2,52],"cut/f-vic":[12,56],"cut/h1-eom":[10,55],"cut/h1-eom_confident":[10,55],"cut/h1-eom_flustered":[10,55],"cut/h1-eom_neutral":[10,55],"cut/h1-eom_serious":[10,55],"cut/h1-evid":[8,52],"cut/h1-forensic":[8,55],"cut/h1-ko":[7,55],"cut/h1-ko_confident":[7,55],"cut/h1-ko_flustered":[7,55],"cut/h1-ko_neutral":[7,55],"cut/h1-ko_serious":[7,55],"cut/h1-manager":[8,55],"cut/h1-no":[5,55],"cut/h1-no_confident":[5,55],"cut/h1-no_flustered":[5,55],"cut/h1-no_neutral":[5,55],"cut/h1-no_serious":[5,55],"cut/h1-pharmacist":[7,55],"cut/h1-shim":[7,55],"cut/h1-shim_confident":[7,55],"cut/h1-shim_flustered":[7,55],"cut/h1-shim_neutral":[7,55],"cut/h1-shim_serious":[7,55],"cut/h1-tak-scar":[7,58],"cut/h1-tak-suui":[5,55],"cut/h1-tak-suui_confident":[5,55],"cut/h1-tak-suui_flustered":[5,55],"cut/h1-tak-suui_neutral":[5,55],"cut/h1-tak-suui_serious":[5,55],"cut/h1-tak":[5,55],"cut/h1-tak_confident":[5,55],"cut/h1-tak_flustered":[5,55],"cut/h1-tak_neutral":[5,55],"cut/h1-tak_serious":[5,55],"cut/m-baesang":[8,58],"cut/m-father":[7,55],"cut/m-mom":[7,55],"cut/m01":[0,63],"cut/m02":[3,63],"cut/m03":[12,44],"cut/m04":[11,50],"cut/m05":[0,82],"cut/m06":[0,70],"cut/m07":[10,55],"cut/m08":[7,57],"cut/m09":[7,57],"cut/m10":[5,63],"cut/m11":[12,47],"cut/m12":[12,44],"cut/m13":[0,72],"cut/m14":[5,63],"cut/m15":[5,63],"cut/m16":[10,52],"cut/m18":[0,67],"cut/m19":[5,63],"cut/m20":[0,72],"cut/m21":[10,50],"cut/m22":[2,62],"cut/m23":[5,63],"cut/m24":[5,63],"cut/m25":[0,63],"cut/m26":[5,47],"cut/m27":[0,63],"cut/m28":[0,75],"cut/m29":[0,70],"cut/m30":[0,70],"cut/n20f1":[3,65],"cut/n20f2":[3,65],"cut/n20f3":[3,65],"cut/n20f4":[3,65],"cut/n20m1":[3,65],"cut/n20m2":[3,65],"cut/n20m3":[3,65],"cut/n20m4":[3,65],"cut/n30f1":[3,65],"cut/n30f2":[3,65],"cut/n30f3":[8,63],"cut/n30f4":[3,63],"cut/n30m1":[3,63],"cut/n30m2":[5,65],"cut/n30m3":[3,65],"cut/n30m4":[3,65],"cut/n40f1":[3,63],"cut/n40f2":[3,63],"cut/n40f3":[3,63],"cut/n40f4":[5,65],"cut/n40m1":[5,67],"cut/n40m2":[3,65],"cut/n40m3":[5,67],"cut/n40m4":[5,67],"cut/n50f1":[3,65],"cut/n50f2":[3,67],"cut/n50f3":[3,65],"cut/n50f4":[3,65],"cut/n50m1":[3,65],"cut/n50m2":[8,67],"cut/n50m3":[5,65],"cut/n50m4":[5,67],"cut/n60f1":[3,67],"cut/n60f2":[3,67],"cut/n60f3":[5,67],"cut/n60f4":[5,67],"cut/n60m1":[5,65],"cut/n60m2":[8,68],"cut/n60m3":[5,67],"cut/n60m4":[5,65],"cut/p-f2-boss":[8,67],"cut/p-f2-clerk":[8,62],"cut/p-f2-gear":[5,60],"cut/p-f2-mom":[5,62],"cut/p-f2-owner":[10,65],"cut/p-f3-acct":[7,62],"cut/p-f3-comp":[7,62],"cut/p-f3-desk":[5,62],"cut/p-f3-guard":[3,62],"cut/p-f3-legal":[5,62],"cut/p-f3-outside":[5,62],"cut/p-f3-peer":[3,60],"cut/p-f3-sec":[7,60],"cut/p-f3-union":[5,62],"cut/p-f4-arch":[5,62],"cut/p-f4-books":[5,62],"cut/p-f4-clerk2":[5,60],"cut/p-f4-clerkgu":[5,62],"cut/p-f4-desk":[3,60],"cut/p-f4-ethics":[3,60],"cut/p-f4-guard":[3,58],"cut/p-f4-nurse":[3,58],"cut/p-f4-reporter":[3,58],"cut/p-h1-cln":[3,62],"cut/p-h1-drvp":[5,62],"cut/p-h1-fmd":[5,60],"cut/p-h1-fmd_flustered":[5,60],"cut/p-h1-grd":[3,62],"cut/p-h1-guest":[5,62],"cut/p-h1-lnd":[5,62],"cut/p-h1-nb":[5,62],"cut/p-h1-ndl":[3,62],"cut/p-h1-ndp":[5,60],"cut/p-h1-prs":[3,58],"cut/p-h1-sgp":[5,58],"cut/p-h1-tka":[3,60],"cut/p-m3-civil":[3,58],"cut/p-m4-keeper":[3,60],"cut/p-m4-kimbap":[3,62],"cut/p-mok-mgr":[5,58],"story/face-bang":[5,62],"story/face-baechang-plain":[5,40],"story/face-choi":[3,57],"story/face-im":[5,52],"story/face-yoo":[3,57],"cut2/m05":[10,60],"cut2/m06":[12,60],"cut2/m13":[8,58],"cut2/m18":[10,68],"cut2/m20":[10,62],"cut2/m28":[8,68],"cut2/m30":[10,55],"cut2/m29":[5,62]};
-  const TOP = 6, R = 1.5; // 칸 위 여백(px), 머리끝~가슴 위 = 얼굴 길이의 R배
+  const TOP = 4, R = 1.28; // 칸 위 여백(px), 머리끝~가슴 위 = 얼굴 길이의 R배
   // 얼굴만 그린 그림은 가슴까지 다시 그린 그림(_기획/새화면/img/cut2)으로 바꿔 쓴다
   const REDRAWN = new Set(["m05", "m06", "m13", "m18", "m20", "m28", "m29", "m30"]);
   const swap = im => { const m = /assets\/cut\/([a-z0-9-]+)\.webp/.exec(im.getAttribute("src") || ""); if (m && REDRAWN.has(m[1])) im.src = "_기획/새화면/img/cut2/" + m[1] + ".webp"; };
   const fit = im => {
     swap(im); if (/cut2\//.test(im.src) && !im.complete) return;
     const p = im.closest(".portrait"); if (!p || !im.naturalWidth || document.documentElement.classList.contains("pc")) return;
-    const talk = document.querySelector("#app.vn > .vn-bottom > .talk");
-    if (talk) { p.style.setProperty("bottom", "auto", "important"); p.style.setProperty("height", Math.max(120, talk.getBoundingClientRect().top - p.getBoundingClientRect().top) + "px", "important"); }
-    const chips = document.querySelector("#app.vn:not(.court) > .scene .chips");
-    if (talk && chips) chips.style.setProperty("top", (talk.getBoundingClientRect().bottom + 6) + "px", "important");
-    // 이름표는 대화창 위 테두리에 걸치게 붙인다(아래 칸 높이가 화면마다 달라도 떨어지지 않게)
-    const plate = p.parentElement.querySelector(".plate");
-    if (talk && plate) { const sc = p.parentElement.getBoundingClientRect(); plate.style.setProperty("top", (talk.getBoundingClientRect().top - sc.top - 15) + "px", "important"); plate.style.setProperty("bottom", "auto", "important"); }
+    // 인물 칸·이름표·대화창 자리는 new-layout.css의 --fx-* 고정값만 쓴다(작업취지.md 1번: 화면마다 재서 정하면 얼굴이 커졌다 작아졌다 함)
     const key = (/(?:assets|img)\/((?:cut2?|story)\/[^/?]+)\.webp/.exec(decodeURIComponent(im.src)) || [])[1], f = FACES[key] || [8, 55];
     const W = p.clientWidth, H = p.clientHeight, t = f[0] / 100, face = (f[1] - f[0]) / 100;
-    let h = (H - TOP) / R / face; if (TOP - t * h + h < H) h = (H - TOP) / (1 - t);
+    const r = Math.max(R, Math.min(1.5, (H - TOP) / 190)); let h = (H - TOP) / r / face; // 긴 휴대폰에서 얼굴이 지나치게 커지지 않게 if (TOP - t * h + h < H) h = (H - TOP) / (1 - t);
     const w = h * im.naturalWidth / im.naturalHeight;
     im.classList.add("nl-fit");
     const st = { width: w + "px", height: h + "px", left: (W / 2 - w / 2) + "px", top: (TOP - t * h) + "px" };
@@ -33754,19 +33842,63 @@ if ("serviceWorker" in navigator) {
   new MutationObserver(deco).observe(document.body, { childList: true, subtree: true }); deco();
 })();
 
-// 긴 사연·답이 대화창 밑으로 잘리지 않게, 넘칠 때만 글자를 조금씩 줄인다(12-16)
+// 긴 사연·답: 글자는 16px까지만 줄이고, 그래도 넘치면 줄 단위로 끊어 눌러서 다음 장으로 넘긴다(작업취지.md 3번: 글이 점이나 테두리와 겹치지 않게)
 (() => {
-  const STEP = [["17px", "1.7"], ["16.5px", "1.6"], ["16px", "1.55"], ["15.5px", "1.5"], ["15px", "1.45"], ["14.5px", "1.42"]];
-  let last = "";
+  const STEP = [[17, 27], [16.5, 25], [16, 22]];
+  const find = () => document.querySelector("#app.vn:not(.court) > .vn-bottom > .talk:not(.refs-talk)") || document.querySelector("#app.vn:not(.court) > .vn-bottom > .talk");
+  const mark = (t, b) => { const more = b.scrollTop + b.clientHeight < b.scrollHeight - 4, on = b.classList.contains("nl-page"); t.classList.toggle("nl-more", on && more); t.classList.toggle("nl-end", on && !more); };
+  let last = "", lastT = null;
   const fit = () => {
     if (document.documentElement.classList.contains("pc")) return;
-    const t = document.querySelector("#app.vn:not(.court) > .vn-bottom > .talk:not(.refs-talk)") || document.querySelector("#app.vn:not(.court) > .vn-bottom > .talk");
-    if (!t || !t.clientHeight) return;
-    const key = t.textContent + t.clientWidth + "x" + t.clientHeight; if (key === last && t.style.getPropertyValue("--tf")) return; last = key;
-    for (const [f, l] of STEP) { t.style.setProperty("--tf", f); t.style.setProperty("--tl", l); if (t.scrollHeight <= t.clientHeight + 1) break; }
+    const t = find(); if (!t || !t.clientHeight) return;
+    const key = t.textContent + t.clientWidth + "x" + t.clientHeight; if (key === last && t === lastT && t.style.getPropertyValue("--tf")) return; last = key; lastT = t;
+    const all = [...t.querySelectorAll(".bubble")].filter(x => x.offsetHeight), b = all.find(x => !x.classList.contains("me") && !x.classList.contains("sys")); if (!b) return;
+    b.classList.remove("nl-page"); b.style.removeProperty("max-height"); b.style.removeProperty("padding-bottom"); b.scrollTop = 0;
+    const end = () => Math.max(...all.map(x => x.getBoundingClientRect().bottom)) - t.getBoundingClientRect().top, lim = t.clientHeight - 5;
+    let lh = 27, over = 0;
+    for (const [f, l] of STEP) { lh = l; t.style.setProperty("--tf", f + "px"); t.style.setProperty("--tl", l + "px"); over = end() - lim; if (over <= 0) break; }
+    if (over > 0) {
+      const n = Math.max(1, Math.floor((b.offsetHeight - over) / lh)), lines = Math.round(b.offsetHeight / lh);
+      b.classList.add("nl-page"); b.style.setProperty("max-height", n * lh + "px", "important"); b.dataset.n = n; b.dataset.lh = lh; b.dataset.lines = lines;
+    }
+    mark(t, b);
   };
+  document.addEventListener("click", e => {
+    const t = e.target.closest && e.target.closest("#app.vn:not(.court) > .vn-bottom > .talk"), b = t && t.querySelector(".nl-page"); if (!b) return;
+    const n = +b.dataset.n, lh = +b.dataset.lh, max = (b.dataset.lines - n) * lh; b.scrollTop = b.scrollTop >= max - 2 ? 0 : Math.min(max, b.scrollTop + n * lh); mark(t, b);
+  });
   new MutationObserver(fit).observe(document.body, { childList: true, subtree: true }); addEventListener("resize", () => { last = ""; fit(); });
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { last = ""; fit(); }); fit();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { last = ""; fit(); });
+  if (document.fonts) document.fonts.addEventListener("loadingdone", () => { last = ""; fit(); }); fit();
+  // '남은 기회' 줄은 넘기기 점과 함께 쓰므로 숫자만 둔다
+  const trim = () => document.querySelectorAll("#app.vn .section-head .eyebrow:last-child").forEach(x => { if (!document.documentElement.classList.contains("pc") && x.lastChild && x.lastChild.nodeType === 3 && /진하늘/.test(x.lastChild.data)) x.lastChild.data = ""; });
+  new MutationObserver(trim).observe(document.body, { childList: true, subtree: true }); trim();
+})();
+
+// 재판 준비: 증거와 주장이 한 화면에 다 들어오도록 카드 높이·설명 줄 수·주장 글자를 남은 자리에 맞춘다(작업취지.md 2번)
+(() => {
+  const MAX = 112, MIN = 46; let busy = false;
+  const fit = () => {
+    const app = document.getElementById("app"); if (busy || !app || document.documentElement.classList.contains("pc")) return;
+    const args = app.querySelectorAll(".arg.pick"), list = app.querySelector(".evlist:has(.ev.pick)"), dock = document.getElementById("dock"); if (!args.length || !list || !dock) return;
+    busy = true;
+    const cards = [...list.querySelectorAll(".ev.pick")], rows = Math.ceil(cards.length / 2), last = args[args.length - 1];
+    const tut = document.getElementById("tutb"), low = tut && tut.offsetHeight && document.body.classList.contains("nl-tut-low") ? tut.offsetHeight + 14 : 0;
+    const set = (k, v) => { if (app.style.getPropertyValue(k) !== v) app.style.setProperty(k, v); };
+    const limit = (dock.offsetHeight ? dock.getBoundingClientRect().top : innerHeight - 62) - 6 - low;
+    let h = MAX;
+    for (const [f, p] of [["14px", "8px"], ["13.5px", "6px"], ["13px", "5px"], ["12.5px", "4px"]]) {
+      set("--pk-f", f); set("--pk-p", p);
+      const grid = list.getBoundingClientRect(), under = last.getBoundingClientRect().bottom - grid.bottom, top = grid.top + app.scrollTop;
+      h = Math.min(MAX, Math.floor((limit - under - top - 6 * (rows - 1)) / rows)); if (h >= 64) break;
+    }
+    h = Math.max(MIN, h); set("--pk-h", h + "px");
+    const small = h < 94, line = small ? 15 : 18; set("--pk-d", small ? "12px" : "13px"); set("--pk-dl", line + "px");
+    cards.forEach(c => { const n = c.querySelector(".ev-name"); const l = Math.max(1, Math.floor((h - 12 - (n ? n.offsetHeight + 3 : 20)) / line)) + ""; if (c.style.getPropertyValue("--pk-l") !== l) c.style.setProperty("--pk-l", l); });
+    busy = false;
+  };
+  new MutationObserver(fit).observe(document.body, { childList: true, subtree: true }); addEventListener("resize", fit); document.addEventListener("animationend", fit, true);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); fit();
 })();
 
 </script>
