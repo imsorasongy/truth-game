@@ -626,6 +626,11 @@ html:not(.pc) body .pop.evl:not(.smenu-pop) .pop-card .pop-btns .btn.evp::after 
 html:not(.pc) body .pop.evl:not(.smenu-pop) .btn.evp > .evt { flex: none; width: 100%; aspect-ratio: 1.15; }
 html:not(.pc) body .pop.evl:not(.smenu-pop) .btn.evp > span:last-child { display: flex; align-items: center; justify-content: center; min-height: 2.56em; word-break: keep-all; }
 html:not(.pc) body .pop.evl:not(.smenu-pop) .btn.evp > span:last-child { width: 100%; text-align: center !important; }
+/* 12-16 작가: 장소 이름표는 없애고, 인물 이름은 대화 중(대화창·질문창의 이름표)에만 */
+html:not(.pc) body #app:not(.court) > .stage .tag { display: none !important; }
+html:not(.pc) body #app:not(.court) > .stage + .panel > .say.mono > .n { display: none !important; }
+html:not(.pc) body #app:not(.court) > .stage + .panel > .say.mono:not(:has(p)) { display: none !important; }
+html:not(.pc) body #app:not(.court) > .stage + .panel > .say.mono:has(> .n)::after, html:not(.pc) body #app:not(.court) > .stage + .panel:has(> .say.mono > .n)::after { content: none !important; display: none !important; }
 
 </style>
 </head><body><div id="bg"></div>
@@ -10177,6 +10182,8 @@ CH.m = CH.m1; CH.f = CH.f1;
       // 이름표에 나이·직업까지(인물 옆 꼬리표와 같은 글)
       const k = card.querySelector(".pop-k"), tag = document.querySelector("#app:not(.court) > .stage .tag");
       if (k && tag && tag.textContent.startsWith(k.textContent)) k.textContent = tag.textContent;
+      // 장소 이름표는 창에서도 뺀다
+      try { if (k && k.textContent === G.P[G.loc].n) k.remove(); } catch (e) {}
     }
     if (/어디로/.test(h)) {
       card.classList.add("nl-where");
