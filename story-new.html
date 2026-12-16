@@ -10560,11 +10560,11 @@ new MutationObserver(() => {
 (() => {
   const NOT = ".slotrow, .md-opt, .evp, .evb, .evtile, .smenu-b, .gmenu-b, .zx, .stack > .btn[data-q], .stack > .btn.nl-asked";
   const CHOICE = ".stack .btn:not(.primary):not(.ghost), #press, #letgo, #choices .btn, .evs-pick, .k-mb:not(.go), .arg.pick, .mini[data-pr]:not(.gold), .btn:is([data-q], [data-v], [data-l], [data-sc], [data-ra], [data-jq], [data-ev]), .btn[data-o]:not([data-o=x]), .btn[data-f]:not([data-f=x]), .mk-ad .sw:not(.on)";
-  const paint = () => document.querySelectorAll("button.btn, button.mini, .tbtn, #howBack, .k-mb, .mk-ad .sw, .arg.pick").forEach(b => {
+  const paint = () => document.querySelectorAll("button.btn, button.mini, .tbtn, #howBack, .replay-ov [data-go], #pkBack, #pkPwOk, .tutb-next, .er-skip, .k-mb, .mk-ad .sw, .arg.pick").forEach(b => {
     if (b.matches(NOT)) { if (b.matches(".ch, .nb")) b.classList.remove("ch", "nb", "nb-s"); return; }
     const ch = b.matches(CHOICE) || (b.matches("[data-a]") && !!b.closest(".smenu-pop, .staff-pop")) || !!(b.closest(".pop:not(.smenu-pop)") && !b.matches(".go, .ghost, .more, [data-no], [data-y], [data-x]"));
     if (b.id === "back" && /^다시 생각하기/.test(b.textContent)) b.textContent = "‹ 다시 생각하기";
-    const c = b.classList, s = b.matches(".mini, #back, .sw");
+    const c = b.classList, s = b.matches(".mini, #back, .sw, [data-go], .tutb-next, .er-skip");
     if (c.contains(ch ? "ch" : "nb") && !c.contains(ch ? "nb" : "ch")) return;
     c.toggle("ch", ch); c.toggle("nb", !ch); c.toggle("nb-s", s);
   });
