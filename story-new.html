@@ -2394,12 +2394,7 @@ function verdict() {
       playScenes(scenes, () => cleared ? finish(r, key) : G.k === "f4" || G.k === "h1" ? endBad() : prepOK ? popup({ k: "배드 엔딩", t: "다시 하시겠습니까?", body: `이야기를 끝내면 다음 장으로 넘어갈 수 없습니다. ${preLbl.replace(/ 다시$/, "")} 다시 하면 재판 전에 할 일을 다시 해 볼 수 있습니다.`, btns: [[preLbl, backPre, "go"], ["이야기 끝내기", endBad, "ghost"]] }) : noWin ? popup({ k: "배드 엔딩", t: "재판을 다시 하시겠습니까?", body: `이야기를 끝내면 다음 장으로 넘어갈 수 없습니다. 이 경로에서는 같은 기일을 다시 해도 ${stamps.win} 판결을 받을 수 없습니다. 다음 장으로 가려면 이 장을 처음부터 다시 해야 합니다.`, btns: [["이야기 끝내기", endBad, "go"], [reLbl, () => { bgm("trial", true); retry(); }, "ghost"]] }) : popup({ k: "배드 엔딩", t: "재판을 다시 하시겠습니까?", body: `이야기를 끝내면 다음 장으로 넘어갈 수 없습니다. ${reLbl} 하면 ${stamps.win} 판결을 받을 때까지 다시 해 볼 수 있습니다.`, btns: [[reLbl, () => { bgm("trial", true); retry(); }, "go"], ["이야기 끝내기", endBad, "ghost"]] }));
     };
   };
-  if (REDUCED) return fin();
-  const ov = document.createElement("div");
-  ov.className = "closeup";
-  ov.innerHTML = `<div class="closeup-face"><img src="${A}judge-close.webp" alt=""></div><div class="closeup-txt">판결을 선고합니다</div>`;
-  document.body.appendChild(ov);
-  setTimeout(() => { ov.classList.add("out"); setTimeout(() => { ov.remove(); fin(); }, 300); }, 1500);
+  courtVerdict(REDUCED, () => label, fin);
 }
 CH.m1 = { hero: "m", title: "남주 1장 · 운수 좋은 날", no: "2030고단1187 위험운전치상", truth: "liar", tags: G => [G.flags.lamp && "lamp", G.flags.drink && "drink"],
   toCourt: ["기록을 처음부터 끝까지 한 번 더 읽었다. 재판에서 내가 할 일은 검사가 내놓은 증거가 법이 정한 절차대로 수집된 것인지 하나씩 따지는 것이다.", "재판 전날 밤 교수님이 문자를 보내셨다. '내일 아침 굶지 말고 가라.' 답장으로 김밥 사진을 보내겠다고 했다.", "7월, 재판 날 아침. 약국 앞에서 아래층 약사가 잘 다녀오시라고 손을 흔들었다. 서류 가방을 고쳐 들고 서해광역시로 가는 기차를 탔다."],
@@ -10460,6 +10455,90 @@ CH.m = CH.m1; CH.f = CH.f1;
 })();
 </script>
 <script id="new-layout-js">
+// 12-17 작가: 판결 장면. 법정이 보이는 채로 판사 쪽으로 천천히 다가가고, 심장 소리가 빨라지다 멎은 뒤 판사 앞에 판결 도장이 찍힌다.
+// 얼굴을 화면 가득 키우거나 검은 배경·붉은빛을 쓰지 않는다(공포게임 같다고 함). 운영·스피드·스토리가 이 파일을 같이 쓴다(build-new.js, build-story-new.js)
+window.courtVerdict = (() => {
+  const st = document.createElement("style");
+  st.textContent = `
+.vdc { position: fixed; inset: 0; z-index: 60; background: #0d0806; overflow: hidden; animation: vdcin .35s; transition: opacity .35s; }
+.vdc.out { opacity: 0; }
+@keyframes vdcin { from { opacity: 0; } }
+.vdc .kick, .vdc .cam { position: absolute; inset: 0; }
+.vdc .cam { transform-origin: 0 0; transition: transform 2.9s cubic-bezier(.3,.1,.3,1); will-change: transform; }
+.vdc .cam img { position: absolute; max-width: none; top: 0; }
+.vdc .shade { position: absolute; inset: 0; background: linear-gradient(#0000 55%, #0d0806cc 85%); }
+.vdc .txt { position: absolute; left: 0; right: 0; bottom: 15%; text-align: center; font-size: 22px; letter-spacing: .12em; color: #f0e3c8; text-shadow: 0 2px 8px #000; transition: opacity .4s; }
+.vdc.still .txt { opacity: 0; }
+.vdc.beat .kick { animation: vdckick .42s; }
+@keyframes vdckick { 0%, 34%, 100% { transform: scale(1); } 14% { transform: scale(1.014); } 50% { transform: scale(1.008); } }
+.vdc .vds { position: absolute; left: 50%; min-width: 168px; height: 104px; padding: 0 20px; display: grid; place-items: center; white-space: nowrap; font-family: "Black Han Sans", sans-serif; font-size: 54px; line-height: 1; letter-spacing: .06em; color: #c8322b; border: 9px double currentColor; border-radius: 12px; background: #f1eadbf0; box-shadow: 0 8px 24px #000a; transform: translateX(-50%) rotate(-6deg); animation: vdcstamp .35s cubic-bezier(.2,1.6,.5,1); }
+.vdc .vds.long { font-size: 40px; letter-spacing: .02em; }
+@keyframes vdcstamp { from { transform: translateX(-50%) rotate(-6deg) scale(2.2); opacity: 0; } }
+body.vdc-done .vd-stamp .stamp { animation: none !important; }`;
+  document.head.appendChild(st);
+  // 그림 안에서 판사 눈과 법대 윗선의 자리(0~1), 다가가는 배율
+  const PHONE = { src: "assets/court-verdict.webp", r: 2, ex: .5, ey: .231, desk: .3395, zoom: 1.8 };
+  const WIDE = { src: "assets/pc/court-2.webp", r: 9 / 16, ex: .5125, ey: .44, desk: .573, zoom: 1.5 };
+  const pick = () => document.documentElement.classList.contains("pc") ? WIDE : PHONE;
+  // 심장 소리가 나는 때(초) → 멎음 → 도장 → 결과 화면
+  const BEATS = [.4, 1.25, 1.95, 2.5, 2.95], STILL = 3.2, STAMP = 3.7, LEAVE = 1.6;
+  let ac = null;
+  const soundOn = () => { try { return localStorage.getItem("lawyer-game-v3-snd") !== "off"; } catch (e) { return true; } };
+  // 휴대폰 스피커에서도 들리도록 낮은 소리에 조금 높은 소리를 섞는다
+  const thump = (at, vol, f = 1) => {
+    if (!soundOn()) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === "suspended") ac.resume().catch(() => {});
+      const t = ac.currentTime + at;
+      for (const [type, a, b, d, v] of [["sine", 150, 48, .2, .9], ["triangle", 230, 70, .12, .4]]) {
+        const o = ac.createOscillator(), g = ac.createGain(); o.type = type;
+        o.frequency.setValueAtTime(a * f, t); o.frequency.exponentialRampToValueAtTime(b * f, t + d);
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v * vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+        o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .03);
+      }
+    } catch (e) {}
+  };
+  const buzz = p => { try { if (soundOn() && navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
+  // 심장 소리가 들리게 재판 곡을 줄였다가 되돌린다. 스토리는 바깥 화면(운영 화면)이 곡을 틀고 있다
+  const music = (to, ms) => { try { const w = window.parent !== window ? window.parent : window; if (w.vdMusic) w.vdMusic(to, ms); } catch (e) {} };
+
+  return (skip, label, done) => {
+    const lab = label ? label() : "";
+    if (skip) return done();
+    const P = pick(), pic = new Image(); pic.src = P.src;
+    const o = document.createElement("div"); o.className = "vdc"; document.body.appendChild(o);
+    let over = false, hitDone = false; const T = [];
+    const quit = () => { if (over) return; over = true; T.forEach(clearTimeout); music(1, 1500); document.body.classList.toggle("vdc-done", !!lab); done(); o.classList.add("out"); setTimeout(() => o.remove(), 350); };
+    const run = () => {
+      if (over) return;
+      const W = innerWidth, H = innerHeight, w = Math.max(W, H / P.r), h = w * P.r, left = W / 2 - Math.max(W / 2, Math.min(w - W / 2, w * P.ex));
+      const Z = P.zoom, ex = left + w * P.ex, eye = Math.min(H * .36, h * P.ey * Z);
+      o.innerHTML = `<div class="kick"><div class="cam"><img src="${P.src}" alt="" style="width:${w}px;height:${h}px;left:${left}px"></div></div><div class="shade"></div><div class="txt">판결을 선고합니다</div>`;
+      const cam = o.querySelector(".cam"); cam.style.transform = "translate(0px, 0px) scale(1)"; void cam.offsetWidth;
+      cam.style.transform = `translate(${W / 2 - ex * Z}px, ${eye - h * P.ey * Z}px) scale(${Z})`;
+      music(.12, 500);
+      const hit = () => {
+        if (hitDone) return quit(); hitDone = true; T.forEach(clearTimeout);
+        if (!lab) return quit();
+        o.classList.remove("beat"); o.classList.add("still");
+        const s = document.createElement("div"); s.className = "vds" + (lab.length > 2 ? " long" : ""); s.textContent = lab;
+        s.style.top = Math.min(H - 130, eye + h * (P.desk - P.ey) * Z + 24) + "px"; o.appendChild(s);
+        thump(.08, 1, .8); buzz(120); T.push(setTimeout(quit, LEAVE * 1000));
+      };
+      BEATS.forEach((s, i) => T.push(setTimeout(() => { const v = .55 + i * .09; thump(0, v); thump(.17, v * .7, .85); buzz([45, 90, 30]); o.classList.remove("beat"); void o.offsetWidth; o.classList.add("beat"); }, s * 1000)));
+      T.push(setTimeout(() => o.classList.add("still"), STILL * 1000), setTimeout(hit, STAMP * 1000));
+      // 재판 마지막 줄을 누르던 손이 그대로 넘겨 버리지 않게 잠깐 뒤부터 받는다
+      setTimeout(() => { o.onclick = e => { e.stopPropagation(); hit(); }; }, 400);
+    };
+    // 그림을 못 받아도 판결은 나와야 한다
+    let started = false; const go = () => { if (started) return; started = true; run(); };
+    pic.decode().then(go, go); setTimeout(go, 1500);
+  };
+})();
+// 재판이 시작되면 판결 그림을 미리 받아 둔다
+setTimeout(() => { new Image().src = document.documentElement.classList.contains("pc") ? "assets/pc/court-2.webp" : "assets/court-verdict.webp"; }, 6000);
+
 // 스토리 모드 시험판: 마지막 대사를 누가 했는지 #app에 표시(data-spk = us / opp / none)
 (() => {
   const mark = () => {
