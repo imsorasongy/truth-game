@@ -711,6 +711,10 @@ html:not(.pc) body #app:not(.court) > .stage + .panel > .say.mono:not(:has(p))::
   html:not(.pc) body .pop:not(.smenu-pop) .pop-card.pop-card.nl-fit > .pop-b { font-size: 16.5px !important; line-height: 1.55 !important; }
 }
 
+/* 12-16 작가: 인물 얼굴 크기 통일(story-faces.js). 대화창 위 선에서 몸을 자른다 */
+html:not(.pc) body #app:not(.court) > .stage:has(> img.who[data-nl-f]:not([data-nl-f=""])) { position: relative; overflow: visible !important; clip-path: inset(-400px 0 -1px 0); margin-bottom: -14px; }
+html:not(.pc) body #app:not(.court) > .stage > img.who[data-nl-f]:not([data-nl-f=""]) { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 88%, transparent 100%) !important; mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 88%, transparent 100%) !important; }
+
 </style>
 </head><body><div id="bg"></div>
 <div id="fade" class="on"></div>
@@ -3610,7 +3614,7 @@ CH.f2 = { hero: "f", title: "여주 2장 · 바람의 그림자", no: "2035고�
   places: {
     rec: { n: "공소청 열람복사실", s: "수사 기록 열람", bg: "rec",
       arrive: ["공소청 열람복사실이다. 번호표를 뽑고 창구 앞 의자에 앉았다."],
-      people: [{ id: "desk", n: "성리나", face: A + "cut/f-seong.webp",
+      people: [{ id: "desk", n: "성리나", face: A + "cut/f-seong2.webp",
         intro: ["어떤 사건 기록 보러 오셨어요?"],
         topics: [
           { id: "recok", q: "사건 기록 열람에 대하여|2035고단2204 이수아 사건 변호인입니다. 기록 열람하려고요.", needs: "sun", lock: ["변호인 선임서를 내셔야 열람하실 수 있어요."],
@@ -6928,7 +6932,7 @@ CH.m4 = { winAt: 110, endBg: "f4-court-press", // 11-23 난이도 조정: 승소
     rec: { n: "공소청 열람복사실", s: "사건 기록 열람", bg: "rec",
       arrive: ["공소청 열람복사실. 창구 앞에 줄은 없다.", "벽에 '열람 시 기록을 훼손하지 마십시오'라는 안내문이 붙어 있다. 개업하고 수없이 와 본 방인데, 피고인으로 오기는 처음이다."],
       // 성리나(11-20): 특검 법정 한서준 증언("이 증언으로 제가 얻는 건 고소장 한 장일 겁니다")을 방청석 뒤에서 보고 반함. 여주 2장·마지막 이야기 열람실 직원과 같은 사람
-      people: [{ id: "desk", n: "성리나", face: A + "cut/f-seong.webp",
+      people: [{ id: "desk", n: "성리나", face: A + "cut/f-seong2.webp",
         intro: ["열람 신청하시게요? 사건번호 적어 주…", [null, "직원이 고개를 들다가 멈췄다. 목걸이 이름표에 '성리나'라고 적혀 있다."], "…어, 한서준 변호사님 맞으시죠? 특검 법정에서 증언하신.", "그날 서류 전하러 법원에 갔다가 방청석 뒤에서 봤어요. '이 증언으로 제가 얻는 건 고소장 한 장일 겁니다.' 그 말이요.", "그때 너무 멋있었어요. 제가 이 일 시작하기 전에 막연히 상상만 하던 정의로운 변호사! 그런 모습이었다니까요!", ["한서준", "저는 정의로운 변호사는 아닙니다."], "아니에요. 어떻게 그런 용기를 내셨어요?", "…근데 말씀하신 대로 진짜 고소장이 와 버렸네요. 2036고단3318. 피고인이 되셨네요."],
         topics: [
           { id: "recok", q: "기록 열람을 신청한다", a: ["여기 신청서에 사인해 주세요.", [null, "사인을 하자 성리나 씨가 수첩을 한 권 더 내밀었다."], "이건 제 수첩이에요. 여기도요.", ["한서준", "…이건 무슨 서류입니까?"], "서류 아니에요. 그냥 사인이요.", "피고인 본인도 열람하실 수 있어요. 다만 변호인이 있으시면 피고인은 열람만 돼요. 복사할 부분은 적어 두셨다가 윤 변호사님께 말씀하세요."] },
@@ -8437,7 +8441,7 @@ CH.h1 = { hero: "m", speaker: "f", title: "마지막 사건 · 그리고 아무�
   places: {
     rec: { n: "공소청 열람복사실", s: "사건 기록 열람", bg: "rec",
       arrive: ["서울중앙공소청 열람복사실. 살인 사건 기록은 다섯 권이라 수레에 실려 나왔다.", "옆 칸에서는 다른 변호사 사무실 직원이 복사기 앞에서 종이 걸림을 풀고 있었다."],
-      people: [{ id: "desk", n: "성리나", face: A + "cut/f-seong.webp",
+      people: [{ id: "desk", n: "성리나", face: A + "cut/f-seong2.webp",
         intro: ["2037고합1182요? 그 교수님 사건이네요. 변호인 선임서 있으세요?"],
         topics: [
           { id: "recok", q: "기록 열람·등사에 대하여|윤서연 변호사 사무실에서 왔습니다. 신청해 둔 기록 열람·등사 때문에요.", needs: "sun", lock: ["선임서가 있어야 변호인 쪽 열람이 돼요. 직원분이 오셔도 선임서 사본은 필요해요."],
@@ -10098,17 +10102,17 @@ CH.h1 = { hero: "m", speaker: "f", title: "마지막 사건 · 그리고 아무�
       // 12-14 작가: 성리나 후기(한서준 화자)
       { bg: "rec", lines: [
         "8월. 사건 기록을 복사하러 공소청 열람복사실에 갔다.",
-        ["성리나", "어머, 실장님! 오늘은 기록 보러 오셨어요, 저 보러 오셨어요?", A + "cut/f-seong.webp"],
+        ["성리나", "어머, 실장님! 오늘은 기록 보러 오셨어요, 저 보러 오셨어요?", A + "cut/f-seong2.webp"],
         ["한서준", "기록 보러 왔습니다. 자, 여기 열람복사신청서요."],
-        ["성리나", "가끔은 저 보러도 오시라니까요! 아, 맞다. 여기. 전에 놓고 가셨다던 복사 카드 찾아 놨어요.", A + "cut/f-seong.webp"],
+        ["성리나", "가끔은 저 보러도 오시라니까요! 아, 맞다. 여기. 전에 놓고 가셨다던 복사 카드 찾아 놨어요.", A + "cut/f-seong2.webp"],
         ["한서준", "아, 정말 찾아 주셨네요? 감사합니다. 고마워서 어쩌죠."],
-        ["성리나", "고마우면 밥 사시라니까요! 그나저나 교수님 사건 기사 봤어요. 그 시계 사진, 여기 모니터로 키워 보신 거잖아요. 친구들한테 다 자랑했어요.", A + "cut/f-seong.webp"],
+        ["성리나", "고마우면 밥 사시라니까요! 그나저나 교수님 사건 기사 봤어요. 그 시계 사진, 여기 모니터로 키워 보신 거잖아요. 친구들한테 다 자랑했어요.", A + "cut/f-seong2.webp"],
         ["한서준", "리나 씨가 원본 파일로 보라고 말씀해 주셔서 본 겁니다. 그건 복사 카드보다도 더 고마운 일이네요."],
-        ["성리나", "그럼 저도 무죄 판결 받는 데 한몫한 거네요? 점심 사 주세요.", A + "cut/f-seong.webp"],
+        ["성리나", "그럼 저도 무죄 판결 받는 데 한몫한 거네요? 점심 사 주세요.", A + "cut/f-seong2.webp"],
         ["한서준", "구내식당이 육천 원이라 싸던데요. 거기로 갈까요?"],
-        ["성리나", "구내식당 말고요! 맛있는 곳에서 사 주세요!", A + "cut/f-seong.webp"],
+        ["성리나", "구내식당 말고요! 맛있는 곳에서 사 주세요!", A + "cut/f-seong2.webp"],
         ["한서준", "알겠습니다. 다음에는 정말 맛있는 곳에서 사 드리겠습니다. 오늘은 구내식당에서 드셔도 괜찮죠?"],
-        ["성리나", "정말요? 좋아요! 대신 정직 끝나면 맛있는 거 사 주시는 거예요! 좀 이따가 오전 복사 끝나고 기다리고 계세요.", A + "cut/f-seong.webp"],
+        ["성리나", "정말요? 좋아요! 대신 정직 끝나면 맛있는 거 사 주시는 거예요! 좀 이따가 오전 복사 끝나고 기다리고 계세요.", A + "cut/f-seong2.webp"],
         "밝게 웃으며 자리로 돌아간 성리나 씨는 자기 도시락 가방이 안 보이게 책상 밑으로 숨겼다."] },
       { bg: "h1-meeting-tv", lines: [
         "9월. 탁영수 사건 1심 선고가 났다.",
@@ -10316,6 +10320,29 @@ CH.m = CH.m1; CH.f = CH.f1;
   // 12-16 검수: 높게 열리는 창(증거 목록·장소 많은 이동)에서는 뒤 사람의 정수리만 남지 않게 숨긴다
   const tall = () => { const c = document.querySelector(".pop:not(.smenu-pop):not(.ctp) .pop-card"); document.body.classList.toggle("nl-tall", !!c && phone() && c.offsetHeight > zone() + 12); };
   new MutationObserver(() => requestAnimationFrame(tall)).observe(document.body, { childList: true });
+})();
+
+/* ══ 12-16 작가: 스토리모드 대화 인물의 얼굴 크기 통일. 그림마다 [머리 끝, 턱] 위치(위에서 몇 %)를 재어, 머리 끝~턱 길이와 턱 높이가 모두 같게 놓는다. 값이 없는 그림은 기본값 ══ */
+(() => {
+  const T = {}; `hero-m 3,62 hero-f 3,63 hero-f_confident 3,65 face-oh-50 4,60 face-kang 1,59 face-kang-casual 1,60 face-jung-40 1,64 face-bang 2,61 face-mother 1,64 face-baechang-plain 1,39 face-baechang-court 6,61 face-lee 1,68 face-lee-suui 0,68 face-choi 1,62 insp 1,64 face-citylaw 0,64 face-pf 0,66 face-im 1,50 face-park 7,65 face-park-suui 7,66 face-yoo 2,62 face-special 16,72 face-namki 1,47 face-anjae 2,55 face-yang 1,54 face-baeseong 1,47 face-domi 1,53 face-mun 1,52 face-gowife 1,51 prosecutor2 2,65
+n50f1 3,64 n30m4 3,67 n30f1 3,62 n60m3 4,67 n60f4 5,71 n30m1 3,63 n30f3 6,69 n40m3 2,65 n50m2 5,68 n20f2 6,69 n40f1 5,66 n60f1 2,69 n50m3 3,67 n40f3 4,69 n40m1 4,66 n40f2 3,68 n40m4 3,68 n50m1 4,67 n50f3 3,70 n60f2 1,69 n60m1 2,67 n50m4 3,67 n60m4 3,69 n60f3 3,69 n20m2 5,68 n30f2 3,68 n20f3 2,68 n60m2 6,67 n30m3 3,67 n30m2 5,67 n30f4 3,67 n40m2 3,66 n50f2 4,68 n20f1 3,71
+p-f2-owner 6,60 p-f2-clerk 1,62 p-f2-mom 2,62 p-f2-gear 1,58 p-f2-boss 2,63 p-m3-civil 1,60 p-f3-desk 1,62 p-f3-comp 1,62 p-f3-acct 3,64 p-f3-peer 0,58 p-f3-union 2,62 p-f3-legal 1,60 p-f3-guard 1,64 p-f3-outside 2,65 p-f4-desk 1,61 p-f4-guard 3,64 p-f4-clerk2 3,63 p-f4-arch 2,61 p-f4-clerkgu 1,63 p-f4-nurse 1,62 p-f4-books 2,64 p-f4-reporter 2,63 m-baesang 2,60 p-m4-keeper 3,62 p-mok-mgr 2,60 p-h1-cln 1,63 p-h1-lnd 1,64 p-h1-tka 1,64 p-h1-ndl 3,61 p-h1-sgp 1,60 p-h1-grd 2,62 p-h1-prs 2,60 p-h1-drvp 1,63 p-h1-ndp 0,60 p-h1-nb 3,62 p-h1-guest 2,63 p-h1-fmd 2,64 p-f3-sec 3,63 p-f3-wife 5,65 p-f4-ethics 1,62 p-m4-kimbap 1,65
+h1-eom 2,48 h1-evid 3,55 h1-shim 1,47 h1-pharmacist 1,50 h1-ko 2,45 h1-tak 1,51 h1-tak-scar 1,51 h1-tak-suui 1,50 h1-no 1,51 h1-manager 2,49 h1-forensic 3,52 m-father 2,45 f-father 2,46 m-mom 3,57 f-mom 3,58 f-seong2 5,48`.trim().split(/\s+/).forEach((x, i, a) => { if (i % 2 === 0) T[x] = a[i + 1].split(",").map(Number); });
+  const key = src => (/([\w-]+)\.webp/.exec(src || "") || [])[1] || "";
+  const geo = k => T[k] || T[k.replace(/_(confident|flustered|neutral|serious)$/, "")] || [3, 64];
+  const fit = () => {
+    if (document.documentElement.classList.contains("pc")) return;
+    const face = innerWidth >= 600 ? 200 : Math.min(176, innerWidth * .43), mid = face * .86, gap = face * .3; // 얼굴 길이, 얼굴 가운데 자리, 턱에서 대화창까지
+    document.querySelectorAll("#app:not(.court) > .stage > img.who, .kscene .ks-stage img.who").forEach(im => {
+      const k = key(im.getAttribute("src")); if (!k || /^judge$|silhouette/.test(k)) { if (im.dataset.nlF) { im.dataset.nlF = ""; im.removeAttribute("style"); } return; }
+      const id = k + innerWidth; if (im.dataset.nlF === id) return; im.dataset.nlF = id;
+      const [a, b] = geo(k), s = face / (b - a) * 100, rt = im.classList.contains("rt"), set = (p, v) => im.style.setProperty(p, v, "important");
+      set("width", s + "px"); set("height", s + "px"); set("max-height", "none"); set("max-width", "none"); set("position", "absolute"); set("margin", "0");
+      set("top", "auto"); set("bottom", gap - s * (1 - b / 100) + "px"); set(rt ? "right" : "left", mid - s / 2 + "px"); set(rt ? "left" : "right", "auto");
+    });
+  };
+  new MutationObserver(fit).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src", "class"] });
+  addEventListener("resize", fit); fit();
 })();
 
 </script>
