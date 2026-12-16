@@ -1015,6 +1015,16 @@ html:not(.pc) body #app .ev.ev.pick:has(input:not(:checked)) :is(.ev-name, .ev-d
 html:not(.pc) body #app .ev.ev.pick:has(input:not(:checked)) .ev-desc { font-weight: 600 !important; }
 html:not(.pc) body #app .ev.ev.pick:has(input:not(:checked)) .ev-name { border-bottom-color: transparent !important; }
 
+/* ══ 12-16 작가: 운영모드 진행 안내창도 튜토리얼 조언창과 같은 자리(대화창 자리)·같은 크기·같은 모양 ══ */
+html:not(.pc) body #opsg#opsg { display: block !important; top: calc(var(--fx-y) + var(--fx-win) - var(--tut-h)) !important; bottom: auto !important; height: var(--tut-h) !important; min-height: 0 !important; max-height: none !important; left: 14px !important; right: 14px !important; max-width: 792px !important; margin: 0 auto !important; padding: 20px 16px 48px !important; box-sizing: border-box; overflow: visible !important; background: #100c09 !important; border: 1.5px solid #8fb3d9 !important; border-radius: 12px !important; box-shadow: 0 10px 30px #000c !important; animation: none !important; }
+html:not(.pc) body #opsg .ava { float: left; width: 44px !important; height: 44px !important; margin: 2px 12px 4px 0; border: 0 !important; background: #2a1f16 !important; }
+html:not(.pc) body #opsg .tn { position: absolute; left: 14px; top: -13px; height: 24px; padding: 0 12px; margin: 0; border-radius: 6px; background: #8fb3d9; color: #10161d; font: 700 13px/24px var(--f-body) !important; }
+html:not(.pc) body #opsg .tutb-body { height: 100%; max-height: none !important; overflow: hidden !important; }
+html:not(.pc) body #opsg p { margin: 0 !important; font-family: var(--f-doc) !important; font-size: var(--gs, 16px) !important; line-height: 1.6 !important; color: #f3e9da !important; word-break: keep-all; }
+html:not(.pc) body #opsg .tutb-next { position: absolute; right: 12px; bottom: 10px; height: 32px !important; padding: 0 18px !important; border-radius: 9px !important; background: #d2ab5a !important; color: #1d150b !important; font: 700 15px var(--f-body) !important; }
+html:not(.pc) body #opsg .tutb-body .tn { pointer-events: none; }
+html:not(.pc) body #opsg#opsg { padding: 17px 16px 44px !important; } html:not(.pc) body #opsg .tutb-next { bottom: 8px; }
+
 /* ══ 12-16 작가: 메뉴 창 디자인(일반사건·스토리 공용, menu.css). 나무 테두리와 금장식이 있는 가죽 판, 단추마다 금색 아이콘, 닫기는 황동 명판 ══ */
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card) { position: relative; width: min(100%, 344px) !important; max-width: none !important; max-height: calc(100dvh - 40px) !important; box-sizing: border-box; border: 0 solid transparent !important; border-radius: 16px !important; background: none !important; box-shadow: none !important; filter: drop-shadow(0 14px 26px #000d); padding: 26px 30px 28px !important; gap: 9px !important; display: flex !important; flex-direction: column; align-items: stretch !important; isolation: isolate; overflow: visible !important; }
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card)::before { content: "" !important; display: block !important; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; border: 58px solid transparent; border-image: url("_기획/새화면/img/menu_frame.webp") 98 98 98 98 fill / 58px / 0 stretch; pointer-events: none; }
@@ -34140,6 +34150,29 @@ document.addEventListener("click", e => {
   if (!(e.target.closest(".op-full") || e.target.contains(document.querySelector(".op-full")))) return; // 위에 뜬 창을 누른 것은 빼고
   const b = document.getElementById("opNext"); if (b && !b.disabled) b.click();
 });
+
+// 12-16 작가: 운영모드 진행 안내창도 한 자리·한 크기. 글이 길면 글자만 조금 줄이고, 그래도 넘치면 '다음'이 먼저 남은 글을 보여 준다
+(() => {
+  const fit = () => {
+    const b = document.querySelector("#opsg:not([data-fit])"); if (!b || document.documentElement.classList.contains("pc")) return;
+    b.dataset.fit = 1; const box = b.querySelector(".tutb-body");
+    const p = b.querySelector("p"), lhOf = () => parseFloat(getComputedStyle(p).lineHeight);
+    // 글꼴이 늦게 들어오면 줄 수가 달라지므로 들어온 뒤에 한 번 더 잰다
+    const size = () => {
+      box.style.height = p.style.paddingBottom = ""; box.scrollTop = 0;
+      for (let s = innerWidth >= 600 ? 18.5 : 16; s >= 14; s -= .5) { b.style.setProperty("--gs", s + "px"); if (box.scrollHeight <= box.clientHeight + 1) return; }
+      const l = lhOf(), n = Math.floor((box.clientHeight + 1) / l), all = Math.round(p.offsetHeight / l); // 줄이 반쯤 잘려 보이지 않게 줄 단위로
+      box.style.height = n * l + "px"; p.style.paddingBottom = ((n - all % n) % n) * l + "px";
+    };
+    size(); if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(() => { if (b.isConnected) size(); });
+    b.querySelector(".tutb-next").addEventListener("click", e => {
+      if (box.scrollTop + box.clientHeight >= box.scrollHeight - 12) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      const lh = parseFloat(getComputedStyle(b.querySelector("p")).lineHeight); box.scrollTop += Math.round(box.clientHeight / lh) * lh;
+    }, true);
+  };
+  new MutationObserver(fit).observe(document.body, { childList: true });
+})();
 
 /* ══ 12-16 작가: 스토리모드 대화 인물의 얼굴 크기 통일. 그림마다 [머리 끝, 턱] 위치(위에서 몇 %)를 재어, 머리 끝~턱 길이와 턱 높이가 모두 같게 놓는다. 값이 없는 그림은 기본값 ══ */
 (() => {

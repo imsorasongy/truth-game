@@ -443,7 +443,6 @@ html:not(.pc) body .pop-card .pop-btns .btn.go::after { display: none; }
 html:not(.pc) body .pop-card .pop-btns .btn.ghost { color: var(--nl-sub) !important; }
 
 /* ── 교수·주인공 혼잣말 도움 상자(sgd-b): 대화창과 같은 결 ── */
-html:not(.pc) body .sgd-b { background: #100c09 !important; border: 1.5px solid #8fb3d9 !important; border-radius: 12px !important; box-shadow: 0 10px 30px #000c !important; }
 
 /* ── 위쪽 제목줄 ── */
 html:not(.pc) body #app:not(.court) > .top { background: linear-gradient(#0b0806f0, #0b080600); margin: -10px -14px 0; padding: 10px 14px 12px; }
@@ -765,6 +764,18 @@ html:not(.pc) body #app.court .gw { background: #0d0907ee; }
 @media (min-width: 600px) { html:not(.pc) body .sheet .evgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 /* 선택지 화살표가 검은 바탕에 묻히지 않게 */
 html:not(.pc) body .pop:not(.smenu-pop) .pop-card .pop-btns .btn:not(.evp):not(.go)::after { color: #b79a62 !important; }
+
+/* ══ 12-16 작가: 진행 안내창은 늘 대화창 자리·대화창 크기. 위에 떠서 인물과 제목을 가리지 않는다 ══ */
+html:not(.pc) body .sgd-b { display: block !important; top: auto !important; bottom: calc(var(--nl-tabs) + 8px) !important; left: 14px !important; right: 14px !important; width: auto !important; max-width: 792px; height: var(--nl-zone); margin: 0 auto !important; box-sizing: border-box; padding: 20px 18px 50px !important; background: #100c09 !important; border: 1.5px solid #8fb3d9 !important; border-radius: 12px !important; box-shadow: 0 10px 30px #000a !important; }
+html:not(.pc) body .sgd-b .n { position: absolute; left: 14px; top: -13px; height: 24px; padding: 0 12px; border-radius: 6px; background: #8fb3d9; color: #10161d; font: 700 13px/24px var(--f-b); }
+html:not(.pc) body .sgd-b > img { float: left; width: 44px; height: 44px; margin: 2px 12px 4px 0; border: 0; background: #2a1f16; }
+html:not(.pc) body .sgd-b > div:not(.n) { height: 100%; overflow: hidden; }
+html:not(.pc) body .sgd-b p { margin: 0; font-family: var(--f-s); font-size: var(--gs, 16px); line-height: 1.6; color: #f3e9da; word-break: keep-all; }
+html:not(.pc) body .sgd-b p b { color: #8fb3d9; }
+html:not(.pc) body .sgd-b button { position: absolute; right: 12px; bottom: 11px; height: 32px; padding: 0 18px; border-radius: 9px; background: #d2ab5a; color: #1d150b; font: 700 15px var(--f-b); }
+/* 안내하는 동안 같은 자리의 고르기 창은 감춘다(두 창이 겹쳐 보이지 않게) */
+html:not(.pc) body:has(.sgd-b) .pop:not(.smenu-pop) { visibility: hidden; }
+html:not(.pc) body .sgd-b { padding: 18px 18px 45px !important; } html:not(.pc) body .sgd-b p { line-height: 1.55; } html:not(.pc) body .sgd-b button { bottom: 9px; }
 
 /* ══ 12-16 작가: 메뉴 창 디자인(일반사건·스토리 공용, menu.css). 나무 테두리와 금장식이 있는 가죽 판, 단추마다 금색 아이콘, 닫기는 황동 명판 ══ */
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card) { position: relative; width: min(100%, 344px) !important; max-width: none !important; max-height: calc(100dvh - 40px) !important; box-sizing: border-box; border: 0 solid transparent !important; border-radius: 16px !important; background: none !important; box-shadow: none !important; filter: drop-shadow(0 14px 26px #000d); padding: 26px 30px 28px !important; gap: 9px !important; display: flex !important; flex-direction: column; align-items: stretch !important; isolation: isolate; overflow: visible !important; }
@@ -10413,6 +10424,29 @@ CH.m = CH.m1; CH.f = CH.f1;
   // 12-16 검수: 높게 열리는 창(증거 목록·장소 많은 이동)에서는 뒤 사람의 정수리만 남지 않게 숨긴다
   const tall = () => { const c = document.querySelector(".pop:not(.smenu-pop):not(.ctp) .pop-card"); document.body.classList.toggle("nl-tall", !!c && phone() && c.offsetHeight > zone() + 12); };
   new MutationObserver(() => requestAnimationFrame(tall)).observe(document.body, { childList: true });
+})();
+
+// 12-16 작가: 진행 안내창은 대화창 자리에 고정. 글이 길면 글자만 조금 줄이고(14px까지), 그래도 넘치면 '다음'이 먼저 남은 글을 보여 준다
+(() => {
+  const fit = () => {
+    const b = document.querySelector(".sgd-b:not([data-fit])"); if (!b || document.documentElement.classList.contains("pc")) return;
+    b.dataset.fit = 1; const box = b.querySelector("p").parentElement, btn = b.querySelector("button");
+    const p = b.querySelector("p"), lhOf = () => parseFloat(getComputedStyle(p).lineHeight);
+    // 글꼴이 늦게 들어오면 줄 수가 달라지므로 들어온 뒤에 한 번 더 잰다
+    const size = () => {
+      box.style.height = p.style.paddingBottom = ""; box.scrollTop = 0;
+      for (let s = innerWidth >= 600 ? 18.5 : 16; s >= 14; s -= .5) { b.style.setProperty("--gs", s + "px"); if (box.scrollHeight <= box.clientHeight + 1) return; }
+      const l = lhOf(), n = Math.floor((box.clientHeight + 1) / l), all = Math.round(p.offsetHeight / l); // 줄이 반쯤 잘려 보이지 않게 줄 단위로
+      box.style.height = n * l + "px"; p.style.paddingBottom = ((n - all % n) % n) * l + "px";
+    };
+    size(); if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(() => { if (b.isConnected) size(); });
+    btn.addEventListener("click", e => {
+      if (box.scrollTop + box.clientHeight >= box.scrollHeight - 12) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      const lh = parseFloat(getComputedStyle(b.querySelector("p")).lineHeight); box.scrollTop += Math.round(box.clientHeight / lh) * lh;
+    }, true);
+  };
+  new MutationObserver(fit).observe(document.body, { childList: true });
 })();
 
 /* ══ 12-16 작가: 스토리모드 대화 인물의 얼굴 크기 통일. 그림마다 [머리 끝, 턱] 위치(위에서 몇 %)를 재어, 머리 끝~턱 길이와 턱 높이가 모두 같게 놓는다. 값이 없는 그림은 기본값 ══ */
