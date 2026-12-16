@@ -24,11 +24,9 @@ button { font: inherit; font-size: 16px; height: 48px; border: 0; border-radius:
 @keyframes in { from { opacity: 0; } }
 .vd .cam, .vd .kick { position: absolute; inset: 0; }
 .vd .cam { transition: transform .5s cubic-bezier(.15,.8,.3,1); }
-.vd .cam img { position: absolute; max-width: none; }
+.vd .cam img { position: absolute; max-width: none; -webkit-mask-image: linear-gradient(#0000, #000 12%, #000 70%, #0000), linear-gradient(90deg, #0000, #000 10%, #000 85%, #0000); mask-image: linear-gradient(#0000, #000 12%, #000 70%, #0000), linear-gradient(90deg, #0000, #000 10%, #000 85%, #0000); -webkit-mask-composite: source-in; mask-composite: intersect; }
 .vd .shade { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 42%, #0000 25%, #000c 78%); }
 .vd .pulse { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 42%, #0000 35%, #7a0f0faa 100%); opacity: 0; }
-.vd .bar { position: absolute; left: 0; right: 0; height: 0; background: #000; transition: height .45s cubic-bezier(.15,.8,.3,1); }
-.vd .bar.t { top: 0; } .vd .bar.b { bottom: 0; }
 .vd .txt { position: absolute; left: 0; right: 0; bottom: 15%; text-align: center; font-size: 22px; letter-spacing: .12em; text-shadow: 0 2px 8px #000; transition: opacity .4s; }
 .vd.beat .kick { animation: kick .42s; }
 .vd.beat .pulse { animation: pulse .6s; }
@@ -44,7 +42,7 @@ button { font: inherit; font-size: 16px; height: 48px; border: 0; border-radius:
 <body>
 <main>
   <h1>판결 장면 시안</h1>
-  <p>소리를 켜고 눌러 보세요. 수정안은 심장 소리가 점점 빨라지고, 뛸 때마다 판사의 눈으로 다가갑니다. 마지막에 소리와 화면이 잠깐 끊겼다가 결과가 나옵니다. 도중에 누르면 바로 결과로 넘어갑니다.</p>
+  <p>소리를 켜고 눌러 보세요. 수정안은 심장 소리가 점점 빨라지고, 뛸 때마다 판사에게 조금씩 다가갑니다. 마지막에 소리와 화면이 잠깐 끊겼다가 결과가 나옵니다. 도중에 누르면 바로 결과로 넘어갑니다.</p>
   <button id="a">지금 게임</button>
   <button id="b">수정안</button>
 </main>
@@ -70,26 +68,23 @@ document.getElementById("a").onclick = () => {
   const o = add("now", '<div><img src="assets/judge-close.webp" alt=""></div><span>판결을 선고합니다</span>');
   setTimeout(() => { o.style.opacity = 0; setTimeout(() => { o.remove(); result(); }, 300); }, 1500);
 };
-// [언제(초), 확대, 위아래를 가리는 정도(%)]
-const BEATS = [[.5, 1.06, 0], [1.5, 1.28, 6], [2.35, 1.58, 13], [3.05, 1.95, 20], [3.6, 2.4, 27], [4.05, 2.9, 32]];
+// [언제(초), 확대]. 처음에는 머리 폭이 화면의 절반, 마지막에도 얼굴 전체가 보인다
+const BEATS = [[.5, 1], [1.5, 1.1], [2.35, 1.2], [3.05, 1.3], [3.6, 1.4], [4.05, 1.5]];
 const DARK = 4.45, END = 5.2;
 const pic = new Image(); pic.src = "assets/pc/judge-close.webp";
 document.getElementById("b").onclick = async () => {
   on(); try { await pic.decode(); } catch (e) {}
   const W = innerWidth, H = innerHeight, EX = .358, EY = .42; // 그림에서 두 눈 사이의 자리
-  const w = Math.max(H * 16 / 9, W / 2 / EX), h = w * 9 / 16, left = W / 2 - w * EX, top = (H - h) * .42;
-  const K = Math.min(1, (W * .72 / (.082 * w) - 1) / 1.9); // 좁은 화면에서도 두 눈이 다 보일 만큼만 키운다
-  const o = add("vd", `<div class="kick"><div class="cam"><img src="${pic.src}" alt="" style="width:${w}px;height:${h}px;left:${left}px;top:${top}px"></div></div><div class="shade"></div><div class="pulse"></div><div class="bar t"></div><div class="bar b"></div><div class="txt">판결을 선고합니다</div><div class="black"></div>`);
-  const cam = o.querySelector(".cam"), [bt, bb] = o.querySelectorAll(".bar"), ey = top + h * EY;
+  const w = Math.min(W * .5 / .275, H * 16 / 9 * .8), h = w * 9 / 16, left = W / 2 - w * EX, top = H * .44 - h * EY;
+  const o = add("vd", `<div class="kick"><div class="cam"><img src="${pic.src}" alt="" style="width:${w}px;height:${h}px;left:${left}px;top:${top}px"></div></div><div class="shade"></div><div class="pulse"></div><div class="txt">판결을 선고합니다</div><div class="black"></div>`);
+  const cam = o.querySelector(".cam"), ey = top + h * EY;
   cam.style.transformOrigin = `${W / 2}px ${ey}px`;
   const T = []; let over = false;
   const end = () => { if (over) return; over = true; T.forEach(clearTimeout); o.remove(); thump(0, 1, .8); if (navigator.vibrate) navigator.vibrate(120); result(); };
-  BEATS.forEach(([s, z, b], i) => T.push(setTimeout(() => {
+  BEATS.forEach(([s, z], i) => T.push(setTimeout(() => {
     const v = .55 + i * .09; thump(0, v); thump(.17, v * .7, .85);
     if (navigator.vibrate) navigator.vibrate([45, 90, 30]);
-    // 눈은 화면 가운데로 옮기며 다가간다
-    cam.style.transform = `translateY(${(H * .46 - ey) * Math.min(1, i / 3)}px) scale(${1 + (z - 1) * K})`;
-    bt.style.height = bb.style.height = b + "%";
+    cam.style.transform = `scale(${z})`;
     o.classList.remove("beat"); void o.offsetWidth; o.classList.add("beat");
   }, s * 1000)));
   T.push(setTimeout(() => o.classList.add("hold"), DARK * 1000), setTimeout(end, END * 1000));
