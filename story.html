@@ -116,6 +116,7 @@ html.dream .stage img.who { filter: sepia(.45) saturate(.8) drop-shadow(0 0 18px
 .btn:disabled { opacity: .4; cursor: default; }
 .btn.go { background: linear-gradient(#e4c46e, #b38a34); color: #2a1c0c; border: 1px solid #f1d98f; text-align: center; font-weight: 600; }
 .btn.ghost { background: #0d0806cc; text-align: center; border-left-width: 1px; }
+.btn.more { text-align: center; color: var(--brass); background: #0d0806cc; border-left-width: 1px; }
 .btn.lock { border-color: var(--warn); }
 .lbl { font-size: calc(13.5px * var(--pcf)); color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
 .lbl b { color: var(--brass); }
@@ -246,9 +247,24 @@ html.pc #bg.wide { left: 0; width: 100vw; transform: none; box-shadow: none; }
 /* 11-29: 저장·불러오기 칸 목록은 창 아래에 붙이지 않는다(붙이면 아래 닫기 버튼을 덮음). 칸 설명은 한 줄, 지금 칸 표시는 오른쪽 위 작은 글씨 */
 .smenu-pop .pop-btns { position: static; margin-bottom: 0; padding-bottom: 4px; }
 .smenu-pop .pop-card > [data-x] { flex: none; width: 100%; margin-top: 4px; }
-.smenu-pop .slots .btn { position: relative; }
-.smenu-pop .slots .btn small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.smenu-pop .slot-tag { position: absolute; top: 6px; right: 10px; font-style: normal; font-size: calc(11px * var(--pcf)); color: var(--brass); }
+/* 12-16 작가: 저장 칸은 본 게임 처음 화면(index.html .slot·.slot-pop)과 같은 모양. 한쪽을 고치면 다른 쪽도 같이 고친다 */
+.slots { display: flex; flex-direction: column; gap: 6px; width: 100%; margin: 6px 0 10px; }
+.slot { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: 28px 1fr; gap: 8px; align-items: center; text-align: left; padding: 8px 10px; border-radius: 8px; border: 1px solid #c9a24a66; background: #140e09; color: var(--text); font: inherit; font-size: calc(14px * var(--pcf)); cursor: pointer; }
+.slot b { font-family: var(--f-d); color: var(--brass); font-size: calc(18px * var(--pcf)); text-align: center; }
+.slot span { display: flex; flex-direction: column; min-width: 0; }
+.slot small { color: var(--muted); font-size: calc(12px * var(--pcf)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.slot.empty span { color: var(--muted); }
+.slot b, .slot span { text-shadow: 0 1px 4px #000; }
+.slot-im { position: absolute; z-index: -1; top: 0; bottom: 0; right: 0; left: 45%; background-size: cover; background-position: center; }
+.slot-im::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #140e09 0%, rgba(20,14,9,.7) 36%, rgba(20,14,9,.1) 100%); }
+.slot-im.none::after { background: linear-gradient(90deg, #140e09 0%, rgba(20,14,9,.8) 40%, rgba(20,14,9,.5) 100%); }
+.slot-pop { position: fixed; z-index: 1; left: 14px; right: 14px; top: 48px; max-height: calc(100% - 64px); background: #1d140d; border: 1.5px solid #b08a46; border-radius: 22px; padding: 18px 14px 14px; display: flex; flex-direction: column; gap: 10px; overflow: hidden; text-align: center; box-shadow: 0 10px 30px #000; }
+.slot-pop > p { flex: none; margin: 0 0 6px; font-size: calc(15px * var(--pcf)); line-height: 1.6; }
+.slot-pop .slots { flex: 0 1 auto; min-height: 0; overflow-y: auto; margin: 4px 0 10px; }
+.slot-pop .slot { padding: 6px 10px; }
+.smenu-pop .slot-pop > .btn.ghost { flex: none; text-align: center; background: #2a1d13; border: 1px solid #c9a24a; box-shadow: inset 0 0 0 3px #2a1d13, inset 0 0 0 4px #c9a24a66; color: #f3e6cf; font-size: calc(15px * var(--pcf)); line-height: 21px; padding: 13px 16px; }
+html.pc .smenu-pop .slot { padding: 12px 14px; grid-template-columns: 34px 1fr; font-size: calc(17px * var(--pcf)); }
+html.pc .smenu-pop .slot small { font-size: calc(14px * var(--pcf)); }
 /* 처음 하는 장의 진행 안내(주인공 혼잣말). 안내가 떠 있는 동안에는 다른 곳을 눌러도 넘어가지 않는다 */
 .sgd { position: fixed; inset: 0; z-index: 50; }
 .sgd-b { position: fixed; left: 0; right: 0; margin: 0 auto; top: calc(56px + env(safe-area-inset-top, 0px)); width: min(94vw, 460px); z-index: 51; display: grid; grid-template-columns: 46px 1fr; gap: 10px; align-items: start; background: #1f150ff5; border: 1.5px solid var(--brass); border-radius: 12px; padding: 10px 12px; color: #f1e6d0; box-shadow: 0 8px 24px #000a; }
@@ -360,7 +376,493 @@ html.pc .judgment { font-size: calc(17px * var(--pcf)); } html.pc .vd-mono p { f
 html.pc .closeup-face { width: min(320px, 40vh); }
 html.pc .cover { position: absolute; inset: 64px 40px 40px; }
 </style>
-<div id="bgfill"></div></head><body><div id="bg"></div>
+<div id="bgfill"></div><style id="new-layout">
+/* 스토리 모드 시험판(story-new.html): 일반 사건 시험판과 같은 '마주 보는 법정'. 휴대폰 화면만 */
+html:not(.pc) body #app.court { --nl-ink: #efe6d6; --nl-sub: #a89a84; --nl-brass: #d2ab5a; }
+html:not(.pc) body #app.court .bench { top: calc(64px + env(safe-area-inset-top, 0px)) !important; gap: 0 !important; }
+html:not(.pc) body #app.court .bench > * { background: #0d0907b3; padding: 0 12px; }
+html:not(.pc) body #app.court .bench .no { border-radius: 8px 8px 0 0; padding-top: 3px; }
+html:not(.pc) body #app.court .bench .who { border-radius: 0 0 8px 8px; padding-bottom: 3px; }
+html:not(.pc) body #app.court .bench.tight .tt { border-radius: 0 0 8px 8px; padding-bottom: 3px; }
+/* 막대: 사건 제목 바로 밑, 얇게 */
+html:not(.pc) body #app.court .gw { top: calc(138px + env(safe-area-inset-top, 0px)) !important; left: 16px !important; right: 16px !important; z-index: 6; }
+html:not(.pc) body #app.court .gauge { height: 8px !important; border-radius: 4px !important; border: 0 !important; box-shadow: 0 1px 4px #000a !important; overflow: visible !important; }
+html:not(.pc) body #app.court .gauge .needle { top: -5px !important; bottom: auto !important; height: 18px !important; width: 3px !important; }
+html:not(.pc) body #app.court .gauge-labels { margin-top: 3px !important; font-size: 11px !important; }
+/* 두 사람: 왼쪽 상대편, 오른쪽 우리 쪽, 대화창 위에 서서 마주 본다 */
+html:not(.pc) body #app.court .sides { position: absolute !important; inset: 0 !important; top: 0 !important; display: block !important; pointer-events: none; }
+html:not(.pc) body #app.court .side {
+  position: absolute !important; top: auto !important; bottom: 168px !important; width: min(250px, 66vw) !important; height: min(250px, 66vw) !important; aspect-ratio: auto !important;
+  border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: none !important; overflow: visible !important;
+  filter: brightness(.5) saturate(.8) drop-shadow(0 8px 18px #000b); transition: filter .25s, transform .25s; z-index: 1;
+}
+html:not(.pc) body #app.court .side.opp { left: -26px !important; right: auto !important; transform-origin: 30% 100%; transform: scale(.92); }
+html:not(.pc) body #app.court .side.us { right: -26px !important; left: auto !important; transform-origin: 70% 100%; transform: scale(.92); }
+html:not(.pc) body #app.court .side img { width: 100% !important; height: 100% !important; object-fit: contain !important; object-position: 50% 100% !important; -webkit-mask-image: linear-gradient(#000 80%, transparent 100%); mask-image: linear-gradient(#000 80%, transparent 100%); }
+html:not(.pc) body #app.court .side.us img { transform: scaleX(-1) !important; }
+html:not(.pc) body #app.court .side > span { display: none !important; }
+html:not(.pc) body #app.court[data-spk="us"] .side.us, html:not(.pc) body #app.court[data-spk="opp"] .side.opp { filter: brightness(1) drop-shadow(0 10px 22px #000c); transform: scale(1.04); z-index: 2; }
+html:not(.pc) body #app.court[data-spk="none"] .side, html:not(.pc) body #app.court:not([data-spk]) .side { filter: brightness(.8) drop-shadow(0 8px 18px #000b); }
+html:not(.pc) body #app.court.hit-us .side.us, html:not(.pc) body #app.court.hit-opp .side.opp { animation: none; }
+/* 대화창: 이름표가 위에 붙은 상자, 작은 얼굴 동그라미는 뺀다(큰 인물이 있으니) */
+html:not(.pc) body #app.court .log-wrap { z-index: 7; overflow: visible; }
+html:not(.pc) body #app.court .log-line:not(.asking) { display: block !important; min-height: 140px; padding: 18px 18px 14px !important; margin-top: 16px; background: #120d09f2 !important; border-radius: 12px !important; }
+html:not(.pc) body #app.court .log-line:not(.asking) > .ava { display: none !important; }
+html:not(.pc) body #app.court .log-line:not(.asking) .who { position: absolute; top: -13px; left: 14px; background: var(--nl-brass); color: #1b140c !important; font-weight: 700; font-size: 12.5px !important; padding: 3px 12px; border-radius: 6px; }
+html:not(.pc) body #app.court .log-line.opp .who { background: #c98a7a; }
+html:not(.pc) body #app.court .log-line:not(.asking) .tx { display: block; font-size: 17px !important; line-height: 1.65 !important; }
+html:not(.pc) body #app.court .log-line:not(.asking) .d { position: absolute; right: 10px; top: -13px; background: #0d0907e6; border-radius: 6px; padding: 2px 8px; }
+
+/* ── 대화 장면: 인물은 크게 위에, 대화창은 아래 같은 자리·같은 크기 ── */
+html:not(.pc) body { --nl-brass: #d2ab5a; --nl-ink: #efe6d6; --nl-sub: #a89a84; }
+html:not(.pc) body #app:not(.court) > .stage:not(:empty) { flex: 1 1 0 !important; height: auto !important; min-height: 0 !important; align-items: flex-end !important; }
+html:not(.pc) body #app:not(.court) > .stage img.who { --sz: min(310px, 80vw) !important; width: var(--sz) !important; height: var(--sz) !important; max-height: 100%; }
+/* 이름·나이 꼬리표: 금색 명패 */
+html:not(.pc) body #app:not(.court) > .stage .tag { position: absolute; left: 12px; bottom: 10px; background: linear-gradient(#e2c07a, #c49a48) !important; color: #1b140c !important; border: 0 !important; border-radius: 6px !important; font: 600 12.5px var(--f-body, sans-serif) !important; padding: 4px 10px !important; box-shadow: 0 2px 8px #0009 !important; text-shadow: none !important; transform: none !important; }
+/* 대화창 */
+html:not(.pc) body #app:not(.court) .panel > .say { position: relative; min-height: 172px; padding: 22px 18px 26px !important; background: #120d09f2 !important; border: 1.5px solid var(--nl-brass) !important; border-radius: 12px !important; box-shadow: 0 10px 30px #000a; margin-top: 14px; }
+html:not(.pc) body #app:not(.court) .panel > .say.mono { border-color: #d2ab5a66 !important; }
+html:not(.pc) body #app:not(.court) .panel > .say .n { position: absolute; top: -13px; left: 14px; background: var(--nl-brass); color: #1b140c !important; font-weight: 700; font-size: 12.5px !important; padding: 3px 12px; border-radius: 6px; }
+html:not(.pc) body #app:not(.court) .panel > .say p { font-size: 17px !important; line-height: 1.7 !important; }
+html:not(.pc) body #app:not(.court) .panel > .say::after { content: "▼"; position: absolute; right: 14px; bottom: 8px; font-size: 11px; color: var(--nl-brass); animation: nlBlink 1s ease-in-out infinite alternate; }
+@keyframes nlBlink { from { opacity: .25; transform: translateY(-2px); } to { opacity: 1; transform: none; } }
+html:not(.pc) body #app:not(.court) .panel > .hint { display: none !important; }
+/* 배경: 흐림 없이 조금 어둡게(일반 사건 시험판과 같게) */
+
+/* ── 고르기 창(무엇을 물어볼까 등): 화면 가운데 상자 대신 아래 책상 ── */
+html:not(.pc) body .pop { align-items: flex-end !important; padding: 0 0 calc(62px + env(safe-area-inset-bottom, 0px)) !important; background: linear-gradient(#0000 30%, #000a) !important; }
+html:not(.pc) body .pop-card { width: 100% !important; max-width: 480px !important; margin: 0 auto !important; border: 0 !important; border-top: 1px solid #d2ab5a55 !important; border-radius: 16px 16px 0 0 !important; background: #110d0af7 !important; padding: 16px 0 10px !important; box-shadow: 0 -12px 30px #000c !important; text-align: left !important; }
+html:not(.pc) body .pop-card .pop-k { padding: 0 18px; font-size: 12px !important; color: var(--nl-sub) !important; }
+html:not(.pc) body .pop-card h3 { padding: 2px 18px 10px; margin: 0 !important; font-size: 19px !important; text-align: left !important; }
+html:not(.pc) body .pop-card > p, html:not(.pc) body .pop-card .pop-body { padding: 0 18px 10px; }
+html:not(.pc) body .pop-card .pop-btns { gap: 0 !important; display: flex; flex-direction: column; }
+html:not(.pc) body .pop-card .pop-btns .btn { position: relative; background: none !important; border: 0 !important; border-image: none !important; border-top: 1px solid #ffffff14 !important; border-radius: 0 !important; box-shadow: none !important; text-align: left !important; justify-content: flex-start !important; padding: 14px 40px 14px 18px !important; font-size: 15.5px !important; color: var(--nl-ink) !important; min-height: 0 !important; }
+html:not(.pc) body .pop-card .pop-btns .btn::after { content: "›"; position: absolute; right: 18px; top: 50%; transform: translateY(-50%); color: #6f6454; font-size: 18px; }
+html:not(.pc) body .pop-card .pop-btns .btn.go { margin: 10px 16px 4px !important; width: auto !important; border: 0 !important; border-radius: 12px !important; background: #d2ab5a !important; color: #1d150b !important; font-weight: 700 !important; justify-content: center !important; text-align: center !important; padding: 13px !important; }
+html:not(.pc) body .pop-card .pop-btns .btn.go::after { display: none; }
+html:not(.pc) body .pop-card .pop-btns .btn.ghost { color: var(--nl-sub) !important; }
+
+/* ── 교수·주인공 혼잣말 도움 상자(sgd-b): 대화창과 같은 결 ── */
+
+/* ── 위쪽 제목줄 ── */
+html:not(.pc) body #app:not(.court) > .top { background: linear-gradient(#0b0806f0, #0b080600); margin: -10px -14px 0; padding: 10px 14px 12px; }
+html:not(.pc) body #app > .top .tt { font-size: 16px !important; }
+html:not(.pc) body .pop-card .pop-k, html:not(.pc) body .pop-card h3 { text-align: left !important; align-self: stretch; }
+html:not(.pc) body .pop-card h3 { font-family: var(--f-body, sans-serif) !important; font-weight: 700 !important; }
+
+/* ── 아래 탭: Codex 금속 아이콘(일반 사건 시험판과 같은 결) ── */
+html:not(.pc) body #tabs { background: linear-gradient(#15100c, #0b0806) !important; border-top: 1px solid #d2ab5a33 !important; }
+html:not(.pc) body #tabs .tab svg { display: none !important; }
+html:not(.pc) body #tabs .tab { color: #b9a98c !important; font-size: 11px !important; }
+html:not(.pc) body #tabs .tab::before { content: ""; display: block; width: 26px; height: 26px; margin: 0 auto 2px; background: center / contain no-repeat; transition: filter .15s; }
+html:not(.pc) body #tabs #tab-ev::before { background-image: url("assets/ui/img/icons/tab_ev.webp"); }
+html:not(.pc) body #tabs #tab-log::before { background-image: url("assets/ui/img/icons/tab_log.webp"); }
+html:not(.pc) body #tabs #tab-move::before { background-image: url("assets/ui/img/icons/tab_move.webp"); }
+html:not(.pc) body #tabs #tab-talk::before { background-image: url("assets/ui/img/icons/tab_talk.webp"); }
+html:not(.pc) body #tabs #tab-look::before { background-image: url("assets/ui/img/icons/tab_look.webp"); }
+html:not(.pc) body #tabs .tab.off { opacity: 1 !important; color: #5e5446 !important; }
+html:not(.pc) body #tabs .tab.off::before { filter: grayscale(1) brightness(.45); }
+html:not(.pc) body #tabs .tab.on { color: var(--nl-brass) !important; }
+html:not(.pc) body #tabs .tab.on::before, html:not(.pc) body #tabs .tab.gl::before { filter: drop-shadow(0 0 6px #d2ab5a90); }
+/* 장소 이름만 있는 칸(사무실 등): 빈 대화창 대신 작은 장소 표시 */
+html:not(.pc) body #app:not(.court) .panel > .say:not(:has(p)) { min-height: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 0 6px !important; }
+html:not(.pc) body #app:not(.court) .panel > .say:not(:has(p))::after { display: none; }
+html:not(.pc) body #app:not(.court) .panel > .say:not(:has(p)) .n { position: static; display: inline-block; background: #0d0907cc; color: var(--nl-brass) !important; border: 1px solid #d2ab5a55; }
+
+/* 누구와 이야기할까: 얼굴 동그라미 + 이름 */
+html:not(.pc) body .pop-card.nl-who .pop-btns .btn:not(.ghost) { display: flex !important; align-items: center; gap: 12px; padding-top: 10px !important; padding-bottom: 10px !important; }
+html:not(.pc) body .pop-card .nl-face { flex: none; width: 46px; height: 46px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; background: #2a2018; border: 1.5px solid #d2ab5a88; }
+/* 어디로 갈까: 핀 표시, 지금 있는 곳 */
+html:not(.pc) body .pop-card.nl-where .pop-btns .btn:not(.go):not(.ghost) { padding-left: 46px !important; }
+html:not(.pc) body .pop-card.nl-where .pop-btns .btn:not(.go):not(.ghost)::before { content: ""; position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; background: url("assets/ui/img/icons/tab_move.webp") center / contain no-repeat; }
+html:not(.pc) body .pop-card.nl-where .pop-btns .btn.here { opacity: 1 !important; color: var(--nl-brass) !important; background: #d2ab5a12 !important; }
+html:not(.pc) body .pop-card.nl-where .pop-btns .btn.here::after { display: none; }
+html:not(.pc) body .pop-card .nl-here { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 11.5px; color: #1b140c; background: var(--nl-brass); border-radius: 10px; padding: 2px 8px; font-weight: 700; }
+html:not(.pc) body #app:not(.court) > .stage .nl-group { display: flex; justify-content: center; align-items: flex-end; width: 100%; height: 100%; }
+html:not(.pc) body #app:not(.court) > .stage .nl-group img { width: min(220px, 56vw); height: min(240px, 60vw); object-fit: contain; object-position: 50% 100%; margin: 0 -26px; filter: drop-shadow(0 10px 18px #000c); -webkit-mask-image: linear-gradient(#000 80%, transparent 100%); mask-image: linear-gradient(#000 80%, transparent 100%); }
+html:not(.pc) body #app:not(.court) > .stage:has(.nl-group) { flex: 1 1 0 !important; height: auto !important; }
+/* 갈 곳이 많을 때(7곳 이상): 두 줄 칸으로 촘촘히, 넘치면 목록 안에서만 스크롤. 법원·그만둔다는 아래에 늘 보이게 */
+html:not(.pc) body .pop-card.nl-many { max-height: calc(100dvh - 130px); display: flex !important; flex-direction: column; }
+html:not(.pc) body .pop-card.nl-many .pop-btns { display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px !important; padding: 8px 14px 0; overflow-y: auto; min-height: 0; flex: 1 1 auto; }
+html:not(.pc) body .pop-card.nl-many .pop-btns .btn:not(.go):not(.ghost) { border: 1px solid #ffffff14 !important; border-radius: 10px !important; padding: 11px 8px 11px 32px !important; font-size: 13.5px !important; line-height: 1.3 !important; min-height: 46px !important; }
+html:not(.pc) body .pop-card.nl-many .pop-btns .btn:not(.go):not(.ghost)::before { left: 9px; width: 16px; height: 16px; }
+html:not(.pc) body .pop-card.nl-many .pop-btns .btn:not(.go):not(.ghost)::after { display: none; }
+html:not(.pc) body .pop-card.nl-many .pop-btns .btn.here { border-color: #d2ab5a88 !important; }
+html:not(.pc) body .pop-card.nl-many .nl-here { position: absolute; top: -8px; right: 6px; transform: none; font-size: 10px; padding: 1px 6px; }
+html:not(.pc) body .pop-card.nl-many .pop-btns .btn.go, html:not(.pc) body .pop-card.nl-many .pop-btns .btn.ghost { grid-column: 1 / -1; position: sticky; z-index: 2; }
+html:not(.pc) body .pop-card.nl-many .pop-btns .btn.go { bottom: 46px; margin: 6px 0 0 !important; box-shadow: 0 -10px 14px #110d0a !important; }
+html:not(.pc) body .pop-card.nl-many .pop-btns .btn.ghost { bottom: 0; background: #110d0a !important; text-align: center !important; justify-content: center !important; border-top: 0 !important; padding: 12px !important; }
+html:not(.pc) body .pop-card.nl-many .pop-btns .btn.ghost::after { display: none; }
+html:not(.pc) body .pop-card.nl-many .pop-btns { padding-bottom: 8px; }
+html:not(.pc) body .pop-card.nl-many .nl-foot { flex: none; border-top: 1px solid #ffffff14; padding: 8px 0 0; display: flex; flex-direction: column; }
+html:not(.pc) body .pop-card.nl-many .nl-foot .btn { position: static !important; box-shadow: none !important; }
+html:not(.pc) body .pop-card.nl-many .nl-foot .btn.go { margin: 0 16px !important; background: #d2ab5a !important; color: #1d150b !important; border-radius: 12px !important; border: 0 !important; padding: 13px !important; font-weight: 700 !important; }
+html:not(.pc) body .pop-card.nl-many .nl-foot .btn.ghost { background: none !important; border: 0 !important; color: var(--nl-sub) !important; padding: 10px !important; text-align: center; }
+html:not(.pc) body .pop-card.nl-many .nl-foot .btn::after { display: none; }
+html:not(.pc) body .pop-card.nl-many .nl-foot .btn { align-self: stretch !important; width: auto !important; display: block !important; text-align: center !important; }
+html:not(.pc) body .pop-card.nl-many .nl-foot .btn.go { width: calc(100% - 32px) !important; max-width: none !important; }
+html:not(.pc) body .pop-card.nl-many .nl-foot { align-self: stretch !important; width: 100% !important; }
+/* 지금 있는 곳: 글씨 표시 없이 색만(금색 칸) */
+html:not(.pc) body .pop-card.nl-where .pop-btns .btn.here { background: #d2ab5a26 !important; color: var(--nl-brass) !important; border-color: #d2ab5a99 !important; }
+
+/* ══ 12-16 작가: 아래 창은 대사·질문·고르기·증거 모두 같은 자리·같은 크기(--nl-zone), 인물은 그 위 한 자리에서 움직이지 않는다 ══ */
+html:not(.pc) body { --nl-zone: 238px; --nl-tabs: calc(62px + env(safe-area-inset-bottom, 0px)); }
+html:not(.pc) body #app:not(.court) > .stage { flex: 1 1 0 !important; height: auto !important; min-height: 0 !important; align-items: flex-end !important; margin-bottom: -14px; }
+html:not(.pc) body #app:not(.court) > .stage.picon { align-items: center !important; padding-bottom: 20px; height: auto !important; }
+html:not(.pc) body #app:not(.court) > .stage + .panel { flex: 0 0 calc(var(--nl-zone) + 14px) !important; height: calc(var(--nl-zone) + 14px) !important; min-height: 0 !important; max-height: none !important; display: block !important; position: relative; z-index: 2; overflow: visible !important; }
+html:not(.pc) body #app:not(.court) > .stage img.who { --sz: min(300px, 72vw) !important; margin: 0 auto 0 0 !important; }
+html:not(.pc) body #app:not(.court) .stage + .panel > .say:has(p) { height: var(--nl-zone); min-height: 0 !important; box-sizing: border-box; overflow: visible; margin-top: 14px !important; }
+html:not(.pc) body:has(.pop:not(.smenu-pop)) #app:not(.court) > .stage + .panel { visibility: hidden; }
+/* 사람 이름표는 대화창 이름표와 같은 자리, 장소 이름은 오른쪽 */
+html:not(.pc) body #app:not(.court) > .stage .tag { left: 14px; bottom: 0; z-index: 3; }
+html:not(.pc) body:has(.pop:not(.smenu-pop)) #app:not(.court) > .stage .tag { display: none; }
+html:not(.pc) body #app:not(.court) .panel > .say:not(:has(p)) { text-align: right; margin-top: 0 !important; }
+/* 고르기·증거 창: 대화창과 같은 상자 */
+html:not(.pc) body .pop:not(.smenu-pop) { padding: 0 14px calc(var(--nl-tabs) + 8px) !important; background: linear-gradient(#0000 40%, #0007) !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card { position: relative; box-sizing: border-box; display: flex !important; flex-direction: column; align-items: stretch !important; gap: 0 !important; width: 100% !important; max-width: 452px !important; min-height: var(--nl-zone); max-height: calc(100dvh - var(--nl-tabs) - 84px) !important; overflow: visible !important; padding: 18px 0 10px !important; background: #120d09 !important; border: 1.5px solid var(--nl-brass) !important; border-radius: 12px !important; box-shadow: 0 10px 30px #000a !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card .pop-k { position: absolute; top: -13px; left: 14px; padding: 3px 12px !important; border-radius: 6px; background: var(--nl-brass); color: #1b140c !important; font-weight: 700; font-size: 12.5px !important; line-height: 1.6; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card h3 { flex: none; padding: 0 18px 6px !important; font-size: 16px !important; line-height: 1.4 !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card .pop-b { padding: 0 18px 8px; text-align: left !important; font-size: 14.5px !important; line-height: 1.55 !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card .pop-btns { position: static !important; flex: 1 1 auto !important; min-height: 0; overflow-y: auto; margin: 0 !important; padding: 0 !important; background: none !important; justify-content: flex-start; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card .pop-btns .btn { flex: 1 0 auto; max-height: 60px; min-height: 40px !important; display: flex !important; align-items: center; padding: 6px 36px 6px 18px !important; font-size: 15px !important; line-height: 1.35 !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card .pop-btns .btn.go { flex: none; min-height: 44px !important; margin: 8px 16px 0 !important; padding: 8px !important; }
+/* 끝내기·판단 같은 단추는 맨 아래 한 줄 */
+html:not(.pc) body .pop:not(.smenu-pop) .nl-foot { flex: none !important; display: flex !important; flex-direction: row !important; gap: 8px; width: auto !important; padding: 8px 12px 0 !important; border-top: 1px solid #ffffff14; margin-top: auto; }
+html:not(.pc) body .pop:not(.smenu-pop) .nl-foot .btn { flex: 1 1 0 !important; width: auto !important; min-height: 42px !important; margin: 0 !important; padding: 4px 8px !important; display: flex !important; align-items: center; justify-content: center !important; text-align: center !important; font-size: 14.5px !important; line-height: 1.3 !important; border-radius: 10px !important; border: 1px solid #d2ab5a66 !important; background: none !important; color: var(--nl-ink) !important; box-shadow: none !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .nl-foot .btn.ghost { border-color: #ffffff22 !important; color: var(--nl-sub) !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .nl-foot .btn.go { flex: 2 1 0 !important; border: 0 !important; background: #d2ab5a !important; color: #1d150b !important; font-weight: 700 !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .nl-foot .btn::after { display: none !important; }
+/* 다섯 개가 넘으면 두 칸씩 */
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-two .pop-btns { display: grid !important; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(38px, 1fr); gap: 5px !important; padding: 2px 12px 8px !important; align-content: stretch; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-two .pop-btns .btn { min-height: 38px !important; padding: 4px 8px 4px 12px !important; border: 1px solid #ffffff1c !important; border-radius: 9px !important; font-size: 13.5px !important; line-height: 1.25 !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-two .pop-btns .btn::after { display: none; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-two.nl-where .pop-btns .btn::before { left: 8px !important; width: 15px; height: 15px; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-two.nl-where .pop-btns .btn { padding-left: 28px !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card .nl-face { width: 34px; height: 34px; }
+/* 증거·갈 곳 안내: 왼쪽 그림, 오른쪽 글. 큰 그림만 위로 늘어난다 */
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card:has(> .pop-pic:not(.big)), html:not(.pc) body .pop:not(.smenu-pop) .pop-card:has(> .pop-ico:not([hidden])) { display: grid !important; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr auto; column-gap: 0; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card > .pop-pic:not(.big) { grid-column: 1; grid-row: 1 / 3; width: 124px; height: 124px; margin: 4px 0 0 16px; align-self: start; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card > .pop-ico:not([hidden]) { grid-column: 1; grid-row: 1 / 3; margin: 4px 0 0 16px; align-self: start; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card:has(> .pop-pic:not(.big), > .pop-ico:not([hidden])) > h3 { grid-column: 2; grid-row: 1; padding: 2px 16px 4px 14px !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card:has(> .pop-pic:not(.big), > .pop-ico:not([hidden])) > .pop-b { grid-column: 2; grid-row: 2; padding: 0 16px 8px 14px; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card:has(> .pop-pic:not(.big), > .pop-ico:not([hidden])) > .pop-btns { grid-column: 1 / -1; grid-row: 3; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card > .pop-pic.big { width: calc(100% - 32px) !important; margin: 4px 16px 10px; max-height: 46vh; min-height: 0; flex: 0 1 auto; }
+/* 법정: 대사·고르기도 같은 자리, 두 사람은 말할 때 밝아지기만 하고 커지거나 움직이지 않는다 */
+html:not(.pc) body #app.court .log-wrap { min-height: var(--nl-zone); justify-content: flex-end; }
+html:not(.pc) body #app.court .log-wrap:not(:has(> .evshow)) > .log-line:only-child { min-height: var(--nl-zone) !important; box-sizing: border-box; margin-top: 0; }
+html:not(.pc) body #app.court .log-wrap > .opts { flex: none; }
+html:not(.pc) body #app.court .log-wrap > .log-line.asking { flex: 1 0 auto; }
+html:not(.pc) body #app.court .opts > .btn.go { justify-content: center; text-align: center; }
+html:not(.pc) body #app.court .side { bottom: calc(var(--nl-zone) + 2px) !important; width: min(232px, 59vw, calc(100dvh - 62px - var(--nl-zone) - 170px)) !important; height: min(232px, 59vw, calc(100dvh - 62px - var(--nl-zone) - 170px)) !important; transition: filter .25s !important; }
+html:not(.pc) body #app.court .side.opp, html:not(.pc) body #app.court .side.us, html:not(.pc) body #app.court[data-spk="us"] .side.us, html:not(.pc) body #app.court[data-spk="opp"] .side.opp { transform: none !important; }
+/* 질문 줄이 있는 창은 제목을 작게 해서 줄 높이를 넉넉히 */
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card:has(> .nl-foot) h3 { font-size: 13.5px !important; font-weight: 500 !important; color: var(--nl-sub) !important; padding: 0 18px 3px !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card:has(> .nl-foot) { padding: 15px 0 8px !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card:has(> .nl-foot) .pop-btns .btn { min-height: 36px !important; padding-top: 4px !important; padding-bottom: 4px !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card > .nl-foot { padding-top: 7px !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card > .nl-foot .btn { min-height: 38px !important; }
+/* 단추만 있는 고르기(맡을까 등)는 단추를 남는 자리 가운데, 확인 하나뿐이면 맨 아래 */
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card:not(:has(> .nl-foot)) .pop-btns { justify-content: center !important; gap: 4px !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card:not(:has(> .nl-foot)) .pop-btns:has(> .btn.go:only-child) { justify-content: flex-end !important; padding-bottom: 4px !important; }
+/* 설명이 긴 증거: 그림을 작게, 글을 조금 작게 해서 되도록 같은 크기 안에 넣는다 */
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-long > .pop-pic:not(.big) { width: 84px; height: 84px; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-long > .pop-b { font-size: 13.5px !important; line-height: 1.5 !important; padding-right: 12px; padding-bottom: 2px; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-long .btn.go { min-height: 40px !important; margin-top: 4px !important; }
+/* 질문이 3개를 넘을 때: 제목 줄 오른쪽 작은 '다른 질문' */
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card > .btn.more { position: absolute; top: 10px; right: 12px; width: auto !important; min-height: 0 !important; padding: 3px 10px !important; font-size: 12.5px !important; line-height: 1.4; color: var(--nl-brass) !important; background: none !important; border: 1px solid #d2ab5a66 !important; border-radius: 7px !important; box-shadow: none !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card > .btn.more::before { content: ""; position: absolute; inset: -8px; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card:has(> .btn.more) h3 { padding: 2px 110px 8px 18px !important; }
+/* 법정 고르기: 단추를 조금 낮춰 네 개까지 같은 크기 안에 */
+html:not(.pc) body #app.court .opts > .btn { min-height: 43px !important; padding: 3px 12px !important; line-height: 1.32 !important; }
+html:not(.pc) body #app.court .log-wrap > .log-line.asking { padding: 6px 12px !important; }
+/* 글이 긴 증거: 창 크기는 그대로, 그림을 글 속에 넣는다(story-layout.js fitCard) */
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-fit { display: flex !important; height: var(--nl-zone) !important; max-height: var(--nl-zone) !important; padding: 16px 0 8px !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-fit > h3 { flex: none; padding: 0 16px 3px !important; line-height: 1.3 !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-fit > .pop-b { flex: 1 1 0 !important; min-height: 0; overflow-y: auto; padding: 0 14px 0 16px !important; font-size: 13.5px !important; line-height: 1.45 !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-fit > .pop-b > .pop-pic, html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-fit > .pop-b > .pop-ico { float: left; width: 72px !important; height: 72px !important; margin: 3px 11px 2px 0 !important; box-sizing: border-box; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-fit > .pop-btns { flex: none !important; padding-top: 4px !important; padding-bottom: 0 !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-fit .btn { min-height: 36px !important; margin-top: 0 !important; padding-top: 3px !important; padding-bottom: 3px !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-fit[data-fit="2"] > .pop-b { font-size: 13px !important; line-height: 1.42 !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-fit[data-fit="3"] > .pop-b { font-size: 12.5px !important; line-height: 1.4 !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-fit:is([data-fit="4"], [data-fit="5"]) > .pop-b { font-size: 12.5px !important; line-height: 1.36 !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-fit:is([data-fit="4"], [data-fit="5"]) > .pop-b > :is(.pop-pic, .pop-ico) { width: 54px !important; height: 54px !important; }
+/* 평면도처럼 크게 봐야 하는 그림: 왼쪽에 넣고 누르면 크게 */
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-plan > .pop-b > .pop-pic { width: 112px !important; height: 112px !important; aspect-ratio: auto; object-fit: cover; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-plan > h3::after { content: "그림을 누르면 크게 보입니다"; float: right; font-size: 12px; font-weight: 400; color: var(--nl-brass); line-height: 1.9; }
+/* 긴 증거를 낼 때 단추 둘은 한 줄로 */
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-fit > .pop-btns:has(> .btn + .btn) { display: flex !important; flex-direction: row-reverse !important; gap: 8px !important; padding: 5px 12px 0 !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-fit > .pop-btns:has(> .btn + .btn) > .btn { flex: 1 1 0 !important; width: auto !important; margin: 0 !important; font-size: 14.5px !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-fit > .pop-btns:has(> .btn + .btn) > .btn.go { flex: 2 1 0 !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-fit > .pop-btns:has(> .btn + .btn) > .btn::after { display: none !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-fit > .pop-btns:has(> .btn + .btn) > .btn.ghost { border: 1px solid #ffffff22 !important; border-radius: 10px !important; text-align: center !important; justify-content: center !important; }
+/* 이야기 속 법정 장면의 재판장: 배경이 있는 그림이라 가장자리를 흐린다 */
+html:not(.pc) body #app:not(.court) .stage > img.who[src$="judge.webp"] { -webkit-mask-image: radial-gradient(ellipse 50% 62% at 50% 55%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 50% 62% at 50% 55%, #000 62%, transparent 100%); }
+/* ══ 12-16 작가: 재판에서도 대화는 대화창에, 증거·선택지는 팝업 ══ */
+html:not(.pc) body .pop.ctp:not(.smenu-pop):not(.evl) .pop-card:not(:has(> .pop-b)) { height: var(--nl-zone) !important; }
+html:not(.pc) body .pop.ctp:not(.smenu-pop):not(.evl) .pop-card:not(:has(> .pop-b)) { padding: 17px 0 5px !important; }
+html:not(.pc) body .pop.ctp:not(.smenu-pop):not(.evl) .pop-card[data-cf] h3 { font-size: 15.5px !important; font-weight: 700 !important; color: var(--nl-ink) !important; line-height: 1.38 !important; padding: 0 16px 7px !important; }
+html:not(.pc) body .pop.ctp:not(.smenu-pop):not(.evl) .pop-card[data-cf] .pop-btns { gap: 0 !important; justify-content: stretch !important; border-top: 1px solid #ffffff14; }
+html:not(.pc) body .pop.ctp:not(.smenu-pop):not(.evl) .pop-card[data-cf] .pop-btns .btn { flex: 1 1 auto !important; max-height: 64px; min-height: 38px !important; padding: 4px 34px 4px 16px !important; font-size: 15px !important; line-height: 1.3 !important; }
+html:not(.pc) body .pop.ctp:not(.smenu-pop):not(.evl) .pop-card:is([data-cf="2"],[data-cf="3"],[data-cf="4"],[data-cf="5"]) .pop-btns .btn { min-height: 34px !important; padding-top: 2px !important; padding-bottom: 2px !important; font-size: 14.5px !important; line-height: 1.25 !important; }
+html:not(.pc) body .pop.ctp:not(.smenu-pop):not(.evl) .pop-card:is([data-cf="3"],[data-cf="4"],[data-cf="5"]) h3 { font-size: 14.5px !important; line-height: 1.32 !important; padding-bottom: 4px !important; }
+html:not(.pc) body .pop.ctp:not(.smenu-pop):not(.evl) .pop-card:is([data-cf="3"],[data-cf="4"],[data-cf="5"]) .pop-btns .btn { min-height: 30px !important; font-size: 14px !important; }
+html:not(.pc) body .pop.ctp:not(.smenu-pop):not(.evl) .pop-card:is([data-cf="4"],[data-cf="5"]) .pop-btns .btn { min-height: 27px !important; font-size: 13.5px !important; line-height: 1.2 !important; padding-right: 26px !important; }
+html:not(.pc) body .pop.ctp:not(.smenu-pop):not(.evl) .pop-card[data-cf="5"] .pop-btns .btn { min-height: 24px !important; font-size: 13px !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+html:not(.pc) body #app.court #logw { box-sizing: border-box; left: 14px !important; right: 14px !important; margin-left: 0 !important; margin-right: 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
+/* 12-16 작가: 팝업이 뜬 동안 뒤의 대사는 없어도 된다 → 대화창을 숨기고 그 자리에 띄운다. 증거 목록은 얼굴을 가리고 크게 */
+html:not(.pc) body .pop.ctp:not(.smenu-pop) { z-index: 15; bottom: var(--nl-tabs); padding-bottom: 8px !important; align-items: flex-end !important; }
+html:not(.pc) body:has(.pop.ctp) #app.court #logw { visibility: hidden; }
+/* 증거 목록: 지금처럼 세 칸, 큰 그림. 많으면 안에서 밀어 본다 */
+html:not(.pc) body .pop.evl:not(.smenu-pop) .pop-card { height: auto !important; max-height: calc(100dvh - var(--nl-tabs) - 68px) !important; padding: 17px 0 0 !important; }
+html:not(.pc) body .pop.evl:not(.smenu-pop) .pop-card h3 { font-size: 15.5px !important; line-height: 1.38 !important; padding: 0 16px 8px !important; color: var(--nl-ink) !important; font-weight: 700 !important; }
+html:not(.pc) body .pop.evl:not(.smenu-pop) .pop-card:has(> .btn.more) h3 { padding-right: 98px !important; }
+html:not(.pc) body .pop.evl:not(.smenu-pop) .pop-card > .btn.more { top: 15px; }
+html:not(.pc) body .pop.evl:not(.smenu-pop) .pop-card .pop-btns { display: grid !important; grid-template-columns: repeat(3, 1fr); grid-auto-rows: max-content; align-content: start !important; gap: 8px !important; padding: 2px 12px 12px !important; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+html:not(.pc) body .pop.evl:not(.smenu-pop) .pop-card .pop-btns .btn.evp { flex: none !important; width: auto !important; display: flex !important; flex-direction: column; align-items: center; justify-content: flex-start !important; gap: 5px; min-height: 0 !important; max-height: none; height: auto; padding: 5px 5px 6px !important; border: 1px solid #ffffff1f !important; border-radius: 9px !important; background: #ffffff0d !important; font-size: 13px !important; line-height: 1.28 !important; text-align: center; }
+html:not(.pc) body .pop.evl:not(.smenu-pop) .pop-card .pop-btns .btn.evp::after { display: none !important; }
+html:not(.pc) body .pop.evl:not(.smenu-pop) .btn.evp > .evt { flex: none; width: 100%; aspect-ratio: 1.15; }
+html:not(.pc) body .pop.evl:not(.smenu-pop) .btn.evp > span:last-child { display: flex; align-items: center; justify-content: center; min-height: 2.56em; word-break: keep-all; }
+html:not(.pc) body .pop.evl:not(.smenu-pop) .btn.evp > span:last-child { width: 100%; text-align: center !important; }
+/* 12-16 작가: 장소 이름표는 없애고, 인물 이름은 대화 중(대화창·질문창의 이름표)에만 */
+html:not(.pc) body #app:not(.court) > .stage .tag { display: none !important; }
+html:not(.pc) body #app:not(.court) > .stage + .panel > .say.mono > .n { display: none !important; }
+html:not(.pc) body #app:not(.court) > .stage + .panel > .say.mono:has(> .n)::after, html:not(.pc) body #app:not(.court) > .stage + .panel:has(> .say.mono > .n)::after { content: none !important; display: none !important; }
+/* 12-16 작가: 얼굴은 대화창 왼쪽 위, 주고받는 장면의 주인공은 오른쪽(이름표도 그쪽). 어깨가 잘린 옆선은 흐린다 */
+html:not(.pc) body #app:not(.court) > .stage:not(.picon) { justify-content: flex-start !important; padding-left: 2px; padding-right: 2px; box-sizing: border-box; }
+html:not(.pc) body #app:not(.court) > .stage img.who.rt { margin: 0 0 0 auto !important; }
+html:not(.pc) body #app:not(.court) .panel > .say.rt .n { left: auto; right: 14px; }
+html:not(.pc) body #app:not(.court) .stage > img.who:not([src$="judge.webp"]) { -webkit-mask-image: linear-gradient(#000 84%, transparent 100%), linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); mask-image: linear-gradient(#000 84%, transparent 100%), linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+/* 12-16 앤티그래비티 검수 8건 */
+/* 1·4) 재판 위쪽: 사건 정보는 두 줄 한 칸, 막대와 글자는 어두운 바탕 위에. 배경은 위쪽 기준으로 맞춰 재판장 얼굴이 막대 아래로 내려온다 */
+html:not(.pc) body:has(#app.court) #bg.court { background-position: center top; }
+html:not(.pc) body #app.court .bench { top: calc(38px + env(safe-area-inset-top, 0px)) !important; width: max-content !important; max-width: calc(100% - 28px); display: flex !important; flex-direction: row !important; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 8px !important; padding: 3px 14px 4px; box-sizing: border-box; background: #0d0907c7; border-radius: 9px; z-index: 6; }
+html:not(.pc) body #app.court .bench > * { background: none !important; padding: 0 !important; border-radius: 0 !important; white-space: nowrap; line-height: 1.45 !important; }
+html:not(.pc) body #app.court .bench .no { flex: 0 0 100%; }
+html:not(.pc) body #app.court .bench .tt { font-size: 14px !important; }
+html:not(.pc) body #app.court .bench .who, html:not(.pc) body #app.court .bench.tight .who { display: block !important; }
+html:not(.pc) body #app.court .gw { top: calc(87px + env(safe-area-inset-top, 0px)) !important; left: 14px !important; right: 14px !important; padding: 7px 10px 2px; box-sizing: border-box; background: #0d0907b8; border-radius: 9px; }
+html:not(.pc) body #app.court .gauge-labels { margin-top: 2px !important; font-size: 11.5px !important; line-height: 1.35; color: #e6dac4 !important; }
+/* 2) 증거 목록이 열려 있는 동안 사건 정보와 막대를 숨긴다 */
+html:not(.pc) body.nl-evtall:has(.pop.evl) #app.court :is(.bench, .gw) { visibility: hidden; }
+/* 3) 우리 쪽 이름표는 오른쪽(점수는 반대쪽) */
+html:not(.pc) body #app.court .log-line.ours:not(.asking) .who { left: auto; right: 14px; }
+html:not(.pc) body #app.court .log-line.ours:not(.asking) .d { right: auto; left: 10px; }
+html:not(.pc) body .pop.ctp:not(.smenu-pop):not(.evl) .pop-card:not(:has(> .pop-b)) .pop-k { left: auto; right: 14px; }
+/* 5) 어깨 옆선은 넓게 흐리고, 아래는 대화창 뒤까지 이어지게 */
+html:not(.pc) body #app.court .side img { -webkit-mask-image: linear-gradient(#000 84%, transparent 100%), linear-gradient(90deg, #000 78%, transparent 99%); mask-image: linear-gradient(#000 84%, transparent 100%), linear-gradient(90deg, #000 78%, transparent 99%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+html:not(.pc) body #app:not(.court) .stage > img.who:not([src$="judge.webp"]) { position: relative; top: 14px; -webkit-mask-image: linear-gradient(#000 92%, transparent 100%), linear-gradient(90deg, transparent 0, #000 16%, #000 84%, transparent 100%); mask-image: linear-gradient(#000 92%, transparent 100%), linear-gradient(90deg, transparent 0, #000 16%, #000 84%, transparent 100%); }
+/* 6) 이동 창: 지금 있는 곳은 흐리게, '현재 위치' 표시. 아래 메뉴도 다른 창과 같게 */
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where .pop-btns .btn.here { background: none !important; color: #8d8170 !important; border-color: #ffffff14 !important; cursor: default; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where .pop-btns .btn.here::before { filter: grayscale(1) brightness(.6); }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where .pop-btns .btn.here::after { content: "현재 위치" !important; display: block !important; position: absolute; right: 16px; left: auto; top: 50%; bottom: auto; width: auto; height: auto; transform: translateY(-50%); font-size: 12px; font-weight: 400; color: #8d8170; opacity: 1; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where.nl-two .pop-btns .btn.here::after { right: 7px; top: 2px; transform: none; font-size: 10px; }
+html:not(.pc) body:has(.pop-card.nl-where) #tabs :is(#tab-move, #tab-talk, #tab-look) { color: #5e5446 !important; }
+html:not(.pc) body:has(.pop-card.nl-where) #tabs :is(#tab-move, #tab-talk, #tab-look)::before { filter: grayscale(1) brightness(.45); }
+/* 7) 재판장·해설이 말할 때는 양쪽 다 어둡게, 고를 때는 우리 쪽만 밝게 */
+html:not(.pc) body #app.court[data-spk="none"] .side, html:not(.pc) body #app.court:not([data-spk]) .side { filter: brightness(.5) saturate(.8) drop-shadow(0 8px 18px #000b) !important; }
+html:not(.pc) body:has(.pop.ctp) #app.court .side.opp { filter: brightness(.5) saturate(.8) drop-shadow(0 8px 18px #000b) !important; }
+html:not(.pc) body:has(.pop.ctp) #app.court .side.us { filter: brightness(1) drop-shadow(0 10px 22px #000c) !important; }
+/* 8) 다시 고른다·넘어간다 */
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card .btn.ghost { color: #d8cbb4 !important; border-color: #ffffff3d !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card > .pop-btns:has(> .btn + .btn) > .btn.ghost, html:not(.pc) body .pop:not(.smenu-pop) .nl-foot .btn { padding-left: 8px !important; padding-right: 8px !important; justify-content: center !important; text-align: center !important; }
+html:not(.pc) body #app.court .bench { width: calc(100% - 28px) !important; padding-left: 8px; padding-right: 8px; }
+html:not(.pc) body #app.court .gauge .needle { top: -4px !important; height: 15px !important; }
+html:not(.pc) body #app.court > .top { margin: -10px -14px 0; padding: 10px 14px 10px; background: linear-gradient(#0b0806d0, #0b080600); z-index: 5; }
+@media (max-width: 345px) { html:not(.pc) body #app.court .bench { gap: 0 5px !important; padding-left: 4px; padding-right: 4px; } html:not(.pc) body #app.court .bench .who { font-size: 10px !important; } html:not(.pc) body #app.court .bench .tt { font-size: 13px !important; } }
+html:not(.pc) body #app.court .top .smenu-b { position: relative; height: 26px !important; min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; line-height: 1 !important; margin-top: -3px; }
+html:not(.pc) body #app.court .top .smenu-b::before { content: ""; position: absolute; inset: -8px; }
+/* 12-16 재검수 6건 */
+html:not(.pc) body #app.court .log-line .d:empty { display: none !important; }
+html:not(.pc) body #app.court .side.opp img[src*="face-lee"] { transform: scale(.92) !important; transform-origin: 50% 100% !important; }
+html:not(.pc) body #app.court .side.opp img[src*="face-citylaw"] { transform: scale(.94) !important; transform-origin: 50% 100% !important; }
+html:not(.pc) body #app.court .side.opp img:is([src*="face-pf"], [src*="face-choi"]) { transform: scale(1) !important; transform-origin: 50% 100% !important; }
+html:not(.pc) body:has(:is(.pop.evl, .pop-card.nl-where)) #tabs :is(#tab-move, #tab-talk, #tab-look) { color: #5e5446 !important; }
+html:not(.pc) body:has(:is(.pop.evl, .pop-card.nl-where)) #tabs :is(#tab-move, #tab-talk, #tab-look)::before { filter: grayscale(1) brightness(.45); }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where.nl-two .pop-btns .btn.here { flex-direction: column; align-items: flex-start !important; justify-content: center !important; line-height: 1.2 !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where.nl-two .pop-btns .btn.here::after { position: static; transform: none; font-size: 11px; line-height: 1.2; }
+html:not(.pc) body.nl-tall #app:not(.court) > .stage > * { visibility: hidden; }
+html:not(.pc) body .pop.evl:not(.smenu-pop) .pop-card:has(> .nl-foot) { padding-bottom: 9px !important; }
+html:not(.pc) body .pop.evl:not(.smenu-pop) .nl-foot .btn.more { color: #d8cbb4 !important; border-color: #ffffff3d !important; }
+/* 12-16 가시성: 12px보다 작은 글자를 키우고, 꺼진 메뉴도 글자는 읽히게 */
+html:not(.pc) body #tabs .tab { font-size: 12px !important; }
+html:not(.pc) body #tabs .tab.off, html:not(.pc) body:has(:is(.pop.evl, .pop-card.nl-where)) #tabs :is(#tab-move, #tab-talk, #tab-look) { color: #8b7e6b !important; }
+html:not(.pc) body #app.court .bench :is(.no, .who) { font-size: 12.5px; }
+html:not(.pc) body #app.court .bench .tt { font-size: 14.5px !important; }
+html:not(.pc) body #app.court .gauge-labels { font-size: 12px !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where .pop-btns .btn.here, html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where .pop-btns .btn.here::after { color: #9c8f7b !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where.nl-two .pop-btns .btn.here::after { font-size: 12px; }
+/* 설명이 없는 장소도 창은 그대로 두고(인물이 떠 보이지 않게) 짧은 안내만 흐리게 */
+html:not(.pc) body #app:not(.court) > .stage + .panel > .say.mono:not(:has(p)) { display: block !important; height: var(--nl-zone); box-sizing: border-box; margin: 14px 0 0 !important; padding: 22px 18px !important; text-align: left !important; background: #120d09f2 !important; border: 1.5px solid #d2ab5a66 !important; border-radius: 12px !important; box-shadow: 0 10px 30px #000a !important; }
+html:not(.pc) body #app:not(.court) > .stage + .panel > .say.mono:not(:has(p))::before { content: "아래에서 할 일을 고르세요."; font-size: 15px; color: #a89a84; }
+
+/* ══ 12-16 작가: 폴드를 펼친 화면(폭 600px 이상, PC 배치 아님). 전체 폭을 쓰고 글자와 인물을 키운다 ══ */
+@media (min-width: 600px) {
+  html:not(.pc) body #app, html:not(.pc) body #tabs, html:not(.pc) body .pop-card, html:not(.pc) body .sheet > div { max-width: 820px !important; }
+  html:not(.pc) body #app.court .side { width: min(320px, 46vw, calc(100dvh - 470px)) !important; height: min(320px, 46vw, calc(100dvh - 470px)) !important; }
+  html:not(.pc) body #tabs span { font-size: 13px !important; }
+  html:not(.pc) body .pop:not(.smenu-pop) .pop-card.pop-card { max-width: min(788px, calc(100vw - 28px)) !important; }
+  html:not(.pc) body #app:not(.court) .panel > .say p, html:not(.pc) body #app.court .log-line:not(.asking) .tx { font-size: 19px !important; line-height: 1.6 !important; }
+  html:not(.pc) body .pop:not(.smenu-pop) .pop-card .pop-btns .btn:not(.evp) { font-size: 16.5px !important; }
+  html:not(.pc) body .pop.evl:not(.smenu-pop) .pop-card.pop-card .pop-btns:has(.evp) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  html:not(.pc) body .pop:not(.smenu-pop) .pop-card.pop-card.nl-fit > .pop-b { font-size: 16.5px !important; line-height: 1.55 !important; }
+}
+
+/* 12-16 작가: 인물 얼굴 크기 통일(story-faces.js). 대화창 위 선에서 몸을 자른다 */
+html:not(.pc) body #app:not(.court) > .stage:has(> img.who[data-nl-f]:not([data-nl-f=""])) { position: relative; overflow: visible !important; clip-path: inset(-400px -14px -12px -14px); margin-bottom: -14px; }
+html:not(.pc) body #app:not(.court) > .stage > img.who[data-nl-f]:not([data-nl-f=""]) { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 88%, transparent 100%) !important; mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 88%, transparent 100%) !important; }
+
+/* 12-16 작가: 메뉴(저장·불러오기 창 포함)는 예전처럼 화면 가운데 팝업 */
+html:not(.pc) body .pop.smenu-pop { align-items: center !important; padding: 20px !important; background: #000a !important; }
+html:not(.pc) body .pop.smenu-pop .pop-card.pop-card { width: min(100%, 330px) !important; max-width: none !important; max-height: 86% !important; border: 1px solid var(--brass) !important; border-radius: 14px !important; background: #1f150f !important; padding: 18px !important; box-shadow: 0 14px 36px #000c !important; }
+html:not(.pc) body .pop.smenu-pop .pop-card.pop-card h3 { text-align: center !important; padding: 0 0 4px !important; }
+html:not(.pc) body .pop.smenu-pop .pop-card.pop-card > p, html:not(.pc) body .pop.smenu-pop .pop-card.pop-card .pop-b { padding: 0 0 4px !important; }
+html:not(.pc) body .pop.smenu-pop .pop-card.pop-card .pop-btns { gap: 8px !important; background: none !important; }
+html:not(.pc) body .pop.smenu-pop .pop-card.pop-card .pop-btns .btn, html:not(.pc) body .pop.smenu-pop .pop-card.pop-card > [data-x] { width: 100% !important; margin: 0 !important; padding: 13px 16px !important; display: block !important; text-align: center !important; border: 1px solid #c9a24a88 !important; border-radius: 10px !important; background: #2a1d13 !important; color: #f3e6cf !important; font-size: 16px !important; }
+html:not(.pc) body .pop.smenu-pop .pop-card.pop-card .pop-btns .btn.go { background: #d2ab5a !important; color: #1d150b !important; }
+html:not(.pc) body .pop.smenu-pop .pop-card.pop-card > [data-x] { border-color: #ffffff2a !important; background: none !important; color: #d8cbb4 !important; }
+html:not(.pc) body .pop.smenu-pop .pop-card.pop-card .btn::after { display: none !important; }
+html:not(.pc) body #app { overflow-x: clip; }
+
+/* 12-16 작가: 갈 곳 추가가 잘 보이게. 그 장소 그림을 창에 채우고 이름을 크게 */
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.pop-card.nl-gain { display: flex !important; flex-direction: column; height: var(--nl-zone) !important; padding: 10px 10px 10px !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.pop-card.nl-gain > .pop-pic { flex: 1 1 0 !important; min-height: 0; width: 100% !important; height: auto !important; max-height: none !important; margin: 0 !important; aspect-ratio: auto; object-fit: cover; object-position: 50% 55%; border: 0 !important; border-radius: 9px; -webkit-mask-image: none; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.pop-card.nl-gain > .pop-k { z-index: 2; font-size: 15px !important; padding: 4px 14px !important; top: -16px; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.pop-card.nl-gain > h3 { position: relative; z-index: 1; margin: -62px 0 0 !important; padding: 22px 12px 10px 46px !important; min-height: 62px; box-sizing: border-box; display: flex; align-items: center; font-size: 21px !important; font-weight: 800 !important; line-height: 1.25 !important; color: #ffe3a0 !important; text-shadow: 0 2px 6px #000; background: url("assets/ui/img/icons/tab_move.webp") 12px calc(50% + 6px) / 26px 26px no-repeat, linear-gradient(#0000, #000d 55%) !important; border-radius: 0 0 9px 9px; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.pop-card.nl-gain:not(:has(> .pop-pic)) > h3 { margin: auto 0 !important; font-size: 23px !important; background-image: url("assets/ui/img/icons/tab_move.webp") !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.pop-card.nl-gain > .pop-btns { flex: none !important; padding: 8px 0 0 !important; }
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.pop-card.nl-gain > .pop-btns .btn.go { margin: 0 !important; }
+
+/* 12-16 작가: 나란히 선 사람들도 얼굴 크기를 같게(story-faces.js), 대화창 위 선에서 자른다 */
+html:not(.pc) body #app:not(.court) > .stage:has(> .nl-group) { position: relative; overflow: visible !important; clip-path: inset(-400px -14px -12px -14px); margin-bottom: -14px; }
+html:not(.pc) body #app:not(.court) > .stage > .nl-group { position: absolute; inset: 0; width: auto; height: auto; }
+html:not(.pc) body #app:not(.court) > .stage > .nl-group img { -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 20%, #000 80%, transparent 96%) !important; mask-image: linear-gradient(90deg, transparent 4%, #000 20%, #000 80%, transparent 96%) !important; }
+
+/* ══ 12-16 작가 "그래픽 전반적으로 검토" ══ */
+/* 사건 제목: 작은 크기에서 획이 뭉치던 글꼴을 명조로 */
+html:not(.pc) body #app .top .tt { font-family: var(--f-s) !important; font-weight: 800 !important; font-size: 17.5px !important; letter-spacing: 0; }
+/* 증거·인물·대화 기록 창: 재판의 증거 창과 같은 색 */
+html:not(.pc) body .sheet > div { background: #17100b !important; color: #efe5d3 !important; border-top: 1px solid #c9a24a99; }
+html:not(.pc) body .sheet h3 { position: sticky; top: -10px; z-index: 2; margin: -10px 0 0 !important; padding: 13px 2px 9px !important; background: #17100b !important; color: #e0bd72 !important; font: 800 18px/1.3 var(--f-s) !important; }
+html:not(.pc) body .sheet.pick #cl { box-shadow: 0 0 0 10px #17100b !important; }
+html:not(.pc) body .sheet .evseg { border-color: #c9a24a80; }
+html:not(.pc) body .sheet .evseg button { color: #cdbd9f; }
+html:not(.pc) body .sheet .evseg button.on { background: #d2ab5a; color: #1d150b; }
+html:not(.pc) body .sheet :is(.evtile, .ev, .castrow) { background: #221a13 !important; border-color: #ffffff1f !important; color: #efe5d3 !important; }
+html:not(.pc) body .sheet .ev > b { color: #e0bd72; font-size: 14.5px; }
+html:not(.pc) body .sheet .ev .d { color: #efe5d3 !important; }
+html:not(.pc) body .sheet .ev .ev-ico { color: #cdbd9f; }
+html:not(.pc) body .sheet .castrow .cr { color: #d2ab5a; }
+html:not(.pc) body .sheet .castrow .cd { color: #d8cbb4; }
+/* 판결: 뒤의 대사가 비치지 않게, 줄이 가운데에서 끊기지 않게, 금색 단추는 다른 화면과 같은 색 */
+html:not(.pc) body #app.court #verdict:not(:empty) { background: #0f0a07 !important; }
+html:not(.pc) body #app.court #verdict .ledger { column-gap: 0 !important; }
+html:not(.pc) body #app.court #verdict .ledger .r { padding-left: 14px; }
+html:not(.pc) body #app.court #verdict .btn.go { background: #d2ab5a !important; }
+/* 폴드: 판결 막대의 글자가 뒤의 깃대와 겹쳐 보이지 않게 */
+html:not(.pc) body #app.court .gw { background: #0d0907ee; }
+/* 폴드: 증거 창도 재판의 증거 창처럼 네 칸 */
+@media (min-width: 600px) { html:not(.pc) body .sheet .evgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* 선택지 화살표가 검은 바탕에 묻히지 않게 */
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card .pop-btns .btn:not(.evp):not(.go)::after { color: #b79a62 !important; }
+
+/* ══ 12-16 작가: 진행 안내창은 늘 대화창 자리·대화창 크기. 위에 떠서 인물과 제목을 가리지 않는다 ══ */
+html:not(.pc) body .sgd-b { display: block !important; top: auto !important; bottom: calc(var(--nl-tabs) + 8px) !important; left: 14px !important; right: 14px !important; width: auto !important; max-width: 792px; height: var(--nl-zone); margin: 0 auto !important; box-sizing: border-box; padding: 20px 18px 50px !important; background: #100c09 !important; border: 1.5px solid #8fb3d9 !important; border-radius: 12px !important; box-shadow: 0 10px 30px #000a !important; }
+html:not(.pc) body .sgd-b .n { position: absolute; left: 14px; top: -13px; height: 24px; padding: 0 12px; border-radius: 6px; background: #8fb3d9; color: #10161d; font: 700 13px/24px var(--f-b); }
+html:not(.pc) body .sgd-b > img { float: left; width: 44px; height: 44px; margin: 2px 12px 4px 0; border: 0; background: #2a1f16; }
+html:not(.pc) body .sgd-b > div:not(.n) { height: 100%; overflow: hidden; }
+html:not(.pc) body .sgd-b p { margin: 0; font-family: var(--f-s); font-size: var(--gs, 16px); line-height: 1.6; color: #f3e9da; word-break: keep-all; }
+html:not(.pc) body .sgd-b p b { color: #8fb3d9; }
+html:not(.pc) body .sgd-b button { position: absolute; right: 12px; bottom: 11px; height: 32px; padding: 0 18px; border-radius: 9px; background: #d2ab5a; color: #1d150b; font: 700 15px var(--f-b); }
+/* 안내하는 동안 같은 자리의 고르기 창은 감춘다(두 창이 겹쳐 보이지 않게) */
+html:not(.pc) body:has(.sgd-b) .pop:not(.smenu-pop) { visibility: hidden; }
+html:not(.pc) body .sgd-b { padding: 18px 18px 45px !important; } html:not(.pc) body .sgd-b p { line-height: 1.55; } html:not(.pc) body .sgd-b button { bottom: 9px; }
+
+/* ══ 12-16 작가: 대화창은 새로 그리지 않고 글만 바뀐다. 창이 튀거나 흐려지는 효과, 화면 전체가 흔들리는 효과는 쓰지 않는다 ══ */
+html:not(.pc) body #app.court .log-line { animation: none !important; }
+html:not(.pc) body #app.quake { animation: none !important; }
+html:not(.pc) body .pop.ctp { animation: none !important; }
+
+/* ══ 12-16 작가: 메뉴 창 디자인(일반사건·스토리 공용, menu.css). 나무 테두리와 금장식이 있는 가죽 판, 단추마다 금색 아이콘, 닫기는 황동 명판 ══ */
+html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card) { position: relative; width: min(100%, 344px) !important; max-width: none !important; max-height: calc(100dvh - 40px) !important; box-sizing: border-box; border: 0 solid transparent !important; border-radius: 16px !important; background: none !important; box-shadow: none !important; filter: drop-shadow(0 14px 26px #000d); padding: 26px 30px 28px !important; gap: 9px !important; display: flex !important; flex-direction: column; align-items: stretch !important; isolation: isolate; overflow: visible !important; }
+html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card)::before { content: "" !important; display: block !important; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; border: 58px solid transparent; border-image: url("assets/ui/img/menu_frame.webp") 98 98 98 98 fill / 58px / 0 stretch; pointer-events: none; }
+html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card > h3, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card > .sp-name) { display: flex !important; align-items: center; justify-content: center; gap: 10px; margin: 0 0 8px !important; padding: 0 22px !important; font-family: "Black Han Sans", sans-serif !important; font-weight: 400 !important; font-size: 24px !important; line-height: 1.2 !important; letter-spacing: .12em; color: #f0cf82 !important; text-shadow: 0 2px 3px #000, 0 0 14px #d2ab5a44; text-align: center !important; }
+html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card > h3, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card > .sp-name)::before, html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card > h3, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card > .sp-name)::after { content: "" !important; display: block !important; flex: 1 1 0; height: 1px; background: linear-gradient(90deg, #d2ab5a00, #d2ab5acc); }
+html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card > h3, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card > .sp-name)::after { transform: scaleX(-1); }
+html:not(.pc) body .pop.smenu-pop .pop-card.pop-card .pop-btns { gap: 9px !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; }
+html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card) .btn.btn { position: relative; box-sizing: border-box; width: 100% !important; min-height: 50px !important; margin: 0 !important; padding: 8px 46px !important; display: flex !important; align-items: center; justify-content: center !important; text-align: center !important; border: 1px solid #a98243 !important; border-image: none !important; border-radius: 9px !important; background: linear-gradient(#4a2c1b, #2c190f 55%, #21120a) !important; box-shadow: inset 0 1px 0 #ffdf9e3d, inset 0 0 0 3px #1c0f08, inset 0 0 0 4px #c9a24a40, 0 3px 6px #0009 !important; color: #f6e7c8 !important; font-size: 17px !important; font-weight: 600 !important; line-height: 1.25 !important; text-shadow: 0 1px 2px #000; transition: transform .08s, filter .08s; }
+html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card) .btn.btn:active { transform: translateY(2px) !important; filter: brightness(1.25); }
+html:not(.pc) body :is(.smenu-pop, .staff-pop) .btn.btn[data-a]::before { content: "" !important; display: block !important; position: absolute; left: 15px; top: 50%; width: 28px; height: 28px; transform: translateY(-50%); background: center / contain no-repeat; filter: drop-shadow(0 2px 2px #000a); }
+html:not(.pc) body :is(.smenu-pop, .staff-pop) .btn.btn[data-a="save"]::before { background-image: url("assets/ui/img/icons/menu_save.webp"); }
+html:not(.pc) body :is(.smenu-pop, .staff-pop) .btn.btn[data-a="load"]::before { background-image: url("assets/ui/img/icons/menu_load.webp"); }
+html:not(.pc) body :is(.smenu-pop, .staff-pop) .btn.btn[data-a="snd"]::before { background-image: url("assets/ui/img/icons/menu_snd.webp"); }
+html:not(.pc) body :is(.smenu-pop, .staff-pop) .btn.btn[data-a="home"]::before { background-image: url("assets/ui/img/icons/menu_home.webp"); }
+html:not(.pc) body :is(.smenu-pop, .staff-pop) .btn.btn[data-a="io"]::before { background-image: url("assets/ui/img/icons/menu_io.webp"); }
+html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card) > .btn.btn[data-x] { align-self: center !important; width: 168px !important; min-height: 42px !important; margin: 7px 0 0 !important; padding: 4px 24px !important; border: 0 !important; background: url("assets/ui/img/btn_brass.webp") center / 100% 100% no-repeat !important; box-shadow: none !important; color: #2b1a08 !important; font-size: 16px !important; font-weight: 800 !important; text-shadow: 0 1px 0 #ffe9b088; }
+html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card > :is(p, .pop-b), .staff-pop:has([data-y]) .sp-card.sp-card > .sp-row) { padding: 0 2px 6px !important; text-align: center !important; color: #f0e2c6 !important; font-size: 15px !important; line-height: 1.6 !important; border: 0 !important; background: none !important; }
+html:not(.pc) body :is(.smenu-pop, .staff-pop) .btn.btn[data-y] { color: #2b1a08 !important; text-shadow: none !important; background: linear-gradient(#efcf86, #c99a45) !important; border-color: #f0d48c !important; box-shadow: 0 3px 6px #0009 !important; }
+
+/* ══ 12-16 작가: 버튼 통일(일반사건·스토리 공용, btn.css + btn.js). 버튼은 전부 살짝 볼록한 조금 어두운 노랑(입체 초안 1안), 선택지는 같은 모양의 갈색. 그림 파일 없이 여기서 그린다. 다른 모양을 새로 만들지 않는다 ══ */
+html:not(.pc) body .nb:not(#a#a#a#a#a#a#a) { box-sizing: border-box !important; min-height: 42px !important; border: 0 !important; border-radius: 13px !important; border-image: none !important; background: linear-gradient(#e6bf52, #d8ab38 50%, #c79829) !important; box-shadow: inset 0 1px 0 #fbe6a3, inset 0 -2px 2px #8a611080, 0 2px 4px #000a !important; filter: none !important; opacity: 1 !important; color: #2a1a08 !important; -webkit-text-fill-color: #2a1a08 !important; font-family: Pretendard, sans-serif !important; font-weight: 700 !important; font-size: 16px !important; line-height: 1.25 !important; letter-spacing: 0 !important; text-shadow: none !important; text-align: center !important; padding: 7px 13px !important; }
+html:not(.pc) body .nb:not(#a#a#a#a#a#a#a):not([data-a])::before, html:not(.pc) body .nb:not(#a#a#a#a#a#a#a)::after { display: none !important; }
+html:not(.pc) body .nb.nb:not(.k-mb):not(.sw):not(#a#a#a#a#a#a#a) { height: auto !important; display: inline-flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 0 6px !important; }
+html:not(.pc) body .nb:not(#a#a#a#a#a#a#a) * { color: inherit !important; -webkit-text-fill-color: inherit !important; letter-spacing: 0 !important; text-shadow: none !important; opacity: 1; }
+html:not(.pc) body .nb:not(#a#a#a#a#a#a#a) svg { stroke: #2a1a08 !important; }
+html:not(.pc) body #dock .nb:not(#a#a#a#a#a#a#a) { min-height: 40px !important; }
+html:not(.pc) body .nb.nb-s:not(#a#a#a#a#a#a#a) { min-height: 34px !important; padding: 5px 13px !important; border-radius: 10px !important; font-size: 14px !important; }
+html:not(.pc) body .nb:is(:disabled, .nosave):not(#a#a#a#a#a#a#a) { filter: saturate(.35) brightness(.5) !important; }
+html:not(.pc) body .mk-ad.lock .sw:not(#a#a#a#a#a#a#a) { filter: saturate(.4) brightness(.7) !important; }
+html:not(.pc) body .nb:active:not(:disabled):not(#a#a#a#a#a#a#a) { filter: brightness(.88) !important; }
+html:not(.pc) body .tbtn.nb:not(#a#a#a#a#a#a#a) { font-size: 17px !important; }
+/* 선택지 */
+html:not(.pc) body .ch:not(#a#a#a#a#a#a#a) { border: 0 !important; border-image: none !important; border-radius: 13px !important; background: linear-gradient(#643f29, #533320 50%, #452819) !important; box-shadow: inset 0 1px 0 #a1765680, inset 0 -2px 2px #1e0f0799, 0 2px 4px #000a !important; color: #f6ead6 !important; -webkit-text-fill-color: #f6ead6 !important; font-weight: 600 !important; text-shadow: 0 1px 2px #0009 !important; opacity: 1 !important; }
+html:not(.pc) body .ch:not(#a#a#a#a#a#a#a)::after { color: #e9c98a !important; }
+html:not(.pc) body .ch:is(.nl-asked, .here, :disabled):not(#a#a#a#a#a#a#a) { color: #a8967c !important; -webkit-text-fill-color: #a8967c !important; filter: brightness(.72) !important; }
+html:not(.pc) body .ch:active:not(:disabled):not(#a#a#a#a#a#a#a) { filter: brightness(1.2) !important; }
+html:not(.pc) body .ch.nb-s:not(#a#a#a#a#a#a#a) { min-height: 34px !important; padding: 5px 13px !important; border-radius: 10px !important; font-size: 14px !important; text-align: center !important; }
+html:not(.pc) body .arg.ch:has(:checked):not(#a#a#a#a#a#a#a) { filter: brightness(1.3) !important; }
+/* 메뉴 창: 네 모서리 장식 없는 판, 노란 버튼 위 아이콘은 짙은 색 */
+html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card)::before { border-image-source: url("assets/ui/img/menu_frame2.webp") !important; }
+html:not(.pc) body :is(.smenu-pop, .staff-pop) .nb[data-a]:not(#a#a#a#a#a#a#a)::before { filter: brightness(.32) saturate(1.3) !important; }
+html:not(.pc) body :is(.smenu-pop .pop-card, .staff-pop:has([data-a], [data-y]) .sp-card) .nb:not(#a#a#a#a#a#a#a) { width: 100% !important; min-height: 48px !important; margin: 0 !important; align-self: stretch !important; font-size: 17px !important; }
+/* 오른쪽 위 메뉴 버튼은 두 모드 모두 둥근 것 하나 */
+html:not(.pc) body #app .top .smenu-b.smenu-b:not(#a#a#a#a#a#a) { position: relative; flex: none; width: 32px !important; height: 32px !important; min-height: 0 !important; padding: 0 !important; margin-top: 0 !important; margin-bottom: 0 !important; font-size: 0 !important; border: 1px solid #d2ab5a55 !important; border-radius: 50% !important; background: #1a130d !important; }
+html:not(.pc) body #app .top .smenu-b.smenu-b:not(#a#a#a#a#a#a)::after { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 11px; transform: translate(-50%, -50%); background: linear-gradient(#d2ab5a, #d2ab5a) top / 100% 2px no-repeat, linear-gradient(#d2ab5a, #d2ab5a) center / 100% 2px no-repeat, linear-gradient(#d2ab5a, #d2ab5a) bottom / 100% 2px no-repeat; }
+html:not(.pc) body #app.court .top .smenu-b.smenu-b:not(#a#a#a#a#a#a) { margin-top: -6px !important; margin-bottom: -6px !important; }
+/* 선택지 폭은 아래 버튼과 같게(화면 끝·창 테두리에 닿지 않게) */
+html:not(.pc) body :is(.vn-bottom > .stack:not(.proof):not(#choices), .pop-btns) > .ch:not(.nl-many *):not(.nl-two *):not(.smenu-pop *):not(#a#a#a#a#a#a#a) { width: calc(100% - 28px) !important; margin-left: 14px !important; margin-right: 14px !important; }
+@media (max-height: 700px) { html:not(.pc) body .tbtn.nb:not(#a#a#a#a#a#a#a) { min-height: 34px !important; padding: 4px 11px !important; font-size: 15.5px !important; } }
+/* 12-16 작가: 메뉴 창 항목은 갈색, 닫기는 노란색 */
+html:not(.pc) body :is(.smenu-pop .pop-card, .staff-pop:has([data-a]) .sp-card) .ch:not(#a#a#a#a#a#a#a#a) { width: 100% !important; min-height: 48px !important; margin: 0 !important; padding: 7px 46px !important; align-self: stretch !important; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; font-size: 17px !important; }
+html:not(.pc) body :is(.smenu-pop .pop-card, .staff-pop:has([data-a]) .sp-card) .ch:not(#a#a#a#a#a#a#a#a)::after { display: none !important; }
+/* 선택지끼리 맞닿지 않게 위아래 2px은 비워 둔다(틈이 0인 목록이 있어서). 바깥 그림자는 틈을 메우므로 뺀다 */
+html:not(.pc) body .ch:not(.k-mb):not(.nb-s):not(#a#a#a#a#a#a#a#a) { border: 0 solid transparent !important; border-width: 2px 0 !important; border-radius: 13px / 15px !important; background-clip: padding-box !important; box-shadow: inset 0 1px 0 #a1765680, inset 0 -2px 2px #1e0f0799 !important; }
+@media (max-height: 700px) { html:not(.pc) body .tbtn.nb:not(#a#a#a#a#a#a#a#a) { border: 0 solid transparent !important; border-width: 1px 0 !important; background-clip: padding-box !important; box-shadow: inset 0 1px 0 #fbe6a3, inset 0 -2px 2px #8a611080 !important; } }
+/* 12-16 작가: 선택지가 적어도 칸이 두꺼워지지 않게 늘리지 않는다 */
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card:not(.nl-two):not(.nl-many) .pop-btns > .ch:not(#a#a#a#a#a#a#a#a) { flex: 0 0 auto !important; }
+html:not(.pc) body .pop:not(.smenu-pop):not(.ctp) .pop-card:not(.nl-two):not(.nl-many):not(:has(> .nl-foot)) .pop-btns > .ch:not(#a#a#a#a#a#a#a#a) { min-height: 46px !important; }
+/* 12-16 작가: 숨긴 것·거짓말·추궁 선택지도 "이 의뢰인은…" 화면과 칸 높이·폭·사이를 똑같이 한다 */
+html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .stack:not(.proof):not(#choices) > .ch:not(#a#a#a#a#a#a#a#a#a) { height: auto !important; min-height: 46px !important; width: calc(100% - 24px) !important; margin: 0 12px 6px !important; padding: 3px 34px 3px 18px !important; display: flex !important; align-items: center !important; justify-content: flex-start !important; text-align: left !important; line-height: 1.25 !important; }
+html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .stack:not(.proof):not(#choices) > .ch:not(#a#a#a#a#a#a#a#a#a)::after { top: 50% !important; transform: translateY(-50%) !important; margin: 0 !important; line-height: 1 !important; }
+@media (max-height: 700px) { html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .stack:not(.proof):not(#choices) > .ch:not(#a#a#a#a#a#a#a#a#a#a) { min-height: 40px !important; } }
+@media (min-width: 600px) { html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .stack:not(.proof):not(#choices) > .ch:not(#a#a#a#a#a#a#a#a#a#a) { width: calc(100% - 40px) !important; margin: 0 20px 6px !important; padding-left: 28px !important; } }
+/* ══ 12-16 작가: 시작 화면은 게임의 얼굴이라 다른 버튼과 달리 나무 명패(title_plate)를 쓴다. 누르면 불이 들어오듯 밝아지고 살짝 눌린다 ══ */
+html:not(.pc) body { --tp-h: 40px; --tp-g: 7px; --tp-b: 20px; }
+html:not(.pc) body .title-box::before { content: ""; position: absolute; inset: auto 0 0 0; height: 34%; background: linear-gradient(#0000, #080504cc 60%); z-index: 1; pointer-events: none; }
+html:not(.pc) body .tbtn:not(#a#a#a#a#a#a#a#a#a#a#a) { top:auto !important; left:50% !important; right:auto !important; transform:translateX(-50%) !important; margin:0 !important; width:calc(var(--tp-h) * 5.19) !important; height:var(--tp-h) !important; min-height:0 !important; padding:0 !important; border:0 !important; border-radius:3px !important; background:url("assets/ui/img/title_plate.webp") center / 100% 100% no-repeat !important; box-shadow:none !important; filter:drop-shadow(0 3px 5px #000a) !important; font-family:"Nanum Myeongjo", serif !important; font-weight:800 !important; font-size:18px !important; letter-spacing:2px !important; color:#f0d9ae !important; -webkit-text-fill-color:#f0d9ae !important; text-shadow:0 1px 2px #000 !important; z-index:2 !important; overflow:hidden !important; transition:transform .12s, filter .12s, color .12s !important; -webkit-tap-highlight-color:transparent !important; }
+html:not(.pc) body #howto.tbtn:not(#a#a#a#a#a#a#a#a#a#a#a) { bottom:var(--tp-b) !important; }
+html:not(.pc) body #cont.tbtn:not(#a#a#a#a#a#a#a#a#a#a#a) { bottom:calc(var(--tp-b) + var(--tp-h) + var(--tp-g)) !important; }
+html:not(.pc) body #new.tbtn:not(#a#a#a#a#a#a#a#a#a#a#a) { bottom:calc(var(--tp-b) + (var(--tp-h) + var(--tp-g)) * 2) !important; }
+html:not(.pc) body .tbtn.nosave:not(#a#a#a#a#a#a#a#a#a#a#a) { filter:brightness(.6) saturate(.5) !important; }
+html:not(.pc) body .tbtn::after:not(#a#a#a#a#a#a#a#a#a#a#a) { content:"" !important; display:block !important; position:absolute !important; inset:0 !important; background:radial-gradient(ellipse 75% 130% at 50% 50%, #ffc56a73, #ff9a3a26 55%, #0000 80%) !important; opacity:0 !important; transition:opacity .12s !important; pointer-events:none !important; }
+html:not(.pc) body .tbtn:is(:active, .lit):not(#a#a#a#a#a#a#a#a#a#a#a) { transform:translateX(-50%) translateY(2px) scale(.97) !important; filter:brightness(1.45) drop-shadow(0 0 10px #ffb45a99) !important; color:#fff3d6 !important; -webkit-text-fill-color:#fff3d6 !important; }
+html:not(.pc) body .tbtn:is(:active, .lit)::after:not(#a#a#a#a#a#a#a#a#a#a#a) { opacity:1 !important; }
+@media (hover: hover) { html:not(.pc) body .tbtn:hover:not(:active):not(.lit):not(.nosave):not(#a#a#a#a#a#a#a#a#a#a#a) { filter:brightness(1.2) drop-shadow(0 3px 5px #000a) !important; } }
+@media (max-height: 700px) { html:not(.pc) body { --tp-h: 35px; --tp-g: 5px; --tp-b: 12px; } html:not(.pc) body .tbtn:not(#a#a#a#a#a#a#a#a#a#a#a) { font-size:16px !important; } }
+@media (min-width: 600px) { html:not(.pc) body { --tp-h: 44px; } }
+@media (min-width: 600px) { html:not(.pc) body .title-box::before { -webkit-mask-image: linear-gradient(90deg, #0000, #000 22%, #000 78%, #0000); mask-image: linear-gradient(90deg, #0000, #000 22%, #000 78%, #0000); } }
+
+</style>
+</head><body><div id="bg"></div>
 <div id="fade" class="on"></div>
 <main id="app"></main>
 <nav id="tabs" hidden></nav>
@@ -386,7 +888,7 @@ const EXPRS = ["confident", "flustered", "neutral", "serious"];
 const cutPic = u => cut(u);
 const cut = u => { const m = /([\w-]+)\.webp$/.exec(u || ""); return m && CUT.has(m[1]) ? `${A}story/cut/${m[1]}.webp` : u; };
 // 후일담·막간에서 말하는 사람의 얼굴
-const NAMED = { "한서준": A + "story/cut/hero-m.webp", "최강혁": A + "expr/prosecutor_neutral.webp", "윤서연": A + "story/cut/hero-f.webp", "이수아": A + "story/cut/face-lee.webp", "방재호": A + "story/face-bang.webp", "오명환": A + "story/cut/face-oh-50.webp", "정한별": A + "story/cut/face-jung-40.webp", "강도윤": A + "story/cut/face-kang.webp", "권태훈": A + "story/cut/insp.webp", "조경숙": A + "story/cut/face-mother.webp", "박진서": A + "story/cut/face-park_neutral.webp" };
+const NAMED = { "어린 서연": A + "cut/f-kid.webp", "어린 서준": A + "cut/m-kid.webp", "한서준": A + "story/cut/hero-m.webp", "최강혁": A + "expr/prosecutor2_neutral.webp", "윤서연": A + "story/cut/hero-f.webp", "이수아": A + "story/cut/face-lee.webp", "방재호": A + "story/face-bang.webp", "오명환": A + "story/cut/face-oh-50.webp", "정한별": A + "story/cut/face-jung-40.webp", "강도윤": A + "story/cut/face-kang.webp", "차윤희": A + "story/cut/face-citylaw.webp", "권태훈": A + "story/cut/insp.webp", "조경숙": A + "story/cut/face-mother.webp", "박진서": A + "story/cut/face-park_neutral.webp" };
 const P = { judge: ["재판장", A + "judge.webp"], pros: ["검사", A + "pros.webp"] };
 // 장소별 배경(없는 곳은 사무실: 서류를 읽거나 회사에 문의하는 장면)
 const PLACE_BG = { m: { rec: "rec", hosp: "er", diner: "diner", alley: "alley" }, f: { rec: "rec", cctv: "dock", mate: "dock", rest: "rest" } };
@@ -514,7 +1016,7 @@ const GV = it => typeof it.gives === "function" ? (typeof G !== "undefined" && G
 // gives는 [id, 카드] 하나 또는 [[id, 카드], [id, 카드]] 여러 개
 const GVS = it => { const g = GV(it); return !g || !g.length ? [] : Array.isArray(g[0]) ? g : [g]; };
 const evGain = (key, e) => ({ k: "증거 획득", t: e.n, body: e.d, pic: evSrc(key, e), big: !!e.big, ico: `<svg viewBox="0 0 24 24">${ICONS[evKind(e.n)]}</svg>` });
-const placeGain = p => ({ k: "갈 곳 추가", t: p.n });
+const placeGain = p => { let pic = ""; try { if (!document.documentElement.classList.contains("pc")) { pic = placeBg(Object.keys(G.c.places).find(x => G.c.places[x] === p)) || ""; if (pic === BG[G.c.hero]) pic = ""; } } catch (e) {} return { k: "갈 곳 추가", t: p.n, pic }; };
 function playScenes(list, then) {
   G.prologue = true;
   let i = 0, last = null;
@@ -611,14 +1113,17 @@ function smenu() {
       <button class="btn" data-a="snd">음악 ${r.sound ? "끄기" : "켜기"}</button>
       <button class="btn" data-a="home">처음 화면으로</button></div>`);
     o.querySelectorAll("[data-a]").forEach(b => b.onclick = e => { e.stopPropagation(); const a = b.dataset.a;
-      if (a === "save") return pick("어느 칸에 저장할까요?", r.list, n => saveTo(n, r));
-      if (a === "load") return pick("어느 칸을 불러올까요?", r.list, n => { const it = r.list.find(x => x.n === n); if (!it || !it.label) return; loadAsk(n, it); }, true);
+      if (a === "save") return pick("어느 칸에 저장할까요?", r.saveRows, n => saveTo(n, r));
+      if (a === "load") return pick("어느 게임을 불러올까요?", r.loadRows, n => loadAsk(n, r.list.find(x => x.n === n) || {}));
       if (a === "snd") return askParent({ story: "sound" }, () => main());
       if (a === "home") { close(); askParent({ story: "home" }); }
     });
   });
-  const pick = (title, list, cb, needFull) => {
-    box(`<div class="pop-k">${title}</div><div class="pop-btns slots">${list.map(x => `<button class="btn" data-n="${x.n}" ${needFull && !x.label ? "disabled" : ""}><b>${x.n}번 칸</b>${String(x.n) === String(SLOTQ) ? "<i class=\"slot-tag\">지금 칸</i>" : ""}<small>${x.label || "빈 칸"}</small></button>`).join("")}</div>`);
+  // 12-16 작가: 저장·불러오기 칸은 처음 화면과 같은 창·같은 칸이다. 칸(rows)은 본 게임이 만들어 보내 준 것을 그대로 쓴다
+  const pick = (title, rows, cb) => {
+    const body = `<div class="slots">${rows}</div>`;
+    if (document.documentElement.classList.contains("pc")) box(`<div class="pop-k">${title}</div>${body}`);
+    else { o.innerHTML = `<div class="slot-pop"><p>${title}</p>${body}<button class="btn ghost" data-x>닫기</button></div>`; o.querySelector("[data-x]").onclick = e => { e.stopPropagation(); close(); }; }
     o.querySelectorAll("[data-n]").forEach(b => b.onclick = e => { e.stopPropagation(); cb(+b.dataset.n); });
   };
   // 불러오면 지금 진행(자동 저장)이 바뀌는 경우 먼저 묻는다(본 게임의 이어하기와 같게)
@@ -873,6 +1378,27 @@ function pageText(el, txt, br) {
   el.innerHTML = orig; el.style.display = keep;
   return out;
 }
+// 12-16 작가: 크기가 같은 대화창은 새로 그리지 않는다. 있던 창을 그대로 두고 바뀐 글·이름·얼굴만 갈아 끼운다(시험판 휴대폰에서만).
+// 단추가 들어 있는 칸은 누르기 연결이 남지 않게 예전처럼 통째로 바꾼다
+function keepBox(box, html) {
+  const t = document.createElement("template"); t.innerHTML = html;
+  if (!NL() || !box.firstElementChild || box.querySelector("button") || t.content.querySelector("button")) { box.innerHTML = html; return; }
+  const sync = (a, b) => {
+    const A = [...a.childNodes], B = [...b.childNodes];
+    B.forEach((n, i) => {
+      const o = A[i];
+      if (!o) return a.append(n);
+      if (o.nodeType !== n.nodeType || o.nodeName !== n.nodeName) return o.replaceWith(n);
+      if (n.nodeType === 3) { if (o.data !== n.data) o.data = n.data; return; }
+      if (n.nodeType !== 1) return;
+      [...o.attributes].forEach(x => { if (!n.hasAttribute(x.name)) o.removeAttribute(x.name); });
+      [...n.attributes].forEach(x => { if (o.getAttribute(x.name) !== x.value) o.setAttribute(x.name, x.value); });
+      sync(o, n);
+    });
+    A.slice(B.length).forEach(x => x.remove());
+  };
+  sync(box, t.content);
+}
 function pcLog() {
   if (!isPC() || !app.classList.contains("court")) return;
   let el = document.getElementById("pclog");
@@ -886,10 +1412,34 @@ function sayPre(u) { if (!u || SAY_PRE.has(u)) return; const im = new Image(); i
 function say(lines, then, who = null) {
   lines = lines.slice();
   if (!lines.length) return then();
-  let i = 0, click = null, pic = null, fb = false, wait = false;
+  let i = 0, click = null, pic = null, fb = false, wait = false, lastF = null, mine = false;
+  // 12-16 작가: 대사는 있는데 얼굴이 없거나 앞사람 얼굴이 남는 장면을 없앤다
+  // 말하는 사람 얼굴이 나온다(주인공이 말하면 주인공 얼굴). 해설이 끼면 마주한 상대 얼굴, 마주한 사람이 없으면 방금 말한 주인공 얼굴을 그대로 둔다. 얼굴이 없는 사람(방송 등)이 말하면 비운다
+  const heroLike = n => n === heroN() || /^어린 서[준연]$/.test(n);
+  const own = (n, f) => { if (!n || heroLike(n)) return null; if (f) return f; try { return faceOf(n); } catch (e) { return NAMED[n] || null; } };
+  const mark = l => { const m = typeof l === "string" ? l : typeof l[1] === "string" ? l[1] : ""; return /^[◐◑◎]/.test(m); };
+  const stays = from => { for (let j = from; j < lines.length && !mark(lines[j]); j++) { const l = lines[j]; if (!Array.isArray(l) || !l[0] || heroLike(l[0])) continue; return own(l[0], l[2]) === lastF; } return false; };
+  const pickFace = (n, f, at) => {
+    const w0 = fb ? null : who; // 회상 안에서는 지금 대화 상대 얼굴을 띄우지 않는다
+    if (n && !heroLike(n)) { mine = false; return lastF = own(n, f); }
+    if (n && n !== heroN() && heroLike(n)) return f || NAMED[n] || null; // 12-16 작가: 회상 속 어린 주인공은 제 얼굴로. 앞에 말한 아빠·어머니 얼굴이 남지 않게
+    if (n === heroN()) { mine = true; return f || H[G.c.hero].img; }
+    if (f) return f;
+    if (lastF && !n && !stays(at + 1)) lastF = null;
+    if (w0 && (!lastF || !stays(at + 1))) { lastF = null; return w0; }
+    return lastF || (mine && !n ? H[G.c.hero].img : null);
+  };
   // 12-14: 말하는 사람이 바뀔 때 새 얼굴이 한 박자 늦게 떠서 화면이 깜빡였다. 이 대화에 나올 얼굴·그림을 미리 읽어 둔다
   lines.forEach(l => { const m = typeof l === "string" ? l : Array.isArray(l) && typeof l[1] === "string" ? l[1] : ""; if (m[0] === "▣" && m.length > 1) sayPre(`${A}story/${m.slice(1)}`); if (Array.isArray(l) && l[2]) sayPre(cut(l[2])); });
   if (who) sayPre(cut(who));
+  // 12-16 작가: 얼굴은 대화창 왼쪽 위. 주고받는 장면은 상대가 왼쪽, 주인공이 오른쪽에서 번갈아 나온다(주인공이 없는 장면은 나온 순서대로 좌우). 자리는 시험판 휴대폰 CSS(.rt)에서만 쓴다
+  // 12-16 작가: 주인공이 한마디만 끼어도 나머지 둘(최강혁·윤서연)이 같은 쪽에 서던 것을 고침. 자리는 sideMaps가 장면마다 정한다
+  const segs = sideMaps(lines, who, own); let seg = 0, fSide = "";
+  const sideOf = (n, face) => {
+    const m = segs[Math.min(seg, segs.length - 1)] || {};
+    if (n) return fSide = m[heroLike(n) ? heroN() : n] ? " rt" : "";
+    return face && face === H[G.c.hero].img ? (m[heroN()] ? " rt" : "") : face && face === lastF ? fSide : "";
+  };
   const show = () => {
     if (i >= lines.length) { document.onclick = null; return then(); }
     // 음악 표시 줄("♪sad", "♪tense2", "♪normal"): 곡만 바꾸고 화면에는 띄우지 않는다
@@ -897,6 +1447,7 @@ function say(lines, then, who = null) {
     // 번쩍임 표시 줄("⚡white", "⚡red"): 화면만 번쩍이고 넘어간다
     if (mk[0] === "⚡") { flash(mk.slice(1) || "white"); i++; return show(); }
     // 회상 표시 줄: "◐제목|부제|배경" → 검은 화면에 제목을 띄우고 꿈 화면(바랜 색)으로, "◑" → 원래 배경으로 돌아옴
+    if (/^[◐◑◎]/.test(mk)) { lastF = null; mine = false; seg++; fSide = ""; }
     if (mk[0] === "◐") { const [tt, sb, bk] = mk.slice(1).split("|"); i++; fb = true; say.prevBg = lastBg; return fade(() => { document.documentElement.classList.add("dream"); setBg(bgOf(bk)); show(); document.onclick = click; }, { title: tt, sub: sb || "", slow: true }); }
     // "◎배경": 꿈·회상 화면은 그대로 두고 배경만 바꾼다. "◎"만 쓰면 배경은 그대로 두고 페이드아웃·페이드인만 한다
     if (mk[0] === "◎") { const bk = mk.slice(1); i++; return fade(() => { if (bk) setBg(bgOf(bk)); show(); document.onclick = click; }); }
@@ -905,12 +1456,12 @@ function say(lines, then, who = null) {
     // 그림 표시 줄("▣ev/h1-dongha.webp"): 다음 대사부터 얼굴 자리에 그림을 띄운다. "▣"만 쓰면 그림을 내린다
     if (mk[0] === "▣") { pic = mk.slice(1) || null; i++; return show(); }
     if (mk[0] === "♪") { const m = mk.slice(1) === "normal" ? themeOf() : mk.slice(1); if (TRACKS[m]) bgm(m, true); i++; return show(); }
-    const [n, t0, f, cont] = lines[i], face = f || (fb ? null : who); // 회상 안에서는 지금 대화 상대 얼굴을 띄우지 않는다
+    const [n, t0, f, cont] = lines[i], face = pickFace(n, f, i);
     let t = t0;
     if (n && G && !cont) G.log.push([n, t]);
     const topH = G && G.prologue ? '<div class="top"></div>' : topBar();
-    const src = pic ? `${A}story/${pic}` : face ? cut(face) : "", cls = pic ? "pic" : "who";
-    const panelH = `<div class="say ${n ? "" : "mono"}">${n && isPC() ? (sf => sf ? `<img class="sf" src="${cut(sf)}" alt="">` : "")(n === H[G.c.hero].n ? H[G.c.hero].img : face || faceOf(n)) : ""}${n ? `<div class="n">${n}</div>` : ""}<p>${t}</p></div><div class="hint">화면을 누르면 넘어갑니다</div>`;
+    const src = pic ? `${A}story/${pic}` : face ? cut(face) : "", sd = pic ? "" : sideOf(n, face), cls = pic ? "pic" : "who" + sd;
+    const panelH = `<div class="say ${n ? "" : "mono"}${sd}">${n && isPC() ? (sf => sf ? `<img class="sf" src="${cut(sf)}" alt="">` : "")(n === H[G.c.hero].n ? H[G.c.hero].img : face || faceOf(n)) : ""}${n ? `<div class="n">${n}</div>` : ""}<p>${t}</p></div><div class="hint">화면을 누르면 넘어갑니다</div>`;
     const idx = i; i++;
     const apply = im => {
       wait = false;
@@ -925,7 +1476,7 @@ function say(lines, then, who = null) {
         const old = stage.querySelector("img");
         if (!src) stage.replaceChildren();
         else if (!old || old.getAttribute("src") !== src || old.className !== cls) { const el = im || new Image(); el.className = cls; el.alt = ""; if (!im) el.src = src; stage.replaceChildren(el); }
-        panel.innerHTML = panelH;
+        keepBox(panel, panelH);
         renderTabs(); pcSide();
       }
       const pe = app.querySelector(".say p");
@@ -1008,6 +1559,27 @@ function normPlaces(c) {
   return P;
 }
 const heroN = () => H[G.c.hero].n;
+// 대화 인물의 좌우 자리(12-16 작가). 장면(회상·배경 전환 표시로 나눔)마다 한 사람의 자리는 바뀌지 않고, 말을 주고받는 사람끼리 되도록 마주 보게 한다.
+// 주인공은 오른쪽, 지금 이야기하는 상대(who)는 왼쪽으로 고정. 주인공 혼자 말하는 장면은 왼쪽. 결과: 장면별 { 이름: 1이면 오른쪽 }
+function sideMaps(lines, who, own) {
+  const hero = heroN(), me = n => n === hero || /^어린 서[준연]$/.test(n), lead = n => Object.values(H).some(x => x.n === n), segs = [[]];
+  lines.forEach(l => { const m = typeof l === "string" ? l : Array.isArray(l) && typeof l[1] === "string" ? l[1] : ""; if (/^[◐◑◎]/.test(m)) return segs.push([]); if (Array.isArray(l) && l[0]) segs[segs.length - 1].push([me(l[0]) ? hero : l[0], me(l[0]) ? 1 : own(l[0], l[2])]); });
+  return segs.map(g => {
+    const seen = g.filter(x => x[1]), names = [...new Set(seen.map(x => x[0]))].filter(n => n !== hero).slice(0, 10), m = {}, w = {};
+    if (names.length || who) m[hero] = 1;
+    for (let j = 1; j < seen.length; j++) { const a = seen[j - 1][0], b = seen[j][0]; if (a !== b) { const k = [a, b].sort().join("|"); w[k] = (w[k] || 0) + 1; } }
+    const fixed = who ? names.filter(n => seen.some(x => x[0] === n && x[1] === who)) : [], E = Object.entries(w).map(([k, v]) => [...k.split("|"), v]);
+    let best = null, low = 1e9;
+    for (let c = 0; c < 1 << names.length; c++) {
+      const s = { ...m }; names.forEach((n, q) => s[n] = c >> q & 1);
+      if (fixed.some(n => s[n])) continue;
+      let cost = 0; E.forEach(([a, b, v]) => { if (!!s[a] === !!s[b]) cost += v; });
+      names.forEach((n, q) => cost += lead(n) ? (s[n] ? 0 : .02) : s[n] ? .01 + q * .0001 : 0);
+      if (cost < low) { low = cost; best = s; }
+    }
+    return best || m;
+  });
+}
 const faceOf = n => n === heroN() ? null : G.c.client && n === G.c.client.n ? G.c.client.img : NAMED[n] || (Object.values(G.P || {}).flatMap(p => p.people).find(x => x.n === n) || {}).face || (Object.values(G.c.people || {}).find(p => Array.isArray(p) && (p[0] === n || String(p[0]).startsWith(n + " "))) || [])[1] || null;
 // 대사 묶음: 문자열은 말하는 사람(없으면 독백), [이름, 대사]는 그 사람, [null, 글]은 독백
 // 고백 뒤 고르는 선택지(c.confessPick). 없으면 바로 판단을 마친다
@@ -1089,38 +1661,42 @@ function talkTo(person) {
   if (back.length) G.met[key + "#back"] = true;
   say(first && person.intro ? linesOf(person.intro, person) : person.phone ? linesOf(person.again || "다시 전화를 걸었다.", null) : back, () => topicMenu(person), person.face);
 }
-function topicMenu(person) {
+function topicMenu(person, at = 0) {
   const c = G.c;
   if (person.client && !G.hired && G.asked.length >= 2 && guideHas("g2")) return guide("g2", () => topicMenu(person));
   stageView(person);
   const list = person.client ? [...avail(clientTopics()).filter(t => G.hired ? (!t.pre || t.keep) : t.pre), ...avail(person.topics || [])] : avail(person.topics);
   // 한 번에 보이는 대화는 SHOW개까지. 하나를 하면 다음 대화가 그 자리에 올라온다
-  const btns = pick(list).map(it => [qBtn(it.q), () => doTopic(it, person, it.hangup ? idle : () => topicMenu(person))]); // hangup: 그 대화 뒤 전화가 끊긴다
+  const btns = pick(list, at).map(it => [qBtn(it.q), () => doTopic(it, person, it.hangup ? idle : () => topicMenu(person))]);
+  if (list.length > SHOW) btns.push(["다른 질문", () => topicMenu(person, at + SHOW < list.length ? at + SHOW : 0), "more"]); // 3개가 넘으면 넘겨 본다
+  // hangup: 그 대화 뒤 전화가 끊긴다
   // 12-08 작가: c.judgeWhen(G)이 있으면 그 조건이 될 때만 판단 버튼을 보인다(여주 3장: 교수님 면담 뒤)
   if (person.client && G.hired && !G.round && !G.judged && c.truth !== "skip" && (!c.judgeWhen || c.judgeWhen(G))) btns.push([c.judgeQ || "의뢰인의 말을 따져 본다", judge]);
   btns.push(person.client && !G.hired ? ["이야기를 다 들었다", hire, "go"] : [person.phone ? "전화를 끊는다" : "대화를 마친다", idle, "ghost"]);
   popup({ k: person.n, t: "무엇을 물어볼까?", btns });
 }
-const SHOW = 4;
-// 4개만 보일 때 진행에 필요한 것(증거·갈 곳·보여 줄 증거·앞 조건이 있는 것)을 앞에 둔다. 같은 무리 안에서는 원래 순서
+const SHOW = 3; // 12-16 작가: 한 창에 3개까지
+// 3개만 보일 때 진행에 필요한 것(증거·갈 곳·보여 줄 증거·앞 조건이 있는 것)을 앞에 둔다. 같은 무리 안에서는 원래 순서
 // 다른 대화의 조건(req의 "t:주제id", "q3")으로 쓰이는 대화도 진행에 필요한 것으로 본다
 const RQ = new WeakMap();
 const reqd = () => { if (!G || !G.P) return new Set(); if (RQ.has(G.P)) return RQ.get(G.P); const s = new Set(), add = it => (it && it.req || []).forEach(r => typeof r === "string" && (r.startsWith("t:") ? s.add(r.slice(2)) : /^q\d+$/.test(r) && s.add(r)));
   Object.values(G.P).forEach(p => { (p.op || p.people || []).forEach(x => (x.topics || []).forEach(add)); (p.ph || []).forEach(x => (x.topics || []).forEach(add)); (p.looks || []).forEach(add); }); (G.c.qs || []).forEach(q => (q[3] || []).forEach(r => add({ req: [r] }))); RQ.set(G.P, s); return s; };
 // 열어 주는 곳이 빈 목록([])이면 없는 것으로 본다
 const KEY = it => it.repeat ? 0 : (it.gives || (Array.isArray(it.opens) ? it.opens.length : it.opens) || it.needs || (it.req && it.req.length) || (it.id && reqd().has(it.id)) || (it._k && reqd().has(it._k))) ? 1 : 2;
-const pick = l => l.map((it, i) => [KEY(it), i, it]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, SHOW).sort((a, b) => a[1] - b[1]).map(x => x[2]);
-function lookMenu() {
-  const P = G.P[G.loc];
+const pick = (l, at = 0) => l.map((it, i) => [KEY(it), i, it]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(at, at + SHOW).sort((a, b) => a[1] - b[1]).map(x => x[2]);
+function lookMenu(at = 0) {
+  const P = G.P[G.loc], looks = avail(P.looks);
   stageView(null);
-  popup({ k: P.n, t: "무엇을 조사할까?", btns: [...(P.calls || []).map(x => [x.call || `${x.n}에게 전화한다`, () => talkTo(x)]), ...pick(avail(P.looks)).map(it => [qBtn(it.q), () => doTopic(it, null, lookMenu)]), ["그만둔다", idle, "ghost"]] });
+  popup({ k: P.n, t: "무엇을 조사할까?", btns: [...(P.calls || []).map(x => [x.call || `${x.n}에게 전화한다`, () => talkTo(x)]), ...pick(looks, at).map(it => [qBtn(it.q), () => doTopic(it, null, () => lookMenu())]), ...(looks.length > SHOW ? [["다른 것", () => lookMenu(at + SHOW < looks.length ? at + SHOW : 0), "more"]] : []), ["그만둔다", idle, "ghost"]] });
 }
 // 대화·조사 한 건: 대사가 다 끝난 뒤에 증거·갈 곳 팝업
 // 대화 질문은 "버튼에 보일 짧은 질문|실제로 하는 질문"으로 쓸 수 있다. | 가 없으면 둘이 같다
 const qBtn = q => String(q).split("|")[0];
 const qSay = q => { const s = String(q), i = s.indexOf("|"); return i < 0 ? s : s.slice(i + 1); };
 function doTopic(it, who, back) {
-  const ask = who && !it.silent ? [[heroN(), qSay(it.q)]] : [];
+  // 12-16 작가: "기록 열람을 신청한다"처럼 행동을 적은 선택지는 주인공 대사가 아니라 서술로 보여 준다
+  const qs = qSay(it.q), act = /(^|[^니])다\.?$/.test(qs);
+  const ask = who && !it.silent ? [act ? [null, qs.replace(/\.?$/, ".")] : [heroN(), qs]] : [];
   const run = extra => {
     if (!it.repeat) G.done[it._k] = true; // repeat: 몇 번이든 다시 물을 수 있는 대화(힌트)
     if (G.loc !== "_office") G.outActs = (G.outActs || 0) + 1;
@@ -1258,10 +1834,10 @@ function preloadAround() {
 // 증거 그림: 카드의 img(assets/story/ 아래 경로)나 예전 그림, 없으면 종류 그림
 const evSrc = (k, e) => e.img ? `${A}story/${e.img}` : EV_IMG[k] ? `${A}story/${EV_IMG[k]}` : "";
 const evThumb = (k, e) => `<span class="evt"><svg viewBox="0 0 24 24">${ICONS[evKind(e.n)]}</svg>${evSrc(k, e) ? `<img src="${evSrc(k, e)}" alt="" onerror="this.remove()">` : ""}</span>`;
-function evDetail(k, pick, label) {
+function evDetail(k, pick, label, back) {
   const e = G.cards[k];
   popup({ k: "증거", t: e.n, body: e.d + ((e.bad || e.contra) && G.confessed ? '<br><b style="color:var(--lose)">의뢰인의 말과 맞지 않는 자료다.</b>' : ""), pic: evSrc(k, e), big: !!e.big, ico: `<svg viewBox="0 0 24 24">${ICONS[evKind(e.n)]}</svg>`,
-    btns: pick ? [[label || "이것을 보여 준다", pick, "go"], ["다시 고른다", null, "ghost"]] : [["닫기", null, "ghost"]] });
+    btns: pick ? [[label || "이것을 보여 준다", pick, "go"], ["다시 고른다", back || null, "ghost"]] : [["닫기", null, "ghost"]] });
 }
 // 12-10 인물편람: 장마다 c.cast = [[이름, 역할, 소개, { face, show: G => 보일지 }], ...]. show가 없으면 이 장에서 만나 대화한 사람(의뢰인 포함)만 보인다
 function castList() {
@@ -1288,7 +1864,19 @@ function evSheet(title, onPick, cancel, tab) {
   if (cast) d.querySelector('[data-t="cast"]').onclick = () => { d.remove(); evSheet(title, null, null, "cast"); };
   d.querySelectorAll("[data-c]").forEach(b => b.onclick = () => evDetail(b.dataset.c, onPick && (() => { d.remove(); onPick(b.dataset.c); }), onPick && app.classList.contains("court") ? "이것을 제시한다" : null));
 }
-function present(title, fn, list, cancel) { evSheet(title, fn, cancel); }
+function present(title, fn, list, cancel) { NL() ? evPop(title, fn, cancel) : evSheet(title, fn, cancel); }
+// 12-16 작가: 재판에서도 대화는 대화창에, 증거와 선택지는 팝업으로. 새 화면 시험판의 휴대폰에서만 쓴다(지금 게임·PC는 예전 그대로)
+const NL = () => !!document.getElementById("new-layout") && !document.documentElement.classList.contains("pc");
+// 법정 팝업: 떠 있는 동안 대화창은 숨긴다. 아래 탭(증거·대화 기록)은 그대로 누를 수 있다
+function courtPop(o) { (o || [...document.querySelectorAll(".pop")].pop()).classList.add("ctp"); }
+function evPop(title, fn, cancel, top = 0) {
+  const court = app.classList.contains("court"), list = Object.entries(G.cards);
+  const open = k => { const st = box ? box.scrollTop : 0; evDetail(k, () => fn(k), court ? "이것을 제시한다" : null, () => evPop(title, fn, cancel, st)); if (court) courtPop(); };
+  popup({ k: court ? "증거 제시" : "증거", t: title, body: list.length ? "" : "아직 받은 자료가 없습니다.", btns: [...list.map(([k, e]) => [`${evThumb(k, e)}<span>${e.n}</span>`, () => open(k), "evp"]), ...(cancel ? [["돌아가기", cancel, "more"]] : [])] });
+  const o = [...document.querySelectorAll(".pop")].pop(), box = o.querySelector(".pop-btns"); o.classList.add("evl");
+  if (court) courtPop(o);
+  setTimeout(() => { box.scrollTop = top; }, 0);
+}
 function openEv() { evSheet("가진 증거"); }
 function judge() {
   const c = G.c;
@@ -1345,7 +1933,7 @@ function pickLie() {
 /* ---------- 직접 조종 재판 ---------- */
 // 양쪽 얼굴: 주인공·상대(검사/대리인/특검)는 표정 그림, 표정이 있는 증인도 표정 그림
 const SIDE_EXPR = { opponent: "expr/opponent_", citylaw: "story/face-citylaw_", special: "story/face-special_" };
-const courtFace = (s, e) => s === "us" ? `${A}expr/hero-${G.c.speaker || G.c.hero}_${e}.webp` : `${A}${SIDE_EXPR[G.c.side && G.c.side[1]] || "expr/prosecutor_"}${e}.webp`;
+const courtFace = (s, e) => s === "us" ? `${A}expr/hero-${G.c.speaker || G.c.hero}_${e}.webp` : `${A}${SIDE_EXPR[G.c.side && G.c.side[1]] || "expr/prosecutor2_"}${e}.webp`;
 // 표정 그림이 있는 증인: 기본 그림 이름 뒤에 _표정을 붙인 파일을 쓴다(박진서는 기본이 face-park_neutral)
 // 12-13: 당황 표정만 그린 증인(반대신문에서 몰리는 장면만 있다). 다른 표정은 기본 그림을 쓴다
 const WIT_SOME = { "face-namki": ["flustered"], "face-anjae": ["flustered"], "face-domi": ["flustered"], "face-baeseong": ["flustered"], "face-mun": ["flustered"], "p-h1-fmd": ["flustered"] };
@@ -1436,6 +2024,27 @@ function trial() {
   };
   const hit = k => { app.classList.remove("hit-us", "hit-opp", "quake"); void app.offsetWidth; app.classList.add(k); };
   const finishType = () => { if (typing) { typing.el.innerHTML = brHtml(typing.full); clearInterval(typing.t); typing = null; } };
+  // 상대편 자리에 누가 있는지. 12-08 작가: 증인이 나가면 다시 검사(상대 대리인) 얼굴로. 12-16: "자리로 돌아가십시오"·신문 마침·퇴정·변론 종결도 나간 것으로 보고,
+  // 피고인(의뢰인)이 답한 뒤 재판장이 변호인·검사에게 말을 돌리면 검사 얼굴로, 새 증인이 불려 나와 선서할 때는 그 증인 얼굴로 바꾼다
+  const sit = w => { if (left !== w) { left = w; fx[1] = "neutral"; } };
+  const isWho = w => !!(c.people && c.people[w]);
+  const nextWho = () => { const find = l => { for (const s of l) { if (!s) continue; if (s.k === "if") { let ok = false; try { ok = s.cond(G); } catch (e) {} const f = ok && find(s.steps || []); if (f) return f; } else if (isWho(s.w)) return s.w; } return null; }; return find(steps.slice(i)); };
+  const seat = (w, t) => {
+    if (left !== "pros") {
+      const nm = (c.people[left] || [])[0], party = nm === c.client.n || nm === hero.n; // 피고인(의뢰인 또는 피고인이 된 주인공)
+      if (w === "judge" ? /돌아가셔도 됩니다|자리로 돌아가십시오|신문을 마치겠습니다|신문은 이것으로 마치|퇴정하|변론을 종결|선고하겠습니다/.test(t) || (party && /^(변호인|검사|특별검사|원고|피고 대리인|증거 ?의견|이제)/.test(t)) : /증인석에서 (내려|일어나 나)|법정을 나갔|법정 밖으로 나갔|퇴정했/.test(t)) sit("pros");
+    }
+    if (w === "judge" && /선서하(시기|십시오)|앞으로 나(와|오)|증인석으로 나(와|오)|선서가 유지|효력은 오늘도 유지/.test(t)) { const n = nextWho(); if (n) sit(n); }
+  };
+  // 12-16 작가: 검사(상대 대리인)는 말할 때마다 소리치지 않는다. 이의·반박만 소리치고, 동의·질문·절차는 차분하게, 다투는 주장과 우리 점수를 깎는 말은 굳은 얼굴, 말문이 막히면 당황
+  const oppMood = (t, d, cut) => {
+    if (/동의합니다|이의(는|에는)? 없습니다|다투지 않겠습니다|인정합니다/.test(t) && !/이의 있습니다|부동의합니다/.test(t)) return "neutral";
+    if (cut === "opp" || /^(재판장님, )?이의 있습니다|^말도 안 됩니다|^검사는 반대합니다/.test(t)) return "confident";
+    if (d < 0) return "serious";
+    if (/^…|유념하겠습니다|정정해 내겠습니다/.test(t)) return "flustered";
+    if (/(\?|이상입니다\.|신청합니다\.|제출합니다\.)$/.test(t)) return "neutral";
+    return /뿐입니다|수 없|지 않습니다|부동의|부인합니다|보십시오|거짓|맞지 않|근거는|증거는 (어디|나오)|구형합니다|그대로 남/.test(t) ? "serious" : "neutral";
+  };
   // 대화창 한 칸. 검사·증인과 반박하는 우리 측은 작은 얼굴을 함께 보여 준다
   const show = (w, t, d = 0, cut, extra = "", top = "", cont = false) => {
     finishType();
@@ -1444,12 +2053,13 @@ function trial() {
     if ((isP || w === "pros") && w !== left) fx[1] = "neutral";
     if (!cont) G.log.push([p[0] || "해설", t]);
     if (isP) left = w; else if (w === "pros") left = "pros";
-    // 12-08 작가: 재판장이 증인을 돌려보내면 상대편 자리는 다시 검사(상대 대리인) 얼굴로
-    if (w === "judge" && /돌아가셔도 됩니다/.test(t) && left !== "pros") { left = "pros"; fx[1] = "neutral"; }
+    if (w === "judge" || w === "n") seat(w, t);
+    if (w === "pros") { if (!cont) fx[1] = oppMood(t, d, cut); }
+    else if (w !== left && fx[1] === "confident") fx[1] = "neutral"; // 소리친 얼굴은 그 말을 할 때만
     faces();
-    const ava = w === "pros" ? courtFace("opp", "confident") : isP ? witnessFace(p[1], fx[1]) : cut === "us" ? courtFace("us", "confident") : "";
+    const ava = w === "pros" ? courtFace("opp", fx[1]) : isP ? witnessFace(p[1], fx[1]) : cut === "us" ? courtFace("us", "confident") : "";
     const cls = w === "judge" || w === "n" ? "null" : w === "us" ? "ours" : "opp";
-    $("logw").innerHTML = `${top}<div class="log-line ${cls} ${ava ? "has-ava" : ""} ${cut === "us" ? "rebut" : ""} ${/evshow/.test(top) ? "pic" : ""}">${ava ? `<div class="ava"><img src="${cutPic(ava)}" alt=""></div>` : ""}<div>${p[0] ? `<span class="who">${p[0]}</span>` : ""}<span class="tx"></span></div><span class="d ${d > 0 ? "pos" : d < 0 ? "neg" : ""}">${d > 0 ? "+" + d : d < 0 ? "−" + -d : ""}</span>${extra ? "" : '<span class="more">▼</span>'}</div>${extra}`;
+    keepBox($("logw"), `${top}<div class="log-line ${cls} ${ava ? "has-ava" : ""} ${cut === "us" ? "rebut" : ""} ${/evshow/.test(top) ? "pic" : ""}">${ava ? `<div class="ava"><img src="${cutPic(ava)}" alt=""></div>` : ""}<div>${p[0] ? `<span class="who">${p[0]}</span>` : ""}<span class="tx"></span></div><span class="d ${d > 0 ? "pos" : d < 0 ? "neg" : ""}">${d > 0 ? "+" + d : d < 0 ? "−" + -d : ""}</span>${extra ? "" : '<span class="more">▼</span>'}</div>${extra}`);
     const tx = $("logw").querySelector(".tx");
     pcLog();
     let rest = [];
@@ -1515,22 +2125,38 @@ function trial() {
   // 정답이 늘 같은 자리에 있지 않게 섞고, 넘어가는 선택지만 맨 아래에 둔다
   const isPass = o => o[0].startsWith("(") || /넘어간다|그대로 둔다/.test(o[0]);
   // 증거가 걸린 선택지(o[5])는 버튼으로 보여 주지 않고 '증거를 제시한다'로 고르게 한다. 맞는 증거를 내면 그 선택지가 실행된다
-  const optsHtml = (opts, s) => {
+  const optsOf = (opts, s) => {
     const all = opts.map((o, n) => [o, n]).filter(([o, n]) => !o[5] && !(s && s._x && s._x.includes(n)) && !(o.hide && o.hide(G))); // o.hide(G): 그 경로에서는 보이지 않는 보기
     const ev = opts.some(o => o[5]) ? '<button class="btn" data-ev="1">관련된 증거를 제시한다</button>' : "";
     const order = all.filter(([o]) => !isPass(o)).map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]).concat(all.filter(([o]) => isPass(o)));
+    return { ev, order };
+  };
+  const optsHtml = (opts, s) => {
+    const { ev, order } = optsOf(opts, s);
     return `<div class="opts">${ev}${order.map(([o, n]) => `<button class="btn" data-o="${n}">${optLabel(o[0])}</button>`).join("")}</div>`;
+  };
+  // 고르기: 시험판 휴대폰은 팝업, 그 밖에는 예전처럼 대화창 자리에 질문과 단추
+  const choose = (label, q, s, then, redo) => {
+    G.curStep = s;
+    if (!NL()) { prompt(label, q, optsHtml(s.opts, s)); return bindOpts(s, then, redo); }
+    finishType(); faces(); document.onclick = null;
+    const { ev, order } = optsOf(s.opts, s);
+    popup({ k: label, t: q, btns: [...(ev ? [["관련된 증거를 제시한다", () => present(s.pq || s.ask || s.q || "증거 제시", card => onCard(s, card, then, redo), null, redo), "evb"]] : []), ...order.map(([o]) => [optLabel(o[0]), () => runOpt(s, o, then, redo), isPass(o) ? "pass" : ""])] });
+    courtPop();
+  };
+  const onCard = (s, card, then, redo) => {
+    // o[5]는 증거 하나 또는 여러 개(배열). 맞는 증거가 여럿이면 어느 것을 내도 된다
+    const n = s.opts.findIndex(o => Array.isArray(o[5]) ? o[5].includes(card) : o[5] === card);
+    if (n < 0) return wrongCard(s, redo || then, then);
+    G.flags["ev_" + card] = true; G.flags["ev" + (G.round || 0) + "_" + card] = true; // 12-10: 어느 기일에 냈는지(ev0_ = 1회)
+    runOpt(s, s.opts[n], then);
   };
   const bindOpts = (s, then, redo) => {
     const evb = app.querySelector("[data-ev]");
     // s.pq: 증거를 고를 때 띄우는 질문(없으면 ask, 그것도 없으면 신문 질문)
     if (evb) evb.onclick = () => present(s.pq || s.ask || s.q || "증거 제시", card => {
       const box = app.querySelector(".opts"); if (box) box.remove();
-      // o[5]는 증거 하나 또는 여러 개(배열). 맞는 증거가 여럿이면 어느 것을 내도 된다
-      const n = s.opts.findIndex(o => Array.isArray(o[5]) ? o[5].includes(card) : o[5] === card);
-      if (n < 0) return wrongCard(s, redo || then, then);
-      G.flags["ev_" + card] = true; G.flags["ev" + (G.round || 0) + "_" + card] = true; // 12-10: 어느 기일에 냈는지(ev0_ = 1회)
-      runOpt(s, s.opts[n], then);
+      onCard(s, card, then, redo);
     }, Object.entries(G.cards), redo);
     app.querySelectorAll("[data-o]").forEach(b => b.onclick = () => {
       const box = app.querySelector(".opts"); if (box) box.remove();
@@ -1576,19 +2202,22 @@ function trial() {
     // 해설이 한 화면을 넘으면(좁은 휴대폰) 그림을 둔 채 나머지 해설을 다음 화면에 이어서 보인다. 전에는 뒷부분이 빠졌다
     if (s.k === "img") { const pic = `<img class="evshow" src="${A}story/${s.file}" alt="">`; const page = (t, cont) => { const rest = show("n", t, 0, undefined, "", pic, cont); tapNext(rest && rest.length ? () => page(rest.join(" "), true) : next); }; return page(s.t, false); }
     if (s.k === "ev") {
-      const ask = () => { prompt("증거 제시", s.q, `<div class="opts"><button class="btn go" id="pr">증거를 고른다</button></div>`);
+      const ask = () => { if (NL()) { finishType(); faces(); document.onclick = null; return present(s.q, card => judgeCard(card, s, next, ask)); }
+      prompt("증거 제시", s.q, `<div class="opts"><button class="btn go" id="pr">증거를 고른다</button></div>`);
       $("pr").onclick = () => present(s.q, card => { const box = app.querySelector(".opts"); if (box) box.remove(); judgeCard(card, s, next, ask); }, Object.entries(G.cards)); };
       return ask();
     }
     if (s.k === "choice") {
-      const draw = () => { G.curStep = s; prompt(s.by ? "피고인" : "변호인", s.q, optsHtml(s.opts, s)); bindOpts(s, next, draw); }; // 12-04: by가 있으면 피고인(주인공)이 직접 답하는 선택
+      const draw = () => choose(s.by ? "피고인" : "변호인", s.q, s, next, draw); // 12-04: by가 있으면 피고인(주인공)이 직접 답하는 선택
       return draw();
     }
     // ask가 있으면 증인의 답을 넘긴 뒤 플레이어에게 던지는 질문을 선택지 위에 띄운다
+    if (s.k === "cross" && isWho(s.w)) sit(s.w);
     if (s.k === "cross" && s.ask) return lineThen([["us", s.q], [s.w, s.a]], () => {
-      const draw = () => { G.curStep = s; prompt("변호인", s.ask, optsHtml(s.opts, s)); bindOpts(s, next, draw); };
+      const draw = () => choose("변호인", s.ask, s, next, draw);
       draw();
     });
+    if (s.k === "cross" && NL()) { const draw = () => choose("변호인", "이 답에 어떻게 대응할까?", s, next, draw); return lineThen([["us", s.q], [s.w, s.a]], draw); }
     if (s.k === "cross") lineThen([["us", s.q]], () => {
       const draw = () => { G.curStep = s; show(s.w, s.a, 0, undefined, optsHtml(s.opts, s)); bindOpts(s, next, draw); };
       draw();
@@ -2492,7 +3121,7 @@ CH.f1 = { hero: "f", tags: G => [G.doneIds.pot && "pot", G.doneIds.sold && "sold
     partial: ["선고가 끝나고 복도로 나오는데 최강혁 검사가 뒤에서 불렀다.", ["최강혁", "변호인. 항소하실 겁니까?"], ["윤서연", "의뢰인과 상의해 보고 정할게요. 검사님은요? 구형보다 적게 나오면 검사님도 항소하실 수 있잖아요."], ["최강혁", "저는 항소하지 않겠습니다. 유죄가 선고됐으니 벌금이 얼마로 나왔든 다투지 않겠습니다."], ["윤서연", "유죄만 나오면 되는 거예요?"], ["최강혁", "법을 어긴 사람이 처벌을 받았습니다. 저는 그것이면 됐다고 생각합니다. 벌금을 얼마로 할지는 재판부가 정할 일입니다."], "최 검사의 표정은 선고 전과 같았다. 재판에서 이긴 사람의 얼굴로는 보이지 않았다.", ["최강혁", "증거목록은 변호인 쪽이 더 깔끔했습니다. 다음에도 그렇게 정리해 주시면 기록 보기가 편하겠습니다."], "칭찬인지 주문인지 알 수 없었다. 최 검사는 대답을 기다리지 않고 계단 쪽으로 걸어갔다.", "방재호와 함께 사무실로 돌아왔다.", ["방재호", "300이 100으로 줄었네요. 변호사님 애쓰신 거 압니다."], ["윤서연", "벌금이 줄어도 유죄는 유죄예요. 계약서에 절도 전과면 해지라고 돼 있다고 하셨잖아요. 항소하면 확정이 미뤄져요."], ["방재호", "항소해서 또 법정에 서면 그때는 뭐라고 합니까. 제가 한 짓이 있는데요."], ["윤서연", "…그럼 대리점에 낼 사정서라도 써 드릴게요."], "판결이 확정되고 사흘 뒤 방재호에게서 문자가 왔다.", ["방재호", "변호사님, 대리점에서 계약 해지됐습니다. 차는 금요일까지 반납하래요. 사정서는 사장님이 받아는 주셨어요. 고맙습니다."], "답장을 쓰다가 지웠다. 그 차로 스무 해를 돌았다고 했다.", "그 주말에 교수님이 전화를 하셨다.", ["강도윤", "벌금이 300에서 100으로 줄었다며. 의뢰인은 어떻게 됐느냐."], ["윤서연", "대리점 계약이 해지됐어요. 유죄는 유죄라서요."], ["강도윤", "벌금 액수만 보고 이겼다고 하는 변호사들이 있다. 의뢰인한테는 전과가 남은 거다. 그걸 알면 다음엔 다르게 한다."], ["윤서연", "…다음엔 무죄 받을게요."], ["강도윤", "그래. 밥은 먹고 다녀라."]],
     lose: ["선고가 끝나고 복도로 나오는데 최강혁 검사가 뒤에서 불렀다.", ["최강혁", "변호인. 항소하실 겁니까?"], ["윤서연", "의뢰인과 상의해 보고 정할게요. 검사님은 구형하신 대로 나왔으니 됐겠네요."], ["최강혁", "벌금 액수는 저한테 중요하지 않습니다. 벌금이 구형보다 적게 나왔어도 저는 항소하지 않았을 겁니다."], ["윤서연", "유죄만 나오면 되는 거예요?"], ["최강혁", "법을 어긴 사람이 처벌을 받았습니다. 저는 그것이면 됐다고 생각합니다. 벌금을 얼마로 할지는 재판부가 정할 일입니다."], "최 검사의 표정은 선고 전과 같았다. 재판에서 이긴 사람의 얼굴로는 보이지 않았다.", ["최강혁", "증거목록은 변호인 쪽이 더 깔끔했습니다. 다음에도 그렇게 정리해 주시면 기록 보기가 편하겠습니다."], "칭찬인지 주문인지 알 수 없었다. 최 검사는 대답을 기다리지 않고 계단 쪽으로 걸어갔다.", "방재호와 함께 사무실로 돌아왔다.", ["방재호", "회사에서 전화 왔어요. 판결 확정되면 바로 계약 해지래요. 차도 그때 빼 달라고요."], ["윤서연", "항소할 수 있어요. 일주일 안에 하셔야 하니까 오늘 바로 쓰시죠."], ["방재호", "됐습니다. 판결이 맞잖아요. 제가 뜯었으니까."], ["윤서연", "알겠어요. 항소는 안 하는 걸로 할게요. 다른 일자리 알아보시는 데 필요한 서류가 있으면 가져오세요."], ["방재호", "300은 나눠서 내도 되는지 그것만 알아봐 주세요. 큰애 등록금을 벌써 냈거든요."], G => G.flags.false ? ["방재호", "변호사님은 잘못한 거 없어요. 처음부터 제가 거짓말을 한 탓이에요."] : ["방재호", "변호사님은 잘못한 거 없어요. 거짓말 안 시켜 주셔서 고맙고요."], ["윤서연", "일은 어떻게 하실 거예요?"], ["방재호", "동생이 하는 이삿짐센터에 자리가 있대요. 허리가 버틸지는 모르겠지만요. 그래도 거기는 남의 상자 열어 볼 일은 없잖아요."], ["윤서연", "분납 신청서는 제가 챙겨 드릴게요. 공소청에 내시면 돼요."], ["방재호", "그런 것도 해 주세요? 저는 돈 한 푼 안 냈는데."], "방재호는 조끼 지퍼를 끝까지 올리고 계단을 내려갔다. 나는 벌금 분납 신청서 양식을 찾아 출력했다."],
     blind_win: ["선고가 끝나고 복도로 나오는데 최강혁 검사가 뒤에서 불렀다.", ["최강혁", "변호인, 항소 여부는 판결문을 보고 정하겠습니다."], ["윤서연", "네, 그러세요."], ["최강혁", "하나만 묻겠습니다. 변호인은 피고인이 그 상자를 가져가지 않았다고 믿습니까?"], ["윤서연", "네, 믿어요. 기사님은 그 상자에 손대지 않았어요."], ["최강혁", "저는 지금도 피고인이 가져갔다고 생각합니다. 피고인은 상자를 마지막으로 가지고 있던 사람입니다."], ["윤서연", "마지막으로 가지고 있었다는 것과 가져갔다는 것은 다른 사실이에요. 그 사이를 증거로 채우는 게 검사님 일이고요."], ["최강혁", "…그 사이를 채우지 못한 것은 제 잘못입니다. 그렇다고 피고인이 가져가지 않았다는 뜻은 아닙니다."], "최 검사는 표정 하나 바꾸지 않고 그렇게 말했다.", ["최강혁", "증거목록은 변호인 쪽이 더 깔끔했습니다. 다음에도 그렇게 정리해 주시면 기록 보기가 편하겠습니다."], "칭찬인지 주문인지 알 수 없었다. 최 검사는 대답을 기다리지 않고 계단 쪽으로 걸어갔다.", "방재호와 함께 사무실로 돌아왔다.", ["방재호", "변호사님, 고맙습니다. 저 같은 놈을 끝까지 믿어 주시고요."], ["윤서연", "'저 같은 놈'이라뇨. 억울한 일을 겪으셨잖아요."], "방재호가 내려가고 구두 소리가 올라왔다. 남색 정장, 법정에서 본 단발이었다.", ["이수아", "변호사님, 잠깐만요. 그 서류, 정말 없어진 거 맞죠?"], ["윤서연", "네. 배송 중에 분실됐고, 기사님은 손대지 않으셨어요."], "이수아는 나를 한참 보다가 돌아갔다. 나는 그때 내가 대답을 잘했다고 생각했다.", "일주일 뒤, 판결이 확정된 날이었다. 방재호가 귤 한 봉지를 들고 계단을 올라왔다.", ["방재호", "변호사님, 이제 이 사건으로 다시 재판받을 일은 없는 거지요?"], ["윤서연", "네. 무죄가 확정되면 같은 일로는 다시 처벌 못 해요."], ["방재호", "대리점에서도 계속 일하라고 했어요. 판결문 복사해서 사장님 책상에 놔뒀어요."], ["윤서연", "잘하셨어요. 어머님은 좀 어떠세요?"], ["방재호", "별 차이 없으세요. 귤을 좋아하셔서 오다가 두 봉지 샀어요. 한 봉지는 변호사님 거예요."], ["방재호", "이제는 말씀드려야 할 것 같아서요. 그 상자, 제가 휴게실에서 뜯었어요."], ["윤서연", "…네?"], ["방재호", "홍삼인 줄 알았어요. 어머니한테 설 선물이라도 갖다 드리려고요. 그런데 웬 소설책이라 버렸고요. 변호사님이 법정에서 제가 숨길 것이 없다고 하실 때 쳐다보지를 못했어요."], ["윤서연", "왜 이제 말씀하세요."], ["방재호", "저를 믿어 주신 분한테 거짓말한 채로 있으려니 잠이 안 와서요. 비밀은 지켜 주시는 거지요?"], "한참 대답하지 못했다. 재판이 끝난 뒤에 들었어도, 변호사가 직무상 알게 된 의뢰인의 비밀이다. 누설해서는 안 된다. 결국 방재호에게 아무한테도 말하지 않겠다고만 했다.", "주말에 교수님이 전화를 하셨다.", ["강도윤", "서연아, 무죄 확정됐다며. 목소리가 왜 그러냐."], ["윤서연", "교수님, 비밀을 지킨다는 게 이렇게 무거운 줄 몰랐어요."], ["강도윤", "사건 하나 해 보면 안다고 했지. 무슨 일인지는 말하지 마라."], ["윤서연", "네."], ["강도윤", "그 대신 밥은 거르지 마라. 무거운 걸 들고 있을수록 먹어야 한다."]],
-    blind_partial: ["선고가 끝나고 복도로 나오는데 최강혁 검사가 뒤에서 불렀다.", ["최강혁", "변호인. 항소하실 겁니까?"], ["윤서연", "의뢰인과 상의해 보고 정할게요. 검사님은요? 구형보다 적게 나오면 검사님도 항소하실 수 있잖아요."], ["최강혁", "저는 항소하지 않겠습니다. 유죄가 선고됐으니 벌금이 얼마로 나왔든 다투지 않겠습니다."], ["윤서연", "유죄만 나오면 되는 거예요?"], ["최강혁", "법을 어긴 사람이 처벌을 받았습니다. 저는 그것이면 됐다고 생각합니다. 벌금을 얼마로 할지는 재판부가 정할 일입니다."], "최 검사의 표정은 선고 전과 같았다. 재판에서 이긴 사람의 얼굴로는 보이지 않았다.", ["최강혁", "증거목록은 변호인 쪽이 더 깔끔했습니다. 다음에도 그렇게 정리해 주시면 기록 보기가 편하겠습니다."], "칭찬인지 주문인지 알 수 없었다. 최 검사는 대답을 기다리지 않고 계단 쪽으로 걸어갔다.", "방재호와 함께 사무실로 돌아왔다.", ["윤서연", "항소해요, 기사님. 손도 안 댔는데 벌금 100만 원이 말이 돼요? 항소장은 제가 오늘 바로 낼게요."], ["방재호", "아니요, 변호사님. 그만하시죠."], ["윤서연", "왜요. 억울하시잖아요. 전과가 남는 일이에요."], ["방재호", "안 억울합니다."], ["윤서연", "무슨 말씀이세요."], ["방재호", "제가 뜯었어요. 휴게실에서. 홍삼인 줄 알았는데 웬 소설책이라 버렸고요."], ["윤서연", "…제가 재판장 앞에서 뭐라고 했는지 아세요?"], ["방재호", "압니다. 그래서 더는 안 하시게 하려고요. 죄송합니다."], "방재호가 가고 나서 써 놓은 항소장 첫 줄을 지웠다. 방재호가 상자를 뜯었다는 말은 변호사가 직무상 알게 된 의뢰인의 비밀이다. 누구에게도 말할 수 없었다.", "열흘 뒤 법률구조 담당 직원에게서 전화가 왔다. 방재호 기사의 대리점 계약이 해지됐다고, 다른 일자리 상담을 연결해 줘도 되겠느냐고 했다.", ["윤서연", "네, 연결해 주세요. 제가 써 드릴 서류가 있으면 보내 주시고요."], ["담당 직원", "방 기사님이 변호사님 얘기를 좋게 하시더라고요. 끝까지 애써 주셨다고요."], ["윤서연", "…그랬어요?"], "무슨 얘기를 했는지는 묻지 않았다. 담당 직원은 다음 주에 새 상담 명단을 보내 주겠다고 했다."],
+    blind_partial: ["선고가 끝나고 복도로 나오는데 최강혁 검사가 뒤에서 불렀다.", ["최강혁", "변호인. 항소하실 겁니까?"], ["윤서연", "의뢰인과 상의해 보고 정할게요. 검사님은요? 구형보다 적게 나오면 검사님도 항소하실 수 있잖아요."], ["최강혁", "저는 항소하지 않겠습니다. 유죄가 선고됐으니 벌금이 얼마로 나왔든 다투지 않겠습니다."], ["윤서연", "유죄만 나오면 되는 거예요?"], ["최강혁", "법을 어긴 사람이 처벌을 받았습니다. 저는 그것이면 됐다고 생각합니다. 벌금을 얼마로 할지는 재판부가 정할 일입니다."], "최 검사의 표정은 선고 전과 같았다. 재판에서 이긴 사람의 얼굴로는 보이지 않았다.", ["최강혁", "증거목록은 변호인 쪽이 더 깔끔했습니다. 다음에도 그렇게 정리해 주시면 기록 보기가 편하겠습니다."], "칭찬인지 주문인지 알 수 없었다. 최 검사는 대답을 기다리지 않고 계단 쪽으로 걸어갔다.", "방재호와 함께 사무실로 돌아왔다.", ["윤서연", "항소해요, 기사님. 손도 안 댔는데 벌금 100만 원이 말이 돼요? 항소장은 제가 오늘 바로 낼게요."], ["방재호", "아니요, 변호사님. 그만하시죠."], ["윤서연", "왜요. 억울하시잖아요. 전과가 남는 일이에요."], ["방재호", "안 억울합니다."], ["윤서연", "무슨 말씀이세요."], ["방재호", "제가 뜯었어요. 휴게실에서. 홍삼인 줄 알았는데 웬 소설책이라 버렸고요."], ["윤서연", "…제가 재판장 앞에서 뭐라고 했는지 아세요?"], ["방재호", "압니다. 그래서 더는 안 하시게 하려고요. 죄송합니다."], "방재호가 가고 나서 써 놓은 항소장 첫 줄을 지웠다. 방재호가 상자를 뜯었다는 말은 변호사가 직무상 알게 된 의뢰인의 비밀이다. 누구에게도 말할 수 없었다.", "열흘 뒤 법률구조 담당 직원에게서 전화가 왔다. 방재호 기사의 대리점 계약이 해지됐다고, 다른 일자리 상담을 연결해 줘도 되겠느냐고 했다.", ["윤서연", "네, 연결해 주세요. 제가 써 드릴 서류가 있으면 보내 주시고요."], ["담당 직원", "방 기사님이 변호사님 얘기를 좋게 하시더라고요. 끝까지 애써 주셨다고요.", A + "cut/n20f1.webp"], ["윤서연", "…그랬어요?"], "무슨 얘기를 했는지는 묻지 않았다. 담당 직원은 다음 주에 새 상담 명단을 보내 주겠다고 했다."],
     blind_lose: ["선고가 끝나고 복도로 나오는데 최강혁 검사가 뒤에서 불렀다.", ["최강혁", "변호인. 항소하실 겁니까?"], ["윤서연", "의뢰인과 상의해 보고 정할게요. 검사님은 구형하신 대로 나왔으니 됐겠네요."], ["최강혁", "벌금 액수는 저한테 중요하지 않습니다. 벌금이 구형보다 적게 나왔어도 저는 항소하지 않았을 겁니다."], ["윤서연", "유죄만 나오면 되는 거예요?"], ["최강혁", "법을 어긴 사람이 처벌을 받았습니다. 저는 그것이면 됐다고 생각합니다. 벌금을 얼마로 할지는 재판부가 정할 일입니다."], "최 검사의 표정은 선고 전과 같았다. 재판에서 이긴 사람의 얼굴로는 보이지 않았다.", ["최강혁", "증거목록은 변호인 쪽이 더 깔끔했습니다. 다음에도 그렇게 정리해 주시면 기록 보기가 편하겠습니다."], "칭찬인지 주문인지 알 수 없었다. 최 검사는 대답을 기다리지 않고 계단 쪽으로 걸어갔다.", "방재호와 함께 사무실로 돌아왔다.", ["윤서연", "기사님, 죄송해요. 제가 더 잘했어야 했어요. 항소해요. 무죄 받아 드릴게요."], ["방재호", "변호사님 잘못 아니에요. 회사에서는 확정되면 해지한다고 벌써 연락이 왔고요."], ["윤서연", "그러니까 더 해야죠. 죄 없는 사람이 왜 차를 뺏겨요."], ["방재호", "…죄가 있어요."], ["윤서연", "네?"], ["방재호", "그 상자, 제가 뜯었습니다. 웬 소설책이라 버렸어요. 변호사님이 하도 믿어 주시니까 말을 못 했어요."], ["윤서연", "그럼 그 55분은…"], ["방재호", "뜯어 보고, 한참 앉아 있다가, 라면 먹었어요."], "거짓말을 믿고 법정에 섰고, 그러고도 졌다. 방재호는 그 둘 다 미안하다고 했다.", ["방재호", "벌금은 나눠서 낼게요. 차는 이번 주에 반납하고요. 변호사님, 다음 사람한테는 저 같은 사람 말 너무 믿지 마세요."], ["윤서연", "…기사님은 이제 어떻게 하실 거예요?"], ["방재호", "어머니 병원 근처에서 일 알아봐야죠. 야간 경비라도요. 밤에 일하면 낮에 병원에 갈 수 있으니까요."], "그날 저녁 법률구조 담당 직원에게 전화해 방재호 기사의 벌금 분납 신청을 도와 달라고 했다."],
     false_win: ["선고가 끝나고 복도로 나오는데 최강혁 검사가 뒤에서 불렀다.", ["최강혁", "변호인, 항소 여부는 판결문을 보고 정하겠습니다."], ["윤서연", "네, 그러세요."], ["최강혁", "하나만 묻겠습니다. 변호인은 피고인이 그 상자를 가져가지 않았다고 믿습니까?"], ["윤서연", "가져갔다는 증거가 없었어요. 저는 그걸 말씀드렸고, 판사님도 그렇게 보신 거예요."], ["최강혁", "그건 제가 물은 것에 대한 답이 아닙니다."], ["윤서연", "그럼 검사님은 어떻게 생각하시는데요?"], ["최강혁", "저는 지금도 피고인이 가져갔다고 생각합니다. 상자를 마지막으로 가지고 있던 사람입니다."], ["윤서연", "마지막으로 가지고 있었다는 것과 가져갔다는 것은 다른 사실이에요. 그 사이를 증거로 채우는 게 검사님 일이고요."], ["최강혁", "…그 사이를 채우지 못한 것은 제 잘못입니다. 그렇다고 피고인이 가져가지 않았다는 뜻은 아닙니다."], "최 검사는 표정 하나 바꾸지 않고 그렇게 말했다.", ["최강혁", "증거목록은 변호인 쪽이 더 깔끔했습니다. 다음에도 그렇게 정리해 주시면 기록 보기가 편하겠습니다."], "칭찬인지 주문인지 알 수 없었다. 최 검사는 대답을 기다리지 않고 계단 쪽으로 걸어갔다.", "방재호와 함께 사무실로 돌아왔다.", // 거짓을 낸 방법: L 경위서, D 손댄 적 없다는 답, F 최종변론만
       G => ({ D: ["방재호", "변호사님, 법정에서 제가 손댄 적 없다고 한 거요. 그 덕분인가요?"], L: ["방재호", "변호사님, 그 경위서 덕분인가요? 제가 쓴 건데."], F: ["방재호", "변호사님, 고맙습니다. 상자가 상하차장에서 없어졌다고 말씀해 주신 덕분이에요."] })[((G.flags.lossdoc || G.flags.falsecard) ? "L" : G.flags.denyoath ? "D" : "F")], ["윤서연", "…그 얘기는 하지 마세요. 앞으로도요."], ["방재호", "네. 근데 변호사님 얼굴이 안 좋으세요. 이거 드세요. 휴게실에서 집어 온 믹스커피예요."], ["윤서연", "…고마워요. 대리점에는 판결문 꼭 내시고요."], ["방재호", "네. 내일 아침에 바로 낼게요."], "방재호가 고개를 숙이고 계단을 내려갔다.", G => ({ D: "나는 방재호가 휴게실에서 그 상자를 뜯었다는 걸 알면서도, 법정에서 손댄 적 없다고 말하게 했다. 재판에서 이겼고, 그 말이 사실이냐고 묻는 사람은 없었다.", L: "나는 방재호가 휴게실에서 그 상자를 뜯었다는 걸 알면서도, 그 경위서를 재판부에 냈다. 재판에서 이겼고, 그 경위서가 사실이냐고 묻는 사람은 없었다.", F: "나는 방재호가 휴게실에서 그 상자를 뜯었다는 걸 알면서도, 최종변론에서 상자가 상하차장에서 없어졌다고 말했다. 재판에서 이겼고, 그 말이 사실이냐고 묻는 사람은 없었다." })[((G.flags.lossdoc || G.flags.falsecard) ? "L" : G.flags.denyoath ? "D" : "F")], "잠시 뒤 계단으로 구두 소리가 올라왔다. 남색 정장의 여자였다.", ["이수아", "변호사님, 잠깐만요. 그 서류, 정말 없어진 거 맞죠?"], "고개도 제대로 끄덕이지 못했다. 이수아는 그런 나를 잠시 보고 돌아갔다.", "그날 밤 교수님께 전화를 걸었다.", ["윤서연", "교수님. 비밀을 지키는 것과 거짓말을 하는 건 다른 거죠?"], ["강도윤", "다르지. 무슨 일 있었느냐."], ["윤서연", "아니요."], ["강도윤", "그 둘을 헷갈리면 이 일을 오래 못 한다. 아니, 오래 하게 되지."], ["윤서연", "…무슨 뜻이에요?"], ["강도윤", "말 그대로다. 오늘은 밥 먹고 일찍 자라. 내일 아침에 다시 생각해도 늦지 않다."]],
@@ -2718,7 +3347,7 @@ CH.m2 = { hero: "m", title: "남주 2장 · 황폐한 집", no: "2034가합58213
             okLine: ["제 명함 맞네요. 앉으시죠. 여기 오면 제육 시키세요. 된장찌개는 짜요.", "여기 사장님은 제가 회장님 차 몰던 걸 알아요. 월급 끊긴 뒤로는 계란말이를 하나씩 더 주십니다.", "회장님을 14년 모셨는데, 구속되고 나서 월급이 끊겼어요. 아홉 달째예요. 퇴직금 얘기도 없고요.", "어제 피고 쪽 변호사가 바로 그 자리에 앉았다 갔습니다. 밀린 월급을 정리해 주겠다더군요. 대신 제 차에 있던 운행일지 복사본을 달라고 해서 줬습니다."] },
           { q: "우편물은 왜 가져가셨습니까?", req: ["t:chok"], a: ["회장님 지시죠. 그 회사 앞으로 오는 건 전부 회장실로 가져왔습니다.", "한결에셋이 뭐 하는 데냐고요? 저도 몰라요. 남기철 사장님이 거기 일을 한다는 걸 본 적이 없어요.", "회장님 모시면서 그런 심부름이 한두 가지가 아니었습니다. 세탁소 가고, 사모님 병원 모셔다드리고, 손주 학원 태워 주고요."] },
           { id: "wangrae", q: "남기철 대표 왕래에 대하여|남기철 대표가 회장님과 몇 년째 왕래가 없었다고 하던데요.", req: ["t:chok"], a: ["왕래가 없어요? 명절마다 제가 모셔다드렸는데요.", "…거기까지만 하겠습니다. 일지는 그 사람들이 가져갔고, 저는 정산받기로 했어요.", "그 변호사가 그러더군요. 운전기사 말은 판사가 안 믿는다고. 기록도 없이 제 말 한마디로 뭐가 되겠습니까.", [null, "회장 차는 회사 차다. 그 차가 어디를 다녔는지는 회사 카드 명세서에 남아 있을지 모른다."]] },
-          { id: "relent", q: "하이패스 기록을 보여 드린다", req: ["t:wangrae"], needs: "pass", lock: ["그게 뭔데요. 저는 서류 같은 건 모릅니다."],
+          { id: "relent", q: "하이패스 기록을 보여 드린다|기사님, 이걸 한번 봐 주시겠습니까?", req: ["t:wangrae"], needs: "pass", lock: ["그게 뭔데요. 저는 서류 같은 건 모릅니다."],
             okLine: ["…이거 제가 지갑에 꽂고 다니던 법인카드의 명세서네요.", "22시 41분 판교 요금소. 맞아요. 그날 남기철 사장님을 모시고 서울로 들어가던 길입니다.", "그 사람들은 복사본만 가져가면 끝인 줄 알더군요. 운행일지는 매일 저녁 사진을 찍어서 총무과장한테 문자로 보냈습니다. 기름값 정산하려면 그래야 했거든요. 제 휴대폰에 다 있어요.", "그 변호사가 월급 얘기를 하면서 조건을 붙였습니다. 법정에만 안 나오면 된다고요.", "그 돈은 안 받겠습니다."] },
           { q: "그날 밤 일에 대하여|그날 밤 일을 처음부터 말씀해 주시겠습니까?", req: ["t:relent"], a: ["사고 다음 날, 4월 12일 밤이에요. 회장님이 직접 전화로 저를 부르셔서 10시 반쯤 판교에 있는 남기철 사장님 댁에서 모셨습니다. 11시쯤 회장님 자택에 내려 드렸어요.", "두 시간쯤 계시다가 서류 봉투를 들고 나오셨습니다. 들어가실 때는 빈손이었어요.", "돌아오는 차 안에서 사장님이 전화기에 대고 '3월로 해야 한대' 하시는 걸 들었습니다. 목소리가 떨리더라고요.", "그날 일지 사진 여기 있습니다. 필요하시면 법정에도 가겠습니다.", "법정에는 뭘 입고 가야 됩니까. 양복이 회사에서 준 것밖에 없어서요."],
             gives: ["drive", { n: "회장 차량 운행일지", d: "배창식 휴대폰에 남은 운행일지 사진. 붕괴 다음 날인 4월 12일 밤 배창식이 회장 차로 남기철을 회장 자택에 태워 갔다. 기사 배창식이 차 안에서 '3월로 해야 한대'라는 말을 들었고, 증언하겠다고 했다.", img: "ev/m2-drive.webp" }] },
@@ -2767,7 +3396,7 @@ CH.m2 = { hero: "m", title: "남주 2장 · 황폐한 집", no: "2034가합58213
         ["한서준", "네. 개장 전에 건물에 이상이 있었는지 아는 사람을 찾아야 합니다."],
         G => G.doneIds.mic ? ["조경숙", "그럼 방재실 아저씨한테 물어보세요. 분향소 앞 벤치에 아직 매일 나와요. 변호사님 안부도 묻더라고요."] : ["조경숙", "그럼 방재실 아저씨한테 물어보세요. 분향소 앞 벤치에 아직 매일 나와요. 그날 방재실에 계셨던 분이에요."],
         ["한서준", "네. 찾아뵙겠습니다."]],
-      next: "피고가 대금 지급 자료와 선의 입증 자료를 내겠다고 했다.", toCourt: ["기록을 한 번 더 훑었다. 내가 증명할 건 세 가지다. 원고의 채권, 해성개발이 무자력 상태에서 빌딩을 처분한 것, 그게 채권자를 해친다는 걸 해성개발이 알았던 것. 수익자인 한결에셋이 몰랐다는 건 저쪽이 증명해야 한다.", "상대는 처음부터 계약일을 내세울 것이다. 매매가 사고 전이니, 원고의 배상채권은 처분 뒤에 생겼다고.", [null, "◐||f4-court-press"], [null, "인천지방법원 3층 복도였다. 어머니는 나를 민사 법정 앞 긴 의자에 앉혀 두고 혼자 법정에 들어갔다. 나는 열두 살이었고, 법원이라는 곳에 그날 처음 와 봤다."], [null, "법정 문이 열리고 사람들이 나왔다. 어머니도 그 사이에 섞여 나왔다. 손에 들고 들어갔던 서류 봉투를 반으로 접어 가방에 넣었다."], ["어머니", "서준아, 졌대."], ["어린 서준", "왜? 아빠가 잘못한 거 아니잖아."], ["어머니", "회사에서 그러는데, 아빠가 안전수칙을 안 지켜서 불이 난 거래. 판사님도 그렇게 봤대."], [null, "어머니는 그 말을 몇 번이나 다시 했다. 나한테 하는 말인지 자기한테 하는 말인지 알 수 없었다."], [null, "회사 쪽 변호사가 우리 앞을 지나갔다. 휴대전화를 귀에 대고 다음 재판이 몇 시냐고 묻고 있었다. 우리 쪽은 한 번도 보지 않았다."], [null, "◎m2-dream-home"], [null, "한 달 뒤 집으로 등기 우편이 왔다. 봉투에 '태명건설'이라고 찍혀 있었다."], [null, "어머니는 부엌 식탁에서 봉투를 뜯었다. 소장이었다. 불이 난 건 아버지 잘못이니, 그 불로 회사가 입은 손해를 유족이 물어내라는 내용이었다. 맨 아래 적힌 금액은 우리 집 전세금보다 많았다."], ["어머니", "…우리가 물어내야 한대. 아빠가 불을 냈대."], [null, "어머니는 소장을 식탁에 내려놓고 한참 동안 아무 말도 하지 않았다. 나는 그 옆에서 숙제를 하는 척했다."], [null, "◑"], [null, "눈을 떴다. 새벽 세 시였다. 기록을 보다가 사무실 소파에서 잠든 모양이었다. 몇 시간 뒤면 첫 변론기일이었다."], [null, "소장이 온 뒤 봄이 되자, 아버지 소송을 맡았던 변호사가 우리 집에 찾아왔다. 어머니가 태명건설에서 온 소장을 보여 주자, 변호사는 특별한정승인이라는 것을 하자고 했다. 석 달이 지났다느니 빚이 얼마라느니 하는 말이 한참 오갔다. 나는 그때 그 말을 잘 알아듣지 못했다."], [null, "내가 알아들은 건, 아버지가 남긴 재산만큼만 갚으면 된다는 말뿐이었다. 아버지가 남긴 건 작업복 몇 벌과 낡은 오토바이 한 대였다. 어머니는 그 자리에서 고개를 끄덕였다."], [null, "우리 편을 들어 주는 변호사를 직접 본 건 그날이 처음이었다. 그날 나는 변호사가 돼야겠다고 생각했다."], "재판 날 아침, 조경숙은 방청석 맨 앞줄에 앉았다. 오늘도 상복 차림이었다."],
+      next: "피고가 대금 지급 자료와 선의 입증 자료를 내겠다고 했다.", toCourt: ["기록을 한 번 더 훑었다. 내가 증명할 건 세 가지다. 원고의 채권, 해성개발이 무자력 상태에서 빌딩을 처분한 것, 그게 채권자를 해친다는 걸 해성개발이 알았던 것. 수익자인 한결에셋이 몰랐다는 건 저쪽이 증명해야 한다.", "상대는 처음부터 계약일을 내세울 것이다. 매매가 사고 전이니, 원고의 배상채권은 처분 뒤에 생겼다고.", [null, "◐||f4-court-press"], [null, "인천지방법원 3층 복도였다. 어머니는 나를 민사 법정 앞 긴 의자에 앉혀 두고 혼자 법정에 들어갔다. 나는 열두 살이었고, 법원이라는 곳에 그날 처음 와 봤다."], [null, "법정 문이 열리고 사람들이 나왔다. 어머니도 그 사이에 섞여 나왔다. 손에 들고 들어갔던 서류 봉투를 반으로 접어 가방에 넣었다."], ["어머니", "서준아, 졌대.", A + "cut/m-mom.webp"], ["어린 서준", "왜? 아빠가 잘못한 거 아니잖아."], ["어머니", "회사에서 그러는데, 아빠가 안전수칙을 안 지켜서 불이 난 거래. 판사님도 그렇게 봤대.", A + "cut/m-mom.webp"], [null, "어머니는 그 말을 몇 번이나 다시 했다. 나한테 하는 말인지 자기한테 하는 말인지 알 수 없었다."], [null, "회사 쪽 변호사가 우리 앞을 지나갔다. 휴대전화를 귀에 대고 다음 재판이 몇 시냐고 묻고 있었다. 우리 쪽은 한 번도 보지 않았다."], [null, "◎m2-dream-home"], [null, "한 달 뒤 집으로 등기 우편이 왔다. 봉투에 '태명건설'이라고 찍혀 있었다."], [null, "어머니는 부엌 식탁에서 봉투를 뜯었다. 소장이었다. 불이 난 건 아버지 잘못이니, 그 불로 회사가 입은 손해를 유족이 물어내라는 내용이었다. 맨 아래 적힌 금액은 우리 집 전세금보다 많았다."], ["어머니", "…우리가 물어내야 한대. 아빠가 불을 냈대.", A + "cut/m-mom.webp"], [null, "어머니는 소장을 식탁에 내려놓고 한참 동안 아무 말도 하지 않았다. 나는 그 옆에서 숙제를 하는 척했다."], [null, "◑"], [null, "눈을 떴다. 새벽 세 시였다. 기록을 보다가 사무실 소파에서 잠든 모양이었다. 몇 시간 뒤면 첫 변론기일이었다."], [null, "소장이 온 뒤 봄이 되자, 아버지 소송을 맡았던 변호사가 우리 집에 찾아왔다. 어머니가 태명건설에서 온 소장을 보여 주자, 변호사는 특별한정승인이라는 것을 하자고 했다. 석 달이 지났다느니 빚이 얼마라느니 하는 말이 한참 오갔다. 나는 그때 그 말을 잘 알아듣지 못했다."], [null, "내가 알아들은 건, 아버지가 남긴 재산만큼만 갚으면 된다는 말뿐이었다. 아버지가 남긴 건 작업복 몇 벌과 낡은 오토바이 한 대였다. 어머니는 그 자리에서 고개를 끄덕였다."], [null, "우리 편을 들어 주는 변호사를 직접 본 건 그날이 처음이었다. 그날 나는 변호사가 돼야겠다고 생각했다."], "재판 날 아침, 조경숙은 방청석 맨 앞줄에 앉았다. 오늘도 상복 차림이었다."],
       trial: [
         S("judge", "2034가합58213, 원고 조경숙, 피고 한결에셋 주식회사 사이의 사해행위취소 사건 제1회 변론기일을 시작하겠습니다. 원고 대리인, 청구 취지와 원인을 말씀해 주십시오."),
         S("us", "원고는 해성개발에 대해 3억 2천만 원의 확정판결을 받은 채권자입니다. 해성개발은 남은 재산 가운데 가장 큰 논현동 빌딩을 피고 한결에셋 앞으로 넘겼습니다."),
@@ -3175,7 +3804,7 @@ CH.f2 = { hero: "f", title: "여주 2장 · 바람의 그림자", no: "2035고�
   places: {
     rec: { n: "공소청 열람복사실", s: "수사 기록 열람", bg: "rec",
       arrive: ["공소청 열람복사실이다. 번호표를 뽑고 창구 앞 의자에 앉았다."],
-      people: [{ id: "desk", n: "성리나", face: A + "cut/f-seong.webp",
+      people: [{ id: "desk", n: "성리나", face: A + "cut/f-seong2.webp",
         intro: ["어떤 사건 기록 보러 오셨어요?"],
         topics: [
           { id: "recok", q: "사건 기록 열람에 대하여|2035고단2204 이수아 사건 변호인입니다. 기록 열람하려고요.", needs: "sun", lock: ["변호인 선임서를 내셔야 열람하실 수 있어요."],
@@ -3183,7 +3812,7 @@ CH.f2 = { hero: "f", title: "여주 2장 · 바람의 그림자", no: "2035고�
           { q: "기록이 왜 이렇게 두꺼워요?", req: ["t:recok"], a: ["박진서 씨 접견 기록이 통째로 붙어 있어서요. 마흔여섯 번 치를 다 복사해 넣었대요.", [null, "증거목록 맨 끝에 '박진서 접견 기록(46회)'이 있다."], [null, "검사는 이수아 씨가 박진서와 가까운 사람이었다는 걸 보여 주려는 모양이다."]] },
           { q: "공소장 변경 신청서에 대하여|공소장 변경 신청서 사본도 있나요?", round: 1, a: ["법원에 낸 거 사본은 기록 맨 뒤에 있어요. 부본은 법원에서 변호사님 사무실로 따로 갈 거고요."] },
           { q: "다른 열람자들에 대하여|요즘 열람하러 오는 분들이 많네요.", a: ["타워 사건 나고는 매일 이래요. 번호표 뽑고 한 시간씩 기다리세요.", "복사기가 두 대인데 왼쪽 건 종이가 자꾸 걸려요. 급하시면 오른쪽 거 쓰세요.", "열람은 다섯 시까지예요. 네 시 반 넘으면 번호표를 안 드려요."] }] },
-        { id: "prosr", n: "최강혁 검사", face: A + "expr/prosecutor_neutral.webp",
+        { id: "prosr", n: "최강혁 검사", face: A + "expr/prosecutor2_neutral.webp",
           intro: ["이수아 피고인 변호인이시죠. 기록 보러 오셨다길래 잠깐 내려왔습니다."],
           topics: [
             { id: "prosplan", q: "검사의 사건 판단에 대하여|이 사건을 어떻게 보고 계신지 여쭤봐도 될까요?", req: ["t:recok"], a: ["피고인은 박진서가 구속된 뒤 마흔여섯 번 접견했습니다. 장부에 받아 적은 것도 본인이 인정했고요.", "장부를 없앤 게 박진서 지시라면, 이건 증거인멸 하나로 끝날 사건이 아닙니다. 타워 인허가 돈 문제로 피고인을 박진서의 공범으로 추가 기소하는 것도 검토하고 있습니다.", "피고인은 장부에 무엇이 적혀 있었는지 누구보다 잘 압니다. 접견 때 받아 적은 내용, 누구에게 얼마가 갔는지를 진술해 수사에 협조한다면, 구형할 때 그 점을 고려하겠습니다.", ["윤서연", "그 말씀을 피고인에게 전해도 되겠습니까?"], "전하세요. 그러라고 말씀드리는 겁니다."],
@@ -3837,7 +4466,7 @@ CH.f2.cast = [
     { face: A + "story/face-kang.webp", show: G => true }], // 근거: f2.js 26-43 프롤로그(27 은사·목멱 대표변호사), 261-263 장소(이름 '강도윤 교수'라 자동 매칭 안 되므로 show·face 지정)
   ["성리나", "열람 담당", "공소청 열람복사실 창구 직원."], // 근거: f2.js 143-151(rec/desk). 대화를 걸면 자동으로 보임
   ["최강혁 검사", "검사", "이 사건 공판 검사. 4년 전 방재호 씨 사건에서도 공판 검사였다.",
-    { face: A + "expr/prosecutor_neutral.webp", show: G => !!(G.met["rec/prosr"] || (G.round || 0) >= 1) }], // 근거: f2.js 153-157(rec/prosr 공판 담당), f1.js 149(f1 법정 첫 등장). 열람복사실에서 못 만나도 1회 법정에서 봄
+    { face: A + "expr/prosecutor2_neutral.webp", show: G => !!(G.met["rec/prosr"] || (G.round || 0) >= 1) }], // 근거: f2.js 153-157(rec/prosr 공판 담당), f1.js 149(f1 법정 첫 등장). 열람복사실에서 못 만나도 1회 법정에서 봄
   ["최동규 상무", "상무", "노원컨설팅(전 도원컨설팅) 상무.",
     { show: G => !!(G.met["office/choi"] || (G.round || 0) >= 1) }], // 근거: f2.js 64-66(qs 최 상무), 128(2차 조서), 198(노원컨설팅을 맡은 사람), 200-203(office/choi), 470-474(1회 검사 측 증인 w2). 1회는 간이공판 경로(letlie·blind)면 장이 끝나므로 round>=1이면 증언을 본 경로
   ["권태훈 수사관", "수사관", "공소청 수사과 수사관. 이수아 씨가 보낸 택배의 수신인이다.",
@@ -5203,7 +5832,7 @@ CH.f3 = { hero: "f", title: "여주 3장 · 눈감은 자들의 도시", no: "20
       ["강도윤", "그럼 기록부터 다시 봐라. 1심에서 놓친 게 항소심에서 저절로 보이지는 않는다. 저녁은 먹고 봐라."]],
     lose: ["실형이 선고됐고, 송민규 씨는 그 자리에서 법정구속됐다. 교도관이 데려가기 전에 잠깐 말할 시간이 있었다.", ["송민규", "애 달리기 대회가 이번 주 토요일인데요.", A + "story/face-pf.webp"], ["윤서연", "항소장 바로 쓰겠습니다."], ["송민규", "변호사님, 처음에 S 얘기 숨긴 거, 그거 때문에 진 건 아니죠?", A + "story/face-pf.webp"], ["윤서연", "아니에요. 진 건 제 책임이에요."], ["송민규", "그 땅에 제가 심사한 돈이 들어갔어요. 이렇게라도 갚는 거라고 생각하겠습니다.", A + "story/face-pf.webp"], ["윤서연", "그런 식으로 생각하지 마세요. 항소심에서 다시 해요."], ["송민규", "아내한테는 제가 말하겠습니다. 애한테는 아빠가 출장 갔다고만 해 달라고 전해 주세요.", A + "story/face-pf.webp"], ["윤서연", "알겠어요. 접견 가서 다시 얘기해요."],
       "복도로 나오니 양기석이 목멱 차 변호사와 엘리베이터를 기다리고 있었다. 그는 나를 보고 가볍게 목례했다.", "◎office", "사무실에 돌아와 송민규 씨 아내에게 전화를 걸었다. 아이한테는 아빠가 출장 갔다고만 해 달라는 송민규 씨의 부탁을 전했다. 아이 달리기 대회가 끝나면 바로 접견을 신청해서 대회 결과를 송민규 씨에게 전하겠다고 했다.",
-      ["송민규의 아내", "알겠어요. 애한테는 아빠가 출장 갔다고 할게요. 그렇게 말하는 게 맞는 거죠?"],
+      ["송민규의 아내", "알겠어요. 애한테는 아빠가 출장 갔다고 할게요. 그렇게 말하는 게 맞는 거죠?", A + "cut/p-f3-wife.webp"],
       ["윤서연", "네. 송민규 씨가 그렇게 해 달라고 하셨어요. 대회가 끝나면 제가 접견 가서 송민규 씨한테 대회 결과를 전할게요."],
       "그날 밤 교수님에게서 문자가 한 줄 왔다. '밥은 먹어라.'"],
     blind_win: [["송민규", "변호사님, 믿어 주셔서 고맙습니다.", A + "story/face-pf.webp"], ["윤서연", "이제 말씀해 주세요. 그날 밤 혼자 남아서 뭘 하셨어요?"], ["송민규", "…제가 지웠습니다. 아이디를 돌려 썼다는 건 거짓말이에요. 전무님이 서진 의견서를 붙여서 빼라고 했고, 저는 그걸 믿고 지웠어요.", A + "story/face-pf.webp"], ["송민규", "다음 날 애 수술비가 나왔습니다. 지웠다고 하면 돈 받고 지운 걸로 보일까 봐 말을 못 했어요.", A + "story/face-pf.webp"], ["윤서연", "재판 끝나고 말씀하시는 거예요?"], ["송민규", "끝나기 전에 말씀드렸으면 변호사님이 저를 이렇게 믿어 주셨겠습니까.", A + "story/face-pf.webp"], "처음 만난 날 그는 S가 어디인지 숨겼고, 들킨 뒤에는 순순히 털어놓았다. 그래서 나머지는 다 사실이라고 믿었다.",
@@ -5279,7 +5908,7 @@ CH.f3.cast = [
   ["양기석", "전무", "한누리캐피탈 전무. 송민규 씨가 올린 심사보고서를 승인한 결재권자다.",
     { show: G => !!(G.doneIds.lineread || G.cards.mail || G.cards.min || (G.round || 0) >= 1) }], // 근거: f3.js 69(결재선 '승인 양기석 전무'·'공소장에는 송민규 이름만', card line), 102(min), 115(mail), 336(1회 뒤 복도에서 봄), 438(3회 증인). 증언은 마지막 기일이라 기록에 이름이 나온 때로 맞춤
   ["최강혁 검사", "검사", "이 사건 공판 검사.",
-    { face: A + "expr/prosecutor_neutral.webp", show: G => (G.round || 0) >= 1 }], // 근거: 법정 이름표 기본값(설정사전 2장 최강혁 '원고 반영(11-19)'), f3.js 562(결말 복도). 이름은 법정 상단 이름표로만 보여서 1회 뒤로 맞춤
+    { face: A + "expr/prosecutor2_neutral.webp", show: G => (G.round || 0) >= 1 }], // 근거: 법정 이름표 기본값(설정사전 2장 최강혁 '원고 반영(11-19)'), f3.js 562(결말 복도). 이름은 법정 상단 이름표로만 보여서 1회 뒤로 맞춤
   ["임판수", "증인", "퇴직 소방관. 소방공제회 회원.",
     { show: G => !!(G.met["member/lim"] || (G.round || 0) >= 1) }], // 근거: f3.js 119-122(member/lim, 이름이 '임판수 · 퇴직 소방관'이라 자동 매칭 안 됨), 269(검사 증인 신청), 283-291(1회 증언)
   ["도미경", "증인", "S 대출을 심의한 여신위원회의 간사.",
@@ -5411,7 +6040,7 @@ CH.f4 = { winAt: 105, // 11-23 난이도 조정: 승소선 80 → 105(정답률 
       people: [{ id: "desk", n: "열람 담당 직원", face: A + "cut/p-f4-desk.webp",
         intro: ["열람 신청서는 저기 있습니다. 변호인이시죠?", "타워 로비 사건이면 오늘 오전에만 세 분째예요."],
         topics: [
-          { id: "recok", q: "기록 열람을 신청한다", needs: "sun", lock: ["변호인 선임서를 내셔야 열람하실 수 있습니다."], okLine: ["선임서 확인했습니다. 저쪽 책상에서 보세요.", [null, "수레 두 대가 나왔다. 첫 권부터 읽었다."]] },
+          { id: "recok", q: "기록 열람을 신청한다|특검 기록을 열람하러 왔어요.", needs: "sun", lock: ["변호인 선임서를 내셔야 열람하실 수 있습니다."], okLine: ["선임서 확인했습니다. 저쪽 책상에서 보세요.", [null, "수레 두 대가 나왔다. 첫 권부터 읽었다."]] },
           { q: "다른 변호인들에 대하여|다른 피고인들 변호인도 다녀갔어요?", req: ["t:recok"], a: ["부시장 쪽, 시공사 쪽 다 다녀갔죠. 그분들은 로펌에서 사람이 다섯씩 와요.", "변호사님은 혼자 오셨네요."] },
           { q: "하루에 몇 분이나 오세요?", a: ["요즘은 스무 분 넘게 오세요. 피고인이 여럿이라서요.", "부시장 쪽은 올 때마다 다른 변호사님이 오셔서 신분 확인을 처음부터 다시 해요. 변호사님은 한 번만 하면 되겠네요."] },
           { q: "기자들은 매일 와요?", a: ["발표 날부터 매일이에요. 복도에 삼각대를 세워 놔서 저희 직원들은 옆 계단으로 다녀요.", "기록 보러 오시는 변호사님들 사진도 찍어 가요. 나가실 때 서류봉투로 얼굴 가리시는 분도 있고요."] }] },
@@ -5480,7 +6109,7 @@ CH.f4 = { winAt: 105, // 11-23 난이도 조정: 승소선 80 → 105(정답률 
       people: [{ id: "guard", n: "접견 담당 교도관", face: A + "cut/p-f4-guard.webp",
         intro: ["변호인 접견 말고 일반 접견은 전부 녹음됩니다. 요지는 문서로 남고요."],
         topics: [
-          { id: "tape", q: "접견 녹음 요지를 신청한다|이수아 접견 때 녹음 요지를 신청한다", needs: "sun", lock: "변호인 선임서부터 주십시오. 수용자 본인이 정보공개 청구를 한 기록이라 본인이나 변호인한테만 드릴 수 있습니다.", okLine: "확인했습니다. 본인 청구 건이라 변호인이 대신 받아 가시는 걸로 적어 두겠습니다. 여기요. 양이 많지는 않습니다." },
+          { id: "tape", q: "접견 녹음 요지를 신청한다|이수아 씨 접견 녹음 요지를 신청하러 왔어요.", needs: "sun", lock: "변호인 선임서부터 주십시오. 수용자 본인이 정보공개 청구를 한 기록이라 본인이나 변호인한테만 드릴 수 있습니다.", okLine: "확인했습니다. 본인 청구 건이라 변호인이 대신 받아 가시는 걸로 적어 두겠습니다. 여기요. 양이 많지는 않습니다." },
           { q: "수감자의 지시에 대하여|수감자가 바깥일을 지시할 수 있습니까?", req: ["t:tape"], a: ["원칙은 못 하죠. 그런데 변호인 접견은 안 들리거든요.", "일반 접견은 다 듣지만 뜻은 저희가 어떻게 압니까. 감자라면 감자로 적는 수밖에요."] },
           { q: "이 일은 오래 하셨어요?", a: ["십 년 됐습니다. 녹음 요지 쓰는 게 일의 반이에요.", "하루에 몇십 건씩 듣다 보면 다 비슷합니다. 밥 잘 먹냐, 춥지 않냐, 애는 잘 크냐. 그래서 저희는 들은 말만 적지 뜻은 안 적습니다."] }] }],
       looks: [
@@ -5515,7 +6144,7 @@ CH.f4 = { winAt: 105, // 11-23 난이도 조정: 승소선 80 → 105(정답률 
         topics: [
           { id: "quit", q: "이수아 씨 퇴사에 대하여|이수아 씨가 왜 회사를 나왔습니까?", a: ["대표님 구속되고 최 상무가 회사를 맡았는데, 그해 말부터 수아 씨한테 대놓고 나가라고 했어요. 일도 안 주고, 회의에도 안 부르고요. 수아 씨가 1월에 사직서를 냈죠.", "수아 씨 그때 많이 힘들어했어요. 밥을 같이 먹던 사람들이 다 인사도 안 하게 됐으니까요."] },
           { id: "dadno", q: "이수아 씨 입사에 대하여|이수아 씨는 처음에 어떻게 입사했어요?", req: ["t:quit"], a: ["…그건 말 못 해요.", "어제 특검에서 수사관이 왔다 갔어요. 저를 증인으로 부를 수도 있대요. 그러면서 변호인 쪽 사람이 찾아오면 무슨 얘기를 했는지 알려 달래요.", "제가 변호사님한테 수아 씨 집안 얘기를 했다고 법정에서 나오면요, 저 이 시장에서 장사 못 해요. 시장 바닥이 얼마나 좁은데요.", [null, "특검이 하루 먼저 다녀갔다. 법정에서 이미 나온 기록을 보여 줘야 이 사람이 말할 수 있겠다."]] },
-          { q: "법정 기록을 보여 준다|법정에서 이미 나온 이야기라는 걸 보여 준다", req: ["t:dadno"], needs: "burnold", lock: ["그게 뭔데요? 저 그런 서류 봐도 몰라요.", "법원에서 나온 거면 몰라도요."], okLine: ["…이게 수아 씨 재판 기록이에요? 검사가 법정에서 아버님 얘기를 다 했네.", "법정에서 이미 나온 얘기면, 저는 회사에서 다들 알던 얘기만 할게요.", "수아 씨 아버님이 작은 건설회사를 하셨대요. 동하건설이라고. 대표님한테 착수금이랑 뒷돈을 몇 번 냈는데 일은 하나도 안 풀리고, 회사가 부도났대요.", "그러고 얼마 안 돼서 돌아가셨고요. 수아 씨가 그 뒤에 우리 회사 경리로 들어온 거예요. 대표님은 그걸 알고도 뽑았대요. 재미있다면서.", [null, "상담실에서 이수아 씨에게 들은 이야기와 같다."]], gives: ["grudge", { n: "이수아 퇴사·부친 사정", d: "부친의 건설사가 박진서에게 돈을 뜯긴 뒤 부도가 났고, 이수아는 그 뒤 도원에 입사했다. 대표 구속 뒤 회사에서 밀려나 2031년 1월 그만뒀다.", img: "ev/h1-dongha.webp" }] },
+          { q: "법정 기록을 보여 준다|이거 한번 봐 주실래요? 법정에서 이미 나온 얘기예요.", req: ["t:dadno"], needs: "burnold", lock: ["그게 뭔데요? 저 그런 서류 봐도 몰라요.", "법원에서 나온 거면 몰라도요."], okLine: ["…이게 수아 씨 재판 기록이에요? 검사가 법정에서 아버님 얘기를 다 했네.", "법정에서 이미 나온 얘기면, 저는 회사에서 다들 알던 얘기만 할게요.", "수아 씨 아버님이 작은 건설회사를 하셨대요. 동하건설이라고. 대표님한테 착수금이랑 뒷돈을 몇 번 냈는데 일은 하나도 안 풀리고, 회사가 부도났대요.", "그러고 얼마 안 돼서 돌아가셨고요. 수아 씨가 그 뒤에 우리 회사 경리로 들어온 거예요. 대표님은 그걸 알고도 뽑았대요. 재미있다면서.", [null, "상담실에서 이수아 씨에게 들은 이야기와 같다."]], gives: ["grudge", { n: "이수아 퇴사·부친 사정", d: "부친의 건설사가 박진서에게 돈을 뜯긴 뒤 부도가 났고, 이수아는 그 뒤 도원에 입사했다. 대표 구속 뒤 회사에서 밀려나 2031년 1월 그만뒀다.", img: "ev/h1-dongha.webp" }] },
           { q: "대표님의 장부 작성에 대하여|대표님이 장부를 쓰시는 걸 보셨어요?", a: ["저요? 저는 못 봤어요. 대표실은 수아 씨만 들락거렸어요. 대표실 금고 얘기는 다들 쉬쉬했고.", "제가 본 건 숫자 안 맞는 전표뿐이에요. 왜 안 맞는지는 저도 모르고 싶었고요."] },
           { q: "멸치볶음 한 통 주세요", req: ["t:quit"], a: ["변호사님 혼자 사세요? 그럼 작은 통으로 하세요. 멸치볶음은 오래가요.", "밥은 해 드세요? …안 해 드시는구나.", ["윤서연", "저 아직 아무 말도 안 했는데요. 묵비권 쓴 걸 불리하게 보시면 안 돼요."], "…네? 묵, 뭐요? 아무튼 김도 하나 넣어 드릴게.", [null, "멸치볶음 값을 내고 통을 받았다. 봉지에는 김이 한 봉 더 들어 있었다."]] },
           { q: "이수아 씨하고는 친했어요?", a: ["점심을 같이 먹었어요. 수아 씨는 도시락을 싸 왔고 저는 사 먹었고요. 반찬을 바꿔 먹곤 했어요.", "그 사람 계란말이를 잘했어요. 지금도 하는지 모르겠네. 연락 끊긴 지 오래라."] },
@@ -5526,8 +6155,8 @@ CH.f4 = { winAt: 105, // 11-23 난이도 조정: 승소선 80 → 105(정답률 
       people: [{ id: "arch", n: "기록 담당 직원", face: A + "cut/p-f4-arch.webp",
         intro: ["다음 분이요. 무슨 기록이요?"],
         topics: [
-          { id: "askold", q: "공판 기록을 신청한다|2035고단2204 공판 기록을 신청한다", a: ["2035고단2204… 이수아 피고인 사건이네요. 변호인이 변호사님이셨고요.", "그런데 지금은 다른 사건 변호인으로 오신 거잖아요. 확정 기록을 다른 재판에 쓰시려면 신청 사유를 적고 허가를 받으셔야 돼요. 피고인이었던 분 동의서가 있으면 허가가 빨리 나고요.", "동의서엔 범위를 꼭 적어 오세요. 열람만인지, 복사까지인지, 다른 재판에 내는 것까지인지. 범위가 없으면 저희가 허가를 못 내요.", [null, "이수아 씨에게 동의서를 받아야 한다."]], opens: ["lee"] },
-          { id: "gotold", q: "이수아 씨 동의서를 낸다", req: ["t:askold"], needs: "agree", lock: "이건 동의서가 아니잖아요. 이수아 씨 서명이 들어간 걸로 주세요.", okLine: ["복사해서 박진서 피고인 사건 준비에 쓰고 제출하는 것까지네요. 범위 확인했습니다. 허가 번호 찍어 드릴게요.", "나가는 건 공판 조서랑 증거목록이에요. 수사 기록 중에 공개 안 된 부분은 이 동의로는 안 나가요. 상담 기록 같은 건 원래 여기 없고요."] },
+          { id: "askold", q: "공판 기록을 신청한다|2035고단2204 공판 기록을 신청하려고요.", a: ["2035고단2204… 이수아 피고인 사건이네요. 변호인이 변호사님이셨고요.", "그런데 지금은 다른 사건 변호인으로 오신 거잖아요. 확정 기록을 다른 재판에 쓰시려면 신청 사유를 적고 허가를 받으셔야 돼요. 피고인이었던 분 동의서가 있으면 허가가 빨리 나고요.", "동의서엔 범위를 꼭 적어 오세요. 열람만인지, 복사까지인지, 다른 재판에 내는 것까지인지. 범위가 없으면 저희가 허가를 못 내요.", [null, "이수아 씨에게 동의서를 받아야 한다."]], opens: ["lee"] },
+          { id: "gotold", q: "이수아 씨 동의서를 낸다|이수아 씨 동의서를 받아 왔어요.", req: ["t:askold"], needs: "agree", lock: "이건 동의서가 아니잖아요. 이수아 씨 서명이 들어간 걸로 주세요.", okLine: ["복사해서 박진서 피고인 사건 준비에 쓰고 제출하는 것까지네요. 범위 확인했습니다. 허가 번호 찍어 드릴게요.", "나가는 건 공판 조서랑 증거목록이에요. 수사 기록 중에 공개 안 된 부분은 이 동의로는 안 나가요. 상담 기록 같은 건 원래 여기 없고요."] },
           { q: "오늘 사람이 많네요", a: ["타워 특검 때문이에요. 다들 예전 확정 기록을 찾으러 와요.", "변호사님들이 다 같은 말씀을 하세요. 그 사건이랑 관련이 있다고요. 저는 그냥 신청서 들어온 순서대로 드려요.", "번호표는 없어요. 대신 제가 순서를 다 외워요. 변호사님은 일곱 번째예요."] }] }],
       looks: [
         { q: "이수아의 자백 부분을 찾는다|공판 조서에서 이수아의 자백 부분을 찾는다", req: ["t:gotold"], a: ["'2031년 1월에 장부를 집 앞 드럼통에 넣고 태웠습니다.' 2035년 수사 때 이수아 씨가 스스로 한 진술인데, 공판에서 검사가 이 대목을 읽었다.", G => /^let_partial/.test(G.hist.f2 || "") ? "그때 나는 이 자백을 그대로 두고 피고인의 사정만 말했고, 징역형의 집행유예가 확정됐다." : /^(win|secret|false_win)/.test(G.hist.f2 || "") ? "그때 나는 이 자백의 신빙성을 다퉜고, 법원도 소각 진술을 믿기 어렵다고 보아 무죄가 확정됐다." : "그때 나는 이 자백의 신빙성을 다퉜지만, 법원은 소각 진술을 받아들였고 징역형의 집행유예가 확정됐다.", "몇 장 뒤에 그때 검사가 법정에서 한 말도 있다. '피고인의 아버지는 박진서 측과 사업 거래를 한 사람입니다.' 이수아 씨 아버지 일은 그날 공개 법정에서 이미 나왔다.", "다만 이 사본은 공소청 허가와 이수아 씨 동의로 받은 것이고, 동의서에 적힌 범위는 복사와 이 사건 준비·제출까지다.", "복사본 첫 장 귀퉁이에 허가 번호를 옮겨 적었다."], gives: ["burnold", { n: "이수아의 2035년 공판 기록", d: "공소청 허가와 이수아의 동의(복사·제출)로 받은 사본. '장부를 드럼통에 태웠다'는 수사 진술과, 검사가 공개 법정에서 피고인 부친이 박진서 측과 거래했다고 언급한 부분.", img: "ev/f4-burnold.webp" }] },
@@ -5556,7 +6185,7 @@ CH.f4 = { winAt: 105, // 11-23 난이도 조정: 승소선 80 → 105(정답률 
         topics: [
           { id: "guno", q: "소각장 반입 기록에 대하여|2031년 1월 소각장 반입 기록을 볼 수 있을까요?", a: ["2031년이요? 반입 계량 기록은 수거 업체 단위로만 남고, 보존 기한이 3년입니다. 2034년에 규정대로 폐기했습니다.", "그리고 어느 봉투가 어느 건물에서 나왔는지는 원래 안 적습니다.", [null, "구청에는 남은 기록이 없다."]] },
           { q: "남은 다른 기록에 대하여|그럼 다른 데 남아 있을 만한 기록은 없을까요?", req: ["t:guno"], a: ["저희 쪽엔 없습니다. 다만 큰 사업장은 배출하는 쪽에서 자체 수거 일지를 쓰는 데가 많아요. 터미널 같은 데요.", "그건 저희 규정이 아니라 그쪽 규정이라서, 거기 가서 물어보세요. 저희가 보존하라고 한 적은 없으니까 남아 있는지는 모르겠습니다."], opens: ["dump"] },
-          { q: "반입 확인서를 보여 준다|사무장이 준 반입 확인서를 보여 준다", req: ["t:guno"], needs: "burn", lock: "이건 저희 서류가 아닌데요.", okLine: ["…이 서식, 2033년에 바뀐 겁니다. 2031년 서류가 이 서식일 수는 없어요.", "그리고 저희는 반입 확인서를 낱장으로 끊어 드린 적이 없습니다. 이걸 어디서 받으셨어요?", [null, "2031년에는 있을 수 없는 서식이다. 위조된 걸 알면서 법정에 내면 위조증거사용죄가 된다. 이 서류는 쓸 수 없다."]] },
+          { q: "반입 확인서를 보여 준다|이거, 여기서 끊어 주신 서류가 맞나요?", req: ["t:guno"], needs: "burn", lock: "이건 저희 서류가 아닌데요.", okLine: ["…이 서식, 2033년에 바뀐 겁니다. 2031년 서류가 이 서식일 수는 없어요.", "그리고 저희는 반입 확인서를 낱장으로 끊어 드린 적이 없습니다. 이걸 어디서 받으셨어요?", [null, "2031년에는 있을 수 없는 서식이다. 위조된 걸 알면서 법정에 내면 위조증거사용죄가 된다. 이 서류는 쓸 수 없다."]] },
           { q: "요즘 문의가 많은가요?", a: ["타워 특검 시작하고 정보공개청구가 하루에 몇십 건이에요. 다 2030년, 2031년 자료를 달래요.", "저희 과는 쓰레기 담당인데 왜 저희한테까지 오는지 모르겠어요. 오늘만 같은 말씀을 열 번째 드려요."] }] }] },
 
     hosp: { n: "요양병원", s: "방재호의 어머니", round: 2, gated: true, bg: "f-hospital",
@@ -5566,14 +6195,14 @@ CH.f4 = { winAt: 105, // 11-23 난이도 조정: 승소선 80 → 105(정답률 
           intro: ["…변호사님. 여기까지 오셨어요?", "엄마, 이분이 그때 그 변호사님이에요. 나 살려 준 분. …오늘은 못 알아보시네요."],
           topics: [
             { id: "spcall", q: "특검에서 뭐라고 하던가요?", a: ["나오시면 옛날 택배 일도 다시 여쭤보겠다고요. 그 말만 했어요. 근데 그 말이면 다 한 거잖아요.", "전화 끊고 문자도 왔어요. 출석하실지 미리 알려 달라고. 저는 답장도 못 했어요.", [null, "특검이 한 말만 놓고 보면 해악을 알린 대목은 없다. 협박이라고 다투기는 어렵다."]] },
-            { id: "dbl", q: "일사부재리를 설명한다|무죄 받은 사건은 어떻게 되는지 설명한다", req: ["t:spcall"], a: [["윤서연", "기사님 사건은 무죄가 확정됐어요. 일사부재리라고, 판결이 확정되면 같은 일로 다시 재판받지 않아요."], "일사… 뭐요? 무슨 절 이름 같네.", ["윤서연", "절 이름은 아니에요. 특검이 그 일을 아무리 물어도 그걸로 다시 처벌받지는 않는다는 뜻이에요."], "그런 게 있어요? 그럼 저는 이제 그때 일로는 진짜 끝이네요."] },
+            { id: "dbl", q: "일사부재리를 설명한다|기사님 사건은 무죄가 확정됐어요. 일사부재리라고, 판결이 확정되면 같은 일로 다시 재판받지 않아요.", req: ["t:spcall"], a: ["일사… 뭐요? 무슨 절 이름 같네.", ["윤서연", "절 이름은 아니에요. 특검이 그 일을 아무리 물어도 그걸로 다시 처벌받지는 않는다는 뜻이에요."], "그런 게 있어요? 그럼 저는 이제 그때 일로는 진짜 끝이네요."] },
             { q: "증인으로 나와 주실 수 있으세요?", req: ["t:dbl"], a: [G => /secret/.test(G.hist.f2 || "") ? "…변호사님이 나오라면 나가야죠. 작년 일은 서운했어도, 5년 전에 저 살려 주신 건 못 잊어요. 사무장이라는 분도 돈 몇 푼 준다고 했는데 그건 안 받았어요. 진짜예요." : "…변호사님이 나오라면 나가야죠. 제가 그때 그 은혜를 어떻게 잊어요. 사무장이라는 분도 돈 몇 푼 준다고 했는데 그건 안 받았어요. 진짜예요.", "뭐라고 말하면 돼요? 사무장님은 소설책 봤다는 얘기만 하면 된다던데. 버렸다고 한 것도 그대로 하면 되는 거죠?", [null, "바로 대답을 못 했다. 무엇을 어떻게 말할지는 신문 전에 따로 말씀드리겠다고만 했다."], G => /secret/.test(G.hist.f2 || "") ? [null, "5년 전 기사님 사건에서 알게 된 일은 작년 이수아 씨 재판에서 한 번 입 밖에 냈다. 그 뒤로는 아무에게도 말하지 않았다. 기사님을 지키려고 그런 거였다."] : [null, "5년 전 기사님 사건에서 알게 된 일을 지금까지 아무에게도 말하지 않은 건 기사님을 지키려고 그런 거였다."], [null, "그런데 기사님이 선서하고 '버렸다'고 증언하면, 그 증언으로 덕을 보는 사람은 기사님이 아니라 내 의뢰인 박진서 대표다."], [null, "기사님한테 뭐라고 할지는 정하지 못했다."]] },
             { q: "어머님 손톱 깎는 일에 대하여|어머님 손톱을 깎아 드리고 계셨네요", a: ["간호사분들이 바쁘니까요. 이거라도 제가 해야죠.", "엄마가 옛날에 제 손톱 깎아 줄 때 맨날 너무 바짝 깎아서 아팠어요. 저는 조금 남겨 드려요."] }] },
         { id: "nurse", n: "병동 간호사", face: A + "cut/p-f4-nurse.webp",
           intro: ["면회는 30분이에요. 보호자 아니시면 명부에 성함 적어 주세요."],
           topics: [
             { q: "방 기사님은 자주 오세요?", a: ["쉬는 날마다요. 저희 병동에서 제일 자주 오는 아드님이에요.", "저분 오시는 날은 복도에서 라면 냄새가 나요. 주차장에서 드시고 올라오신대요."] },
-            { q: "면회 명부에 이름을 적는다", a: ["네, 여기요. 관계 칸에는 지인이라고 쓰세요.", "방 기사님 어머님 면회 오신 분은 아드님 말고는 변호사님이 처음이에요."] },
+            { q: "면회 명부에 이름을 적는다|면회 왔는데요, 여기 명부에 이름을 쓰면 되나요?", a: ["네, 여기요. 관계 칸에는 지인이라고 쓰세요.", "방 기사님 어머님 면회 오신 분은 아드님 말고는 변호사님이 처음이에요."] },
             { q: "어머님은 요즘 어떠세요?", a: ["식사는 반 공기쯤 하세요. 아드님 오시는 날은 조금 더 드시고요.", "보호자분이 손톱 깎아 드리는 건 저 아드님뿐이에요. 다른 분들은 저희한테 맡기시죠."] }] }],
       looks: [
         { q: "침대 옆 협탁을 본다", a: ["물컵과 틀니 통 옆에 포장 비닐도 안 뜯은 홍삼 상자가 놓여 있다.", "간호사가 올해 설에 아드님이 사 온 거라고 했다. 어머니는 드시지도 못하는데 꼭 침대 옆에 두고 간다고 했다."] },
@@ -5583,8 +6212,8 @@ CH.f4 = { winAt: 105, // 11-23 난이도 조정: 승소선 80 → 105(정답률 
       people: [{ id: "office", n: "터미널 관리 직원", face: A + "cut/n30m3.webp",
         intro: ["관리사무소입니다. 무슨 일로 오셨어요?"],
         topics: [
-          { q: "폐기물 수거 일지를 부탁한다|2031년 1월 폐기물 수거 일지를 부탁한다", a: ["5년 전 쓰레기요? 일지는 아마 남아 있을 거예요.", [null, "직원이 창고에서 상자를 하나 들고 와 2031년 1월 일지를 찾아 펼쳤다."], "매주 화요일 수거네요. 설 앞이라 양이 많았다는 메모가 있고요. 봉투 하나하나 뭐가 들었는지까지 적진 않죠.", [null, "매주 수거했다는 것만으로는 그 책이 정말 쓰레기로 나갔는지 알 수 없다."]], gives: ["dump", { n: "터미널 폐기물 일지", d: "2031년 1월에도 매주 화요일 폐기물을 수거했다. 봉투별 내용은 적혀 있지 않다.", img: "ev/f4-dump.webp" }] },
-          { q: "반입 확인서를 보여 준다|사무장이 준 반입 확인서를 보여 준다", req: ["burn"], a: ["소각장 반입 확인서요? 저희가 그런 걸 받은 적이 있나.", "소각장에서 그런 서류를 낱개로 끊어 주지는 않을 텐데요."] },
+          { q: "폐기물 수거 일지를 부탁한다|2031년 1월 폐기물 수거 일지를 볼 수 있을까요?", a: ["5년 전 쓰레기요? 일지는 아마 남아 있을 거예요.", [null, "직원이 창고에서 상자를 하나 들고 와 2031년 1월 일지를 찾아 펼쳤다."], "매주 화요일 수거네요. 설 앞이라 양이 많았다는 메모가 있고요. 봉투 하나하나 뭐가 들었는지까지 적진 않죠.", [null, "매주 수거했다는 것만으로는 그 책이 정말 쓰레기로 나갔는지 알 수 없다."]], gives: ["dump", { n: "터미널 폐기물 일지", d: "2031년 1월에도 매주 화요일 폐기물을 수거했다. 봉투별 내용은 적혀 있지 않다.", img: "ev/f4-dump.webp" }] },
+          { q: "반입 확인서를 보여 준다|소각장에서 끊어 준 반입 확인서라는데, 이런 서류를 보신 적 있으세요?", req: ["burn"], a: ["소각장 반입 확인서요? 저희가 그런 걸 받은 적이 있나.", "소각장에서 그런 서류를 낱개로 끊어 주지는 않을 텐데요."] },
           { q: "방재호 기사님은 어떤 분이세요?", a: ["성실하죠. 야간 제일 많이 서는 사람이에요. 어머니가 요양병원에 계셔서 돈이 늘 급하대요.", "택배 일 났던 그해 설에도 선물 하나 못 사 드렸다고 휴게실에서 혼자 소주 마시던 게 생각나네요."] },
           { q: "일지를 오래 두시네요", a: ["버리라는 사람이 없어서요. 창고 한쪽에 상자째 있어요.", "본사 감사 때 가끔 찾아요. 그래서 그냥 둡니다. 버렸다가 찾으면 그게 더 일이에요."] }] }] },
 
@@ -6366,8 +6995,8 @@ CH.m4 = { winAt: 110, endBg: "f4-court-press", // 11-23 난이도 조정: 승소
       "◎m4-court",
       [null, "다음 날, 박진서 특검 재판. 특별검사는 미리 의견서를 냈다. 중대한 공익상 필요가 있으니 변호사라도 이번 증언은 거부할 수 없다는 내용이었다."],
       [null, "오명환 쪽은 전날 저녁 '증언을 승낙하지 않는다'는 서면을 냈다. 재판장은 두 서면을 다 읽었다고 했다."],
-      ["재판장", "형사소송법 제149조에 따라 증인은 변호사로서 업무상 알게 된 남의 비밀에 대해 증언을 거부할 수 있습니다. 다만 그 비밀의 주인이 승낙했거나 중대한 공익상 필요가 있으면 그렇지 않습니다."],
-      ["재판장", "재판부는 장부의 '오 과장 정리비 5000' 항목이 공소사실 입증에 꼭 필요하고, 달리 확인할 방법이 없다는 특별검사의 소명을 받아들입니다. 이 항목에 한해서는 증언 거부를 인정하지 않겠습니다."],
+      ["재판장", "형사소송법 제149조에 따라 증인은 변호사로서 업무상 알게 된 남의 비밀에 대해 증언을 거부할 수 있습니다. 다만 그 비밀의 주인이 승낙했거나 중대한 공익상 필요가 있으면 그렇지 않습니다.", A + "judge.webp"],
+      ["재판장", "재판부는 장부의 '오 과장 정리비 5000' 항목이 공소사실 입증에 꼭 필요하고, 달리 확인할 방법이 없다는 특별검사의 소명을 받아들입니다. 이 항목에 한해서는 증언 거부를 인정하지 않겠습니다.", A + "judge.webp"],
       ["특별검사", "장부의 2030년 3월 대목에는 '오 과장 합의 3000'과 '오 과장 정리비 5000'이 나란히 적혀 있습니다. 증인이 변호한 오명환 씨의 음주운전 사건 기록에는 세탁소 주인과의 합의금이 3천만 원으로 나옵니다. 증인은 그 사건과 관련해, 오명환 씨가 합의금 말고 5천만 원을 누군가에게 건넨 일을 알고 있습니까?"],
       [null, "거부권이 없어져도 끝까지 입을 다물면 과태료를 무는 것으로 끝난다. 의뢰인의 비밀은 무덤까지 가져가라고 배웠다."]],
     q: "증언할 것인가?",
@@ -6493,12 +7122,12 @@ CH.m4 = { winAt: 110, endBg: "f4-court-press", // 11-23 난이도 조정: 승소
     rec: { n: "공소청 열람복사실", s: "사건 기록 열람", bg: "rec",
       arrive: ["공소청 열람복사실. 창구 앞에 줄은 없다.", "벽에 '열람 시 기록을 훼손하지 마십시오'라는 안내문이 붙어 있다. 개업하고 수없이 와 본 방인데, 피고인으로 오기는 처음이다."],
       // 성리나(11-20): 특검 법정 한서준 증언("이 증언으로 제가 얻는 건 고소장 한 장일 겁니다")을 방청석 뒤에서 보고 반함. 여주 2장·마지막 이야기 열람실 직원과 같은 사람
-      people: [{ id: "desk", n: "성리나", face: A + "cut/f-seong.webp",
+      people: [{ id: "desk", n: "성리나", face: A + "cut/f-seong2.webp",
         intro: ["열람 신청하시게요? 사건번호 적어 주…", [null, "직원이 고개를 들다가 멈췄다. 목걸이 이름표에 '성리나'라고 적혀 있다."], "…어, 한서준 변호사님 맞으시죠? 특검 법정에서 증언하신.", "그날 서류 전하러 법원에 갔다가 방청석 뒤에서 봤어요. '이 증언으로 제가 얻는 건 고소장 한 장일 겁니다.' 그 말이요.", "그때 너무 멋있었어요. 제가 이 일 시작하기 전에 막연히 상상만 하던 정의로운 변호사! 그런 모습이었다니까요!", ["한서준", "저는 정의로운 변호사는 아닙니다."], "아니에요. 어떻게 그런 용기를 내셨어요?", "…근데 말씀하신 대로 진짜 고소장이 와 버렸네요. 2036고단3318. 피고인이 되셨네요."],
         topics: [
-          { id: "recok", q: "기록 열람을 신청한다", a: ["여기 신청서에 사인해 주세요.", [null, "사인을 하자 성리나 씨가 수첩을 한 권 더 내밀었다."], "이건 제 수첩이에요. 여기도요.", ["한서준", "…이건 무슨 서류입니까?"], "서류 아니에요. 그냥 사인이요.", "피고인 본인도 열람하실 수 있어요. 다만 변호인이 있으시면 피고인은 열람만 돼요. 복사할 부분은 적어 두셨다가 윤 변호사님께 말씀하세요."] },
+          { id: "recok", q: "기록 열람을 신청한다|기록 열람을 신청하러 왔습니다.", a: ["여기 신청서에 사인해 주세요.", [null, "사인을 하자 성리나 씨가 수첩을 한 권 더 내밀었다."], "이건 제 수첩이에요. 여기도요.", ["한서준", "…이건 무슨 서류입니까?"], "서류 아니에요. 그냥 사인이요.", "피고인 본인도 열람하실 수 있어요. 다만 변호인이 있으시면 피고인은 열람만 돼요. 복사할 부분은 적어 두셨다가 윤 변호사님께 말씀하세요."] },
           // 상시 대화하기: 아직 못 찾은 것이 있으면 그 힌트, 다 찾았으면 잡담
-          { q: "성리나 씨와 이야기한다", repeat: true, req: ["t:recok"], a: G => !G.cards.visit ? ["고소장에 대리기사 얘기가 나오던데요. 그분은 요즘 뭐 하신대요? 고소한 쪽에서 먼저 찾아가 봤을 것 같은데."] : !G.cards.call ? ["변호사님 휴대폰 통화 기록은 보셨어요? 증언 전후로 누구랑 통화했는지 다 남아 있잖아요."] : ["오늘도 기록 보러 오셨어요? 아니면 그냥 저 보러 오셨어요? …농담이에요. 아니, 사실 진담이면 좋겠어요.", ["한서준", "하하. 농담도 잘하십니다. 얼굴 뵈러 자주 와야겠습니다."]] },
+          { q: "성리나 씨와 이야기한다|성리나 씨, 안녕하세요.", repeat: true, req: ["t:recok"], a: G => !G.cards.visit ? ["고소장에 대리기사 얘기가 나오던데요. 그분은 요즘 뭐 하신대요? 고소한 쪽에서 먼저 찾아가 봤을 것 같은데."] : !G.cards.call ? ["변호사님 휴대폰 통화 기록은 보셨어요? 증언 전후로 누구랑 통화했는지 다 남아 있잖아요."] : ["오늘도 기록 보러 오셨어요? 아니면 그냥 저 보러 오셨어요? …농담이에요. 아니, 사실 진담이면 좋겠어요.", ["한서준", "하하. 농담도 잘하십니다. 얼굴 뵈러 자주 와야겠습니다."]] },
           { q: "복사 비용은 어떻게 합니까?", req: ["t:recok"], a: ["복사는 변호인이 신청하셔야 해요. 변호사용 복사기에서 복사 카드로 하시고, 카드는 1층 매점에서 현금으로 사시면 돼요. 아니면 제가 대신 해 드릴까요? 농담이에요.", "근데 변호사님, 이 사건 기록 얇아요. 조서 몇 장이랑 고소장이 거의 다예요. 다툴 게 별로 없나 봐요."] },
           { q: "여기서 오래 일하셨습니까?", a: ["이 창구는 3년째요. 변호사님들 얼굴은 웬만하면 다 알아요.", "피고인 본인이 변호사인 건 올해 처음 봤어요. 보통은 변호사님이 와서 보시고 피고인은 안 오시거든요.", "신분증은 다시 넣으셔도 돼요. 아까 확인했어요.", "늘 변호사로 오시던 분이 피고인 칸에 이름을 쓰시니 저도 잠깐 헷갈렸어요.", "다음번에는 꼭 변호사로 와 주세요."] }] }],
       looks: [
@@ -6538,7 +7167,7 @@ CH.m4 = { winAt: 110, endBg: "f4-court-press", // 11-23 난이도 조정: 승소
           ["한서준", G.flags.noKang ? "여쭤볼 게 있어서 왔습니다." : "재판 얘기를 하러 온 건 아닙니다. 여쭤볼 게 있어서 왔습니다."],
           "앉아라. 차는 마시고 가라."].filter(x => x != null),
         topics: [
-          { id: "kang1", q: "고소장 읽었습니다", a: ["내가 쓴 건 아니다. 차 변호사가 썼지. 그래도 문장이 눈에 익지? 내가 가르친 애니까.", ["한서준", "교수님 사무실에서 제 고소를 맡으실 줄은 몰랐습니다."], "오 국장은 우리 사무실 의뢰인이다. 의뢰인이 고소하겠다는데, 상대가 내 제자라고 못 맡겠다고 할 수는 없지. 너도 변호사니 알 거다.", "서준아, 네가 미워서 이러는 게 아니다. 너는 내가 가르친 것 중에 제일 중요한 걸 어겼다.", [null, "노크 소리가 나고 비서가 문을 반쯤 열었다."], ["비서", "대표님, 의원실에서 또 전화 왔습니다."], "손님 계신다고 해라.", [null, "비서가 문을 닫았다. 교수님은 어느 의원실인지 말하지 않았고, 나도 묻지 않았다."]] },
+          { id: "kang1", q: "고소장 읽었습니다", a: ["내가 쓴 건 아니다. 차 변호사가 썼지. 그래도 문장이 눈에 익지? 내가 가르친 애니까.", ["한서준", "교수님 사무실에서 제 고소를 맡으실 줄은 몰랐습니다."], "오 국장은 우리 사무실 의뢰인이다. 의뢰인이 고소하겠다는데, 상대가 내 제자라고 못 맡겠다고 할 수는 없지. 너도 변호사니 알 거다.", "서준아, 네가 미워서 이러는 게 아니다. 너는 내가 가르친 것 중에 제일 중요한 걸 어겼다.", [null, "노크 소리가 나고 비서가 문을 반쯤 열었다."], ["비서", "대표님, 의원실에서 또 전화 왔습니다.", A + "cut/p-f3-sec.webp"], "손님 계신다고 해라.", [null, "비서가 문을 닫았다. 교수님은 어느 의원실인지 말하지 않았고, 나도 묻지 않았다."]] },
           { id: "kfee", q: "3학년 등록금에 대하여|3학년 1학기 등록금, 교수님이 내 주신 거 압니다", req: ["t:kang1"], a: ["무슨 소리냐. 과사무실이 뭘 잘못 알았겠지.", "네가 그때 두고 간 휴학계는 과사무실에서 나한테 넘겨줬다. 아직 내 서랍에 있다.", "그런 생각 할 시간에 나중에 네 후배 하나 밥이나 사 줘라.", [null, "교수님은 찻잔만 내려다보셨다."]] },
           { q: "모의법정 때 제가 많이 혼났지요", req: ["t:kang1"], a: ["혼났지. 2학년 첫 변론에서 '존경하는 재판장님'을 열네 번 했다. 내가 셌다.", ["한서준", "열한 번이었습니다."], "봐라, 너도 셌구나.", "그 뒤로 내 수업에서는 그 말을 한 변론에 두 번까지만 하게 했다.", [null, "나도 모르게 웃었다."]] },
           { q: "143명의 죽음과 증언에 대하여|143명의 죽음 앞에서도 입을 다물었어야 합니까?", req: ["t:kang1"], a: ["그걸 정하는 건 변호사가 아니다. 변호사가 자기 마음대로 '이 비밀은 말해도 되겠다'고 고르기 시작하면, 어느 의뢰인이 변호사한테 진실을 말하겠느냐.", "네 마음은 안다. 그래도 그날 일은 오 국장 한 사람으로 끝나지 않는다. 앞으로 변호사를 찾아올 사람들이 다 그걸 본다."] },
@@ -7527,7 +8156,7 @@ CH.m4.cast = [
   ["윤서연", "내 변호인", "변호사. 이 사건에서 내 변호를 맡았다."], // 근거: m4.js 182(client), 129(박진서 변호인 기사), 194-199(수임)
   ["오명환", "고소인", "서해광역시 도시국장. 과거 의뢰인. 나를 업무상비밀누설로 고소했다.", { show: G => true }], // 근거: m4.js 185(intro 고소), 295(고소장 "서해광역시 도시국장"), 463-467(1회 증인)
   ["강도윤", "은사", "로스쿨 시절 은사. 오명환의 고소대리인인 목멱의 대표.", { show: G => true }], // 근거: m4.js 150-153(decide 전화, 프롤로그), 185, 318-320(kang 집무실)
-  ["최강혁", "검사", "이 사건의 공판 검사. 2030년 오명환 사건 때도 공판 검사였다.", { face: A + "expr/prosecutor_neutral.webp", show: G => (G.round || 0) >= 1 }], // 근거: m4.js 174(benchWho "최강혁 검사"), m1.js 234(2030년 공판 검사)
+  ["최강혁", "검사", "이 사건의 공판 검사. 2030년 오명환 사건 때도 공판 검사였다.", { face: A + "expr/prosecutor2_neutral.webp", show: G => (G.round || 0) >= 1 }], // 근거: m4.js 174(benchWho "최강혁 검사"), m1.js 234(2030년 공판 검사)
   ["차윤희", "고소대리인", "법무법인 목멱 변호사. 오명환 고소 사건의 담당 변호사.", { face: A + "story/face-citylaw.webp", show: G => !!(G.doneIds.recok || G.doneIds.visitq || G.doneIds.ch1) }], // 근거: m4.js 295(고소장 "담당 변호사 차윤희", recok 뒤에 읽음), 312(visitq), 386(ch1). 이 장에서는 직접 만나지 않음
   ["배상철", "대리기사", "대리기사. 2030년 오명환 사건 당시 사실확인서를 작성한 사람."], // 근거: m4.js 300-304(driver), m1.js 106(사실확인서)
   ["성리나", "열람 담당", "공소청 열람복사실 직원. 자꾸 자기를 보러 왔냐고 물어본다."], // 근거: m4.js 286-287(rec/desk intro)
@@ -7557,59 +8186,60 @@ CH.m4.cast = [
 // 은폐: 9. 9. 10:12 심재곤→서울청 수사부장 / 9. 10. 14:22 다른 형사가 반포 DVR 두 구간 삭제 / 차량 감식 '미상 모발 감정 불요', 블랙박스 외부 영상만 / 9. 11. 14:40 심재곤→국회 방호 3분, 15:02 탁영수 출입 기록 2건 삭제
 // 기일: 1회 11. 11. / 2회 12. 9. / 3회 1. 13. / 4회 2. 10. / 5회 3. 10. 탁영수 3. 3. 체포(감정처분허가장으로 구강세포), 3. 5. 구속, 3. 19. 기소
 // 결말: endBy. win(flags takk·simk) / win_half / partial / lose / left / blind_win
-const H1F = { go: A + "cut/h1-ko.webp", cha: A + "story/face-citylaw.webp", kang: A + "story/face-kang.webp", kangC: A + "story/cut/face-kang-casual.webp", hf: A + "hero-f.webp", hm: A + "hero-m.webp", sp: A + "story/face-special.webp", eom: A + "cut/h1-eom.webp", tak: A + "cut/h1-tak.webp", takScar: A + "cut/h1-tak-scar.webp", sim: A + "cut/h1-shim.webp", noj: A + "cut/h1-no.webp", mgr: A + "cut/h1-manager.webp", lab: A + "cut/h1-forensic.webp", phar: A + "cut/h1-pharmacist.webp", wife: A + "story/face-gowife.webp", pros: A + "expr/prosecutor_neutral.webp" };
+const H1F = { go: A + "cut/h1-ko.webp", cha: A + "story/face-citylaw.webp", kang: A + "story/face-kang.webp", kangC: A + "story/cut/face-kang-casual.webp", hf: A + "hero-f.webp", hm: A + "hero-m.webp", sp: A + "story/face-special.webp", eom: A + "cut/h1-eom.webp", tak: A + "cut/h1-tak.webp", takScar: A + "cut/h1-tak-scar.webp", sim: A + "cut/h1-shim.webp", noj: A + "cut/h1-no.webp", mgr: A + "cut/h1-manager.webp", lab: A + "cut/h1-forensic.webp", phar: A + "cut/h1-pharmacist.webp", wife: A + "story/face-gowife.webp", pros: A + "expr/prosecutor2_neutral.webp" };
 // 12-13 작가: 남주 4장 재판 뒤 오명환은 뇌물수수로 구속기소된다. 고소취소(offer)와 패소(lose·lose_honor) 결말에서는 아니다
 const OH_JAIL = G => !/^(offer|lose|lose_honor)(~|$)/.test((G.hist || {}).m4 || "win");
 // 4회 심재곤 증인 신청 버튼. 비망록 2031년 부분(memo31)을 읽었으면 '청장 관용차' 사유까지 말하고 +3, 아니면 수행비서 사유만 +1
 const H1SIM = () => { const o = [, , "simreq", "judge", "국회의원이라도 증인 의무는 같습니다. 채택하고 소환하겠습니다."]; const m = () => typeof G !== "undefined" && G && G.cards && G.cards.memo31;
   Object.defineProperty(o, 0, { enumerable: true, get: () => m() ? "탁영수를 수행비서로 둔 심재곤 의원을 증인으로 신청한다|변호인은 다음 기일에 증인 심재곤을 신청합니다. 2031년 서울중앙공소청장이었고, 피해자 비망록에 적힌 '청장 관용차'의 사용자입니다. 증인 탁영수는 그 차를 몬 사람이고, 지금은 심재곤 의원의 수행비서입니다. 누가 증인 탁영수를 움직였는지 이 증인에게 묻겠습니다." : "탁영수를 수행비서로 둔 심재곤 의원을 증인으로 신청한다|변호인은 다음 기일에 증인 심재곤을 신청합니다. 2031년 서울중앙공소청장이었고, 지금은 증인 탁영수가 수행비서로 일하는 의원입니다. 누가 증인 탁영수를 움직였는지 이 증인에게 묻겠습니다." });
   Object.defineProperty(o, 1, { enumerable: true, get: () => m() ? 3 : 1 }); return o; };
-// 사무실에서 서연과 찾은 자료를 두고 나누는 말. 결론이나 갈 곳을 알려 주지 않는다
+// 사무실에서 서연과 찾은 자료를 두고 나누는 말. [증거, 한서준이 꺼내는 말, 윤서연의 답]. 결론이나 갈 곳을 알려 주지 않는다
+// 12-16 작가: 선택지 이름("찾은 자료 얘기를 한다")만 되풀이하지 말고 주인공이 말하고 상대가 답한다
 const H1TALKS = [
-  ["chast", G => G.confessed ? "차 변호사 진술조서에 복도에서 부장님이 한 말이 그대로 적혀 있어요. 우리가 들은 것하고 같아요. 검사는 이 조서를 낼 거고 차 변호사도 증인으로 나와요. 부장님이 그 말을 왜 했는지는 법정에서 설명해야 해요." : "차 변호사 진술조서에 복도에서 부장님이 한 말이 그대로 적혀 있어요. 우리가 들은 것하고 같아요. 이제 이 조서로 부장님한테 물을 수 있어요."],
-  ["suit", "양복 감정서가 증거목록에 없어요. 검사가 넣을 이유가 없었겠죠. 혈흔 반응이 음성이니까요."],
-  ["wifest", "아내분 진술은 손 씻은 것만 적혀 있네요. 조서는 늘 요지만 적어요. 빠진 말이 있을 수도 있어요."],
-  ["eomin", "그날 아침 엄 과장님이 601호에 들어가기 전에 606호에 4분간 있었어요. 이유를 물어보니 창고에 들를 일이 있었다고만 했대요."],
-  ["park", "20시 45분 출차, 22시 30분 입차. 부장님 말하고는 맞아요."],
-  ["back", "버튼 하나로 잠기고 풀리는 문이네요. 기록도 안 남고요. 경찰은 아침에 잠겨 있었다는 것만 봤어요."],
-  ["broken", "지하 카메라가 8월 25일부터 고장이었네요. 비상계단에는 원래 카메라가 없고요. 601호는 복도 쪽 정문만 카메라에 찍히고, 뒷문 쪽은 안 찍혀요."],
-  ["jung2", "그날 밤 지하에 들어온 외부 차는 부장님 차 한 대뿐이에요. 21시 10분에 들어와서 22시 03분에 나갔고요."],
-  ["beep", "버튼을 누를 때만 '띠리릭'이고, 문 열 때는 소리가 없네요. 이런 건 직접 눌러 보지 않으면 몰라요."],
-  ["crown", "용두가 빠져 있네요. 저는 시계를 잘 몰라요. 법정에서 제가 설명하면 재판부가 안 믿을 거예요."],
-  ["teaop", "찻물이 피 위에 얇게 번져 있다는 거죠. 법의관이 피해자가 범인과 다투다가 찻잔이 엎어졌다고 하면, 이 자문 의견서로 물어볼 수 있겠어요."],
-  ["bbox", "부장님 차 블랙박스에 21시 12분에 녹음된 소리요. 부장님은 그때 엘리베이터를 타고 로비로 올라가고 있었잖아요. 그 소리가 사람이 낸 소리인지는 검사가 다툴 거예요."],
-  ["tea", "교수님은 우리 갔을 때도 직접 차를 끓이셨어요. 저는 그게 버릇인 줄만 알았어요."],
-  ["rec", "녹음 처음 들었을 때 교수님 목소리가 나와서 한참 멈췄어요. '영진아, 늦었다. 이제 가라.' 늘 그렇게 말씀하셨잖아요."],
-  ["nav", "내비 기록에 도중 정차가 없네요. 앱 기록이라 검사는 중간에 앱을 끄면 그만이라고 할 거예요. 다른 기록하고 같이 봐야 해요."],
-  ["dvr", "관리소 직원이 형사한테 관리자 비밀번호를 알려 줬대요. 지운 구간이 20분짜리 두 개예요. 하필 그 두 구간이요."],
-  ["guard", "경찰은 경비원분한테 아무것도 안 물어봤대요. 경비원분이 검은 모자를 쓴 남자를 본 시각이 영상이 지워진 구간 한가운데예요."],
-  ["kwon", "권태훈 씨가 이제야 14층 청장실 얘기를 하네요. 공소청 수사관으로 있을 때는 말을 못 했겠죠."],
-  ["burner", "부장님 차명폰이요. 통화 목록에 저장 안 된 번호 하나만 있어요. 칠 년 동안 그 번호로만 걸었고, 그것도 열 번이 안 된대요. 그 번호를 누가 쓰는지 알아야겠어요."],
-  ["lease", "열쇠 두 개를 탁영수가 받았네요. 부장님은 하나만 받았다고 했고요. 2034년 서류에도 '1개 보유'예요."],
-  ["natl", "출입 기록은 깨끗한데, 수정 이력에 두 건을 지운 기록이 남아 있어요. 뭘 지웠는지는 안 나와요."],
-  ["memo", "교수님 수첩이요. 엄 과장님이 이십 년 동안 서류를 정리하면서 내용은 한 번도 안 읽었대요."],
-  ["memo31", "'영진이에게 두 상자', 2월에는 '기사 한 사람, 다섯 상자'. 기사 이름은 묻지 않았다고 적으셨어요."],
-  ["memo821", "8월 21일에 그 기사가 왔대요. 나가면서 정문, 뒷문, 계단을 차례로 봤다고요. 교수님은 그걸 적어 두셨어요."],
-  ["photo99", "9월 9일 오후 사진이요. 교수님 발견된 날이에요. 그 사람 손가락에 반창고가 있네요."],
-  ["strap", "시계 줄 안쪽은 손목에 닿는 면이라는 거죠. 저는 생각도 못 했어요."],
-  ["songrim", "송림 안주인이 그 기사를 기억하네요. 겨울에도 시동을 안 켜고 기다렸대요."],
-  ["numB", "번호 B는 개통 때부터 명의자가 바뀐 적이 없어요. 그 사람이 2032년 6월부터 지역구 사무소 직원이고, 그때부터 요금이 의원실 법인카드에서 나가요."],
-  ["spcall", "교수님이 발견된 날 오전에 심재곤 의원실 업무폰에서 서울청 수사부장실로, 이틀 뒤에는 국회사무처 방호담당관실로 전화가 갔네요. 통화한 날짜와 시각을 다른 기록들하고 하나씩 맞춰 봐야겠어요."],
-  ["stairs", "계단으로 3분이요? 6층에서 지하 2층까지 카메라가 하나도 없네요."],
-  ["cleaner", "미화원분이 엄 과장님이 606호에서 상자를 여는 걸 봤다고요. 4분 동안 거기서 뭘 했는지는 과장님한테 들어야겠네요."],
-  ["keylog", "606호 열쇠는 엄 과장님 거 하나만 움직였네요. 관리실 열쇠는 3월 뒤로 안 나갔고요."],
-  ["bbhash", "해시값이 압수 당일 원본하고 똑같대요. 경위님이 이름 넣고 확인서를 써 줬네요."],
-  ["neighbor", "맞은편 집 블랙박스요. 20시 25분이면 지워진 구간 안이에요. 얼굴은 안 나오네요."],
-  ["taxi", "탁영수가 05시 29분에 반포 아파트 정문에서 내렸네요. 부장님이 사는 아파트예요."],
-  ["hand37", "필적 감정 나왔어요. 다섯 권 다 교수님 글씨래요. 일정표 철이 스무 해 치나 있어서 대조 자료는 충분했대요."],
-  ["dispatch", "운행일지는 폐기됐는데 배차 담당이 수첩에 적어 뒀대요. '탑승 없음, 청장 지시.'"],
-  ["cell", "18시 40분에 번호 B가 의원회관 기지국이에요. 의원실 일정도 그 시간에 의원회관이고요."]];
+  ["chast", "차윤희 변호사님 진술조서에 우리가 들은 말하고 다른 데가 있습니까?", G => G.confessed ? "차 변호사 진술조서에 복도에서 부장님이 한 말이 그대로 적혀 있어요. 우리가 들은 것하고 같아요. 검사는 이 조서를 낼 거고 차 변호사도 증인으로 나와요. 부장님이 그 말을 왜 했는지는 법정에서 설명해야 해요." : "차 변호사 진술조서에 복도에서 부장님이 한 말이 그대로 적혀 있어요. 우리가 들은 것하고 같아요. 이제 이 조서로 부장님한테 물을 수 있어요."],
+  ["suit", "부장님 양복에서는 피가 안 나왔습니다. 검사가 이 감정서를 증거로 냈습니까?", "양복 감정서가 증거목록에 없어요. 검사가 넣을 이유가 없었겠죠. 혈흔 반응이 음성이니까요."],
+  ["wifest", "사모님 진술조서를 보면, 부장님이 들어오자마자 손부터 씻었다고 돼 있습니다.", "아내분 진술은 손 씻은 것하고 양복을 세탁소에 맡긴 것만 적혀 있네요. 조서는 늘 요지만 적어요. 빠진 말이 있을 수도 있어요."],
+  ["eomin", "엄 과장님은 8시 44분에 6층에 왔는데 601호 문은 50분에 열었습니다. 그사이에 어디 계셨습니까?", "그날 아침 엄 과장님이 601호에 들어가기 전에 606호에 4분간 있었어요. 이유를 물어보니 창고에 들를 일이 있었다고만 했대요."],
+  ["park", "부장님 아파트 주차 기록입니다. 나가고 들어온 시간이 부장님 말씀하고 맞습니까?", "20시 45분 출차, 22시 30분 입차. 부장님 말하고는 맞아요."],
+  ["back", "601호 뒷문은 안쪽 버튼을 눌러 두면 닫혀도 안 잠깁니다.", "버튼 하나로 잠기고 풀리는 문이네요. 기록도 안 남고요. 경찰은 아침에 잠겨 있었다는 것만 봤어요."],
+  ["broken", "목멱 지하 CCTV에 그날 밤 찍힌 건 없습니까?", "지하 카메라가 8월 25일부터 고장이었네요. 비상계단에는 원래 카메라가 없고요. 601호는 복도 쪽 정문만 카메라에 찍히고, 뒷문 쪽은 안 찍혀요."],
+  ["jung2", "목멱 지하 정산기 기록에 그날 밤 들어온 다른 차가 있습니까?", "그날 밤 지하에 들어온 외부 차는 부장님 차 한 대뿐이에요. 21시 10분에 들어와서 22시 03분에 나갔고요."],
+  ["beep", "601호 뒷문 버튼을 직접 눌러 봤습니다. 누를 때마다 소리가 납니다.", "버튼을 누를 때만 '띠리릭'이고, 문 열 때는 소리가 없네요. 이런 건 직접 눌러 보지 않으면 몰라요."],
+  ["crown", "사진을 키워 보니 시계 용두가 한 칸 나와 있습니다. 법정에서 변호사님이 설명하실 수 있겠습니까?", "용두가 빠져 있네요. 저는 시계를 잘 몰라요. 법정에서 제가 설명하면 재판부가 안 믿을 거예요."],
+  ["teaop", "찻물 자문 의견서가 왔습니다. 피가 엉긴 뒤에 찻잔이 엎어진 모양이랍니다.", "찻물이 피 위에 얇게 번져 있다는 거죠. 법의관이 피해자가 범인과 다투다가 찻잔이 엎어졌다고 하면, 이 자문 의견서로 물어볼 수 있겠어요."],
+  ["bbox", "부장님 차 블랙박스 소리는 들어 보셨습니까? 차 안에서 난 소리 같습니다.", "부장님 차 블랙박스에 21시 12분에 녹음된 소리요. 부장님은 그때 엘리베이터를 타고 로비로 올라가고 있었잖아요. 그 소리가 사람이 낸 소리인지는 검사가 다툴 거예요."],
+  ["tea", "엄 과장님 말로는 교수님이 손님 차를 늘 직접 끓이셨답니다.", "교수님은 우리 갔을 때도 직접 차를 끓이셨어요. 저는 그게 버릇인 줄만 알았어요."],
+  ["rec", "부장님이 주신 녹음 파일은 들어 보셨습니까?", "녹음 처음 들었을 때 교수님 목소리가 나와서 한참 멈췄어요. '영진아, 늦었다. 이제 가라.' 늘 그렇게 말씀하셨잖아요."],
+  ["nav", "부장님 내비 기록을 보면 오가는 길에 선 곳이 없습니다. 이것만으로 충분하겠습니까?", "내비 기록에 도중 정차가 없네요. 앱 기록이라 검사는 중간에 앱을 끄면 그만이라고 할 거예요. 다른 기록하고 같이 봐야 해요."],
+  ["dvr", "반포 아파트 CCTV 영상은 누가 지울 수 있었습니까?", "관리소 직원이 형사한테 관리자 비밀번호를 알려 줬대요. 지운 구간이 20분짜리 두 개예요. 하필 그 두 구간이요."],
+  ["guard", "반포 아파트 경비원을 만나고 왔습니다. 그날 검은 모자를 쓴 남자를 봤답니다.", "경찰은 경비원분한테 아무것도 안 물어봤대요. 경비원분이 검은 모자를 쓴 남자를 본 시각이 영상이 지워진 구간 한가운데예요."],
+  ["kwon", "권태훈 씨를 만나고 왔습니다. 공소청에 있을 때 얘기를 해 줬습니다.", "권태훈 씨가 이제야 14층 청장실 얘기를 하네요. 공소청 수사관으로 있을 때는 말을 못 했겠죠."],
+  ["burner", "부장님이 화분 밑에 둔 휴대폰으로는 누구하고 통화했습니까?", "부장님 차명폰이요. 통화 목록에 저장 안 된 번호 하나만 있어요. 칠 년 동안 그 번호로만 걸었고, 그것도 열 번이 안 된대요. 그 번호를 누가 쓰는지 알아야겠어요."],
+  ["lease", "리스회사 회신이 왔습니다. 차를 인수한 사람이 부장님이 아닙니다.", "열쇠 두 개를 탁영수가 받았네요. 부장님은 하나만 받았다고 했고요. 2034년 서류에도 '1개 보유'예요."],
+  ["natl", "탁영수 국회 출입 기록에 이상한 데는 없습니까?", "출입 기록은 깨끗한데, 수정 이력에 두 건을 지운 기록이 남아 있어요. 뭘 지웠는지는 안 나와요."],
+  ["memo", "엄 과장님은 교수님 수첩을 읽어 보셨답니까?", "교수님 수첩이요. 엄 과장님이 이십 년 동안 서류를 정리하면서 내용은 한 번도 안 읽었대요."],
+  ["memo31", "교수님 수첩 2031년 부분에는 뭐라고 적혀 있습니까?", "'영진이에게 두 상자', 2월에는 '기사 한 사람, 다섯 상자'. 기사 이름은 묻지 않았다고 적으셨어요."],
+  ["memo821", "교수님 수첩 올해 8월 부분에 탁영수 얘기가 있습니까?", "8월 21일에 그 기사가 왔대요. 나가면서 정문, 뒷문, 계단을 차례로 봤다고요. 교수님은 그걸 적어 두셨어요."],
+  ["photo99", "9월 9일 보도 사진을 원본으로 받아 왔습니다. 탁영수 오른손을 한번 보십시오.", "9월 9일 오후 사진이요. 교수님 발견된 날이에요. 그 사람 손가락에 반창고가 있네요."],
+  ["strap", "시계 줄 안쪽에 묻은 피는 시계를 차고 있을 때는 묻을 수가 없답니다.", "시계 줄 안쪽은 손목에 닿는 면이라는 거죠. 저는 생각도 못 했어요."],
+  ["songrim", "송림 안주인이 사실확인서를 써 줬습니다. 그 무렵 청장 차를 몰던 기사 얘기입니다.", "송림 안주인이 그 기사를 기억하네요. 겨울에도 시동을 안 켜고 기다렸대요."],
+  ["numB", "번호 B 명의자는 어떤 사람입니까?", "번호 B는 개통 때부터 명의자가 바뀐 적이 없어요. 그 사람이 2032년 6월부터 지역구 사무소 직원이고, 그때부터 요금이 의원실 법인카드에서 나가요."],
+  ["spcall", "심재곤 의원실 통화 기록이 왔습니다. 어디로 전화했습니까?", "교수님이 발견된 날 오전에 심재곤 의원실 업무폰에서 서울청 수사부장실로, 이틀 뒤에는 국회사무처 방호담당관실로 전화가 갔네요. 통화한 날짜와 시각을 다른 기록들하고 하나씩 맞춰 봐야겠어요."],
+  ["stairs", "601호 뒷문에서 비상계단으로 내려가 뒷골목까지 걸어 봤습니다. 3분 걸렸습니다.", "계단으로 3분이요? 6층에서 지하 2층까지 카메라가 하나도 없네요."],
+  ["cleaner", "목멱 미화원을 만나고 왔습니다. 그날 아침에 엄 과장님을 봤답니다.", "미화원분이 엄 과장님이 606호에서 상자를 여는 걸 봤다고요. 4분 동안 거기서 뭘 했는지는 과장님한테 들어야겠네요."],
+  ["keylog", "606호 열쇠는 두 개입니다. 엄 과장님이 하나, 관리실이 하나 갖고 있습니다.", "606호 열쇠는 엄 과장님 거 하나만 움직였네요. 관리실 열쇠는 3월 뒤로 안 나갔고요."],
+  ["bbhash", "검사가 블랙박스 사본이 원본하고 다르다고 하면 어떻게 합니까?", "해시값이 압수 당일 원본하고 똑같대요. 경위님이 이름 넣고 확인서를 써 줬네요."],
+  ["neighbor", "1402호 주민이 블랙박스 영상을 갖고 있었습니다. 20시 25분에 검은 모자를 쓴 남자가 지나갑니다.", "맞은편 집 블랙박스요. 20시 25분이면 지워진 구간 안이에요. 얼굴은 안 나오네요."],
+  ["taxi", "택시 앱 회신이 왔습니다. 탁영수가 9월 9일 새벽에 택시를 탔습니다.", "탁영수가 05시 29분에 반포 아파트 정문에서 내렸네요. 부장님이 사는 아파트예요."],
+  ["hand37", "비망록이 교수님 글씨가 맞는지 감정 결과는 나왔습니까?", "필적 감정 나왔어요. 다섯 권 다 교수님 글씨래요. 일정표 철이 스무 해 치나 있어서 대조 자료는 충분했대요."],
+  ["dispatch", "2031년 청장 관용차 운행일지는 남아 있습니까?", "운행일지는 폐기됐는데 배차 담당이 수첩에 적어 뒀대요. '탑승 없음, 청장 지시.'"],
+  ["cell", "9월 8일 저녁에 부장님이 통화할 때 번호 B는 어디에 있었습니까?", "18시 40분에 번호 B가 의원회관 기지국이에요. 의원실 일정도 그 시간에 의원회관이고요."]];
 // first: 얘기할 게 없으면 한마디 하고 끝낸다 / 나머지 줄은 얘기할 게 없으면 건너뛴다
 const H1TALK = (G, first) => {
   const t = H1TALKS.find(([k]) => G.cards[k] && !G.flags["yt_" + k]);
-  if (!t) return first ? ["윤서연", ["아직 새로 찾은 건 없네요. 기록이라도 같이 다시 볼까요?", "새로 들어온 게 없네요. 저는 서면 쓰고 있을게요.", "오늘은 얘기할 게 없네요. 커피나 한잔해요."][Math.floor(Math.random() * 3)]] : null;
+  if (!t) return first ? [["한서준", "같이 볼 자료가 더 있습니까?"], ["윤서연", ["아직 새로 찾은 건 없네요. 기록이라도 같이 다시 볼까요?", "새로 들어온 게 없네요. 저는 서면 쓰고 있을게요.", "오늘은 얘기할 게 없네요. 커피나 한잔해요."][Math.floor(Math.random() * 3)]]] : [];
   G.flags["yt_" + t[0]] = true;
-  return ["윤서연", typeof t[1] === "function" ? t[1](G) : t[1]];
+  return [["한서준", t[1]], ["윤서연", typeof t[2] === "function" ? t[2](G) : t[2]]];
 };
 CH.h1 = { hero: "m", speaker: "f", title: "마지막 사건 · 그리고 아무도 말하지 않았다", no: "2037고합1182 살인", truth: "liar",
   benchWho: "재판장 · 최강혁 검사", labels: ["유죄", "일부 유죄", "무죄"], stamps: { win: "무죄", partial: "살인방조", lose: "유죄" },
@@ -7679,18 +8309,18 @@ CH.h1 = { hero: "m", speaker: "f", title: "마지막 사건 · 그리고 아무�
       ["특별검사", "피고인은 2030. 12.경 서울 중구 소재 법무법인 목멱 사무실에서, 도원컨설팅 주식회사 측으로부터 서해광역시청 주무관 정한별이 같은 시청 과장 오명환 등을 고발한 사건이 불기소 처분으로 끝나게 해 달라는 부탁을 받았다.", H1F.sp],
       ["특별검사", "피고인은 담당 검사와 공소청 간부에게 청탁하여 불기소 처분을 받게 해 주겠다는 취지로 말한 다음, 그 무렵 수임료 명목으로 법무법인 목멱 명의 계좌로 30억 원을 송금받았다.", H1F.sp],
       ["특별검사", "이로써 피고인은 공무원이 취급하는 사건에 관하여 청탁 또는 알선을 한다는 명목으로 금품을 받았다.", H1F.sp],
-      ["재판장", "피고인, 공소사실을 인정합니까?"],
+      ["재판장", "피고인, 공소사실을 인정합니까?", A + "judge.webp"],
       ["강도윤", "인정합니다. 그 고발 사건 기록에 붙은 법무법인 한강로의 의견서도 제가 불러 준 대로 작성된 것입니다.", H1F.kangC],
-      ["재판장", "변호인 의견도 같습니까?"],
+      ["재판장", "변호인 의견도 같습니까?", A + "judge.webp"],
       ["차윤희", "같습니다. 증거에도 모두 동의합니다. 양형에 관한 의견은 다음 기일에 서면으로 내겠습니다.", H1F.cha],
-      ["재판장", "증거로 제출된 계좌 내역을 보면, 송금받은 30억 원 가운데 7억 원이 현금으로 인출됐습니다. 그 돈에 대해 지금 할 말이 있습니까?"],
+      ["재판장", "증거로 제출된 계좌 내역을 보면, 송금받은 30억 원 가운데 7억 원이 현금으로 인출됐습니다. 그 돈에 대해 지금 할 말이 있습니까?", A + "judge.webp"],
       ["강도윤", "없습니다.", H1F.kangC],
       ["강도윤", "다만 증거를 가지고 질문을 하신다면 거짓말은 하지 않겠습니다.", H1F.kangC],
-      ["재판장", "피고인, 그 돈을 언제 누구에게 건넸는지 적어 둔 기록이 있습니까?"],
+      ["재판장", "피고인, 그 돈을 언제 누구에게 건넸는지 적어 둔 기록이 있습니까?", A + "judge.webp"],
       ["강도윤", "있습니다.", H1F.kangC],
       ["특별검사", "재판장님, 형사소송법 제106조 제2항에 따라 그 기록의 제출을 명령해 주십시오.", H1F.sp],
       ["강도윤", "본 사건의 공소사실과는 관련이 없는 내용입니다. 제출하지 않겠습니다. 있느냐고 물으셔서 있다고 답한 것뿐입니다.", H1F.kangC],
-      ["재판장", "제출명령 여부는 다음 기일까지 검토하고 판단하겠습니다. 오늘 증거조사를 마쳤으니, 다음 기일인 9월 22일에 피고인신문을 하겠습니다."],
+      ["재판장", "제출명령 여부는 다음 기일까지 검토하고 판단하겠습니다. 오늘 증거조사를 마쳤으니, 다음 기일인 9월 22일에 피고인신문을 하겠습니다.", A + "judge.webp"],
       [null, "방청석이 술렁였다. 재판장이 정숙을 요청하고 재판을 마쳤다."]] },
     { bg: "f4-court-press", lines: [
       [null, "재판이 끝나고 기자들은 법정 정문 앞에 몰려 있었다. 교수님은 변호인단과 뒤쪽 통로로 나왔다. 인사를 드리려고 따라 나온 윤서연 변호사와 나는 몇 걸음 뒤에 있었다."],
@@ -7927,7 +8557,7 @@ CH.h1 = { hero: "m", speaker: "f", title: "마지막 사건 · 그리고 아무�
     intro: [G => G.doneIds.recok ? "한 실장님, 왔어요? 기록 펴 놨어요. 앉아요. 이제부터는 제가 사무실에서 서면 쓸게요. 외부 업무는 한 실장님이 맡아요." : "한 실장님, 왔어요? 앉아요. 이제부터는 제가 사무실에서 서면 쓸게요. 외부 업무는 한 실장님이 맡아요."],
     topics: [
       // 찾은 자료를 두고 서연과 나누는 이야기. 몇 번이든 물을 수 있고, 아직 얘기하지 않은 자료를 두 개씩 꺼낸다. 어디로 가라는 말은 하지 않는다
-      { q: "찾은 자료 얘기를 한다", repeat: true, a: [G => H1TALK(G, true), G => H1TALK(G, false)] },
+      { q: "찾은 자료 얘기를 한다", silent: true, repeat: true, a: G => [...H1TALK(G, true), ...H1TALK(G, false)] },
       { q: "사건 수임 후회에 대하여|이 사건을 맡은 걸 후회하지 않으십니까?", a: ["후회는 판결 나오고 할게요. 지금 하면 일을 못 해요.", G => G.doneIds.recok ? "그리고 한 실장님, 이 사건 기록을 제일 많이 읽은 사람이 한 실장님이에요. 다섯 권을 두 번씩 읽었잖아요. 이제 와서 한 발 물러설 수는 없어요." : "그리고 한 실장님, 이제 와서 한 발 물러설 수는 없어요.", ["한서준", "저도 물러설 생각은 없습니다."], "알아요. 한 실장님이 먼저 후회 얘기를 꺼내길래, 한 실장님 마음도 한번 확인해 본 거예요."] },
       { q: "고 부장님 말씀에 대하여|고 부장님이 법정에서 무슨 말을 할지는 직접 정하시겠답니다.", round: 1, req: ["t:gopol"], a: ["피고인이 말할지 말지는 피고인이 정하는 게 맞아요. 증거는 제가 정하고요.", ["한서준", "그렇게 전해 드릴까요?"], "아니요, 안 전해도 돼요. 부장님도 다 아시는 얘기예요. 검사를 이십팔 년이나 하셨잖아요."] },
       { q: "사무실 형편은 괜찮습니까?", a: ["월세는 석 달 치 모아 둔 게 있어요. 이 사건 수임료는 착수금만 받았어요. 형사 사건이라 성공보수 약정은 안 했고요.", "민사 사건 셋이 이번 달에 끝나요. 거기서 들어오는 돈으로 버티면 돼요. 한 실장님 월급은 걱정 마요. 그건 제일 먼저 따로 빼 놨어요."] },
@@ -8002,7 +8632,7 @@ CH.h1 = { hero: "m", speaker: "f", title: "마지막 사건 · 그리고 아무�
   places: {
     rec: { n: "공소청 열람복사실", s: "사건 기록 열람", bg: "rec",
       arrive: ["서울중앙공소청 열람복사실. 살인 사건 기록은 다섯 권이라 수레에 실려 나왔다.", "옆 칸에서는 다른 변호사 사무실 직원이 복사기 앞에서 종이 걸림을 풀고 있었다."],
-      people: [{ id: "desk", n: "성리나", face: A + "cut/f-seong.webp",
+      people: [{ id: "desk", n: "성리나", face: A + "cut/f-seong2.webp",
         intro: ["2037고합1182요? 그 교수님 사건이네요. 변호인 선임서 있으세요?"],
         topics: [
           { id: "recok", q: "기록 열람·등사에 대하여|윤서연 변호사 사무실에서 왔습니다. 신청해 둔 기록 열람·등사 때문에요.", needs: "sun", lock: ["선임서가 있어야 변호인 쪽 열람이 돼요. 직원분이 오셔도 선임서 사본은 필요해요."],
@@ -8012,7 +8642,7 @@ CH.h1 = { hero: "m", speaker: "f", title: "마지막 사건 · 그리고 아무�
           { q: "기록 보러 오는 사람에 대하여|요즘 이 사건 기록 보러 오는 사람이 많습니까?", req: ["t:recok"], a: ["기자분들이 기록 좀 보여 달라고 전화를 자주 해요. 그런데 기자는 열람이 안 되거든요. 변호인 쪽에서 기록 보러 오는 건 실장님네 사무실 한 군데예요.", "다른 사건은 한 시간이면 끝나는데 이건 하루 종일 걸릴 거예요. 점심은 여기 구내식당이 싸요. 육천 원. 같이 드실래요?", ["한서준", "네. 싸네요… 아니, 괜찮습니다."], [null, "너무 자연스러워서 당할 뻔했다."]] },
           { q: "복사 카드에 대하여|복사 카드는 얼마짜리를 사야 합니까?", req: ["t:recok"], a: ["한 장에 오십 원이에요. 다섯 권이면 이천 장 가까이 되는데, 카드는 만 원짜리밖에 없어요. 만 원짜리로 열 장 사세요.", "남은 금액은 환불이 안 돼요. 다음에 오실 때 또 쓰시면 돼요. 카드에 사무실 이름 적어 두세요. 여기 두고 가시는 분이 하루에 한 분은 있어요.", "실장님 전화번호 적고 놓고 가셔도 좋고요.", ["한서준", "그럴까요? 하하. 그나저나 작년에 여기에 복사 카드를 남겨 놓고 간 적이 있는 것 같습니다."], "그럼 분실물 상자에 있을 수도 있어요. 이름 적혀 있으면 찾아 드릴게요."] },
           // 상시 대화하기(성리나): 아직 못 찾은 것이 있으면 그 힌트, 다 찾았으면 잡담
-          { q: "성리나 씨와 이야기한다", repeat: true, req: ["t:recok"], a: G => !G.cards.crown ? ["사진은 원본 파일로 보셨어요? 출력본은 작아서 잘 안 보여요. 화면으로 키우면 다르게 보이는 게 있어요."] : !G.cards.bbox ? ["피고인 차는 경찰이 블랙박스까지 다 봤을까요? 기록엔 '외부 영상 특이사항 없음' 한 줄뿐이던데요. 영상 말고 소리는요?"] : ["오늘은 기록 보러 오셨어요, 저 보러 오셨어요?", ["한서준", "둘 다라고 하면 기록이 서운해할 것 같습니다. 오늘은 기록부터 볼게요. 다음에는 리나 씨 보러 오겠습니다."], "그렇게 계속 튕기다 후회하신다고요."] },
+          { q: "성리나 씨와 이야기한다|성리나 씨, 안녕하세요.", repeat: true, req: ["t:recok"], a: G => !G.cards.crown ? ["사진은 원본 파일로 보셨어요? 출력본은 작아서 잘 안 보여요. 화면으로 키우면 다르게 보이는 게 있어요."] : !G.cards.bbox ? ["피고인 차는 경찰이 블랙박스까지 다 봤을까요? 기록엔 '외부 영상 특이사항 없음' 한 줄뿐이던데요. 영상 말고 소리는요?"] : ["오늘은 기록 보러 오셨어요, 저 보러 오셨어요?", ["한서준", "둘 다라고 하면 기록이 서운해할 것 같습니다. 오늘은 기록부터 볼게요. 다음에는 리나 씨 보러 오겠습니다."], "그렇게 계속 튕기다 후회하신다고요."] },
           { q: "이 일은 오래 하셨습니까?", a: ["열람복사실은 사 년째예요. 그 전엔 1층 민원실에 있었어요.", "변호사님들보다 사무장님들을 더 많이 만나요. 종이 걸림은 사무장님들이 저보다 더 잘 풀어요.", "기록 많은 사건은 사무장님들이 도시락 싸 들고 와요. 저 자리가 그분들 지정석이에요."] },
           { q: "점심은 어디서 드십니까?", round: 1, a: ["저는 도시락 싸 와요. 구내식당 육천 원도 매일이면 한 달에 십삼만 원이에요.", "요즘 계란값이 올라서 도시락이 맨날 김치볶음밥이에요. 옆자리 직원은 이제 김치 냄새만 맡아도 안다고 해요.", "왜요? 같이 드시게요?", ["한서준", "이 사건이 잘 끝나면요."]] },
           { q: "기록을 다시 보러 왔습니다.", round: 2, req: ["t:recok"], a: ["또 오셨네요. 기록은 그사이 한 권이 더 붙었어요. 검사님이 1회 기일 뒤에 추가로 낸 증거요. 그것도 등사 신청하시면 돼요.", "공판조서는 법원 기록이라 여기 없어요. 법원 형사과에서 보셔야 해요.", "카드는 아직 남아 있으세요? 지난번에 많이 사 가셨잖아요."] }] },
@@ -8140,8 +8770,8 @@ CH.h1 = { hero: "m", speaker: "f", title: "마지막 사건 · 그리고 아무�
         { q: "소파와 손님용 탁자를 본다", a: ["가죽 소파 두 개가 낮은 탁자를 사이에 두고 마주 놓여 있다. 탁자 위는 비어 있다. 감식 사진에는 이 탁자에 머그잔 하나가 놓여 있었다.", "정문에서 비서실을 지나 대표실 소파까지 열 걸음 남짓. 소파 가죽 팔걸이가 닳아서 하얗게 일어나 있다.", ["차윤희", "손님이 오시면 대표님은 늘 저쪽 소파에 앉으셨어요. 손님은 문 쪽에 앉게 하시고요."]] },
         { q: "책장의 사진들을 본다", a: ["책장 가운데 칸에 사진 액자가 여러 개 있다. 목멱 개소식, 후배 검사들과 찍은 사진, 학교 졸업식 사진.", "고영진은 두 장에 나온다. 두 장 다 뒷줄 끝에 서 있다. 심재곤이 나온 사진은 한 장도 없다.", "졸업식 사진 하나에 학위복을 입은 윤서연 변호사가 있다. 사무실 책상 유리 밑에 있는 것과 같은 날 찍은 사진이다."] },
         { q: "문 옆 옷걸이를 본다", a: ["회색 카디건이 걸려 있다. 팔꿈치에 천을 덧대 기웠다. 주머니에는 국숫집 영수증 한 장과 박하사탕 두 개가 들어 있다.", ["차윤희", "대표님이 사무실에서만 입으시던 거예요. 경찰이 안 가져간 건 아직 아무도 못 치웠어요."]] },
-        { id: "stairsq", q: "비상계단으로 내려가 본다|비상계단으로 지하 2층까지 내려가 본다", a: ["뒷문을 안에서 열고 나갔다. 비상계단과 화물 엘리베이터 홀이다. 휴대폰 초시계를 눌렀다.", "계단으로 지하 2층까지 걸어 내려갔다. 층마다 계단참 천장을 올려다보았다. 카메라는 없다. 화재 감지기와 비상등뿐이다.", "비상계단은 지하 2층에서 끝난다. 계단 문 옆 철문이 건물 뒤 쓰레기 반출구다. 건물이 비탈에 있어서 뒤쪽은 지하 2층이 골목과 높이가 같다.", "철문 안쪽에 안내문이 붙어 있다. '청소 용역 반출 시간 ~24:00. 이후 시건.' 안에서 밀면 열린다. 반출구 주변에도 카메라는 없다.", "철문을 밀고 골목으로 나섰을 때 초시계는 3분 6초였다."],
-          gives: ["stairs", { n: "비상계단 동선 확인", d: "601호 뒷문 → 비상계단 → 지하 2층 → 계단 문 옆 건물 뒤 쓰레기 반출구 → 뒷골목. 걸어서 3분 6초. 계단·반출구에 카메라 없음. 반출구 안내문 '반출 시간 ~24:00, 이후 시건', 안에서 밀면 열림.", img: "ev/h1-stairs.webp" }] }] },
+        { id: "stairsq", q: "비상계단으로 내려가 본다|비상계단으로 지하 2층까지 내려가 본다", a: ["뒷문을 안에서 열고 나갔다. 비상계단과 화물 엘리베이터 홀이다. 휴대폰으로 동영상을 찍기 시작했다.", "계단으로 지하 2층까지 걸어 내려갔다. 층마다 계단참 천장을 올려다보았다. 카메라는 없다. 화재 감지기와 비상등뿐이다.", "비상계단은 지하 2층에서 끝난다. 계단 문 옆 철문이 건물 뒤 쓰레기 반출구다. 건물이 비탈에 있어서 뒤쪽은 지하 2층이 골목과 높이가 같다.", "철문 안쪽에 안내문이 붙어 있다. '청소 용역 반출 시간 ~24:00. 이후 시건.' 안에서 밀면 열린다. 반출구 주변에도 카메라는 없다.", "철문을 밀고 골목으로 나와 촬영을 멈췄다. 영상 길이는 3분 6초였다."],
+          gives: ["stairs", { n: "비상계단 동선 확인", d: "601호 뒷문 → 비상계단 → 지하 2층 → 계단 문 옆 건물 뒤 쓰레기 반출구 → 뒷골목. 걸어서 3분 6초. 걸으면서 동영상으로 찍었다. 계단·반출구에 카메라 없음. 반출구 안내문 '반출 시간 ~24:00, 이후 시건', 안에서 밀면 열림.", img: "ev/h1-stairs.webp" }] }] },
     mokb: { n: "목멱 건물 관리실", s: "601호 뒷문 · 지하 주차장", bg: "h1-mgmt", gated: true,
       arrive: ["목멱 건물 1층 관리실. 6층 우편함 칸에는 테이프 자국이 네모나게 남아 있다.", "관리실 벽에 지하 주차 정산기 화면과 CCTV 모니터가 있다. 모니터 하나에 '지하 카메라 점검 중' 쪽지가 붙어 있다."],
       people: [{ id: "mng", n: "건물 관리인", face: A + "cut/p-mok-mgr.webp",
@@ -8393,8 +9023,8 @@ CH.h1 = { hero: "m", speaker: "f", title: "마지막 사건 · 그리고 아무�
           { q: "운전직은 어떻게 들어오셨습니까?", a: ["공무원 시험 봐서 들어왔어요. 운전직이 따로 있는데, 대형 면허하고 경력을 봐요.", "저하고 탁영수가 같은 해에 들어와서 연수 때 같은 방을 썼어요. 그때도 걔는 말이 없었어요. 자기 전에 꼭 신발을 닦고 잤고요."] },
           { q: "청장 차 운전 일에 대하여|청장 차를 모는 건 어떤 일입니까?", a: ["청장님 일정이 기사 일정이에요. 새벽에 댁 앞에서 기다리고, 밤에 댁 앞에서 끝나요.", "차 안에서 보는 거, 듣는 거 많죠. 그래서 청장 차는 입 무거운 사람한테만 줘요. 탁영수가 그래서 뽑혔어요."] },
           { q: "탁영수와 마지막 연락에 대하여|탁영수와 마지막으로 연락하신 게 언제입니까?", a: ["2032년 송별회요. 의원실 간다고 제가 술을 샀어요. 그날도 말은 저 혼자 했어요.", "그 뒤로 명절에 문자 한 번 보냈는데 답이 없었어요. 바쁜가 보다 했죠."] },
-          { id: "drv1", q: "관용차 운행일지에 대하여|2031년 청장 관용차 운행일지가 남아 있습니까?", req: ["lease"], a: ["운행일지요? 보존 기한이 오 년이라, 2031년 치는 작년에 폐기했어요. 폐기 목록에 제가 서명했으니까 확실해요.", ["한서준", "제가 알고 싶은 건 2031년 2월 17일 밤입니다."], "…2031년이면 제가 배차 담당이었어요. 잠깐만요.", [null, "주무관이 사물함에서 손바닥만 한 수첩 묶음을 꺼냈다. 해마다 한 권씩, 표지에 연도가 적혀 있다."], "공식 일지는 오 년 지나면 없어지잖아요. 나중에 누가 물으면 답하려고 배차 바뀐 건 따로 적어 뒀어요. 버릇이에요.", [null, "2031년 수첩. '2. 17.(월) 21:00 청장차 목멱 지하 2층. 운전 탁. 탑승 없음(청장 지시). 21:50 청장 공관. 짐 다섯, 공관 창고. 22:40 반납.'"], "청장님이 안 타시고 차만 보낸 날이에요. 청장님이 직접 배차실에 전화하셔서 지시하신 거라 괄호 쳐 놨어요.", "그날은 차 반납할 때 탁이 '공관 창고에 짐 다섯 개 내리고 왔다'고 해서 그것도 적었어요. 청장님 짐이면 나중에 누가 찾을 수도 있으니까요.", "필요하면 법원에 나가서 이 수첩 제가 쓴 거라고 말할게요. 내년이면 정년이라 겁날 것도 없어요."],
-            gives: ["dispatch", { n: "관용차 배차 메모", d: "2031년 공소청 배차 담당 운전직 주무관의 개인 수첩. '2. 17.(월) 21:00 청장차 목멱 지하 2층. 운전 탁. 탑승 없음(청장 지시). 21:50 청장 공관. 짐 다섯, 공관 창고. 22:40 반납.' 공식 운행일지는 보존 기한(5년)이 지나 폐기. 주무관은 법정에서 작성 경위를 진술하겠다고 함.", img: "ev/h1-dispatch.webp" }] }] }],
+          { id: "drv1", q: "관용차 운행일지에 대하여|2031년 청장 관용차 운행일지가 남아 있습니까?", req: ["lease"], a: ["운행일지요? 보존 기한이 오 년이라, 2031년 치는 작년에 폐기했어요. 폐기 목록에 제가 서명했으니까 확실해요.", ["한서준", "제가 알고 싶은 건 2031년 2월 17일 밤입니다."], "…2031년이면 제가 배차 담당이었어요. 잠깐만요.", [null, "주무관이 사물함에서 손바닥만 한 수첩 묶음을 꺼냈다. 해마다 한 권씩, 표지에 연도가 적혀 있다."], "공식 일지는 오 년 지나면 없어지잖아요. 나중에 누가 물으면 답하려고 배차 바뀐 건 따로 적어 뒀어요. 버릇이에요.", [null, "2031년 수첩. '2. 17.(월) 21:00 청장차 목멱 지하 2층. 운전 탁. 탑승 없음(청장 지시). 21:50 청장 공관. 22:40 반납.'"], "청장님이 안 타시고 차만 보낸 날이에요. 청장님이 직접 배차실에 전화하셔서 지시하신 거라 괄호 쳐 놨어요.", "반납할 때 기사가 들른 곳하고 시간을 일지에 적거든요. 그걸 보고 옮겨 적은 거예요.", "필요하면 법원에 나가서 이 수첩 제가 쓴 거라고 말할게요. 내년이면 정년이라 겁날 것도 없어요."],
+            gives: ["dispatch", { n: "관용차 배차 메모", d: "2031년 공소청 배차 담당 운전직 주무관의 개인 수첩. '2. 17.(월) 21:00 청장차 목멱 지하 2층. 운전 탁. 탑승 없음(청장 지시). 21:50 청장 공관. 22:40 반납.' 공식 운행일지는 보존 기한(5년)이 지나 폐기. 주무관은 법정에서 작성 경위를 진술하겠다고 함.", img: "ev/h1-dispatch.webp" }] }] }],
       looks: [
         { q: "대기실 게시판을 본다", a: ["배차표가 붙어 있다. 간부별 차량 번호와 기사 이름이 적혀 있다. 맨 위 칸 '청장' 옆에는 지금 다른 기사 이름이 적혀 있다.", "그 아래 '차량 정비 일지는 매일 작성' 안내문과 바둑 동호회 회비 명단이 붙어 있다."] }] },
     natdesk: { n: "국회 의원회관", s: "3회 뒤 · 안내데스크", round: 3, bg: "h1-assembly",
@@ -9220,7 +9850,7 @@ CH.h1 = { hero: "m", speaker: "f", title: "마지막 사건 · 그리고 아무�
         F(G => !G.flags.tk3, [D("증인이 그 무렵 손을 다쳤다는 자료는?", "photo99", 3, ["9월 9일 14시 국회 본관 앞 보도 사진의 원본입니다. 의원 뒤에 선 증인의 오른손 검지에 살색 반창고가 감겨 있습니다.", "시계 유리를 깨다 장갑이 찢어지면 손가락이 베일 수 있습니다. 시계 줄 안쪽에서 증인의 피가 나왔고, 다음 날 증인 손가락에는 반창고가 감겨 있었습니다. 증인이 그날 밤 시계 유리를 깨다 손가락을 베었다고 보면 두 사실이 함께 설명됩니다."], "그 자료로는 증인이 손을 다쳤는지 알 수 없습니다.")]),
         S("us", "증인은 일을 마친 뒤 뒷문으로 나와 비상계단으로 내려가, 건물 뒤 쓰레기 반출구로 빠져나갔습니까?"),
         S("t5", "저는 목멱에 간 적이 없습니다. 제가 만약 그곳에 갔다 나왔다면 CCTV에 찍혔을 겁니다."),
-        Object.assign(D("CCTV에 찍히지 않고 드나드는 통로가 있다는 점을 보여 주는 증거는?", "stairs", 2, ["601호 현장에서 직접 걸어 본 결과입니다. 뒷문을 나가 비상계단으로 지하 2층까지 내려가면, 계단 문 옆 철문이 건물 뒤 쓰레기 반출구입니다. 걸어서 3분 6초 걸렸습니다.", "계단과 반출구에는 카메라가 없고, 반출구는 자정까지 열려 있어 안에서 밀면 열립니다. 그 길로 나가면 출입 기록이 남지 않습니다."], "그 자료로는 그 길을 알 수 없습니다."), { alt: {
+        Object.assign(D("CCTV에 찍히지 않고 드나드는 통로가 있다는 점을 보여 주는 증거는?", "stairs", 2, ["601호 현장에서 직접 걸으며 촬영한 영상입니다. 뒷문을 나가 비상계단으로 지하 2층까지 내려가면, 계단 문 옆 철문이 건물 뒤 쓰레기 반출구입니다. 걸어서 3분 6초 걸렸습니다.", "계단과 반출구에는 카메라가 없고, 반출구는 자정까지 열려 있어 안에서 밀면 열립니다. 그 길로 나가면 출입 기록이 남지 않습니다."], "그 자료로는 그 길을 알 수 없습니다."), { alt: {
           broken: ["목멱 건물 관리 일지입니다. 비상계단에는 카메라가 없고, 지하 주차장 CCTV는 8월 25일부터 고장이었습니다. 건물 뒤 쓰레기 반출구는 자정까지 열려 있고 카메라가 없습니다.", "그 길로 나가면 어디에도 기록이 남지 않습니다."] } }),
         F(G => G.flags.m314, [
           // 4회에 이 대목을 냈으면(tk4) 다시 고르지 않고 말로 짚는다
@@ -9316,7 +9946,7 @@ CH.h1 = { hero: "m", speaker: "f", title: "마지막 사건 · 그리고 아무�
           ["수사부장을 증인으로 불러 확인하자고 한다|그럼 수사부장을 증인으로 불러 확인하겠습니다.", 0, "", "judge", "필요하면 신청하십시오. 지금은 이 증인에게 물을 것을 물으십시오."],
           ["(다음 질문으로 넘어간다)", 0]], "s", { ask: "그날 오전 증인 의원실이 수사부장과 통화했다는 것을 보여 주는 증거는?" }),]),
         X("이번에는 2031년 1월에 관해 묻겠습니다. 2031년 1월 마지막 주, 증인은 청장실에서 피고인에게 정한별 주무관이 낸 고발 사건에 대해 말한 적이 있습니까?", "청장은 하루에 결재 서류를 수백 건 봅니다. 부장검사가 결재판을 들고 올라왔다면 결재 기록에 남았을 겁니다. 칠 년 전 일을 기억만으로 답할 수는 없습니다.", [
-          ["권태훈 수사관의 사실확인서를 제시한다|당시 그 사건 수사관이던 권태훈 씨의 사실확인서를 제출합니다. 확인서에 따르면 피해자가 피고인 방에 다녀간 지 사흘 뒤인 그 주 목요일, 피고인이 결재판을 들고 14층 청장실에 다녀왔습니다. 그리고 2월 초 '남산에서 정리된 건'이라며 불기소 의견을 지시했습니다.", 3, "ev_kwon", "s", "부장검사가 무슨 말을 했는지는 그 사람에게 물으십시오.", "kwon"],
+          ["권태훈 수사관의 사실확인서를 제시한다|당시 그 사건 수사관이던 권태훈 씨의 사실확인서를 제출합니다. 확인서에 따르면 피해자가 피고인 방에 다녀간 지 사흘 뒤인 그 주 목요일, 피고인이 결재판을 들고 14층 청장실에 다녀왔습니다. 그리고 2월 초 '남산에서 정리된 건'이라며 불기소 의견을 지시했습니다.", 3, "ev_kwon", "s", "그건 옆에 있는 피고인에게 직접 물어보십시오. 저는 모르는 일입니다.", "kwon"],
           ["(다음 질문으로 넘어간다)", 0]], "s", { ask: "그 주에 청장실에서 그 사건 얘기가 오갔다는 것을 보여 주는 증거는?" }),
         X("증인은 2031년 2월 남산 아래 한정식집 송림에서 피고인을 만났습니까?", "그 집은 법조인들이 자주 가는 곳이라 저도 여러 번 간 적은 있습니다만, 그런 자리는 기억나지 않습니다.", [
           ["송림 안주인의 사실확인서를 제시한다|송림 안주인의 사실확인서를 제출합니다. 확인서에 따르면 2031년 2월, 증인과 피고인이 청장 관용차를 함께 타고 송림에 왔고, 식사가 끝나자 관용차 기사가 피고인을 먼저 태워 보냈습니다.", 3, "ev_songrim", "s", "…관용차는 청장 혼자 쓰는 차가 아닙니다. 그 차에 누가 탔는지 제가 알지는 못합니다.", "songrim"],
@@ -9326,14 +9956,16 @@ CH.h1 = { hero: "m", speaker: "f", title: "마지막 사건 · 그리고 아무�
         S("us", "증인, 2031년 2월 17일 밤에 대해 묻겠습니다. 그날 밤 증인이 청장으로서 쓰던 관용차는 어디에 있었습니까?"),
         S("s", "2031년 2월에 관용차가 어디를 다녔는지는 운행일지를 봐야 압니다. 그 일지는 보존 기한이 지나 지금은 남아 있지 않을 겁니다."),
         // 비망록이 증거로 채택됐을 때(m314)만 비망록 2031년 부분도 받는다
-        F(G => G.flags.m314, [Object.assign(D("2031년 2월 그 관용차가 어디 갔는지 보여 주는 자료는?", "dispatch", 3, ["2031년 공소청 배차 담당이던 운전직 주무관의 개인 수첩입니다. 공식 운행일지는 보존 기한 5년이 지나 폐기됐습니다.", "그 수첩에 '2. 17.(월) 21:00 청장차 목멱 지하 2층. 운전 탁. 탑승 없음(청장 지시). 21:50 청장 공관. 짐 다섯, 공관 창고. 22:40 반납.'이라고 적혀 있습니다. 검사가 이 수첩을 증거로 쓰는 데 동의하지 않으면, 작성자인 주무관을 증인으로 신청하겠습니다.", "그 차는 목멱 지하 2층에 들렀다가 21시 50분 증인의 공관에 가서 짐 다섯 개를 창고에 내렸습니다."], "그 자료로는 그 차가 어디 있었는지 알 수 없습니다."), { alt: {
+        F(G => G.flags.m314, [Object.assign(D("2031년 2월 그 관용차가 어디 갔는지 보여 주는 자료는?", "dispatch", 3, ["2031년 공소청 배차 담당이던 운전직 주무관의 개인 수첩입니다. 공식 운행일지는 보존 기한 5년이 지나 폐기됐습니다.", "그 수첩에 '2. 17.(월) 21:00 청장차 목멱 지하 2층. 운전 탁. 탑승 없음(청장 지시). 21:50 청장 공관. 22:40 반납.'이라고 적혀 있습니다. 검사가 이 수첩을 증거로 쓰는 데 동의하지 않으면, 작성자인 주무관을 증인으로 신청하겠습니다.", "그 차는 목멱 지하 2층에 들렀다가 21시 50분 증인의 공관으로 갔습니다."], "그 자료로는 그 차가 어디 있었는지 알 수 없습니다."), { alt: {
           memo31: ["피해자의 비망록 2031년 부분입니다. '2. 17. 오전 은행. 밤 아홉 시 지하 2층. 청장 관용차, 기사 한 사람. 다섯 상자.'라고 적혀 있습니다.", "2031년 2월 17일 밤 아홉 시, 청장 관용차가 목멱 건물 지하 2층에 와서 상자 다섯 개를 싣고 갔습니다."] } })]),
-        F(G => !G.flags.m314, [D("2031년 2월 그 관용차가 어디 갔는지 보여 주는 자료는?", "dispatch", 3, ["2031년 공소청 배차 담당이던 운전직 주무관의 개인 수첩입니다. 공식 운행일지는 보존 기한 5년이 지나 폐기됐습니다.", "그 수첩에 '2. 17.(월) 21:00 청장차 목멱 지하 2층. 운전 탁. 탑승 없음(청장 지시). 21:50 청장 공관. 짐 다섯, 공관 창고. 22:40 반납.'이라고 적혀 있습니다. 검사가 이 수첩을 증거로 쓰는 데 동의하지 않으면, 작성자인 주무관을 증인으로 신청하겠습니다.", "그 차는 목멱 지하 2층에 들렀다가 21시 50분 증인의 공관에 가서 짐 다섯 개를 창고에 내렸습니다."], "그 자료로는 그 차가 어디 있었는지 알 수 없습니다.")]),
+        F(G => !G.flags.m314, [D("2031년 2월 그 관용차가 어디 갔는지 보여 주는 자료는?", "dispatch", 3, ["2031년 공소청 배차 담당이던 운전직 주무관의 개인 수첩입니다. 공식 운행일지는 보존 기한 5년이 지나 폐기됐습니다.", "그 수첩에 '2. 17.(월) 21:00 청장차 목멱 지하 2층. 운전 탁. 탑승 없음(청장 지시). 21:50 청장 공관. 22:40 반납.'이라고 적혀 있습니다. 검사가 이 수첩을 증거로 쓰는 데 동의하지 않으면, 작성자인 주무관을 증인으로 신청하겠습니다.", "그 차는 목멱 지하 2층에 들렀다가 21시 50분 증인의 공관으로 갔습니다."], "그 자료로는 그 차가 어디 있었는지 알 수 없습니다.")]),
         F(G => G.flags.ev_dispatch, [ // 배차 수첩이나 비망록 2031년 부분을 맞게 냈으면(12-13: 증언 거부 대신 퇴정 또는 기억나지 않는다) 2월 17일 질문과 증언 거부까지(11-25 작가)
           S("us", "2031년 2월 17일 밤 아홉 시, 증인의 관용차가 목멱 건물 지하 2층에 갔습니까?"),
           S("s", "관용차가 어디를 다녔는지 제가 다 알지는 못합니다."),
-          // 바로 앞에서 낸 증거를 다시 고르게 하지 않는다(11-23 작가): 윤서연이 바로 짚고 심재곤이 증언을 거부한다. 배차 수첩을 냈으면 공관 창고까지
-          F(G => G.flags.evc_dispatch, [S("us", "방금 낸 배차 주무관의 수첩대로, 그날 밤 아홉 시 증인의 관용차는 목멱 지하 2층에 갔고 21시 50분 증인의 공관에서 짐 다섯 개를 창고에 내렸습니다. 그날 오전 목멱 계좌에서 현금 5억 원이 인출됐습니다. 그 차를 몬 사람은 증인의 관용차 기사였던 탁영수입니다. 피해자 재판에서 인출된 것까지만 드러나고 누구에게 갔는지는 밝혀지지 않은 그 5억 원은 그날 밤 짐 다섯 개에 담겨 그 차에 실렸고, 그 짐은 증인의 공관 창고에 내려졌습니다.", 4)]),
+          // 바로 앞에서 낸 증거를 다시 고르게 하지 않는다(11-23 작가): 윤서연이 바로 짚고 심재곤이 증언을 거부한다. 배차 수첩을 냈으면 공관까지
+          // 12-16 작가: 배차 수첩에는 차가 다닌 곳만 있다. 상자 다섯 개는 비망록이 채택됐을 때(m314)만 말한다
+          F(G => G.flags.evc_dispatch && G.flags.m314, [S("us", "방금 낸 배차 주무관의 수첩대로, 그날 밤 아홉 시 증인의 관용차는 목멱 지하 2층에 갔고 21시 50분 증인의 공관에 도착했습니다. 피해자의 비망록에는 그 시각 목멱 지하 2층에서 그 차에 상자 다섯 개를 실었다고 적혀 있습니다. 그날 오전 목멱 계좌에서 현금 5억 원이 인출됐습니다. 그 차를 몬 사람은 증인의 관용차 기사였던 탁영수입니다. 피해자 재판에서 인출된 것까지만 드러나고 누구에게 갔는지는 밝혀지지 않은 그 5억 원은 상자 다섯 개에 담겨 증인의 공관으로 갔습니다.", 4)]),
+          F(G => G.flags.evc_dispatch && !G.flags.m314, [S("us", "방금 낸 배차 주무관의 수첩대로, 그날 밤 아홉 시 증인의 관용차는 목멱 지하 2층에 갔고 21시 50분 증인의 공관에 도착했습니다. 그 차를 몬 사람은 증인의 관용차 기사였던 탁영수입니다. 그날 오전 목멱 계좌에서 현금 5억 원이 인출됐는데, 누구에게 갔는지는 피해자 재판에서 밝혀지지 않았습니다. 증인은 타지도 않은 관용차를 그날 밤 왜 목멱에 보냈습니까?", 4)]),
           F(G => !G.flags.evc_dispatch, [S("us", "피해자의 비망록에 '2. 17. 오전 은행. 밤 아홉 시 지하 2층. 청장 관용차, 기사 한 사람. 다섯 상자.'라고 적혀 있습니다. 그날 오전 목멱 계좌에서 현금 5억 원이 인출됐습니다. 그 차를 몬 사람은 증인의 관용차 기사였던 탁영수입니다. 피해자 재판에서 인출된 것까지만 드러나고 누구에게 갔는지는 밝혀지지 않은 그 5억 원은 다섯 상자에 담겨 증인의 관용차에 실렸습니다. 그 차를 쓰던 사람은 당시 서울중앙공소청장이던 증인이었습니다.", 4)]),
           F(G => { G.flags.simk = true; return false; }, []),
           // 12-13 작가: 제148조로 물러서지 않는다. 앞에서 통화 녹음(s5rec)이나 차명 휴대폰(sk1)으로 몰아붙였으면 법사위원장 본색이 드러나 법정을 나간다(simx). 아니면 기억나지 않는다고 버틴다
@@ -9480,7 +10112,7 @@ CH.h1 = { hero: "m", speaker: "f", title: "마지막 사건 · 그리고 아무�
       "4월 16일, 2차 특검은 고영진을 뇌물수수 혐의로 기소했다. 차명 휴대폰은 특검에 증거로 넘어갔다.",
       "서울경찰청 수사부장과 팀장, 9월 10일 반포에 갔던 형사는 직권남용과 증거인멸 혐의로 입건됐다. 국회사무처 방호담당관실 직원 한 명은 공용전자기록 손상 혐의로 입건됐다.",
       G => G.cards.memo ? "비망록 다섯 권은 2차 특검이 증거로 넘겨받았다." : null,
-      G => G.flags.evc_dispatch ? "2038년 4월 22일, 2차 특검은 심재곤을 특정범죄가중처벌법 위반(뇌물) 혐의로 기소했다. 2031년 2월 17일 목멱 계좌에서 인출된 현금 5억 원이 그날 밤 청장 관용차에 실려 청장 공관 창고에 내려졌다는 내용이었다. 인출 전표, 배차 메모, " + (G.cards.memo ? "강도윤 비망록, " : "") + "고영진의 진술이 증거로 붙었다. 살인교사 혐의는 공소장에 없었다." : "2038년 4월 22일, 2차 특검은 심재곤을 특정범죄가중처벌법 위반(뇌물) 혐의로 기소했다. 2031년 2월 17일 목멱 계좌에서 인출된 현금 5억 원이 그날 밤 청장 관용차에 실려 갔다는 내용이었다. 인출 전표, " + (G.cards.memo ? "강도윤 비망록, " : "") + "고영진의 진술이 증거로 붙었다. 살인교사 혐의는 공소장에 없었다.",
+      G => G.flags.evc_dispatch ? "2038년 4월 22일, 2차 특검은 심재곤을 특정범죄가중처벌법 위반(뇌물) 혐의로 기소했다. 2031년 2월 17일 목멱 계좌에서 인출된 현금 5억 원이 그날 밤 청장 관용차에 실려 청장 공관으로 옮겨졌다는 내용이었다. 인출 전표, 배차 메모, " + (G.cards.memo ? "강도윤 비망록, " : "") + "고영진의 진술이 증거로 붙었다. 살인교사 혐의는 공소장에 없었다." : "2038년 4월 22일, 2차 특검은 심재곤을 특정범죄가중처벌법 위반(뇌물) 혐의로 기소했다. 2031년 2월 17일 목멱 계좌에서 인출된 현금 5억 원이 그날 밤 청장 관용차에 실려 갔다는 내용이었다. 인출 전표, " + (G.cards.memo ? "강도윤 비망록, " : "") + "고영진의 진술이 증거로 붙었다. 살인교사 혐의는 공소장에 없었다.",
       "◎h1-grave",
       "그 주 토요일, 윤서연 변호사와 교수님 묘에 갔다. 가는 길에 학교 앞 국숫집에 들러 점심을 먹었다.",
       ["윤서연", "결국 심재곤 의원은 뇌물죄로만 기소됐네요. 교수님이 돌아가신 일은 공소장에 한 줄도 없었고요."],
@@ -9663,17 +10295,17 @@ CH.h1 = { hero: "m", speaker: "f", title: "마지막 사건 · 그리고 아무�
       // 12-14 작가: 성리나 후기(한서준 화자)
       { bg: "rec", lines: [
         "8월. 사건 기록을 복사하러 공소청 열람복사실에 갔다.",
-        ["성리나", "어머, 실장님! 오늘은 기록 보러 오셨어요, 저 보러 오셨어요?", A + "cut/f-seong.webp"],
+        ["성리나", "어머, 실장님! 오늘은 기록 보러 오셨어요, 저 보러 오셨어요?", A + "cut/f-seong2.webp"],
         ["한서준", "기록 보러 왔습니다. 자, 여기 열람복사신청서요."],
-        ["성리나", "가끔은 저 보러도 오시라니까요! 아, 맞다. 여기. 전에 놓고 가셨다던 복사 카드 찾아 놨어요.", A + "cut/f-seong.webp"],
+        ["성리나", "가끔은 저 보러도 오시라니까요! 아, 맞다. 여기. 전에 놓고 가셨다던 복사 카드 찾아 놨어요.", A + "cut/f-seong2.webp"],
         ["한서준", "아, 정말 찾아 주셨네요? 감사합니다. 고마워서 어쩌죠."],
-        ["성리나", "고마우면 밥 사시라니까요! 그나저나 교수님 사건 기사 봤어요. 그 시계 사진, 여기 모니터로 키워 보신 거잖아요. 친구들한테 다 자랑했어요.", A + "cut/f-seong.webp"],
+        ["성리나", "고마우면 밥 사시라니까요! 그나저나 교수님 사건 기사 봤어요. 그 시계 사진, 여기 모니터로 키워 보신 거잖아요. 친구들한테 다 자랑했어요.", A + "cut/f-seong2.webp"],
         ["한서준", "리나 씨가 원본 파일로 보라고 말씀해 주셔서 본 겁니다. 그건 복사 카드보다도 더 고마운 일이네요."],
-        ["성리나", "그럼 저도 무죄 판결 받는 데 한몫한 거네요? 점심 사 주세요.", A + "cut/f-seong.webp"],
+        ["성리나", "그럼 저도 무죄 판결 받는 데 한몫한 거네요? 점심 사 주세요.", A + "cut/f-seong2.webp"],
         ["한서준", "구내식당이 육천 원이라 싸던데요. 거기로 갈까요?"],
-        ["성리나", "구내식당 말고요! 맛있는 곳에서 사 주세요!", A + "cut/f-seong.webp"],
+        ["성리나", "구내식당 말고요! 맛있는 곳에서 사 주세요!", A + "cut/f-seong2.webp"],
         ["한서준", "알겠습니다. 다음에는 정말 맛있는 곳에서 사 드리겠습니다. 오늘은 구내식당에서 드셔도 괜찮죠?"],
-        ["성리나", "정말요? 좋아요! 대신 정직 끝나면 맛있는 거 사 주시는 거예요! 좀 이따가 오전 복사 끝나고 기다리고 계세요.", A + "cut/f-seong.webp"],
+        ["성리나", "정말요? 좋아요! 대신 정직 끝나면 맛있는 거 사 주시는 거예요! 좀 이따가 오전 복사 끝나고 기다리고 계세요.", A + "cut/f-seong2.webp"],
         "밝게 웃으며 자리로 돌아간 성리나 씨는 자기 도시락 가방이 안 보이게 책상 밑으로 숨겼다."] },
       { bg: "h1-meeting-tv", lines: [
         "9월. 탁영수 사건 1심 선고가 났다.",
@@ -9691,7 +10323,7 @@ CH.h1 = { hero: "m", speaker: "f", title: "마지막 사건 · 그리고 아무�
         ["차윤희", "대표님이 여기서 저한테 처음 하신 말이 '면은 불기 전에 먹어라'였어요. 신입 첫날이요."],
         ["엄수경", "저는 '수경아, 국물은 남겨라. 짜다'였어요."],
         ["윤서연", "저는 '밥은 먹고 다녀라'요. 매번이요."],
-        ["한서준", "저는 '다음에 내가 사마'입니다. 교수님께 마지막으로 들은 말입니다."],
+        ["한서준", "여기서는 계산하실 때마다 '다음엔 네가 사라'라고 하셨습니다. 그래놓고서는 항상 교수님이 사 주셨죠. 생각해보면 저랑 윤 변호사가 마지막으로 교수님께 들은 말씀도 '다음에 내가 사마'였네요."],
         ["윤서연", "교수님이 2월 30일에 선고됐다는, 있을 수 없는 그 판결을 왜 네 건의 의견서에 다 넣으셨는지는 아직도 모르겠어요."],
         ["차윤희", "저 여쭤본 적 있어요. 대표님이 기소되고 제가 변호인단에 들어갔을 때요. 증거기록에 그 네 건의 의견서가 다 들어 있었거든요. 그래서 대표님께 왜 틀린 판결을 넣으셨느냐고 여쭤봤어요."],
         ["차윤희", "'일부러 넣었다. 누가 잡아내나 보려고. 내 강의안 본 놈이면 언젠가 잡겠지. 누군가는 나를 막아 주길, 나를 벌해 주길 바랐는지도 모르겠다.' 그러셨어요."],
@@ -9781,7 +10413,7 @@ CH.h1.cast = [
   ["고영진", "의뢰인", "전 서울중앙공소청 부장검사. 강도윤을 살해한 혐의로 기소된 이 사건 피고인. 2031년 정한별 고발 사건의 불기소를 결재한 사람."], // 근거: h1.js 75(client), 132(prologue "2031년에 불기소 결정을 결재한 사람"), 374(공소장)
   ["강도윤", "피해자", "로스쿨 시절 은사, 법무법인 목멱 대표. 변호사법 위반으로 재판을 받던 중 2037년 9월 8일 1회 공판 날 밤 목멱 사무실에서 숨졌다.", { face: A + "story/face-kang.webp", show: G => true }], // 근거: h1.js 100(변호사법 위반 기소), 129-153(9. 8. 공판), 172(9. 9. 속보), 374(공소장)
   ["차윤희", "목멱 변호사", "법무법인 목멱 변호사. 강도윤 재판의 변호인이었다. 현재 목멱 대표 직무 대행.", { show: G => true }], // 근거: h1.js 129(prologue 변호인단), 157(복도), 569-573(mok, 대표 직무대행·검사 측 증인), 1006-1008(1회 증인)
-  ["최강혁 검사", "검사", "이 사건의 공판 검사.", { face: A + "expr/prosecutor_neutral.webp", show: G => !!G.met["rec/pros"] || (G.round || 0) >= 1 }], // 근거: h1.js 74(benchWho), 476(rec/pros). 이름이 원고 인물 이름(n)과 같아야 해서 '최강혁 검사'로 씀
+  ["최강혁 검사", "검사", "이 사건의 공판 검사.", { face: A + "expr/prosecutor2_neutral.webp", show: G => !!G.met["rec/pros"] || (G.round || 0) >= 1 }], // 근거: h1.js 74(benchWho), 476(rec/pros). 이름이 원고 인물 이름(n)과 같아야 해서 '최강혁 검사'로 씀
   ["특별검사", "2차 특검", "타워 로비 2차 특별검사. 강도윤 교수님을 기소했다.", { face: H1F.sp, show: G => true }], // 12-12: 법정 people에 없어 얼굴이 비었음. 근거: h1.js 97-100, 134-150(prologue 공소장 낭독), 554-557(sp)
   ["심재곤", "국회의원", "국회의원, 법제사법위원장. 강도윤 교수님 빈소에 수행비서를 데리고 조문을 왔다.", { show: G => true }], // 근거: h1.js 97(법사위원장), 183-186(빈소). 법정 증인은 5회(1712)
   ["이수아", "윤서연 전 의뢰인", "전 도원컨설팅 경리. 증거인멸 사건 때 윤서연 변호사의 의뢰인이었다. 교수님 일을 뉴스에서 보고 사무실에 찾아왔다.", { face: A + "story/face-lee.webp", show: G => true }], // 근거: h1.js 194-199(prologue 방문, 195), f2.js 7(client "전 도원컨설팅 직원")
@@ -9800,5 +10432,194 @@ CH.m = CH.m1; CH.f = CH.f1;
   if (q.get("dev") !== null) return menu();
   location.replace("./");
 })();
+</script>
+<script id="new-layout-js">
+// 스토리 모드 시험판: 마지막 대사를 누가 했는지 #app에 표시(data-spk = us / opp / none)
+(() => {
+  const mark = () => {
+    const app = document.getElementById("app"); if (!app || !app.classList.contains("court")) return;
+    const last = [...document.querySelectorAll("#logw > .log-line")].pop();
+    const spk = !last || last.classList.contains("asking") ? (app.dataset.spk || "none") : last.classList.contains("ours") ? "us" : last.classList.contains("opp") ? "opp" : "none";
+    if (app.dataset.spk !== spk) app.dataset.spk = spk;
+  };
+  new MutationObserver(mark).observe(document.body, { childList: true, subtree: true });
+})();
+
+// 고르기 창 꾸미기: '누구와 이야기할까?'는 사람마다 얼굴을, '어디로 갈까?'는 지금 있는 곳에 '지금 여기'를 붙인다
+(() => {
+  const deco = () => {
+    const card = document.querySelector(".pop .pop-card:not([data-nl])"); if (!card) return;
+    const h = (card.querySelector("h3") || {}).textContent || "";
+    card.dataset.nl = 1;
+    if ((card.querySelector(".pop-k") || {}).textContent === "갈 곳 추가") card.classList.add("nl-gain");
+    if (/누구와/.test(h)) {
+      card.classList.add("nl-who");
+      let ppl = []; try { ppl = (G.P[G.loc] || {}).people || []; } catch (e) {}
+      card.querySelectorAll(".pop-btns .btn").forEach(b => {
+        const p = ppl.find(x => x.n === b.textContent.trim()); if (!p || !p.face) return;
+        const im = document.createElement("img"); im.className = "nl-face"; im.alt = ""; im.src = typeof cut === "function" ? cut(p.face) : p.face; b.prepend(im);
+      });
+      // 무대가 비어 있으면 그 장소 사람들을 나란히 세운다
+      const st = document.querySelector("#app:not(.court) > .stage");
+      if (st && !st.children.length && ppl.filter(p => p.face).length > 1) {
+        const g = document.createElement("div"); g.className = "nl-group";
+        ppl.filter(p => p.face).slice(0, 3).forEach(p => { const im = document.createElement("img"); im.alt = ""; im.src = typeof cut === "function" ? cut(p.face) : p.face; g.append(im); });
+        st.append(g);
+      }
+    }
+    // 12-16: 창 크기를 하나로 맞추려고 끝내기·판단·법원 단추는 맨 아래 한 줄로 내리고, 다섯 개부터는 두 칸씩 놓는다(휴대폰만)
+    if (!document.documentElement.classList.contains("pc") && !card.closest(".smenu-pop")) {
+      const box = card.querySelector(".pop-btns"), all = box ? [...box.children] : [];
+      const jq = (() => { try { return G.c.judgeQ || "의뢰인의 말을 따져 본다"; } catch (e) { return ""; } })();
+      const evl = !!card.closest(".evl"); // 증거 목록의 "돌아가기"는 다른 창의 닫기처럼 맨 아래
+      const more = !evl && all.find(x => x.matches(".more")); if (more) { card.append(more); all.splice(all.indexOf(more), 1); }
+      const low = all.filter(x => x.matches(".go, .ghost") || (evl && x.matches(".more")) || x.textContent === jq), rows = all.filter(x => !low.includes(x));
+      if ((rows.length || evl) && low.length) { const ft = document.createElement("div"); ft.className = "nl-foot"; ft.append(...low.filter(x => !x.matches(".go")), ...low.filter(x => x.matches(".go"))); card.append(ft); }
+      if (!card.closest(".ctp, .evl") && rows.length > 4 && rows.every(x => x.textContent.length <= 16)) card.classList.add("nl-two");
+      const pb = card.querySelector(".pop-b"); if (pb && pb.textContent.length > 75) card.classList.add("nl-long");
+      // 이름표에 나이·직업까지(인물 옆 꼬리표와 같은 글)
+      const k = card.querySelector(".pop-k"), tag = document.querySelector("#app:not(.court) > .stage .tag");
+      if (k && tag && tag.textContent.startsWith(k.textContent)) k.textContent = tag.textContent;
+      // 장소 이름표는 창에서도 뺀다
+      try { if (k && k.textContent === G.P[G.loc].n) k.remove(); } catch (e) {}
+    }
+    if (/어디로/.test(h)) {
+      card.classList.add("nl-where");
+      
+    }
+  };
+  // 12-16 작가: 글이 길어도 창 크기는 그대로. 증거는 그림을 글 속에 작게 넣어 글이 그림 아래까지 돌아가게 하고, 그래도 모자라면 글자를 조금씩 줄인다
+  const phone = () => !document.documentElement.classList.contains("pc");
+  const zone = () => parseFloat(getComputedStyle(document.body).getPropertyValue("--nl-zone")) || 238;
+  const fitCard = () => {
+    if (!phone()) return;
+    const card = document.querySelector(".pop:not(.smenu-pop) .pop-card[data-nl]:not([data-fit])"); if (!card) return;
+    card.dataset.fit = 1;
+    const b = card.querySelector(":scope > .pop-b"), pic = card.querySelector(":scope > .pop-pic"), ico = card.querySelector(":scope > .pop-ico");
+    if (!b || !(pic || ico)) return;
+    const big = pic && pic.classList.contains("big");
+    if (!big && card.offsetHeight <= zone() + 1) return;
+    card.classList.add("nl-fit");
+    if (ico) b.prepend(ico);
+    if (pic) { b.prepend(pic); if (big) { pic.classList.remove("big"); card.classList.add("nl-plan"); } }
+    for (let i = 0; i < 4 && b.scrollHeight > b.clientHeight + 1; i++) card.dataset.fit = i + 2;
+  };
+  // 법정 고르기 팝업: 질문과 선택지가 길면 줄 높이·글자를 조금씩 줄여 같은 크기에 넣는다
+  const fitCourt = () => {
+    const card = phone() && document.querySelector(".pop.ctp:not(.evl) .pop-card:not([data-cf])"); if (!card || card.querySelector(".pop-pic, .pop-ico, .pop-b")) return;
+    card.dataset.cf = 1; const b = card.querySelector(".pop-btns");
+    for (let i = 2; i < 6 && (card.offsetHeight > zone() + 1 || b.scrollHeight > b.clientHeight + 1); i++) card.dataset.cf = i;
+  };
+  new MutationObserver(() => { deco(); fitCard(); fitCourt(); }).observe(document.body, { childList: true, subtree: true });
+  // 12-16 검수: 높게 열리는 창(증거 목록·장소 많은 이동)에서는 뒤 사람의 정수리만 남지 않게 숨긴다
+  const tall = () => { const c = document.querySelector(".pop:not(.smenu-pop):not(.ctp) .pop-card"); document.body.classList.toggle("nl-tall", !!c && phone() && c.offsetHeight > zone() + 12); };
+  new MutationObserver(() => requestAnimationFrame(tall)).observe(document.body, { childList: true });
+})();
+
+// 12-16 작가: 진행 안내창은 대화창 자리에 고정. 글이 길면 글자만 조금 줄이고(14px까지), 그래도 넘치면 '다음'이 먼저 남은 글을 보여 준다
+(() => {
+  const fit = () => {
+    const b = document.querySelector(".sgd-b:not([data-fit])"); if (!b || document.documentElement.classList.contains("pc")) return;
+    b.dataset.fit = 1; const box = b.querySelector("p").parentElement, btn = b.querySelector("button");
+    const p = b.querySelector("p"), lhOf = () => parseFloat(getComputedStyle(p).lineHeight);
+    // 글꼴이 늦게 들어오면 줄 수가 달라지므로 들어온 뒤에 한 번 더 잰다
+    const size = () => {
+      box.style.height = p.style.paddingBottom = ""; box.scrollTop = 0;
+      for (let s = innerWidth >= 600 ? 18.5 : 16; s >= 14; s -= .5) { b.style.setProperty("--gs", s + "px"); if (box.scrollHeight <= box.clientHeight + 1) return; }
+      const l = lhOf(), n = Math.floor((box.clientHeight + 1) / l), all = Math.round(p.offsetHeight / l); // 줄이 반쯤 잘려 보이지 않게 줄 단위로
+      box.style.height = n * l + "px"; p.style.paddingBottom = ((n - all % n) % n) * l + "px";
+    };
+    size(); if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(() => { if (b.isConnected) size(); });
+    btn.addEventListener("click", e => {
+      if (box.scrollTop + box.clientHeight >= box.scrollHeight - 12) return;
+      e.stopImmediatePropagation(); e.preventDefault();
+      const lh = parseFloat(getComputedStyle(b.querySelector("p")).lineHeight); box.scrollTop += Math.round(box.clientHeight / lh) * lh;
+    }, true);
+  };
+  new MutationObserver(fit).observe(document.body, { childList: true });
+})();
+
+// 12-16 작가: 화면이 바뀌어도 같은 사람 그림이면 있던 그림을 그대로 쓴다(새로 읽느라 한순간 비는 것을 막는다)
+(() => {
+  const app = document.getElementById("app"), Q = ".stage img.who"; if (!app) return;
+  let cur = null;
+  new MutationObserver(() => {
+    const n = app.querySelector(Q); if (n === cur) return;
+    if (n && cur && !cur.isConnected && n.getAttribute("src") === cur.getAttribute("src") && n.className === cur.className) { n.replaceWith(cur); return; }
+    cur = n;
+  }).observe(app, { childList: true, subtree: true });
+})();
+
+// 12-16 작가: 증거 제시 창이 사건명·막대를 실제로 가릴 만큼 높을 때만 그 둘을 감춘다(낮은 창인데도 사라졌다 나타나던 것)
+new MutationObserver(() => {
+  const c = document.querySelector(".pop.evl .pop-card"), g = document.querySelector("#app.court .gw");
+  if (c) document.body.classList.toggle("nl-evtall", !!g && c.getBoundingClientRect().top - 14 < g.getBoundingClientRect().bottom);
+}).observe(document.body, { childList: true });
+
+// 12-16 작가: 버튼 통일. 버튼이면 nb(노랑), 선택지면 ch(갈색)를 붙인다. 모양은 btn.css 한 곳에만 있다. 의뢰인 대화의 질문 목록(data-q)은 예전 줄 목록 그대로(12-16 작가)
+(() => {
+  const NOT = ".slotrow, .md-opt, .evp, .evb, .evtile, .smenu-b, .gmenu-b, .zx, .stack > .btn[data-q], .stack > .btn.nl-asked";
+  const CHOICE = ".stack .btn:not(.primary):not(.ghost), #press, #letgo, #choices .btn, .evs-pick, .k-mb:not(.go), .arg.pick, .mini[data-pr]:not(.gold), .btn:is([data-q], [data-v], [data-l], [data-sc], [data-ra], [data-jq], [data-ev]), .btn[data-o]:not([data-o=x]), .btn[data-f]:not([data-f=x]), .mk-ad .sw:not(.on)";
+  const paint = () => document.querySelectorAll("button.btn, button.mini, .tbtn, #howBack, .k-mb, .mk-ad .sw, .arg.pick").forEach(b => {
+    if (b.matches(NOT)) { if (b.matches(".ch, .nb")) b.classList.remove("ch", "nb", "nb-s"); return; }
+    const ch = b.matches(CHOICE) || (b.matches("[data-a]") && !!b.closest(".smenu-pop, .staff-pop")) || !!(b.closest(".pop:not(.smenu-pop)") && !b.matches(".go, .ghost, .more, [data-no], [data-y], [data-x]"));
+    if (b.id === "back" && /^다시 생각하기/.test(b.textContent)) b.textContent = "‹ 다시 생각하기";
+    const c = b.classList, s = b.matches(".mini, #back, .sw");
+    if (c.contains(ch ? "ch" : "nb") && !c.contains(ch ? "nb" : "ch")) return;
+    c.toggle("ch", ch); c.toggle("nb", !ch); c.toggle("nb-s", s);
+  });
+  new MutationObserver(paint).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] }); paint();
+})();
+
+// 12-16 작가: 시작 화면 명패는 누르면 불이 들어온 모습을 잠깐 보여 주고 넘어간다
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest(".tbtn");
+  if (!b || document.documentElement.classList.contains("pc") || b.dataset.go) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  if (b.classList.contains("lit")) return;
+  b.classList.add("lit");
+  setTimeout(() => { b.dataset.go = 1; try { b.click(); } finally { delete b.dataset.go; b.classList.remove("lit"); } }, 190);
+}, true);
+
+/* ══ 12-16 작가: 스토리모드 대화 인물의 얼굴 크기 통일. 그림마다 [머리 끝, 턱] 위치(위에서 몇 %)를 재어, 머리 끝~턱 길이와 턱 높이가 모두 같게 놓는다. 값이 없는 그림은 기본값 ══ */
+(() => {
+  const T = {}; `hero-m 3,62 hero-f 3,63 hero-f_confident 3,65 face-oh-50 4,60 face-kang 1,59 face-kang-casual 1,60 face-jung-40 1,64 face-bang 2,61 face-mother 1,64 face-baechang-plain 1,39 face-baechang-court 6,61 face-lee 1,68 face-lee-suui 0,68 face-choi 1,62 insp 1,64 face-citylaw 0,64 face-pf 0,66 face-im 1,50 face-park 7,65 face-park-suui 7,66 face-yoo 2,62 face-special 16,72 face-namki 1,47 face-anjae 2,55 face-yang 1,54 face-baeseong 1,47 face-domi 1,53 face-mun 1,52 face-gowife 1,51 prosecutor2 2,65
+n50f1 3,64 n30m4 3,67 n30f1 3,62 n60m3 4,67 n60f4 5,71 n30m1 3,63 n30f3 6,69 n40m3 2,65 n50m2 5,68 n20f2 6,69 n40f1 5,66 n60f1 2,69 n50m3 3,67 n40f3 4,69 n40m1 4,66 n40f2 3,68 n40m4 3,68 n50m1 4,67 n50f3 3,70 n60f2 1,69 n60m1 2,67 n50m4 3,67 n60m4 3,69 n60f3 3,69 n20m2 5,68 n30f2 3,68 n20f3 2,68 n60m2 6,67 n30m3 3,67 n30m2 5,67 n30f4 3,67 n40m2 3,66 n50f2 4,68 n20f1 3,71
+p-f2-owner 6,60 p-f2-clerk 1,62 p-f2-mom 2,62 p-f2-gear 1,58 p-f2-boss 2,63 p-m3-civil 1,60 p-f3-desk 1,62 p-f3-comp 1,62 p-f3-acct 3,64 p-f3-peer 0,58 p-f3-union 2,62 p-f3-legal 1,60 p-f3-guard 1,64 p-f3-outside 2,65 p-f4-desk 1,61 p-f4-guard 3,64 p-f4-clerk2 3,63 p-f4-arch 2,61 p-f4-clerkgu 1,63 p-f4-nurse 1,62 p-f4-books 2,64 p-f4-reporter 2,63 m-baesang 2,60 p-m4-keeper 3,62 p-mok-mgr 2,60 p-h1-cln 1,63 p-h1-lnd 1,64 p-h1-tka 1,64 p-h1-ndl 3,61 p-h1-sgp 1,60 p-h1-grd 2,62 p-h1-prs 2,60 p-h1-drvp 1,63 p-h1-ndp 0,60 p-h1-nb 3,62 p-h1-guest 2,63 p-h1-fmd 2,64 p-f3-sec 3,63 p-f3-wife 5,65 p-f4-ethics 1,62 p-m4-kimbap 1,65
+h1-eom 2,48 h1-evid 3,55 h1-shim 1,47 h1-pharmacist 1,50 h1-ko 2,45 h1-tak 1,51 h1-tak-scar 1,51 h1-tak-suui 1,50 h1-no 1,51 h1-manager 2,49 h1-forensic 3,52 m-father 2,45 f-father 2,46 m-mom 3,57 f-mom 3,58 f-seong2 5,48 f-kid 8,65 m-kid 7,60`.trim().split(/\s+/).forEach((x, i, a) => { if (i % 2 === 0) T[x] = a[i + 1].split(",").map(Number); });
+  const key = src => (/([\w-]+)\.webp/.exec(src || "") || [])[1] || "";
+  const geo = k => T[k] || T[k.replace(/_(confident|flustered|neutral|serious)$/, "")] || [3, 64];
+  const fit = () => {
+    if (document.documentElement.classList.contains("pc")) return;
+    const face = innerWidth >= 600 ? 200 : Math.min(176, innerWidth * .43), mid = face * .56, gap = face * .3; // 얼굴 길이, 얼굴 가운데 자리, 턱에서 대화창까지
+    document.querySelectorAll("#app:not(.court) > .stage > img.who, .kscene .ks-stage img.who").forEach(im => {
+      const k = key(im.getAttribute("src")); if (!k || /^judge$|silhouette/.test(k)) { if (im.dataset.nlF) { im.dataset.nlF = ""; im.removeAttribute("style"); } return; }
+      const id = k + innerWidth; if (im.dataset.nlF === id) return; im.dataset.nlF = id;
+      const [a, b] = geo(k), s = face / (b - a) * 100, rt = im.classList.contains("rt"), set = (p, v) => im.style.setProperty(p, v, "important");
+      set("width", s + "px"); set("height", s + "px"); set("max-height", "none"); set("max-width", "none"); set("position", "absolute"); set("margin", "0");
+      set("top", "auto"); set("bottom", gap - s * (1 - b / 100) + "px"); set(rt ? "right" : "left", mid - s / 2 + "px"); set(rt ? "left" : "right", "auto");
+    });
+  };
+  // 12-16 작가: '누구와 이야기할까?'에 나란히 선 사람들과 동그란 얼굴도 같은 크기로
+  const group = () => {
+    if (document.documentElement.classList.contains("pc")) return;
+    document.querySelectorAll(".stage > .nl-group").forEach(g => {
+      const L = [...g.querySelectorAll("img")], W = g.clientWidth, id = L.length + "/" + W; if (!L.length || !W || g.dataset.nlF === id) return; g.dataset.nlF = id;
+      const n = L.length, face = Math.min(innerWidth >= 600 ? 200 : 176, W * (n > 2 ? .27 : n > 1 ? .37 : .43));
+      L.forEach((im, i) => {
+        const [a, b] = geo(key(im.getAttribute("src"))), s = face / (b - a) * 100, x = W * (n > 2 ? [.17, .5, .83][i] : n > 1 ? [.25, .75][i] : .5), set = (p, v) => im.style.setProperty(p, v, "important");
+        set("position", "absolute"); set("width", s + "px"); set("height", s + "px"); set("max-width", "none"); set("margin", "0"); set("left", x - s / 2 + "px"); set("bottom", face * .3 - s * (1 - b / 100) + "px");
+      });
+    });
+    document.querySelectorAll(".pop-card img.nl-face:not([data-nl-f])").forEach(im => {
+      const [a, b] = geo(key(im.getAttribute("src"))), h = (b - a) * 1.16, t = Math.max(0, a - (b - a) * .05); im.dataset.nlF = 1;
+      im.style.setProperty("object-position", "50% 50%", "important"); im.style.setProperty("object-view-box", `inset(${t}% ${50 - h / 2}% ${100 - t - h}% ${50 - h / 2}%)`);
+    });
+  };
+  new MutationObserver(group).observe(document.body, { childList: true, subtree: true }); addEventListener("resize", group);
+  new MutationObserver(fit).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src", "class"] });
+  addEventListener("resize", fit); fit();
+})();
+
 </script>
 </body></html>
