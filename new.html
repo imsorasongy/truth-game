@@ -1088,6 +1088,11 @@ html:not(.pc) body .ch:not(.k-mb):not(.nb-s):not(#a#a#a#a#a#a#a#a) { border: 0 s
 /* 12-16 작가: 선택지가 적어도 칸이 두꺼워지지 않게 늘리지 않는다 */
 html:not(.pc) body .pop:not(.smenu-pop) .pop-card:not(.nl-two):not(.nl-many) .pop-btns > .ch:not(#a#a#a#a#a#a#a#a) { flex: 0 0 auto !important; }
 html:not(.pc) body .pop:not(.smenu-pop):not(.ctp) .pop-card:not(.nl-two):not(.nl-many):not(:has(> .nl-foot)) .pop-btns > .ch:not(#a#a#a#a#a#a#a#a) { min-height: 46px !important; }
+/* 12-16 작가: 숨긴 것·거짓말·추궁 선택지도 "이 의뢰인은…" 화면과 칸 높이·폭·사이를 똑같이 한다 */
+html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .stack:not(.proof):not(#choices) > .ch:not(#a#a#a#a#a#a#a#a#a) { height: auto !important; min-height: 46px !important; width: calc(100% - 24px) !important; margin: 0 12px 6px !important; padding: 3px 34px 3px 18px !important; display: flex !important; align-items: center !important; justify-content: flex-start !important; text-align: left !important; line-height: 1.25 !important; }
+html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .stack:not(.proof):not(#choices) > .ch:not(#a#a#a#a#a#a#a#a#a)::after { top: 50% !important; transform: translateY(-50%) !important; margin: 0 !important; line-height: 1 !important; }
+@media (max-height: 700px) { html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .stack:not(.proof):not(#choices) > .ch:not(#a#a#a#a#a#a#a#a#a#a) { min-height: 40px !important; } }
+@media (min-width: 600px) { html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .stack:not(.proof):not(#choices) > .ch:not(#a#a#a#a#a#a#a#a#a#a) { width: calc(100% - 40px) !important; margin: 0 20px 6px !important; padding-left: 28px !important; } }
 
 </style>
 </head>
@@ -28179,14 +28184,14 @@ function screenCover() {
     <div class="title-box pc-title">
       <div class="pc-logo"><div class="ey">벼넥시트 외전</div><h1>의뢰인의 진실</h1><div class="sub">문을 두드린 사람은, 무엇을 숨기고 있는가.</div></div>
       <div class="title-snd">${sndBtn()}</div>
-      <div class="pc-btns"><button class="btn" id="new">새로 시작</button><button class="btn" id="cont">이어하기</button><button class="btn" id="howto">게임 방법</button></div>
+      <div class="pc-btns"><button class="btn" id="new">시작하기</button><button class="btn" id="cont">이어하기</button><button class="btn" id="howto">게임 방법</button></div>
       <div id="titlePop"></div>
     </div>
   </section>` : `<section class="title" aria-label="벼넥시트 외전 : 의뢰인의 진실">
     <div class="title-box">
       <img src="assets/title.webp" alt="">
       <div class="title-snd">${sndBtn()}</div>
-      <button class="tbtn" style="top:81.8%" id="new">새로 시작</button>
+      <button class="tbtn" style="top:81.8%" id="new">시작하기</button>
       <button class="tbtn" style="top:87.6%" id="cont">이어하기</button>
       <button class="tbtn" style="top:93.3%" id="howto">게임 방법</button>
       ${""}

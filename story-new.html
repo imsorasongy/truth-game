@@ -840,6 +840,11 @@ html:not(.pc) body .ch:not(.k-mb):not(.nb-s):not(#a#a#a#a#a#a#a#a) { border: 0 s
 /* 12-16 작가: 선택지가 적어도 칸이 두꺼워지지 않게 늘리지 않는다 */
 html:not(.pc) body .pop:not(.smenu-pop) .pop-card:not(.nl-two):not(.nl-many) .pop-btns > .ch:not(#a#a#a#a#a#a#a#a) { flex: 0 0 auto !important; }
 html:not(.pc) body .pop:not(.smenu-pop):not(.ctp) .pop-card:not(.nl-two):not(.nl-many):not(:has(> .nl-foot)) .pop-btns > .ch:not(#a#a#a#a#a#a#a#a) { min-height: 46px !important; }
+/* 12-16 작가: 숨긴 것·거짓말·추궁 선택지도 "이 의뢰인은…" 화면과 칸 높이·폭·사이를 똑같이 한다 */
+html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .stack:not(.proof):not(#choices) > .ch:not(#a#a#a#a#a#a#a#a#a) { height: auto !important; min-height: 46px !important; width: calc(100% - 24px) !important; margin: 0 12px 6px !important; padding: 3px 34px 3px 18px !important; display: flex !important; align-items: center !important; justify-content: flex-start !important; text-align: left !important; line-height: 1.25 !important; }
+html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .stack:not(.proof):not(#choices) > .ch:not(#a#a#a#a#a#a#a#a#a)::after { top: 50% !important; transform: translateY(-50%) !important; margin: 0 !important; line-height: 1 !important; }
+@media (max-height: 700px) { html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .stack:not(.proof):not(#choices) > .ch:not(#a#a#a#a#a#a#a#a#a#a) { min-height: 40px !important; } }
+@media (min-width: 600px) { html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .stack:not(.proof):not(#choices) > .ch:not(#a#a#a#a#a#a#a#a#a#a) { width: calc(100% - 40px) !important; margin: 0 20px 6px !important; padding-left: 28px !important; } }
 
 </style>
 </head><body><div id="bg"></div>
