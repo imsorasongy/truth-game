@@ -511,7 +511,7 @@ html:not(.pc) body { --nl-zone: 238px; --nl-tabs: calc(62px + env(safe-area-inse
 html:not(.pc) body #app:not(.court) > .stage { flex: 1 1 0 !important; height: auto !important; min-height: 0 !important; align-items: flex-end !important; margin-bottom: -14px; }
 html:not(.pc) body #app:not(.court) > .stage.picon { align-items: center !important; padding-bottom: 20px; height: auto !important; }
 html:not(.pc) body #app:not(.court) > .stage + .panel { flex: 0 0 calc(var(--nl-zone) + 14px) !important; height: calc(var(--nl-zone) + 14px) !important; min-height: 0 !important; max-height: none !important; display: block !important; position: relative; z-index: 2; overflow: visible !important; }
-html:not(.pc) body #app:not(.court) > .stage img.who { --sz: min(370px, 88vw) !important; }
+html:not(.pc) body #app:not(.court) > .stage img.who { --sz: min(300px, 72vw) !important; margin: 0 auto 0 0 !important; }
 html:not(.pc) body #app:not(.court) .stage + .panel > .say:has(p) { height: var(--nl-zone); min-height: 0 !important; box-sizing: border-box; overflow: visible; margin-top: 14px !important; }
 html:not(.pc) body:has(.pop:not(.smenu-pop)) #app:not(.court) > .stage + .panel { visibility: hidden; }
 /* 사람 이름표는 대화창 이름표와 같은 자리, 장소 이름은 오른쪽 */
@@ -554,7 +554,7 @@ html:not(.pc) body #app.court .log-wrap:not(:has(> .evshow)) > .log-line:only-ch
 html:not(.pc) body #app.court .log-wrap > .opts { flex: none; }
 html:not(.pc) body #app.court .log-wrap > .log-line.asking { flex: 1 0 auto; }
 html:not(.pc) body #app.court .opts > .btn.go { justify-content: center; text-align: center; }
-html:not(.pc) body #app.court .side { bottom: calc(var(--nl-zone) + 2px) !important; width: min(270px, 70vw, calc(100dvh - 62px - var(--nl-zone) - 170px)) !important; height: min(270px, 70vw, calc(100dvh - 62px - var(--nl-zone) - 170px)) !important; transition: filter .25s !important; }
+html:not(.pc) body #app.court .side { bottom: calc(var(--nl-zone) + 2px) !important; width: min(232px, 59vw, calc(100dvh - 62px - var(--nl-zone) - 170px)) !important; height: min(232px, 59vw, calc(100dvh - 62px - var(--nl-zone) - 170px)) !important; transition: filter .25s !important; }
 html:not(.pc) body #app.court .side.opp, html:not(.pc) body #app.court .side.us, html:not(.pc) body #app.court[data-spk="us"] .side.us, html:not(.pc) body #app.court[data-spk="opp"] .side.opp { transform: none !important; }
 /* 질문 줄이 있는 창은 제목을 작게 해서 줄 높이를 넉넉히 */
 html:not(.pc) body .pop:not(.smenu-pop) .pop-card:has(> .nl-foot) h3 { font-size: 13.5px !important; font-weight: 500 !important; color: var(--nl-sub) !important; padding: 0 18px 3px !important; }
@@ -631,6 +631,11 @@ html:not(.pc) body #app:not(.court) > .stage .tag { display: none !important; }
 html:not(.pc) body #app:not(.court) > .stage + .panel > .say.mono > .n { display: none !important; }
 html:not(.pc) body #app:not(.court) > .stage + .panel > .say.mono:not(:has(p)) { display: none !important; }
 html:not(.pc) body #app:not(.court) > .stage + .panel > .say.mono:has(> .n)::after, html:not(.pc) body #app:not(.court) > .stage + .panel:has(> .say.mono > .n)::after { content: none !important; display: none !important; }
+/* 12-16 작가: 얼굴은 대화창 왼쪽 위, 주고받는 장면의 주인공은 오른쪽(이름표도 그쪽). 어깨가 잘린 옆선은 흐린다 */
+html:not(.pc) body #app:not(.court) > .stage:not(.picon) { justify-content: flex-start !important; padding-left: 2px; padding-right: 2px; box-sizing: border-box; }
+html:not(.pc) body #app:not(.court) > .stage img.who.rt { margin: 0 0 0 auto !important; }
+html:not(.pc) body #app:not(.court) .panel > .say.rt .n { left: auto; right: 14px; }
+html:not(.pc) body #app:not(.court) .stage > img.who:not([src$="judge.webp"]) { -webkit-mask-image: linear-gradient(#000 84%, transparent 100%), linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); mask-image: linear-gradient(#000 84%, transparent 100%), linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); -webkit-mask-composite: source-in; mask-composite: intersect; }
 
 </style>
 </head><body><div id="bg"></div>
@@ -659,7 +664,7 @@ const EXPRS = ["confident", "flustered", "neutral", "serious"];
 const cutPic = u => cut(u);
 const cut = u => { const m = /([\w-]+)\.webp$/.exec(u || ""); return m && CUT.has(m[1]) ? `${A}story/cut/${m[1]}.webp` : u; };
 // 후일담·막간에서 말하는 사람의 얼굴
-const NAMED = { "한서준": A + "story/cut/hero-m.webp", "최강혁": A + "expr/prosecutor_neutral.webp", "윤서연": A + "story/cut/hero-f.webp", "이수아": A + "story/cut/face-lee.webp", "방재호": A + "story/face-bang.webp", "오명환": A + "story/cut/face-oh-50.webp", "정한별": A + "story/cut/face-jung-40.webp", "강도윤": A + "story/cut/face-kang.webp", "차윤희": A + "story/cut/face-citylaw.webp", "권태훈": A + "story/cut/insp.webp", "조경숙": A + "story/cut/face-mother.webp", "박진서": A + "story/cut/face-park_neutral.webp" };
+const NAMED = { "한서준": A + "story/cut/hero-m.webp", "최강혁": A + "expr/prosecutor2_neutral.webp", "윤서연": A + "story/cut/hero-f.webp", "이수아": A + "story/cut/face-lee.webp", "방재호": A + "story/face-bang.webp", "오명환": A + "story/cut/face-oh-50.webp", "정한별": A + "story/cut/face-jung-40.webp", "강도윤": A + "story/cut/face-kang.webp", "차윤희": A + "story/cut/face-citylaw.webp", "권태훈": A + "story/cut/insp.webp", "조경숙": A + "story/cut/face-mother.webp", "박진서": A + "story/cut/face-park_neutral.webp" };
 const P = { judge: ["재판장", A + "judge.webp"], pros: ["검사", A + "pros.webp"] };
 // 장소별 배경(없는 곳은 사무실: 서류를 읽거나 회사에 문의하는 장면)
 const PLACE_BG = { m: { rec: "rec", hosp: "er", diner: "diner", alley: "alley" }, f: { rec: "rec", cctv: "dock", mate: "dock", rest: "rest" } };
@@ -1181,6 +1186,15 @@ function say(lines, then, who = null) {
   // 12-14: 말하는 사람이 바뀔 때 새 얼굴이 한 박자 늦게 떠서 화면이 깜빡였다. 이 대화에 나올 얼굴·그림을 미리 읽어 둔다
   lines.forEach(l => { const m = typeof l === "string" ? l : Array.isArray(l) && typeof l[1] === "string" ? l[1] : ""; if (m[0] === "▣" && m.length > 1) sayPre(`${A}story/${m.slice(1)}`); if (Array.isArray(l) && l[2]) sayPre(cut(l[2])); });
   if (who) sayPre(cut(who));
+  // 12-16 작가: 얼굴은 대화창 왼쪽 위. 주고받는 장면은 상대가 왼쪽, 주인공이 오른쪽에서 번갈아 나온다(주인공이 없는 장면은 나온 순서대로 좌우). 자리는 시험판 휴대폰 CSS(.rt)에서만 쓴다
+  const others = []; let heroTalks = false, fSide = "";
+  lines.forEach(l => { if (!Array.isArray(l) || !l[0]) return; if (l[0] === heroN()) heroTalks = true; else if (!heroLike(l[0]) && own(l[0], l[2]) && !others.includes(l[0])) others.push(l[0]); });
+  const heroSide = who || others.length ? " rt" : "";
+  const sideOf = (n, face) => {
+    if (n === heroN()) return heroSide;
+    if (n) return fSide = !heroTalks && !who && others.indexOf(n) % 2 === 1 ? " rt" : "";
+    return face && face === H[G.c.hero].img ? heroSide : face && face === lastF ? fSide : "";
+  };
   const show = () => {
     if (i >= lines.length) { document.onclick = null; return then(); }
     // 음악 표시 줄("♪sad", "♪tense2", "♪normal"): 곡만 바꾸고 화면에는 띄우지 않는다
@@ -1201,8 +1215,8 @@ function say(lines, then, who = null) {
     let t = t0;
     if (n && G && !cont) G.log.push([n, t]);
     const topH = G && G.prologue ? '<div class="top"></div>' : topBar();
-    const src = pic ? `${A}story/${pic}` : face ? cut(face) : "", cls = pic ? "pic" : "who";
-    const panelH = `<div class="say ${n ? "" : "mono"}">${n && isPC() ? (sf => sf ? `<img class="sf" src="${cut(sf)}" alt="">` : "")(n === H[G.c.hero].n ? H[G.c.hero].img : face || faceOf(n)) : ""}${n ? `<div class="n">${n}</div>` : ""}<p>${t}</p></div><div class="hint">화면을 누르면 넘어갑니다</div>`;
+    const src = pic ? `${A}story/${pic}` : face ? cut(face) : "", sd = pic ? "" : sideOf(n, face), cls = pic ? "pic" : "who" + sd;
+    const panelH = `<div class="say ${n ? "" : "mono"}${sd}">${n && isPC() ? (sf => sf ? `<img class="sf" src="${cut(sf)}" alt="">` : "")(n === H[G.c.hero].n ? H[G.c.hero].img : face || faceOf(n)) : ""}${n ? `<div class="n">${n}</div>` : ""}<p>${t}</p></div><div class="hint">화면을 누르면 넘어갑니다</div>`;
     const idx = i; i++;
     const apply = im => {
       wait = false;
@@ -1651,7 +1665,7 @@ function pickLie() {
 /* ---------- 직접 조종 재판 ---------- */
 // 양쪽 얼굴: 주인공·상대(검사/대리인/특검)는 표정 그림, 표정이 있는 증인도 표정 그림
 const SIDE_EXPR = { opponent: "expr/opponent_", citylaw: "story/face-citylaw_", special: "story/face-special_" };
-const courtFace = (s, e) => s === "us" ? `${A}expr/hero-${G.c.speaker || G.c.hero}_${e}.webp` : `${A}${SIDE_EXPR[G.c.side && G.c.side[1]] || "expr/prosecutor_"}${e}.webp`;
+const courtFace = (s, e) => s === "us" ? `${A}expr/hero-${G.c.speaker || G.c.hero}_${e}.webp` : `${A}${SIDE_EXPR[G.c.side && G.c.side[1]] || "expr/prosecutor2_"}${e}.webp`;
 // 표정 그림이 있는 증인: 기본 그림 이름 뒤에 _표정을 붙인 파일을 쓴다(박진서는 기본이 face-park_neutral)
 // 12-13: 당황 표정만 그린 증인(반대신문에서 몰리는 장면만 있다). 다른 표정은 기본 그림을 쓴다
 const WIT_SOME = { "face-namki": ["flustered"], "face-anjae": ["flustered"], "face-domi": ["flustered"], "face-baeseong": ["flustered"], "face-mun": ["flustered"], "p-h1-fmd": ["flustered"] };
@@ -3519,7 +3533,7 @@ CH.f2 = { hero: "f", title: "여주 2장 · 바람의 그림자", no: "2035고�
           { q: "기록이 왜 이렇게 두꺼워요?", req: ["t:recok"], a: ["박진서 씨 접견 기록이 통째로 붙어 있어서요. 마흔여섯 번 치를 다 복사해 넣었대요.", [null, "증거목록 맨 끝에 '박진서 접견 기록(46회)'이 있다."], [null, "검사는 이수아 씨가 박진서와 가까운 사람이었다는 걸 보여 주려는 모양이다."]] },
           { q: "공소장 변경 신청서에 대하여|공소장 변경 신청서 사본도 있나요?", round: 1, a: ["법원에 낸 거 사본은 기록 맨 뒤에 있어요. 부본은 법원에서 변호사님 사무실로 따로 갈 거고요."] },
           { q: "다른 열람자들에 대하여|요즘 열람하러 오는 분들이 많네요.", a: ["타워 사건 나고는 매일 이래요. 번호표 뽑고 한 시간씩 기다리세요.", "복사기가 두 대인데 왼쪽 건 종이가 자꾸 걸려요. 급하시면 오른쪽 거 쓰세요.", "열람은 다섯 시까지예요. 네 시 반 넘으면 번호표를 안 드려요."] }] },
-        { id: "prosr", n: "최강혁 검사", face: A + "expr/prosecutor_neutral.webp",
+        { id: "prosr", n: "최강혁 검사", face: A + "expr/prosecutor2_neutral.webp",
           intro: ["이수아 피고인 변호인이시죠. 기록 보러 오셨다길래 잠깐 내려왔습니다."],
           topics: [
             { id: "prosplan", q: "검사의 사건 판단에 대하여|이 사건을 어떻게 보고 계신지 여쭤봐도 될까요?", req: ["t:recok"], a: ["피고인은 박진서가 구속된 뒤 마흔여섯 번 접견했습니다. 장부에 받아 적은 것도 본인이 인정했고요.", "장부를 없앤 게 박진서 지시라면, 이건 증거인멸 하나로 끝날 사건이 아닙니다. 타워 인허가 돈 문제로 피고인을 박진서의 공범으로 추가 기소하는 것도 검토하고 있습니다.", "피고인은 장부에 무엇이 적혀 있었는지 누구보다 잘 압니다. 접견 때 받아 적은 내용, 누구에게 얼마가 갔는지를 진술해 수사에 협조한다면, 구형할 때 그 점을 고려하겠습니다.", ["윤서연", "그 말씀을 피고인에게 전해도 되겠습니까?"], "전하세요. 그러라고 말씀드리는 겁니다."],
@@ -4173,7 +4187,7 @@ CH.f2.cast = [
     { face: A + "story/face-kang.webp", show: G => true }], // 근거: f2.js 26-43 프롤로그(27 은사·목멱 대표변호사), 261-263 장소(이름 '강도윤 교수'라 자동 매칭 안 되므로 show·face 지정)
   ["성리나", "열람 담당", "공소청 열람복사실 창구 직원."], // 근거: f2.js 143-151(rec/desk). 대화를 걸면 자동으로 보임
   ["최강혁 검사", "검사", "이 사건 공판 검사. 4년 전 방재호 씨 사건에서도 공판 검사였다.",
-    { face: A + "expr/prosecutor_neutral.webp", show: G => !!(G.met["rec/prosr"] || (G.round || 0) >= 1) }], // 근거: f2.js 153-157(rec/prosr 공판 담당), f1.js 149(f1 법정 첫 등장). 열람복사실에서 못 만나도 1회 법정에서 봄
+    { face: A + "expr/prosecutor2_neutral.webp", show: G => !!(G.met["rec/prosr"] || (G.round || 0) >= 1) }], // 근거: f2.js 153-157(rec/prosr 공판 담당), f1.js 149(f1 법정 첫 등장). 열람복사실에서 못 만나도 1회 법정에서 봄
   ["최동규 상무", "상무", "노원컨설팅(전 도원컨설팅) 상무.",
     { show: G => !!(G.met["office/choi"] || (G.round || 0) >= 1) }], // 근거: f2.js 64-66(qs 최 상무), 128(2차 조서), 198(노원컨설팅을 맡은 사람), 200-203(office/choi), 470-474(1회 검사 측 증인 w2). 1회는 간이공판 경로(letlie·blind)면 장이 끝나므로 round>=1이면 증언을 본 경로
   ["권태훈 수사관", "수사관", "공소청 수사과 수사관. 이수아 씨가 보낸 택배의 수신인이다.",
@@ -5615,7 +5629,7 @@ CH.f3.cast = [
   ["양기석", "전무", "한누리캐피탈 전무. 송민규 씨가 올린 심사보고서를 승인한 결재권자다.",
     { show: G => !!(G.doneIds.lineread || G.cards.mail || G.cards.min || (G.round || 0) >= 1) }], // 근거: f3.js 69(결재선 '승인 양기석 전무'·'공소장에는 송민규 이름만', card line), 102(min), 115(mail), 336(1회 뒤 복도에서 봄), 438(3회 증인). 증언은 마지막 기일이라 기록에 이름이 나온 때로 맞춤
   ["최강혁 검사", "검사", "이 사건 공판 검사.",
-    { face: A + "expr/prosecutor_neutral.webp", show: G => (G.round || 0) >= 1 }], // 근거: 법정 이름표 기본값(설정사전 2장 최강혁 '원고 반영(11-19)'), f3.js 562(결말 복도). 이름은 법정 상단 이름표로만 보여서 1회 뒤로 맞춤
+    { face: A + "expr/prosecutor2_neutral.webp", show: G => (G.round || 0) >= 1 }], // 근거: 법정 이름표 기본값(설정사전 2장 최강혁 '원고 반영(11-19)'), f3.js 562(결말 복도). 이름은 법정 상단 이름표로만 보여서 1회 뒤로 맞춤
   ["임판수", "증인", "퇴직 소방관. 소방공제회 회원.",
     { show: G => !!(G.met["member/lim"] || (G.round || 0) >= 1) }], // 근거: f3.js 119-122(member/lim, 이름이 '임판수 · 퇴직 소방관'이라 자동 매칭 안 됨), 269(검사 증인 신청), 283-291(1회 증언)
   ["도미경", "증인", "S 대출을 심의한 여신위원회의 간사.",
@@ -7863,7 +7877,7 @@ CH.m4.cast = [
   ["윤서연", "내 변호인", "변호사. 이 사건에서 내 변호를 맡았다."], // 근거: m4.js 182(client), 129(박진서 변호인 기사), 194-199(수임)
   ["오명환", "고소인", "서해광역시 도시국장. 과거 의뢰인. 나를 업무상비밀누설로 고소했다.", { show: G => true }], // 근거: m4.js 185(intro 고소), 295(고소장 "서해광역시 도시국장"), 463-467(1회 증인)
   ["강도윤", "은사", "로스쿨 시절 은사. 오명환의 고소대리인인 목멱의 대표.", { show: G => true }], // 근거: m4.js 150-153(decide 전화, 프롤로그), 185, 318-320(kang 집무실)
-  ["최강혁", "검사", "이 사건의 공판 검사. 2030년 오명환 사건 때도 공판 검사였다.", { face: A + "expr/prosecutor_neutral.webp", show: G => (G.round || 0) >= 1 }], // 근거: m4.js 174(benchWho "최강혁 검사"), m1.js 234(2030년 공판 검사)
+  ["최강혁", "검사", "이 사건의 공판 검사. 2030년 오명환 사건 때도 공판 검사였다.", { face: A + "expr/prosecutor2_neutral.webp", show: G => (G.round || 0) >= 1 }], // 근거: m4.js 174(benchWho "최강혁 검사"), m1.js 234(2030년 공판 검사)
   ["차윤희", "고소대리인", "법무법인 목멱 변호사. 오명환 고소 사건의 담당 변호사.", { face: A + "story/face-citylaw.webp", show: G => !!(G.doneIds.recok || G.doneIds.visitq || G.doneIds.ch1) }], // 근거: m4.js 295(고소장 "담당 변호사 차윤희", recok 뒤에 읽음), 312(visitq), 386(ch1). 이 장에서는 직접 만나지 않음
   ["배상철", "대리기사", "대리기사. 2030년 오명환 사건 당시 사실확인서를 작성한 사람."], // 근거: m4.js 300-304(driver), m1.js 106(사실확인서)
   ["성리나", "열람 담당", "공소청 열람복사실 직원. 자꾸 자기를 보러 왔냐고 물어본다."], // 근거: m4.js 286-287(rec/desk intro)
@@ -7893,7 +7907,7 @@ CH.m4.cast = [
 // 은폐: 9. 9. 10:12 심재곤→서울청 수사부장 / 9. 10. 14:22 다른 형사가 반포 DVR 두 구간 삭제 / 차량 감식 '미상 모발 감정 불요', 블랙박스 외부 영상만 / 9. 11. 14:40 심재곤→국회 방호 3분, 15:02 탁영수 출입 기록 2건 삭제
 // 기일: 1회 11. 11. / 2회 12. 9. / 3회 1. 13. / 4회 2. 10. / 5회 3. 10. 탁영수 3. 3. 체포(감정처분허가장으로 구강세포), 3. 5. 구속, 3. 19. 기소
 // 결말: endBy. win(flags takk·simk) / win_half / partial / lose / left / blind_win
-const H1F = { go: A + "cut/h1-ko.webp", cha: A + "story/face-citylaw.webp", kang: A + "story/face-kang.webp", kangC: A + "story/cut/face-kang-casual.webp", hf: A + "hero-f.webp", hm: A + "hero-m.webp", sp: A + "story/face-special.webp", eom: A + "cut/h1-eom.webp", tak: A + "cut/h1-tak.webp", takScar: A + "cut/h1-tak-scar.webp", sim: A + "cut/h1-shim.webp", noj: A + "cut/h1-no.webp", mgr: A + "cut/h1-manager.webp", lab: A + "cut/h1-forensic.webp", phar: A + "cut/h1-pharmacist.webp", wife: A + "story/face-gowife.webp", pros: A + "expr/prosecutor_neutral.webp" };
+const H1F = { go: A + "cut/h1-ko.webp", cha: A + "story/face-citylaw.webp", kang: A + "story/face-kang.webp", kangC: A + "story/cut/face-kang-casual.webp", hf: A + "hero-f.webp", hm: A + "hero-m.webp", sp: A + "story/face-special.webp", eom: A + "cut/h1-eom.webp", tak: A + "cut/h1-tak.webp", takScar: A + "cut/h1-tak-scar.webp", sim: A + "cut/h1-shim.webp", noj: A + "cut/h1-no.webp", mgr: A + "cut/h1-manager.webp", lab: A + "cut/h1-forensic.webp", phar: A + "cut/h1-pharmacist.webp", wife: A + "story/face-gowife.webp", pros: A + "expr/prosecutor2_neutral.webp" };
 // 12-13 작가: 남주 4장 재판 뒤 오명환은 뇌물수수로 구속기소된다. 고소취소(offer)와 패소(lose·lose_honor) 결말에서는 아니다
 const OH_JAIL = G => !/^(offer|lose|lose_honor)(~|$)/.test((G.hist || {}).m4 || "win");
 // 4회 심재곤 증인 신청 버튼. 비망록 2031년 부분(memo31)을 읽었으면 '청장 관용차' 사유까지 말하고 +3, 아니면 수행비서 사유만 +1
@@ -10117,7 +10131,7 @@ CH.h1.cast = [
   ["고영진", "의뢰인", "전 서울중앙공소청 부장검사. 강도윤을 살해한 혐의로 기소된 이 사건 피고인. 2031년 정한별 고발 사건의 불기소를 결재한 사람."], // 근거: h1.js 75(client), 132(prologue "2031년에 불기소 결정을 결재한 사람"), 374(공소장)
   ["강도윤", "피해자", "로스쿨 시절 은사, 법무법인 목멱 대표. 변호사법 위반으로 재판을 받던 중 2037년 9월 8일 1회 공판 날 밤 목멱 사무실에서 숨졌다.", { face: A + "story/face-kang.webp", show: G => true }], // 근거: h1.js 100(변호사법 위반 기소), 129-153(9. 8. 공판), 172(9. 9. 속보), 374(공소장)
   ["차윤희", "목멱 변호사", "법무법인 목멱 변호사. 강도윤 재판의 변호인이었다. 현재 목멱 대표 직무 대행.", { show: G => true }], // 근거: h1.js 129(prologue 변호인단), 157(복도), 569-573(mok, 대표 직무대행·검사 측 증인), 1006-1008(1회 증인)
-  ["최강혁 검사", "검사", "이 사건의 공판 검사.", { face: A + "expr/prosecutor_neutral.webp", show: G => !!G.met["rec/pros"] || (G.round || 0) >= 1 }], // 근거: h1.js 74(benchWho), 476(rec/pros). 이름이 원고 인물 이름(n)과 같아야 해서 '최강혁 검사'로 씀
+  ["최강혁 검사", "검사", "이 사건의 공판 검사.", { face: A + "expr/prosecutor2_neutral.webp", show: G => !!G.met["rec/pros"] || (G.round || 0) >= 1 }], // 근거: h1.js 74(benchWho), 476(rec/pros). 이름이 원고 인물 이름(n)과 같아야 해서 '최강혁 검사'로 씀
   ["특별검사", "2차 특검", "타워 로비 2차 특별검사. 강도윤 교수님을 기소했다.", { face: H1F.sp, show: G => true }], // 12-12: 법정 people에 없어 얼굴이 비었음. 근거: h1.js 97-100, 134-150(prologue 공소장 낭독), 554-557(sp)
   ["심재곤", "국회의원", "국회의원, 법제사법위원장. 강도윤 교수님 빈소에 수행비서를 데리고 조문을 왔다.", { show: G => true }], // 근거: h1.js 97(법사위원장), 183-186(빈소). 법정 증인은 5회(1712)
   ["이수아", "윤서연 전 의뢰인", "전 도원컨설팅 경리. 증거인멸 사건 때 윤서연 변호사의 의뢰인이었다. 교수님 일을 뉴스에서 보고 사무실에 찾아왔다.", { face: A + "story/face-lee.webp", show: G => true }], // 근거: h1.js 194-199(prologue 방문, 195), f2.js 7(client "전 도원컨설팅 직원")

@@ -29825,7 +29825,7 @@ function runTrial() {
 let actx = null;
 const zoneOf = sc => sc >= 3 ? 2 : sc >= 1 ? 1 : 0;
 // 재판 표정: 주인공 기본·자신감·당황·심각·안도, 상대 변호사·검사 기본·자신감·당황·심각
-const face = (side, e) => side === "us" ? `assets/expr/hero-${heroKey()}_${e}.webp` : `assets/expr/${C && isCrim(C.c) ? "prosecutor" : "opponent"}_${e}.webp`;
+const face = (side, e) => side === "us" ? `assets/expr/hero-${heroKey()}_${e}.webp` : `assets/expr/${C && isCrim(C.c) ? "prosecutor2" : "opponent"}_${e}.webp`;
 function setFaces(us, opp) {
   const u = document.querySelector(".court .side.us img"), o = document.querySelector(".court .side.opp img");
   if (u && us) u.src = face("us", us);
