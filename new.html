@@ -1093,6 +1093,21 @@ html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .stack:not(.proof):not(#ch
 html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .stack:not(.proof):not(#choices) > .ch:not(#a#a#a#a#a#a#a#a#a)::after { top: 50% !important; transform: translateY(-50%) !important; margin: 0 !important; line-height: 1 !important; }
 @media (max-height: 700px) { html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .stack:not(.proof):not(#choices) > .ch:not(#a#a#a#a#a#a#a#a#a#a) { min-height: 40px !important; } }
 @media (min-width: 600px) { html:not(.pc) body #app.vn:not(.court) > .vn-bottom > .stack:not(.proof):not(#choices) > .ch:not(#a#a#a#a#a#a#a#a#a#a) { width: calc(100% - 40px) !important; margin: 0 20px 6px !important; padding-left: 28px !important; } }
+/* ══ 12-16 작가: 시작 화면은 게임의 얼굴이라 다른 버튼과 달리 나무 명패(title_plate)를 쓴다. 누르면 불이 들어오듯 밝아지고 살짝 눌린다 ══ */
+html:not(.pc) body { --tp-h: 40px; --tp-g: 7px; --tp-b: 20px; }
+html:not(.pc) body .title-box::before { content: ""; position: absolute; inset: auto 0 0 0; height: 34%; background: linear-gradient(#0000, #080504cc 60%); z-index: 1; pointer-events: none; }
+html:not(.pc) body .tbtn:not(#a#a#a#a#a#a#a#a#a#a#a) { top:auto !important; left:50% !important; right:auto !important; transform:translateX(-50%) !important; margin:0 !important; width:calc(var(--tp-h) * 5.19) !important; height:var(--tp-h) !important; min-height:0 !important; padding:0 !important; border:0 !important; border-radius:3px !important; background:url("_기획/새화면/img/title_plate.webp") center / 100% 100% no-repeat !important; box-shadow:none !important; filter:drop-shadow(0 3px 5px #000a) !important; font-family:"Nanum Myeongjo", serif !important; font-weight:800 !important; font-size:18px !important; letter-spacing:2px !important; color:#f0d9ae !important; -webkit-text-fill-color:#f0d9ae !important; text-shadow:0 1px 2px #000 !important; z-index:2 !important; overflow:hidden !important; transition:transform .12s, filter .12s, color .12s !important; -webkit-tap-highlight-color:transparent !important; }
+html:not(.pc) body #howto.tbtn:not(#a#a#a#a#a#a#a#a#a#a#a) { bottom:var(--tp-b) !important; }
+html:not(.pc) body #cont.tbtn:not(#a#a#a#a#a#a#a#a#a#a#a) { bottom:calc(var(--tp-b) + var(--tp-h) + var(--tp-g)) !important; }
+html:not(.pc) body #new.tbtn:not(#a#a#a#a#a#a#a#a#a#a#a) { bottom:calc(var(--tp-b) + (var(--tp-h) + var(--tp-g)) * 2) !important; }
+html:not(.pc) body .tbtn.nosave:not(#a#a#a#a#a#a#a#a#a#a#a) { filter:brightness(.6) saturate(.5) !important; }
+html:not(.pc) body .tbtn::after:not(#a#a#a#a#a#a#a#a#a#a#a) { content:"" !important; display:block !important; position:absolute !important; inset:0 !important; background:radial-gradient(ellipse 75% 130% at 50% 50%, #ffc56a73, #ff9a3a26 55%, #0000 80%) !important; opacity:0 !important; transition:opacity .12s !important; pointer-events:none !important; }
+html:not(.pc) body .tbtn:is(:active, .lit):not(#a#a#a#a#a#a#a#a#a#a#a) { transform:translateX(-50%) translateY(2px) scale(.97) !important; filter:brightness(1.45) drop-shadow(0 0 10px #ffb45a99) !important; color:#fff3d6 !important; -webkit-text-fill-color:#fff3d6 !important; }
+html:not(.pc) body .tbtn:is(:active, .lit)::after:not(#a#a#a#a#a#a#a#a#a#a#a) { opacity:1 !important; }
+@media (hover: hover) { html:not(.pc) body .tbtn:hover:not(:active):not(.lit):not(.nosave):not(#a#a#a#a#a#a#a#a#a#a#a) { filter:brightness(1.2) drop-shadow(0 3px 5px #000a) !important; } }
+@media (max-height: 700px) { html:not(.pc) body { --tp-h: 35px; --tp-g: 5px; --tp-b: 12px; } html:not(.pc) body .tbtn:not(#a#a#a#a#a#a#a#a#a#a#a) { font-size:16px !important; } }
+@media (min-width: 600px) { html:not(.pc) body { --tp-h: 44px; } }
+@media (min-width: 600px) { html:not(.pc) body .title-box::before { -webkit-mask-image: linear-gradient(90deg, #0000, #000 22%, #000 78%, #0000); mask-image: linear-gradient(90deg, #0000, #000 22%, #000 78%, #0000); } }
 
 </style>
 </head>
@@ -28184,7 +28199,7 @@ function screenCover() {
     <div class="title-box pc-title">
       <div class="pc-logo"><div class="ey">벼넥시트 외전</div><h1>의뢰인의 진실</h1><div class="sub">문을 두드린 사람은, 무엇을 숨기고 있는가.</div></div>
       <div class="title-snd">${sndBtn()}</div>
-      <div class="pc-btns"><button class="btn" id="new">시작하기</button><button class="btn" id="cont">이어하기</button><button class="btn" id="howto">게임 방법</button></div>
+      <div class="pc-btns"><button class="btn" id="new">시작하기</button><button class="btn" id="cont">이어하기</button><button class="btn" id="howto">게임방법</button></div>
       <div id="titlePop"></div>
     </div>
   </section>` : `<section class="title" aria-label="벼넥시트 외전 : 의뢰인의 진실">
@@ -28193,7 +28208,7 @@ function screenCover() {
       <div class="title-snd">${sndBtn()}</div>
       <button class="tbtn" style="top:81.8%" id="new">시작하기</button>
       <button class="tbtn" style="top:87.6%" id="cont">이어하기</button>
-      <button class="tbtn" style="top:93.3%" id="howto">게임 방법</button>
+      <button class="tbtn" style="top:93.3%" id="howto">게임방법</button>
       ${""}
       <div id="titlePop"></div>
     </div>
@@ -34244,6 +34259,16 @@ document.addEventListener("click", e => {
   });
   new MutationObserver(paint).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] }); paint();
 })();
+
+// 12-16 작가: 시작 화면 명패는 누르면 불이 들어온 모습을 잠깐 보여 주고 넘어간다
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest(".tbtn");
+  if (!b || document.documentElement.classList.contains("pc") || b.dataset.go) return;
+  e.stopImmediatePropagation(); e.preventDefault();
+  if (b.classList.contains("lit")) return;
+  b.classList.add("lit");
+  setTimeout(() => { b.dataset.go = 1; try { b.click(); } finally { delete b.dataset.go; b.classList.remove("lit"); } }, 190);
+}, true);
 
 /* ══ 12-16 작가: 스토리모드 대화 인물의 얼굴 크기 통일. 그림마다 [머리 끝, 턱] 위치(위에서 몇 %)를 재어, 머리 끝~턱 길이와 턱 높이가 모두 같게 놓는다. 값이 없는 그림은 기본값 ══ */
 (() => {
