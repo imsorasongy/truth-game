@@ -829,8 +829,11 @@ html:not(.pc) body #app .top .smenu-b.smenu-b:not(#a#a#a#a#a#a) { position: rela
 html:not(.pc) body #app .top .smenu-b.smenu-b:not(#a#a#a#a#a#a)::after { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 11px; transform: translate(-50%, -50%); background: linear-gradient(#d2ab5a, #d2ab5a) top / 100% 2px no-repeat, linear-gradient(#d2ab5a, #d2ab5a) center / 100% 2px no-repeat, linear-gradient(#d2ab5a, #d2ab5a) bottom / 100% 2px no-repeat; }
 html:not(.pc) body #app.court .top .smenu-b.smenu-b:not(#a#a#a#a#a#a) { margin-top: -6px !important; margin-bottom: -6px !important; }
 /* 선택지 폭은 아래 버튼과 같게(화면 끝·창 테두리에 닿지 않게) */
-html:not(.pc) body :is(.vn-bottom > .stack:not(.proof):not(#choices), .pop-btns) > .ch:not(.nl-many *):not(.nl-two *):not(#a#a#a#a#a#a#a) { width: calc(100% - 28px) !important; margin-left: 14px !important; margin-right: 14px !important; }
+html:not(.pc) body :is(.vn-bottom > .stack:not(.proof):not(#choices), .pop-btns) > .ch:not(.nl-many *):not(.nl-two *):not(.smenu-pop *):not(#a#a#a#a#a#a#a) { width: calc(100% - 28px) !important; margin-left: 14px !important; margin-right: 14px !important; }
 @media (max-height: 700px) { html:not(.pc) body .tbtn.nb:not(#a#a#a#a#a#a#a) { min-height: 34px !important; padding: 2px 10px 6px !important; border-image-width: 11px !important; font-size: 15.5px !important; } }
+/* 12-16 작가: 메뉴 창 항목은 갈색, 닫기는 노란색 */
+html:not(.pc) body :is(.smenu-pop .pop-card, .staff-pop:has([data-a]) .sp-card) .ch:not(#a#a#a#a#a#a#a#a) { width: 100% !important; min-height: 48px !important; margin: 0 !important; padding: 6px 46px 8px !important; align-self: stretch !important; display: flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; font-size: 17px !important; }
+html:not(.pc) body :is(.smenu-pop .pop-card, .staff-pop:has([data-a]) .sp-card) .ch:not(#a#a#a#a#a#a#a#a)::after { display: none !important; }
 
 </style>
 </head><body><div id="bg"></div>
@@ -10533,7 +10536,7 @@ new MutationObserver(() => {
   const CHOICE = ".stack .btn:not(.primary):not(.ghost), #press, #letgo, #choices .btn, .evs-pick, .k-mb:not(.go), .arg.pick, .mini[data-pr]:not(.gold), .btn:is([data-q], [data-v], [data-l], [data-sc], [data-ra], [data-jq], [data-ev]), .btn[data-o]:not([data-o=x]), .btn[data-f]:not([data-f=x]), .mk-ad .sw:not(.on)";
   const paint = () => document.querySelectorAll("button.btn, button.mini, .tbtn, #howBack, .k-mb, .mk-ad .sw, .arg.pick").forEach(b => {
     if (b.matches(NOT)) return;
-    const ch = b.matches(CHOICE) || !!(b.closest(".pop:not(.smenu-pop)") && !b.matches(".go, .ghost, .more, [data-no], [data-y], [data-x]"));
+    const ch = b.matches(CHOICE) || (b.matches("[data-a]") && !!b.closest(".smenu-pop, .staff-pop")) || !!(b.closest(".pop:not(.smenu-pop)") && !b.matches(".go, .ghost, .more, [data-no], [data-y], [data-x]"));
     if (b.id === "back" && /^다시 생각하기/.test(b.textContent)) b.textContent = "‹ 다시 생각하기";
     const c = b.classList, s = b.matches(".mini, #back, .sw");
     if (c.contains(ch ? "ch" : "nb") && !c.contains(ch ? "nb" : "ch")) return;
