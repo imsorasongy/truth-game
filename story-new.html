@@ -6633,7 +6633,7 @@ CH.f4 = { winAt: 105, // 11-23 난이도 조정: 승소선 80 → 105(정답률 
           S("judge", "특별검사, 증인에게 더 물을 것이 있습니까?"),
           S("pros", "없습니다."),
           S("judge", "증인, 수고하셨습니다. 돌아가셔도 됩니다."),
-          S("judge", "다음 기일에 결심하겠습니다. 쌍방은 준비하십시오."),
+          S("judge", "다음 기일에 결심하겠습니다."),
           I("ev-ramen.webp", "그날 오후, 특검이 시장 골목 헌책방 안쪽 묶음에서 『남산 아래 봄』 상·하 두 권을 찾아냈다. 하권 표지에 둥근 국물 자국이 있었다."),
           S("n", "압수 목록에는 문고판 크기 책 두 권, 노끈 한 줄이 적혀 있었다."),
           // 1장의 상자가 장부였고, 그 장부가 5년 동안 묻혀 있는 사이 타워가 지어졌다는 것을 윤서연이 처음 받아들이는 자리
@@ -6643,7 +6643,7 @@ CH.f4 = { winAt: 105, // 11-23 난이도 조정: 승소선 80 → 105(정답률 
         F(G => G.flags.betrayCall && !G.flags.betrayCourt, [S("n", "어젯밤 전화로 다 말하라고 했지만, 기사님은 법정에서 버렸다고 했다.")]),
         F(G => !(G.flags.oath && G.flags.warned), [
           S("judge", "증인, 수고하셨습니다. 돌아가셔도 됩니다."),
-          S("judge", "다음 기일에 결심하겠습니다. 쌍방은 준비하십시오.")])],
+          S("judge", "다음 기일에 결심하겠습니다.")])],
       // 장부가 나온 경로는 특검 사무실, 그 밖의 경로는 구치소 접견실
       between: { get bg() { return G && G.flags && G.flags.oath && G.flags.warned ? "f4-special" : G && G.flags && G.flags.betrayCourt ? "office" : "f4-detention"; }, lines: G => {
         const truth = G.flags.oath && G.flags.warned;
