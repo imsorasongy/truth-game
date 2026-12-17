@@ -27753,7 +27753,7 @@ const monthBaseOf = v => (v && v.mode === "story" && v.hero === "m") ? 3 : 1;
 // 기준 해 = 판결문에 나온 가장 늦은 해 + 1(그 일이 작년에 있었다고 본다). 예외: 기한이 올해인 사건, 사건 글에 연도를 직접 쓴 사건(0 = 옮기지 않음)
 const OC_YEAR_BASE = { y13: 2029, t02: 0, w09: 0 };
 // 조정·화해·청구 변경으로 끝난 사건은 판결 주문이 아니므로 제목을 달리 쓴다
-const ocLabel = (c, res) => /^(재판부의 (조정|화해권고)|청구인은 재판부의 권유)/.test((c.outcomes && c.outcomes[res]) || "") ? "결정사항" : "주문";
+const ocLabel = (c, res) => /^((재판부|법원)의 (조정|화해권고)|청구인은 재판부의 권유)/.test((c.outcomes && c.outcomes[res]) || "") ? "결정사항" : "주문";
 function ocText(c, res) {
   let t = (c.outcomes && c.outcomes[res]) || "";
   // winRest: 이 주장으로 사실 인정 카드 없이 이기면 청구를 줄이지 않은 것이므로 나머지 청구 기각을 덧붙인다(12-17 작가)
