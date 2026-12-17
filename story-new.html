@@ -795,6 +795,28 @@ html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card > :is(p, .pop-b), .staff-pop:has([data-y]) .sp-card.sp-card > .sp-row) { padding: 0 2px 6px !important; text-align: center !important; color: #f0e2c6 !important; font-size: 15px !important; line-height: 1.6 !important; border: 0 !important; background: none !important; }
 html:not(.pc) body :is(.smenu-pop, .staff-pop) .btn.btn[data-y] { color: #2b1a08 !important; text-shadow: none !important; background: linear-gradient(#efcf86, #c99a45) !important; border-color: #f0d48c !important; box-shadow: 0 3px 6px #0009 !important; }
 
+/* ══ 12-18 작가: 시작 화면의 모드 고르기·저장 칸(이어하기·저장·불러오기)·확인 창도 메뉴 창과 같은 가죽 판. 운영·스토리 저장 칸 창(slot-pop) 모두. 휴대폰만 ══ */
+html:not(.pc) body .slot-pop, html:not(.pc) body .staff-pop .sp-card:has(.md-opt) { background: none !important; border: 0 !important; border-radius: 16px !important; box-shadow: none !important; filter: drop-shadow(0 14px 26px #000d); padding: 26px 28px 26px !important; gap: 9px !important; isolation: isolate; overflow: visible !important; }
+html:not(.pc) body .slot-pop { position: fixed !important; top: 50% !important; bottom: auto !important; left: 50% !important; right: auto !important; width: min(calc(100% - 24px), 360px); box-sizing: border-box; transform: translate(-50%, -50%) !important; }
+html:not(.pc) body .staff-pop .sp-card:has(.md-opt) { width: min(100%, 360px) !important; align-items: stretch !important; }
+html:not(.pc) body :is(.slot-pop, .staff-pop .sp-card:has(.md-opt))::before { content: ""; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; border: 58px solid transparent; border-image: url("_기획/새화면/img/menu_frame2.webp") 98 98 98 98 fill / 58px / 0 stretch; pointer-events: none; }
+/* 제목: 메뉴 창 제목처럼 금색 글자에 양옆 선 */
+html:not(.pc) body :is(.slot-pop > p:has(+ .slots), .staff-pop .sp-card:has(.md-opt) > .sp-name) { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 6px !important; padding: 0 16px; font-family: "Black Han Sans", sans-serif !important; font-weight: 400 !important; font-size: 21px !important; line-height: 1.25; letter-spacing: .06em; color: #f0cf82 !important; text-shadow: 0 2px 3px #000, 0 0 14px #d2ab5a44; text-align: center; white-space: nowrap; }
+html:not(.pc) body :is(.slot-pop > p:has(+ .slots), .staff-pop .sp-card:has(.md-opt) > .sp-name)::before, html:not(.pc) body :is(.slot-pop > p:has(+ .slots), .staff-pop .sp-card:has(.md-opt) > .sp-name)::after { content: ""; flex: 1 1 0; min-width: 10px; height: 1px; background: linear-gradient(90deg, #d2ab5a00, #d2ab5acc); }
+html:not(.pc) body :is(.slot-pop > p:has(+ .slots), .staff-pop .sp-card:has(.md-opt) > .sp-name)::after { transform: scaleX(-1); }
+/* 확인 창 글 */
+html:not(.pc) body .slot-pop > p:not(:has(+ .slots)) { margin: 4px 0 8px !important; color: #f0e2c6 !important; font-size: 16px !important; line-height: 1.6; text-align: center; }
+/* 저장 칸: 메뉴 창 단추와 같은 갈색 */
+html:not(.pc) body .slot-pop .slots { display: flex; flex-direction: column; gap: 8px; margin: 0 0 4px !important; padding: 2px; }
+html:not(.pc) body .slot-pop .slot { min-height: 54px; border: 1px solid #a98243 !important; border-radius: 9px !important; background: linear-gradient(#4a2c1b, #2c190f 55%, #21120a) !important; box-shadow: inset 0 1px 0 #ffdf9e3d, inset 0 0 0 3px #1c0f08, inset 0 0 0 4px #c9a24a40, 0 3px 6px #0009 !important; color: #f6e7c8 !important; text-shadow: 0 1px 2px #000; }
+html:not(.pc) body .slot-pop .slot.empty { opacity: .8; }
+html:not(.pc) body .slot-pop .slot b { color: #f0cf82; }
+/* 모드 고르기: 그림 단추는 그대로, 테두리만 메뉴 단추처럼 */
+html:not(.pc) body .staff-pop .sp-card:has(.md-opt) .md-opt { width: 100% !important; min-height: 64px; border: 1px solid #a98243 !important; border-radius: 9px !important; box-shadow: inset 0 0 0 3px #1c0f08, inset 0 0 0 4px #c9a24a40, 0 3px 6px #0009 !important; }
+/* 닫기·취소: 메뉴 창 닫기와 같은 황동 명판 */
+html:not(.pc) body :is(.slot-pop > .btn, .staff-pop .sp-card:has(.md-opt) > #mdBack, .slot-pop .row2 > #noNew) { align-self: center !important; width: 168px !important; min-height: 42px !important; margin: 6px auto 0 !important; padding: 4px 24px !important; border: 0 !important; background: url("_기획/새화면/img/btn_brass.webp") center / 100% 100% no-repeat !important; box-shadow: none !important; color: #2b1a08 !important; font-size: 16px !important; font-weight: 800 !important; text-shadow: 0 1px 0 #ffe9b088; }
+html:not(.pc) body .slot-pop .row2 { display: flex; flex-direction: column; gap: 8px; }
+
 /* ══ 12-16 작가: 버튼 통일(일반사건·스토리 공용, btn.css + btn.js). 버튼은 전부 살짝 볼록한 조금 어두운 노랑(입체 초안 1안), 선택지는 같은 모양의 갈색. 그림 파일 없이 여기서 그린다. 다른 모양을 새로 만들지 않는다 ══ */
 html:not(.pc) body .nb:not(#a#a#a#a#a#a#a) { box-sizing: border-box !important; min-height: 42px !important; border: 0 !important; border-radius: 13px !important; border-image: none !important; background: linear-gradient(#e6bf52, #d8ab38 50%, #c79829) !important; box-shadow: inset 0 1px 0 #fbe6a3, inset 0 -2px 2px #8a611080, 0 2px 4px #000a !important; filter: none !important; opacity: 1 !important; color: #2a1a08 !important; -webkit-text-fill-color: #2a1a08 !important; font-family: Pretendard, sans-serif !important; font-weight: 700 !important; font-size: 16px !important; line-height: 1.25 !important; letter-spacing: 0 !important; text-shadow: none !important; text-align: center !important; padding: 7px 13px !important; }
 html:not(.pc) body .nb:not(#a#a#a#a#a#a#a):not([data-a])::before, html:not(.pc) body .nb:not(#a#a#a#a#a#a#a)::after { display: none !important; }
@@ -9398,7 +9420,7 @@ CH.h1 = { hero: "m", speaker: "f", title: "마지막 사건 · 그리고 아무�
         F(G => G.flags.crownf, [
           S("pros", "용두가 빠진 게 언제, 누구 손에 그렇게 됐는지는 알 수 없습니다. 쓰러질 때 어딘가에 걸려 빠졌을 수도 있습니다. 시계를 빼더라도, 피고인은 21시 58분까지 그 방에 있었고 그 시각은 사망 추정 시각 안입니다."),
           C("시계 용두가 쓰러질 때 빠졌을 수 있다는 검사 말에 어떻게 답할까?", [
-            ["누군가 시계를 조작했을 수 있어 사망 시각을 단정할 수 없다고 답한다|법의관도 넘어지면서 용두가 반듯하게 빠지는 경우는 드물다고 했습니다. 누군가 용두를 빼서 바늘을 조작했을 가능성을 배제할 수 없습니다. 시계가 멈춘 21시 50분을 사망 시각으로 단정할 수 없다면, 그 시각에 방에 있었다는 이유만으로 피고인을 범인으로 보는 검사의 주장도 성립하지 않습니다.", 4, "", "judge", "변호인 의견은 알겠습니다. 시계가 가리킨 시각이 범행 시각인지는 다른 증거와 함께 판단하겠습니다."],
+            ["누군가 시계를 조작했을 수 있어 사망 시각을 단정할 수 없다고 답한다|법의관도 넘어지면서 용두가 반듯하게 빠지는 경우는 드물다고 했습니다. 누군가 용두를 빼서 바늘을 조작했을 가능성을 배제할 수 없습니다. 바늘을 맞춘 사람이 시계 유리까지 깼다면, 피해자가 쓰러질 때 시계가 부딪혀 멈춘 것처럼 보이게 하려던 것입니다. 시계가 멈춘 21시 50분을 사망 시각으로 단정할 수 없다면, 그 시각에 방에 있었다는 이유만으로 피고인을 범인으로 보는 검사의 주장도 성립하지 않습니다.", 4, "", "judge", "변호인 의견은 알겠습니다. 시계가 가리킨 시각이 범행 시각인지는 다른 증거와 함께 판단하겠습니다."],
             ["진범이 누명을 씌우려고 시계를 맞췄다고 단정한다|피고인에게 누명을 씌우려는 진범이 맞춘 것입니다.", -3, "", "pros", "그 진범이 누구입니까? 이름도 없는 사람입니다."],
             ["(넘어간다)", 0]])]),
         Object.assign(D("찻잔이 다투는 과정에서 함께 엎어졌다는 증인의 말을 반박할 자료는?", "teaop", 4, ["법의학 자문 의견서입니다. 찻물이 엉긴 피 위로 얇게 번져 있고, 경계가 선명합니다. 피와 함께 쏟아졌다면 섞여 경계가 흐려집니다.", "찻잔은 다투다 함께 엎어진 것이 아닙니다. 피해자가 쓰러지고 피가 상당히 엉긴 뒤에 누군가 엎은 것입니다."], "그 자료로는 찻잔이 언제 엎어졌는지 알 수 없습니다.", "teaok", [["w3", "찻잔은 다투는 과정에서 함께 엎어진 것으로 봅니다."]]), { alt: {

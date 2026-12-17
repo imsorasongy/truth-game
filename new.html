@@ -1052,6 +1052,28 @@ html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card > :is(p, .pop-b), .staff-pop:has([data-y]) .sp-card.sp-card > .sp-row) { padding: 0 2px 6px !important; text-align: center !important; color: #f0e2c6 !important; font-size: 15px !important; line-height: 1.6 !important; border: 0 !important; background: none !important; }
 html:not(.pc) body :is(.smenu-pop, .staff-pop) .btn.btn[data-y] { color: #2b1a08 !important; text-shadow: none !important; background: linear-gradient(#efcf86, #c99a45) !important; border-color: #f0d48c !important; box-shadow: 0 3px 6px #0009 !important; }
 
+/* ══ 12-18 작가: 시작 화면의 모드 고르기·저장 칸(이어하기·저장·불러오기)·확인 창도 메뉴 창과 같은 가죽 판. 운영·스토리 저장 칸 창(slot-pop) 모두. 휴대폰만 ══ */
+html:not(.pc) body .slot-pop, html:not(.pc) body .staff-pop .sp-card:has(.md-opt) { background: none !important; border: 0 !important; border-radius: 16px !important; box-shadow: none !important; filter: drop-shadow(0 14px 26px #000d); padding: 26px 28px 26px !important; gap: 9px !important; isolation: isolate; overflow: visible !important; }
+html:not(.pc) body .slot-pop { position: fixed !important; top: 50% !important; bottom: auto !important; left: 50% !important; right: auto !important; width: min(calc(100% - 24px), 360px); box-sizing: border-box; transform: translate(-50%, -50%) !important; }
+html:not(.pc) body .staff-pop .sp-card:has(.md-opt) { width: min(100%, 360px) !important; align-items: stretch !important; }
+html:not(.pc) body :is(.slot-pop, .staff-pop .sp-card:has(.md-opt))::before { content: ""; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; border: 58px solid transparent; border-image: url("_기획/새화면/img/menu_frame2.webp") 98 98 98 98 fill / 58px / 0 stretch; pointer-events: none; }
+/* 제목: 메뉴 창 제목처럼 금색 글자에 양옆 선 */
+html:not(.pc) body :is(.slot-pop > p:has(+ .slots), .staff-pop .sp-card:has(.md-opt) > .sp-name) { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 6px !important; padding: 0 16px; font-family: "Black Han Sans", sans-serif !important; font-weight: 400 !important; font-size: 21px !important; line-height: 1.25; letter-spacing: .06em; color: #f0cf82 !important; text-shadow: 0 2px 3px #000, 0 0 14px #d2ab5a44; text-align: center; white-space: nowrap; }
+html:not(.pc) body :is(.slot-pop > p:has(+ .slots), .staff-pop .sp-card:has(.md-opt) > .sp-name)::before, html:not(.pc) body :is(.slot-pop > p:has(+ .slots), .staff-pop .sp-card:has(.md-opt) > .sp-name)::after { content: ""; flex: 1 1 0; min-width: 10px; height: 1px; background: linear-gradient(90deg, #d2ab5a00, #d2ab5acc); }
+html:not(.pc) body :is(.slot-pop > p:has(+ .slots), .staff-pop .sp-card:has(.md-opt) > .sp-name)::after { transform: scaleX(-1); }
+/* 확인 창 글 */
+html:not(.pc) body .slot-pop > p:not(:has(+ .slots)) { margin: 4px 0 8px !important; color: #f0e2c6 !important; font-size: 16px !important; line-height: 1.6; text-align: center; }
+/* 저장 칸: 메뉴 창 단추와 같은 갈색 */
+html:not(.pc) body .slot-pop .slots { display: flex; flex-direction: column; gap: 8px; margin: 0 0 4px !important; padding: 2px; }
+html:not(.pc) body .slot-pop .slot { min-height: 54px; border: 1px solid #a98243 !important; border-radius: 9px !important; background: linear-gradient(#4a2c1b, #2c190f 55%, #21120a) !important; box-shadow: inset 0 1px 0 #ffdf9e3d, inset 0 0 0 3px #1c0f08, inset 0 0 0 4px #c9a24a40, 0 3px 6px #0009 !important; color: #f6e7c8 !important; text-shadow: 0 1px 2px #000; }
+html:not(.pc) body .slot-pop .slot.empty { opacity: .8; }
+html:not(.pc) body .slot-pop .slot b { color: #f0cf82; }
+/* 모드 고르기: 그림 단추는 그대로, 테두리만 메뉴 단추처럼 */
+html:not(.pc) body .staff-pop .sp-card:has(.md-opt) .md-opt { width: 100% !important; min-height: 64px; border: 1px solid #a98243 !important; border-radius: 9px !important; box-shadow: inset 0 0 0 3px #1c0f08, inset 0 0 0 4px #c9a24a40, 0 3px 6px #0009 !important; }
+/* 닫기·취소: 메뉴 창 닫기와 같은 황동 명판 */
+html:not(.pc) body :is(.slot-pop > .btn, .staff-pop .sp-card:has(.md-opt) > #mdBack, .slot-pop .row2 > #noNew) { align-self: center !important; width: 168px !important; min-height: 42px !important; margin: 6px auto 0 !important; padding: 4px 24px !important; border: 0 !important; background: url("_기획/새화면/img/btn_brass.webp") center / 100% 100% no-repeat !important; box-shadow: none !important; color: #2b1a08 !important; font-size: 16px !important; font-weight: 800 !important; text-shadow: 0 1px 0 #ffe9b088; }
+html:not(.pc) body .slot-pop .row2 { display: flex; flex-direction: column; gap: 8px; }
+
 /* ══ 12-16 작가: 버튼 통일(일반사건·스토리 공용, btn.css + btn.js). 버튼은 전부 살짝 볼록한 조금 어두운 노랑(입체 초안 1안), 선택지는 같은 모양의 갈색. 그림 파일 없이 여기서 그린다. 다른 모양을 새로 만들지 않는다 ══ */
 html:not(.pc) body .nb:not(#a#a#a#a#a#a#a) { box-sizing: border-box !important; min-height: 42px !important; border: 0 !important; border-radius: 13px !important; border-image: none !important; background: linear-gradient(#e6bf52, #d8ab38 50%, #c79829) !important; box-shadow: inset 0 1px 0 #fbe6a3, inset 0 -2px 2px #8a611080, 0 2px 4px #000a !important; filter: none !important; opacity: 1 !important; color: #2a1a08 !important; -webkit-text-fill-color: #2a1a08 !important; font-family: Pretendard, sans-serif !important; font-weight: 700 !important; font-size: 16px !important; line-height: 1.25 !important; letter-spacing: 0 !important; text-shadow: none !important; text-align: center !important; padding: 7px 13px !important; }
 html:not(.pc) body .nb:not(#a#a#a#a#a#a#a):not([data-a])::before, html:not(.pc) body .nb:not(#a#a#a#a#a#a#a)::after { display: none !important; }
