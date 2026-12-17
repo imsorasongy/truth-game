@@ -818,6 +818,10 @@ html:not(.pc) body :is(.slot-pop > .btn, .staff-pop .sp-card:has(.md-opt) > #mdB
 html:not(.pc) body .slot-pop .row2 { display: flex; flex-direction: row; gap: 10px; margin-top: 4px; } /* 12-18 작가: 지우고 시작·취소는 단추를 줄여 한 줄에 */
 html:not(.pc) body .slot-pop .row2 > #noNew { border: 0 !important; background: url("_기획/새화면/img/btn_brass.webp") center / 100% 100% no-repeat !important; box-shadow: none !important; color: #2b1a08 !important; text-shadow: 0 1px 0 #ffe9b088; }
 html:not(.pc) body .slot-pop .row2 > .btn.btn { flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; min-height: 42px !important; height: 42px; margin: 0 !important; padding: 4px 8px !important; font-size: 16px !important; font-weight: 800 !important; }
+/* ══ 12-18 작가: 메뉴 안 확인 창(덮어쓰기·불러오기·기록 가져오기/취소)과 수임 확인은 두 단추를 같은 폭으로 한 줄에. 확인 창에는 닫기를 두지 않는다(취소와 겹침) ══ */
+html:not(.pc) body .pop.smenu-pop .pop-card.pop-card .pop-btns.yn { display: flex !important; flex-direction: row !important; gap: 10px !important; }
+html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card .pop-btns.yn, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card .row2, .k-pop .row2) > .btn.btn { flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; min-height: 46px !important; margin: 0 !important; padding: 4px 8px !important; justify-content: center !important; text-align: center !important; }
+html:not(.pc) body :is(.staff-pop:has([data-a], [data-y]) .sp-card.sp-card, .k-pop) .row2 { display: flex !important; flex-direction: row !important; gap: 10px !important; width: 100% !important; margin-top: 4px; }
 
 /* ══ 12-16 작가: 버튼 통일(일반사건·스토리 공용, btn.css + btn.js). 버튼은 전부 살짝 볼록한 조금 어두운 노랑(입체 초안 1안), 선택지는 같은 모양의 갈색. 그림 파일 없이 여기서 그린다. 다른 모양을 새로 만들지 않는다 ══ */
 html:not(.pc) body .nb:not(#a#a#a#a#a#a#a) { box-sizing: border-box !important; min-height: 42px !important; border: 0 !important; border-radius: 13px !important; border-image: none !important; background: linear-gradient(#e6bf52, #d8ab38 50%, #c79829) !important; box-shadow: inset 0 1px 0 #fbe6a3, inset 0 -2px 2px #8a611080, 0 2px 4px #000a !important; filter: none !important; opacity: 1 !important; color: #2a1a08 !important; -webkit-text-fill-color: #2a1a08 !important; font-family: Pretendard, sans-serif !important; font-weight: 700 !important; font-size: 16px !important; line-height: 1.25 !important; letter-spacing: 0 !important; text-shadow: none !important; text-align: center !important; padding: 7px 13px !important; }
@@ -1172,7 +1176,8 @@ function toast(t) { const d = document.createElement("div"); d.className = "stoa
 function smenu() {
   const o = document.createElement("div"); o.className = "pop smenu-pop";
   const close = () => o.remove();
-  const box = html => { o.innerHTML = `<div class="pop-card"><h3>메뉴</h3>${html}<button class="btn ghost" data-x>닫기</button></div>`; o.querySelector("[data-x]").onclick = e => { e.stopPropagation(); close(); }; };
+  // noX: 확인 창(덮어쓰기·불러오기/취소)에는 닫기를 붙이지 않는다(12-18 작가: 취소와 닫기가 겹침)
+  const box = (html, noX) => { o.innerHTML = `<div class="pop-card"><h3>메뉴</h3>${html}${noX ? "" : `<button class="btn ghost" data-x>닫기</button>`}</div>`; const x = o.querySelector("[data-x]"); if (x) x.onclick = e => { e.stopPropagation(); close(); }; };
   o.onclick = e => { e.stopPropagation(); if (e.target === o) close(); };
   document.body.appendChild(o);
   const main = () => askParent({ story: "slots" }, r => {
@@ -1199,14 +1204,14 @@ function smenu() {
   const loadAsk = (n, it) => askParent({ story: "loadAsk", slot: n }, r2 => {
     const go = () => { close(); askParent({ story: "load", slot: n }); };
     if (!r2 || !r2.ask) return go();
-    box(`<div class="pop-b">지금 진행 중인 ${r2.who} 이야기(자동 저장)가 ${n}번 칸의 기록(${it.label})으로 바뀝니다. 저장하지 않은 진행은 사라집니다.</div><div class="pop-btns"><button class="btn go" data-y>불러오기</button><button class="btn" data-no>취소</button></div>`);
+    box(`<div class="pop-b">지금 진행 중인 ${r2.who} 이야기(자동 저장)가 ${n}번 칸의 기록(${it.label})으로 바뀝니다. 저장하지 않은 진행은 사라집니다.</div><div class="pop-btns yn"><button class="btn go" data-y>불러오기</button><button class="btn" data-no>취소</button></div>`, true);
     o.querySelector("[data-y]").onclick = e => { e.stopPropagation(); go(); };
     o.querySelector("[data-no]").onclick = e => { e.stopPropagation(); main(); };
   });
   const saveTo = (n, r) => {
     const it = r.list.find(x => x.n === n);
     if (String(n) !== String(SLOTQ) && it && it.label) {
-      box(`<div class="pop-b">${n}번 칸의 기록(${it.label})이 지워집니다.</div><div class="pop-btns"><button class="btn go" data-y>덮어쓰기</button><button class="btn" data-no>취소</button></div>`);
+      box(`<div class="pop-b">${n}번 칸의 기록(${it.label})이 지워집니다.</div><div class="pop-btns yn"><button class="btn go" data-y>덮어쓰기</button><button class="btn" data-no>취소</button></div>`, true);
       o.querySelector("[data-y]").onclick = e => { e.stopPropagation(); saveNow(n); close(); };
       o.querySelector("[data-no]").onclick = e => { e.stopPropagation(); main(); };
       return;

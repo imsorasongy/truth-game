@@ -1075,6 +1075,10 @@ html:not(.pc) body :is(.slot-pop > .btn, .staff-pop .sp-card:has(.md-opt) > #mdB
 html:not(.pc) body .slot-pop .row2 { display: flex; flex-direction: row; gap: 10px; margin-top: 4px; } /* 12-18 작가: 지우고 시작·취소는 단추를 줄여 한 줄에 */
 html:not(.pc) body .slot-pop .row2 > #noNew { border: 0 !important; background: url("_기획/새화면/img/btn_brass.webp") center / 100% 100% no-repeat !important; box-shadow: none !important; color: #2b1a08 !important; text-shadow: 0 1px 0 #ffe9b088; }
 html:not(.pc) body .slot-pop .row2 > .btn.btn { flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; min-height: 42px !important; height: 42px; margin: 0 !important; padding: 4px 8px !important; font-size: 16px !important; font-weight: 800 !important; }
+/* ══ 12-18 작가: 메뉴 안 확인 창(덮어쓰기·불러오기·기록 가져오기/취소)과 수임 확인은 두 단추를 같은 폭으로 한 줄에. 확인 창에는 닫기를 두지 않는다(취소와 겹침) ══ */
+html:not(.pc) body .pop.smenu-pop .pop-card.pop-card .pop-btns.yn { display: flex !important; flex-direction: row !important; gap: 10px !important; }
+html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card .pop-btns.yn, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card .row2, .k-pop .row2) > .btn.btn { flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; min-height: 46px !important; margin: 0 !important; padding: 4px 8px !important; justify-content: center !important; text-align: center !important; }
+html:not(.pc) body :is(.staff-pop:has([data-a], [data-y]) .sp-card.sp-card, .k-pop) .row2 { display: flex !important; flex-direction: row !important; gap: 10px !important; width: 100% !important; margin-top: 4px; }
 
 /* ══ 12-16 작가: 버튼 통일(일반사건·스토리 공용, btn.css + btn.js). 버튼은 전부 살짝 볼록한 조금 어두운 노랑(입체 초안 1안), 선택지는 같은 모양의 갈색. 그림 파일 없이 여기서 그린다. 다른 모양을 새로 만들지 않는다 ══ */
 html:not(.pc) body .nb:not(#a#a#a#a#a#a#a) { box-sizing: border-box !important; min-height: 42px !important; border: 0 !important; border-radius: 13px !important; border-image: none !important; background: linear-gradient(#e6bf52, #d8ab38 50%, #c79829) !important; box-shadow: inset 0 1px 0 #fbe6a3, inset 0 -2px 2px #8a611080, 0 2px 4px #000a !important; filter: none !important; opacity: 1 !important; color: #2a1a08 !important; -webkit-text-fill-color: #2a1a08 !important; font-family: Pretendard, sans-serif !important; font-weight: 700 !important; font-size: 16px !important; line-height: 1.25 !important; letter-spacing: 0 !important; text-shadow: none !important; text-align: center !important; padding: 7px 13px !important; }
@@ -28123,7 +28127,7 @@ function saveImport() {
       if (!keys.length) return pcToast("파일에 기록이 없습니다.");
       const d = new Date(o.at), when = isNaN(d) ? "" : `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}. `;
       const ov = document.createElement("div"); ov.className = "staff-pop";
-      ov.innerHTML = `<div class="sp-card"><div class="sp-name">기록 가져오기</div><div class="sp-row">${when}내보낸 기록으로 바꿉니다. 지금 이 기기에 있는 저장 칸과 기록은 모두 지워집니다.</div><button class="btn ghost" data-y style="text-align:center">바꾸기</button><button class="btn" data-n style="text-align:center">취소</button></div>`;
+      ov.innerHTML = `<div class="sp-card"><div class="sp-name">기록 가져오기</div><div class="sp-row">${when}내보낸 기록으로 바꿉니다. 지금 이 기기에 있는 저장 칸과 기록은 모두 지워집니다.</div><div class="row2"><button class="btn ghost" data-y style="text-align:center">바꾸기</button><button class="btn" data-n style="text-align:center">취소</button></div></div>`; // 12-18 작가: 확인 단추 둘은 한 줄에
       document.body.appendChild(ov);
       ov.querySelector("[data-n]").onclick = () => ov.remove();
       ov.querySelector("[data-y]").onclick = () => {
@@ -28180,7 +28184,8 @@ function gameMenu() {
   ov.onclick = e => { if (e.target === ov) close(); };
   // 칸 한 줄: 두 줄로 넘어가지 않게 짧게 쓰고, 지금 칸은 글 대신 금색 테두리로 표시한다
   const slots = h => `<div class="slots">${h}</div>`;
-  const box = html => { ov.innerHTML = `<div class="sp-card"><div class="sp-name">메뉴</div>${html}<button class="btn ghost" data-x style="text-align:center">닫기</button></div>`; ov.querySelector("[data-x]").onclick = close; };
+  // noX: 확인 창(덮어쓰기/취소)에는 닫기를 붙이지 않는다(12-18 작가: 취소와 닫기가 겹침)
+  const box = (html, noX) => { ov.innerHTML = `<div class="sp-card"><div class="sp-name">메뉴</div>${html}${noX ? "" : `<button class="btn ghost" data-x style="text-align:center">닫기</button>`}</div>`; const x = ov.querySelector("[data-x]"); if (x) x.onclick = close; };
   // 12-16 작가: 저장·불러오기 칸 창은 처음 화면과 똑같은 창(slot-pop)을 쓴다. 컴퓨터는 원래 창 그대로
   const slotBox = (title, rows) => {
     if (document.documentElement.classList.contains("pc")) return box(`<div class="sp-row">${title}</div>${slots(rows)}`);
@@ -28199,7 +28204,7 @@ function gameMenu() {
     ov.querySelectorAll("[data-sv]").forEach(b => b.onclick = () => {
       const n = +b.dataset.sv, v = loadSlot(n);
       if (!v) return doSave(n);
-      box(`<div class="sp-row">${n}번 칸의 기록(${esc(v.name || "")} · ${monthLabel(v.day, v)})이 지워집니다.</div><button class="btn ghost" data-y style="text-align:center">덮어쓰기</button><button class="btn" data-no style="text-align:center">취소</button>`);
+      box(`<div class="sp-row">${n}번 칸의 기록(${esc(v.name || "")} · ${monthLabel(v.day, v)})이 지워집니다.</div><div class="row2"><button class="btn ghost" data-y style="text-align:center">덮어쓰기</button><button class="btn" data-no style="text-align:center">취소</button></div>`, true);
       ov.querySelector("[data-y]").onclick = () => doSave(n);
       ov.querySelector("[data-no]").onclick = saveMenu;
     });
@@ -33081,7 +33086,7 @@ function opsKeep(i) {
   const r = S.reports[i], a = myAssoc(r.who);
   if (!a) return opsReports();
   const d = document.createElement("div"); d.className = "k-dim";
-  d.innerHTML = `<div class="k-pop k-why"><div class="k-ask"><img src="${a.face}" alt=""><div><b>${esc(a.name)}</b>돌려보내지 말까요?</div></div><button class="btn" id="kpKeep">그냥 수임한다</button><button class="btn ghost" id="kpNo">취소</button></div>`;
+  d.innerHTML = `<div class="k-pop k-why"><div class="k-ask"><img src="${a.face}" alt=""><div><b>${esc(a.name)}</b>돌려보내지 말까요?</div></div><div class="row2"><button class="btn" id="kpKeep">그냥 수임한다</button><button class="btn ghost" id="kpNo">취소</button></div></div>`; // 12-18 작가: 확인 단추 둘은 한 줄에
   document.body.appendChild(d);
   d.querySelector("#kpNo").onclick = () => { d.remove(); opsReport(i); };
   // 지는 사건이 아니었으면 맞게 뒤집은 것
