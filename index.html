@@ -1145,6 +1145,9 @@ html:not(.pc) body.has-dock:has(#app.vn:not(.court) > .vn-bottom > .stack > .sec
 /* 추궁 화면의 '다시 생각하기'는 대화창과 증거 사이에 끼지 않게 낮게, 오른쪽 끝도 16px */
 html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom:has(.stack.proof) > #back.nb.nb-s:not(#a#a#a#a#a#a#a#a#a) { height: 26px !important; min-height: 26px !important; padding: 0 12px !important; right: 16px !important; }
 
+/* 12-17: 첫 화면에서 뜨는 창은 종류와 상관없이 명패 버튼(z-index 2)보다 위 */
+html:not(.pc) body .title-pop { z-index:21; }
+
 </style>
 </head>
 <body>
@@ -28286,9 +28289,10 @@ function screenCover() {
   const slotThen = go => pickSlot("어느 칸에서 시작할까요?", n => {
     const v = loadSlot(n);
     if (!v) { useSlot(n); return go(); }
-    pop(`<p>${n}번 칸의 ${monthLabel(v.day, v)} 기록이 지워집니다.</p><div class="row2"><button class="btn ghost" id="yesNew">지우고 시작</button><button class="btn ghost" id="noNew">취소</button></div>`);
+    pop(`<p>${n}번 칸의 ${monthLabel(v.day, v)} 기록이 지워집니다.</p><div class="row2"><button class="btn ghost" id="yesNew">지우고 시작</button><button class="btn ghost" id="noNew">취소</button></div>`, "slot-pop");
     on("#yesNew", () => { pop(""); useSlot(n); go(); });
     on("#noNew", () => pop(""));
+    on("#slotDim", () => pop(""));
   });
   on("#new", () => startNew(slotThen));
 }
