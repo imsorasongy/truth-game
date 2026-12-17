@@ -473,8 +473,6 @@ html:not(.pc) body #app:not(.court) .panel > .say:not(:has(p)) .n { position: st
 html:not(.pc) body .pop-card.nl-who .pop-btns .btn:not(.ghost) { display: flex !important; align-items: center; gap: 12px; padding-top: 10px !important; padding-bottom: 10px !important; }
 html:not(.pc) body .pop-card .nl-face { flex: none; width: 46px; height: 46px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; background: #2a2018; border: 1.5px solid #d2ab5a88; }
 /* 어디로 갈까: 핀 표시, 지금 있는 곳 */
-html:not(.pc) body .pop-card.nl-where .pop-btns .btn:not(.go):not(.ghost) { padding-left: 46px !important; }
-html:not(.pc) body .pop-card.nl-where .pop-btns .btn:not(.go):not(.ghost)::before { content: ""; position: absolute; left: 16px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; background: url("assets/ui/img/icons/tab_move.webp") center / contain no-repeat; }
 html:not(.pc) body .pop-card.nl-where .pop-btns .btn.here { opacity: 1 !important; color: var(--nl-brass) !important; background: #d2ab5a12 !important; }
 html:not(.pc) body .pop-card.nl-where .pop-btns .btn.here::after { display: none; }
 html:not(.pc) body .pop-card .nl-here { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 11.5px; color: #1b140c; background: var(--nl-brass); border-radius: 10px; padding: 2px 8px; font-weight: 700; }
@@ -485,7 +483,6 @@ html:not(.pc) body #app:not(.court) > .stage:has(.nl-group) { flex: 1 1 0 !impor
 html:not(.pc) body .pop-card.nl-many { max-height: calc(100dvh - 130px); display: flex !important; flex-direction: column; }
 html:not(.pc) body .pop-card.nl-many .pop-btns { display: grid !important; grid-template-columns: 1fr 1fr; gap: 6px !important; padding: 8px 14px 0; overflow-y: auto; min-height: 0; flex: 1 1 auto; }
 html:not(.pc) body .pop-card.nl-many .pop-btns .btn:not(.go):not(.ghost) { border: 1px solid #ffffff14 !important; border-radius: 10px !important; padding: 11px 8px 11px 32px !important; font-size: 13.5px !important; line-height: 1.3 !important; min-height: 46px !important; }
-html:not(.pc) body .pop-card.nl-many .pop-btns .btn:not(.go):not(.ghost)::before { left: 9px; width: 16px; height: 16px; }
 html:not(.pc) body .pop-card.nl-many .pop-btns .btn:not(.go):not(.ghost)::after { display: none; }
 html:not(.pc) body .pop-card.nl-many .pop-btns .btn.here { border-color: #d2ab5a88 !important; }
 html:not(.pc) body .pop-card.nl-many .nl-here { position: absolute; top: -8px; right: 6px; transform: none; font-size: 10px; padding: 1px 6px; }
@@ -536,8 +533,6 @@ html:not(.pc) body .pop:not(.smenu-pop) .nl-foot .btn::after { display: none !im
 html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-two .pop-btns { display: grid !important; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(38px, 1fr); gap: 5px !important; padding: 2px 12px 8px !important; align-content: stretch; }
 html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-two .pop-btns .btn { min-height: 38px !important; padding: 4px 8px 4px 12px !important; border: 1px solid #ffffff1c !important; border-radius: 9px !important; font-size: 13.5px !important; line-height: 1.25 !important; }
 html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-two .pop-btns .btn::after { display: none; }
-html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-two.nl-where .pop-btns .btn::before { left: 8px !important; width: 15px; height: 15px; }
-html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-two.nl-where .pop-btns .btn { padding-left: 28px !important; }
 html:not(.pc) body .pop:not(.smenu-pop) .pop-card .nl-face { width: 34px; height: 34px; }
 /* 증거·갈 곳 안내: 왼쪽 그림, 오른쪽 글. 큰 그림만 위로 늘어난다 */
 html:not(.pc) body .pop:not(.smenu-pop) .pop-card:has(> .pop-pic:not(.big)), html:not(.pc) body .pop:not(.smenu-pop) .pop-card:has(> .pop-ico:not([hidden])) { display: grid !important; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr auto; column-gap: 0; }
@@ -653,7 +648,6 @@ html:not(.pc) body #app.court .side img { -webkit-mask-image: linear-gradient(#0
 html:not(.pc) body #app:not(.court) .stage > img.who:not([src$="judge2.webp"]) { position: relative; top: 14px; -webkit-mask-image: linear-gradient(#000 92%, transparent 100%), linear-gradient(90deg, transparent 0, #000 16%, #000 84%, transparent 100%); mask-image: linear-gradient(#000 92%, transparent 100%), linear-gradient(90deg, transparent 0, #000 16%, #000 84%, transparent 100%); }
 /* 6) 이동 창: 지금 있는 곳은 흐리게, '현재 위치' 표시. 아래 메뉴도 다른 창과 같게 */
 html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where .pop-btns .btn.here { background: none !important; color: #8d8170 !important; border-color: #ffffff14 !important; cursor: default; }
-html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where .pop-btns .btn.here::before { filter: grayscale(1) brightness(.6); }
 html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where .pop-btns .btn.here::after { content: "현재 위치" !important; display: block !important; position: absolute; right: 16px; left: auto; top: 50%; bottom: auto; width: auto; height: auto; transform: translateY(-50%); font-size: 12px; font-weight: 400; color: #8d8170; opacity: 1; }
 html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where.nl-two .pop-btns .btn.here::after { right: 7px; top: 2px; transform: none; font-size: 10px; }
 html:not(.pc) body:has(.pop-card.nl-where) #tabs :is(#tab-move, #tab-talk, #tab-look) { color: #5e5446 !important; }
@@ -2540,7 +2534,7 @@ CH.m1 = { hero: "m", title: "남주 1장 · 운수 좋은 날", no: "2030고단1
       looks: [
         { id: "silhwang", q: "교통사고 실황조사서를 읽는다", req: ["t:recopen"], a: ["사고 시각은 2030년 3월 15일 금요일 밤 11시 40분. 차는 골목 안 공영주차장에서 나와 약 150미터를 달린 뒤 골목 어귀 전봇대를 들이받고 멈췄다. 그 과정에서 전봇대 옆을 지나가던 보행자도 다쳤군.", "운전석 문은 열려 있고, 뒷좌석 문은 닫혀 있었다. 보행자는 전봇대 앞쪽에 쓰러져 있었다.", "경찰이 왔을 때 오명환은 운전석 옆 바닥에 주저앉아 있었고, 곧 의식을 잃었다. 이마가 찢어져 있었다.", G => G.asked.includes(6) ? "뒷자리에서 졸던 사람이 사고 뒤에 운전석 쪽으로 나와 주저앉은 것일까?" : "뒷자리에 있던 사람이 사고 뒤에 운전석 쪽으로 나와 주저앉은 것일까?"] },
         { id: "wstmt", q: "목격자 진술조서를 읽는다", req: ["t:recopen"], opens: ["city"], a: ["정한별, 서해광역시청 건축과 주무관. '회식이 끝나고 식당 앞에 서서 담배를 한 대 피우다가 쿵 소리를 듣고 뒤돌아보았습니다. 과장님이 운전석에서 내리시는 것을 보았습니다.'", "'가로등 밑이라 잘 보였습니다. 저는 그날 술을 거의 마시지 않아서 기억이 명확합니다.'", "끝에 이런 말이 붙어 있다. '요즘 과장님은 해안 복합개발 심의 서류를 혼자 붙들고 계셨습니다.' 사고와는 상관없는 말 같은데 굳이 이런 내용까지 다 적어 놨군."] },
-        { id: "bloodr", q: "혈액 감정 경위를 읽는다", req: ["t:recopen"], a: ["오명환은 의식이 없어 호흡 측정을 할 수 없었다. 경찰은 응급실에서 혈액을 채취해 감정을 맡겼고, 감정 결과 혈중알코올농도는 0.172%였다.", "그런데 압수영장란이 비어 있다. 기록을 전부 넘겨보아도 나중에 영장을 청구한 기록도 확인되지 않는다.", "채혈은 신체에 유형력을 행사하는 일이다. 본인이 동의하거나 법원이 영장을 내줘야 채혈을 할 수 있고, 긴급한 상황에 어쩔 수 없이 먼저 피를 뽑았다 하더라도 곧바로 영장을 받아야 한다.", "그런데 영장이 없다니. 영장이 없다면 누군가 동의라도 했어야 하는데, 오명환 씨는 의식이 없었다. 의식이 없었다면 동의는 누가 했을까. 피를 뽑은 응급실에 가 봐야겠다."], gives: ["nowarrant", { n: "수사기록 사본", d: "의식 없는 피고인의 혈액을 경찰 요청으로 채취했다. 미리 받은 영장도, 뒤에 받은 영장도 없다.", img: "ev/m1-nowarrant.webp" }], opens: ["hosp"] },
+        { id: "bloodr", q: "혈액 감정 경위를 읽는다", req: ["t:recopen"], a: ["오명환은 의식이 없어 호흡 측정을 할 수 없었다. 경찰은 응급실에서 혈액을 채취해 감정을 맡겼고, 감정 결과 혈중알코올농도는 0.172%였다.", "그런데 압수영장란이 비어 있다. 기록을 전부 넘겨보아도 나중에 영장을 청구한 기록도 확인되지 않는다.", "채혈은 신체에 유형력을 행사하는 일이다. 본인이 동의하거나 법원이 영장을 내줘야 채혈을 할 수 있고, 긴급한 상황에 어쩔 수 없이 먼저 피를 뽑았다 하더라도 곧바로 영장을 받아야 한다.", "그런데 영장이 없다니. 영장이 없다면 누군가 동의라도 했어야 하는데, 오명환 씨는 의식이 없었다. 의식이 없었다면 동의는 누가 했을까. 피를 뽑은 응급실에 가 봐야겠다."], gives: ["nowarrant", { n: "수사기록 사본", d: "의식 없는 피고인의 혈액을 경찰 요청으로 채취했다. 미리 받은 영장도, 사후영장을 청구한 기록도 없다.", img: "ev/m1-nowarrant.webp" }], opens: ["hosp"] },
         { id: "injury", q: "피해자 진단서와 합의서를 읽는다", req: ["t:recopen"], a: ["피해자는 세탁소를 하는 쉰여덟 살 남성. 왼쪽 정강이뼈 골절, 전치 6주.", "처벌을 원하지 않는다는 합의서가 붙어 있다. 합의금 칸의 숫자가 생각보다 컸다. 3천만 원. 세탁소를 두 달 닫은 값보다는 훨씬 큰돈이네."] },
         { id: "record", q: "오명환의 범죄 경력을 확인한다", req: ["t:recopen"], a: ["7년 전 음주운전 벌금 300만 원. 같은 종류의 전과가 있었다.", "그래서 합의를 했는데도 검사가 약식이 아니라 정식으로 기소했겠지."] },
         { id: "carstat", q: "차량 상태란을 다시 읽는다|실황조사서의 차량 상태란을 다시 읽는다", req: ["t:carlight"], a: ["처음 읽을 때 지나쳤던 칸이다. '차량 전면 파손. 배터리 단자 이탈로 전조등, 실내등 등 전기 계통 작동하지 않음. 운전석 문 열림(수동).'", "슈퍼 주인 말이 맞았다. 그날 그 차에서는 불빛이 하나도 나올 수 없었겠군.", "가로등도 꺼져 있었고 차 불도 꺼져 있었다. 정한별은 약 128미터 떨어진 식당 앞에 있었고. 대체 정한별은 어떻게 차에서 내리는 운전사의 얼굴을 봤을까."],
@@ -2640,7 +2634,7 @@ CH.m1 = { hero: "m", title: "남주 1장 · 운수 좋은 날", no: "2030고단1
     S("judge", "검사, 증거를 신청하십시오."),
     S("pros", "혈액 감정서, 교통사고 실황조사서, 목격자 정한별의 진술조서를 신청합니다."),
     S("judge", "변호인, 증거에 대한 의견을 말씀해 주십시오."),
-    S("us", "실황조사서는 동의합니다. 정한별의 진술조서는 동의하지 않습니다. 법정에서 직접 듣겠습니다."),
+    S("us", "실황조사서는 동의합니다. 정한별의 진술조서는 부동의합니다."),
     Object.assign(D("혈액 감정서를 증거로 쓸 수 없다는 것을 보여 주는 자료는?", "nowarrant", 10, ["혈액 감정서도 동의하지 않습니다. 영장 없이 채취한 혈액입니다. 수사기록을 보십시오.", "피를 뽑는 일은 사람의 몸에 손을 대는 압수입니다. 피고인은 의식이 없어 동의할 수 없었고, 영장도 없었습니다. 형사소송법 제308조의2에 따라 적법한 절차를 따르지 않고 수집한 증거는 증거로 쓸 수 없습니다."], "그 자료로는 감정서를 다툴 수 없겠군요.", "m1_nowar", [["pros", "혈액 감정서는 적법하게 채취한 혈액을 감정한 것입니다. 증거로 조사해 주십시오."]]), { alt: {
       blood: ["혈액 감정서도 동의하지 않습니다. 응급실 채혈 기록을 보십시오. 피고인은 의식이 없었고 동의서 서명란은 비어 있습니다.", "피를 뽑는 일은 사람의 몸에 손을 대는 압수입니다. 본인 동의도 영장도 없이 뽑은 피입니다. 형사소송법 제308조의2에 따라 적법한 절차를 따르지 않고 수집한 증거는 증거로 쓸 수 없습니다."] } }),
     // 감정서를 다투지 못했으면 검사 말이 그대로 남고 긴급성·병원 협조 공방은 없다
