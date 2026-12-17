@@ -10653,6 +10653,8 @@ setTimeout(() => { new Image().src = document.documentElement.classList.contains
       }
     });
   };
+  // 12-17 검수: 창을 연 채 폴드를 접거나 펴면 노란 버튼 글자도 다시 맞춘다(두 줄로 나눈 것은 한 줄로 되돌린 뒤 잰다)
+  addEventListener("resize", () => { document.querySelectorAll(".pop .nl-foot[data-ff]").forEach(f => { delete f.dataset.ff; f.querySelectorAll(".nl-2").forEach(x => { x.textContent = x.textContent.replace("\n", " · "); x.classList.remove("nl-2"); }); }); fitFoot(); });
   new MutationObserver(() => { deco(); fitCard(); requestAnimationFrame(() => { fitCourt(); fitFoot(); }); /* 버튼 모양(btn.js)이 입혀진 뒤, 화면에 그리기 직전에 잰다 */ }).observe(document.body, { childList: true, subtree: true });
   // 12-16 검수: 높게 열리는 창(증거 목록·장소 많은 이동)에서는 뒤 사람의 정수리만 남지 않게 숨긴다
   const tall = () => { const c = document.querySelector(".pop:not(.smenu-pop):not(.ctp) .pop-card"); document.body.classList.toggle("nl-tall", !!c && phone() && c.offsetHeight > zone() + 12); };
