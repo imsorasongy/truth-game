@@ -33892,7 +33892,18 @@ function opsAds() {
         <button class="sw ${on_ ? "on" : ""}" data-ad="${a.k}">${lock ? "잠김" : on_ ? "켬" : "끔"}</button><span class="s1">${esc(a.s)}${extra}</span><span class="d">${esc(a.role)}</span></div>`;
     }).join("")}</div>`, `<button class="btn primary" id="adBack">돌아가기</button>`);
   on("[data-adx]", e => e.currentTarget.classList.toggle("open"));
-  on("[data-ad]", e => { e.stopPropagation(); const a = ADS.find(x => x.k === e.currentTarget.dataset.ad); if (lvl < a.from) return toast(`${OFFICES[a.from].name.split(" ")[0]}부터 할 수 있습니다.`); if (S.mon && S.mon.settled) return toast("이번 달 정산이 끝났습니다. 광고는 다음 달이 시작된 뒤에 바꿀 수 있습니다."); /* 12-04: 정산 뒤에 켜면 광고비 없이 효과만 나던 것을 막음 */ S.ads[a.k] = !S.ads[a.k]; opsCostTouch(); save(); opsAds(); });
+  on("[data-ad]", e => { e.stopPropagation(); const a = ADS.find(x => x.k === e.currentTarget.dataset.ad); if (lvl < a.from) return toast(`${OFFICES[a.from].name.split(" ")[0]}부터 할 수 있습니다.`); if (S.mon && S.mon.settled) return toast("이번 달 정산이 끝났습니다. 광고는 다음 달이 시작된 뒤에 바꿀 수 있습니다."); /* 12-04: 정산 뒤에 켜면 광고비 없이 효과만 나던 것을 막음 */ S.ads[a.k] = !S.ads[a.k]; opsCostTouch(); save(); adSync(e.currentTarget, a); });
+  // 12-18 작가: 켜고 끌 때마다 화면 전체를 다시 그리던 것을, 누른 단추와 위 광고비만 바꾸게
+  function adSync(btn, a) {
+    const on_ = !!S.ads[a.k], card = btn.closest(".mk-ad");
+    btn.classList.toggle("on", on_); btn.textContent = on_ ? "켬" : "끔";
+    const s1 = card && card.querySelector(".s1");
+    if (s1) s1.textContent = a.s + (a.k === "yt" && S.subs ? ` · 구독자 ${(S.subs / 10000).toFixed(1)}만명` : a.k === "blog" && on_ ? ` · ${(S.adAge || {}).blog || 0}달째` : "");
+    const oc = ADS.filter(x => S.ads[x.k]).reduce((x, y) => x + y.cost, 0);
+    const ma = S.mon && !S.mon.settled ? Object.entries(S.mon.costs || {}).filter(([k]) => k.startsWith("ad:")).reduce((x, [, v]) => x + v[1], 0) : null;
+    const hd = document.querySelector(".mk-adcost"); if (hd) hd.innerHTML = `${ma != null ? "이번 달 광고비" : "광고비 월"} <b>${won(ma != null ? ma : oc)}</b>`;
+    renderHud();
+  }
   on("#adBack", opsOffice);
 }
 // 이번 달 맡긴 보고서가 아직 끝나지 않은 변호사(내보낼 수 없음)
