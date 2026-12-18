@@ -1122,6 +1122,10 @@ html:not(.pc) body .ev-scene .evs-picks .evs-pick { min-height: 0 !important; pa
 html:not(.pc) body .ev-scene .evs-picks .evs-pick small { display: none !important; }
 html:not(.pc) body .ev-scene .evs-panel:has(.evs-picks) .evs-say { padding-top: 14px !important; }
 html:not(.pc) body .ev-scene .evs-panel:has(.evs-pick:nth-child(3)) .evs-picks { gap: 6px !important; bottom: 10px !important; }
+/* 12-18 작가: 펼친 배정 칸에서 얼굴이 칸 가운데로 내려가던 것 → 이름 옆 윗줄에 둔다 */
+html:not(.pc) body #app .k-card.k-fold.open { align-items: start !important; }
+/* 12-18 작가: 고르지 않은 배정 동그라미가 너무 어두워 누구인지 안 보이던 것 → 밝게(고른 것은 금테로 구분) */
+html:not(.pc) body #app .k-card.k-fold .k-pick .k-pk i:not(.on) { opacity: .78 !important; border-color: #c9a24a66 !important; }
 
 /* ══ 12-16 작가: 메뉴 창 디자인(일반사건·스토리 공용, menu.css). 나무 테두리와 금장식이 있는 가죽 판, 단추마다 금색 아이콘, 닫기는 황동 명판 ══ */
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card) { position: relative; width: min(100%, 344px) !important; max-width: none !important; max-height: calc(100dvh - 40px) !important; box-sizing: border-box; border: 0 solid transparent !important; border-radius: 16px !important; background: none !important; box-shadow: none !important; filter: drop-shadow(0 14px 26px #000d); padding: 26px 30px 28px !important; gap: 9px !important; display: flex !important; flex-direction: column; align-items: stretch !important; isolation: isolate; overflow: visible !important; }
