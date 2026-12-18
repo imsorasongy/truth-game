@@ -1141,6 +1141,8 @@ html:not(.pc) body .ev-scene .evs-stage.evs-rt .evs-tag { left: auto !important;
 html:not(.pc) body .ev-scene .evs-stage { bottom: calc(var(--sw-b) + var(--sw-h) - 40px) !important; }
 html:not(.pc) body .ev-scene .evs-stage .evs-tag { bottom: 29px !important; }
 html:not(.pc) body .ev-scene :is(.evs-panel, .evs-rbox) { z-index: 2; }
+/* 12-18 작가: 맨 아래 증거를 펼쳐도 아래 노란 단추에 가리지 않게 목록 끝에 여유를 둔다 */
+html:not(.pc) body .ev-drawer { padding-bottom: 34px !important; }
 
 /* ══ 12-16 작가: 메뉴 창 디자인(일반사건·스토리 공용, menu.css). 나무 테두리와 금장식이 있는 가죽 판, 단추마다 금색 아이콘, 닫기는 황동 명판 ══ */
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card) { position: relative; width: min(100%, 344px) !important; max-width: none !important; max-height: calc(100dvh - 40px) !important; box-sizing: border-box; border: 0 solid transparent !important; border-radius: 16px !important; background: none !important; box-shadow: none !important; filter: drop-shadow(0 14px 26px #000d); padding: 26px 30px 28px !important; gap: 9px !important; display: flex !important; flex-direction: column; align-items: stretch !important; isolation: isolate; overflow: visible !important; }
@@ -34150,6 +34152,8 @@ function show(html, dockHtml, scene = "office", track) {
         const id = card.dataset.ev, e = C.c.evidence.find(x => x.id === id);
         C.opened[id] = !C.opened[id]; (C.seen = C.seen || {})[id] = true;
         card.outerHTML = evCard(e, { open: C.opened[id] });
+        // 12-18 작가: 아래쪽 증거를 펼치면 목록을 올려 펼친 카드가 다 보이게
+        if (C.opened[id]) { const nc = evStack.querySelector(`[data-ev="${id}"]`); if (nc) requestAnimationFrame(() => { const dk = document.getElementById("dock"), dr = evStack.getBoundingClientRect(), r = nc.getBoundingClientRect(); const bot = Math.min(dr.bottom, dk && dk.offsetHeight ? dk.getBoundingClientRect().top : dr.bottom) - 10; const dy = Math.min(r.bottom - bot, r.top - dr.top - 10); if (dy > 0) evStack.scrollBy({ top: dy, behavior: REDUCED ? "auto" : "smooth" }); }); } // 아래 노란 단추에 가린 만큼도 올린다
       }, true);
     }
     if (bottom.querySelector(".feebox, .evlist .card-k")) app.classList.add("compact");
