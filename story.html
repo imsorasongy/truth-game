@@ -795,6 +795,42 @@ html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card > :is(p, .pop-b), .staff-pop:has([data-y]) .sp-card.sp-card > .sp-row) { padding: 0 2px 6px !important; text-align: center !important; color: #f0e2c6 !important; font-size: 15px !important; line-height: 1.6 !important; border: 0 !important; background: none !important; }
 html:not(.pc) body :is(.smenu-pop, .staff-pop) .btn.btn[data-y] { color: #2b1a08 !important; text-shadow: none !important; background: linear-gradient(#efcf86, #c99a45) !important; border-color: #f0d48c !important; box-shadow: 0 3px 6px #0009 !important; }
 
+/* ══ 12-18 작가: 시작 화면의 모드 고르기·저장 칸(이어하기·저장·불러오기)·확인 창도 메뉴 창과 같은 가죽 판. 운영·스토리 저장 칸 창(slot-pop) 모두. 휴대폰만 ══ */
+html:not(.pc) body .slot-pop, html:not(.pc) body .staff-pop .sp-card:has(.md-opt) { background: none !important; border: 0 !important; border-radius: 16px !important; box-shadow: none !important; filter: drop-shadow(0 14px 26px #000d); padding: 26px 28px 26px !important; gap: 9px !important; isolation: isolate; overflow: visible !important; }
+html:not(.pc) body .slot-pop { position: fixed !important; top: 50% !important; bottom: auto !important; left: 50% !important; right: auto !important; width: min(calc(100% - 24px), 360px); box-sizing: border-box; transform: translate(-50%, -50%) !important; }
+html:not(.pc) body .staff-pop .sp-card:has(.md-opt) { width: min(100%, 360px) !important; align-items: stretch !important; }
+html:not(.pc) body :is(.slot-pop, .staff-pop .sp-card:has(.md-opt))::before { content: ""; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; border: 58px solid transparent; border-image: url("assets/ui/img/menu_frame2.webp") 98 98 98 98 fill / 58px / 0 stretch; pointer-events: none; }
+/* 제목: 메뉴 창 제목처럼 금색 글자에 양옆 선 */
+html:not(.pc) body :is(.slot-pop > p:has(+ .slots), .staff-pop .sp-card:has(.md-opt) > .sp-name) { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 0 6px !important; padding: 0 16px; font-family: "Black Han Sans", sans-serif !important; font-weight: 400 !important; font-size: 21px !important; line-height: 1.25; letter-spacing: .06em; color: #f0cf82 !important; text-shadow: 0 2px 3px #000, 0 0 14px #d2ab5a44; text-align: center; white-space: nowrap; }
+html:not(.pc) body :is(.slot-pop > p:has(+ .slots), .staff-pop .sp-card:has(.md-opt) > .sp-name)::before, html:not(.pc) body :is(.slot-pop > p:has(+ .slots), .staff-pop .sp-card:has(.md-opt) > .sp-name)::after { content: ""; flex: 1 1 0; min-width: 10px; height: 1px; background: linear-gradient(90deg, #d2ab5a00, #d2ab5acc); }
+html:not(.pc) body :is(.slot-pop > p:has(+ .slots), .staff-pop .sp-card:has(.md-opt) > .sp-name)::after { transform: scaleX(-1); }
+/* 확인 창 글 */
+html:not(.pc) body .slot-pop > p:not(:has(+ .slots)) { margin: 4px 0 8px !important; color: #f0e2c6 !important; font-size: 16px !important; line-height: 1.6; text-align: center; }
+/* 저장 칸: 메뉴 창 단추와 같은 갈색 */
+html:not(.pc) body .slot-pop .slots { display: flex; flex-direction: column; gap: 8px; margin: 0 0 4px !important; padding: 2px; }
+html:not(.pc) body .slot-pop .slot { min-height: 54px; border: 1px solid #a98243 !important; border-radius: 9px !important; background: linear-gradient(#4a2c1b, #2c190f 55%, #21120a) !important; box-shadow: inset 0 1px 0 #ffdf9e3d, inset 0 0 0 3px #1c0f08, inset 0 0 0 4px #c9a24a40, 0 3px 6px #0009 !important; color: #f6e7c8 !important; text-shadow: 0 1px 2px #000; }
+html:not(.pc) body .slot-pop .slot.empty { opacity: .8; }
+html:not(.pc) body .slot-pop .slot b { color: #f0cf82; }
+/* 모드 고르기: 그림 단추는 그대로, 테두리만 메뉴 단추처럼 */
+html:not(.pc) body .staff-pop .sp-card:has(.md-opt) .md-opt { width: 100% !important; min-height: 64px; border: 1px solid #a98243 !important; border-radius: 9px !important; box-shadow: inset 0 0 0 3px #1c0f08, inset 0 0 0 4px #c9a24a40, 0 3px 6px #0009 !important; }
+/* 닫기·취소: 메뉴 창 닫기와 같은 황동 명판 */
+html:not(.pc) body :is(.slot-pop > .btn, .staff-pop .sp-card:has(.md-opt) > #mdBack) { align-self: center !important; width: 168px !important; min-height: 42px !important; margin: 6px auto 0 !important; padding: 4px 24px !important; border: 0 !important; background: url("assets/ui/img/btn_brass.webp") center / 100% 100% no-repeat !important; box-shadow: none !important; color: #2b1a08 !important; font-size: 16px !important; font-weight: 800 !important; text-shadow: 0 1px 0 #ffe9b088; }
+html:not(.pc) body .slot-pop .row2 { display: flex; flex-direction: row; gap: 10px; margin-top: 4px; } /* 12-18 작가: 지우고 시작·취소는 단추를 줄여 한 줄에 */
+html:not(.pc) body .slot-pop .row2 > #noNew { border: 0 !important; background: url("assets/ui/img/btn_brass.webp") center / 100% 100% no-repeat !important; box-shadow: none !important; color: #2b1a08 !important; text-shadow: 0 1px 0 #ffe9b088; }
+html:not(.pc) body .slot-pop .row2 > .btn.btn { flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; min-height: 42px !important; height: 42px; margin: 0 !important; padding: 4px 8px !important; font-size: 16px !important; font-weight: 800 !important; }
+/* ══ 12-18 작가: 메뉴 안 확인 창(덮어쓰기·불러오기·기록 가져오기/취소)과 수임 확인은 두 단추를 같은 폭으로 한 줄에. 확인 창에는 닫기를 두지 않는다(취소와 겹침) ══ */
+html:not(.pc) body .pop.smenu-pop .pop-card.pop-card .pop-btns.yn { display: flex !important; flex-direction: row !important; gap: 10px !important; }
+html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card .pop-btns.yn, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card .row2, .k-pop .row2) > .btn.btn { flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; min-height: 46px !important; margin: 0 !important; padding: 4px 8px !important; justify-content: center !important; text-align: center !important; }
+html:not(.pc) body :is(.staff-pop:has([data-a], [data-y]) .sp-card.sp-card, .k-pop) .row2 { display: flex !important; flex-direction: row !important; gap: 10px !important; width: 100% !important; margin-top: 4px; }
+/* 12-18 작가: 운영 확인 창(이번 달을 마칠까요·스카우트·월급·미수금·보고서 수정·사무실 이전 등)도 메뉴 창과 같은 나무 테두리 가죽 판. 두 단추는 한 줄 */
+html:not(.pc) body :is(.k-pop, .staff-pop .sp-card.mv-card) { position: relative; width: min(calc(100vw - 24px), 360px) !important; max-width: none !important; box-sizing: border-box; background: none !important; border: 0 !important; border-radius: 16px !important; box-shadow: none !important; filter: drop-shadow(0 14px 26px #000d); padding: 28px 28px 26px !important; isolation: isolate; overflow: visible !important; color: #f0e2c6; }
+html:not(.pc) body :is(.k-pop, .staff-pop .sp-card.mv-card)::before { content: "" !important; display: block !important; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; border: 58px solid transparent; border-image: url("assets/ui/img/menu_frame2.webp") 98 98 98 98 fill / 58px / 0 stretch; pointer-events: none; }
+html:not(.pc) body :is(.k-pop > h3, .staff-pop .sp-card.mv-card > .sp-name) { color: #f0cf82 !important; text-shadow: 0 2px 3px #000, 0 0 14px #d2ab5a44; }
+html:not(.pc) body .k-pop .sub:not([style*="color"]) { color: #dccaa6 !important; }
+html:not(.pc) body .k-pop .sub[style*="--lose"] { color: #ff8a7a !important; }
+html:not(.pc) body .k-pop .row2.go3 > .btn.btn { font-size: 15px !important; padding: 4px 4px !important; }
+html:not(.pc) body .k-pop .row2 > .btn.btn { white-space: normal !important; line-height: 1.25 !important; }
+
 /* ══ 12-16 작가: 버튼 통일(일반사건·스토리 공용, btn.css + btn.js). 버튼은 전부 살짝 볼록한 조금 어두운 노랑(입체 초안 1안), 선택지는 같은 모양의 갈색. 그림 파일 없이 여기서 그린다. 다른 모양을 새로 만들지 않는다 ══ */
 html:not(.pc) body .nb:not(#a#a#a#a#a#a#a) { box-sizing: border-box !important; min-height: 42px !important; border: 0 !important; border-radius: 13px !important; border-image: none !important; background: linear-gradient(#e6bf52, #d8ab38 50%, #c79829) !important; box-shadow: inset 0 1px 0 #fbe6a3, inset 0 -2px 2px #8a611080, 0 2px 4px #000a !important; filter: none !important; opacity: 1 !important; color: #2a1a08 !important; -webkit-text-fill-color: #2a1a08 !important; font-family: Pretendard, sans-serif !important; font-weight: 700 !important; font-size: 16px !important; line-height: 1.25 !important; letter-spacing: 0 !important; text-shadow: none !important; text-align: center !important; padding: 7px 13px !important; }
 html:not(.pc) body .nb:not(#a#a#a#a#a#a#a):not([data-a])::before, html:not(.pc) body .nb:not(#a#a#a#a#a#a#a)::after { display: none !important; }
@@ -890,6 +926,25 @@ html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom:has(.stack.proof) > #bac
 
 /* 12-17: 첫 화면에서 뜨는 창은 종류와 상관없이 명패 버튼(z-index 2)보다 위 */
 html:not(.pc) body .title-pop { z-index:21; }
+
+/* 12-17 작가: 이동 창 장소 종류별 아이콘(move-icons.js) */
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where .pop-btns>.ch.pi:not(#a#a#a#a#a#a#a#a#a#a#a){padding-left:37px!important;padding-right:5px!important;position:relative;white-space:nowrap!important;min-width:0!important;font-size:var(--pf)!important;height:var(--ph)!important;min-height:0!important;max-height:var(--ph)!important}
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where .pop-btns>.ch.pi::before{content:""!important;display:block!important;position:absolute;left:10px;top:50%;width:21px;height:21px;transform:translateY(-50%);background:var(--pi, url("assets/ui/img/icons/tab_move.webp")) center/contain no-repeat}
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where .pop-btns>.ch.pi.here::before{filter:brightness(.75)}
+@media(max-width:385px){html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where .pop-btns>.ch.pi:not(#a#a#a#a#a#a#a#a#a#a#a){padding-left:27px!important}html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where .pop-btns>.ch.pi::before{left:6px;width:17px;height:17px}}
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where.nl-two .pop-btns:has(>.pi){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where .pop-btns>.ch.pi.pi2:not(#a#a#a#a#a#a#a#a#a#a#a#a){white-space:normal!important;line-height:1.15!important;padding-top:0!important;padding-bottom:0!important}
+.pi-law { --pi: url("assets/ui/img/icons/place_law.webp"); }
+.pi-gov { --pi: url("assets/ui/img/icons/place_gov.webp"); }
+.pi-rec { --pi: url("assets/ui/img/icons/place_rec.webp"); }
+.pi-police { --pi: url("assets/ui/img/icons/place_police.webp"); }
+.pi-apt { --pi: url("assets/ui/img/icons/place_apt.webp"); }
+.pi-food { --pi: url("assets/ui/img/icons/place_food.webp"); }
+.pi-shop { --pi: url("assets/ui/img/icons/place_shop.webp"); }
+.pi-hosp { --pi: url("assets/ui/img/icons/place_hosp.webp"); }
+.pi-school { --pi: url("assets/ui/img/icons/place_school.webp"); }
+.pi-work { --pi: url("assets/ui/img/icons/place_work.webp"); }
+.pi-truck { --pi: url("assets/ui/img/icons/place_truck.webp"); }
 
 </style>
 </head><body><div id="bg"></div>
@@ -1129,7 +1184,8 @@ function toast(t) { const d = document.createElement("div"); d.className = "stoa
 function smenu() {
   const o = document.createElement("div"); o.className = "pop smenu-pop";
   const close = () => o.remove();
-  const box = html => { o.innerHTML = `<div class="pop-card"><h3>메뉴</h3>${html}<button class="btn ghost" data-x>닫기</button></div>`; o.querySelector("[data-x]").onclick = e => { e.stopPropagation(); close(); }; };
+  // noX: 확인 창(덮어쓰기·불러오기/취소)에는 닫기를 붙이지 않는다(12-18 작가: 취소와 닫기가 겹침)
+  const box = (html, noX) => { o.innerHTML = `<div class="pop-card"><h3>메뉴</h3>${html}${noX ? "" : `<button class="btn ghost" data-x>닫기</button>`}</div>`; const x = o.querySelector("[data-x]"); if (x) x.onclick = e => { e.stopPropagation(); close(); }; };
   o.onclick = e => { e.stopPropagation(); if (e.target === o) close(); };
   document.body.appendChild(o);
   const main = () => askParent({ story: "slots" }, r => {
@@ -1156,14 +1212,14 @@ function smenu() {
   const loadAsk = (n, it) => askParent({ story: "loadAsk", slot: n }, r2 => {
     const go = () => { close(); askParent({ story: "load", slot: n }); };
     if (!r2 || !r2.ask) return go();
-    box(`<div class="pop-b">지금 진행 중인 ${r2.who} 이야기(자동 저장)가 ${n}번 칸의 기록(${it.label})으로 바뀝니다. 저장하지 않은 진행은 사라집니다.</div><div class="pop-btns"><button class="btn go" data-y>불러오기</button><button class="btn" data-no>취소</button></div>`);
+    box(`<div class="pop-b">지금 진행 중인 ${r2.who} 이야기(자동 저장)가 ${n}번 칸의 기록(${it.label})으로 바뀝니다. 저장하지 않은 진행은 사라집니다.</div><div class="pop-btns yn"><button class="btn go" data-y>불러오기</button><button class="btn" data-no>취소</button></div>`, true);
     o.querySelector("[data-y]").onclick = e => { e.stopPropagation(); go(); };
     o.querySelector("[data-no]").onclick = e => { e.stopPropagation(); main(); };
   });
   const saveTo = (n, r) => {
     const it = r.list.find(x => x.n === n);
     if (String(n) !== String(SLOTQ) && it && it.label) {
-      box(`<div class="pop-b">${n}번 칸의 기록(${it.label})이 지워집니다.</div><div class="pop-btns"><button class="btn go" data-y>덮어쓰기</button><button class="btn" data-no>취소</button></div>`);
+      box(`<div class="pop-b">${n}번 칸의 기록(${it.label})이 지워집니다.</div><div class="pop-btns yn"><button class="btn go" data-y>덮어쓰기</button><button class="btn" data-no>취소</button></div>`, true);
       o.querySelector("[data-y]").onclick = e => { e.stopPropagation(); saveNow(n); close(); };
       o.querySelector("[data-no]").onclick = e => { e.stopPropagation(); main(); };
       return;
@@ -9379,7 +9435,7 @@ CH.h1 = { hero: "m", speaker: "f", title: "마지막 사건 · 그리고 아무�
         F(G => G.flags.crownf, [
           S("pros", "용두가 빠진 게 언제, 누구 손에 그렇게 됐는지는 알 수 없습니다. 쓰러질 때 어딘가에 걸려 빠졌을 수도 있습니다. 시계를 빼더라도, 피고인은 21시 58분까지 그 방에 있었고 그 시각은 사망 추정 시각 안입니다."),
           C("시계 용두가 쓰러질 때 빠졌을 수 있다는 검사 말에 어떻게 답할까?", [
-            ["누군가 시계를 조작했을 수 있어 사망 시각을 단정할 수 없다고 답한다|법의관도 넘어지면서 용두가 반듯하게 빠지는 경우는 드물다고 했습니다. 누군가 용두를 빼서 바늘을 조작했을 가능성을 배제할 수 없습니다. 시계가 멈춘 21시 50분을 사망 시각으로 단정할 수 없다면, 그 시각에 방에 있었다는 이유만으로 피고인을 범인으로 보는 검사의 주장도 성립하지 않습니다.", 4, "", "judge", "변호인 의견은 알겠습니다. 시계가 가리킨 시각이 범행 시각인지는 다른 증거와 함께 판단하겠습니다."],
+            ["누군가 시계를 조작했을 수 있어 사망 시각을 단정할 수 없다고 답한다|법의관도 넘어지면서 용두가 반듯하게 빠지는 경우는 드물다고 했습니다. 누군가 용두를 빼서 바늘을 조작했을 가능성을 배제할 수 없습니다. 바늘을 맞춘 사람이 시계 유리까지 깼다면, 피해자가 쓰러질 때 시계가 부딪혀 멈춘 것처럼 보이게 하려던 것입니다. 시계가 멈춘 21시 50분을 사망 시각으로 단정할 수 없다면, 그 시각에 방에 있었다는 이유만으로 피고인을 범인으로 보는 검사의 주장도 성립하지 않습니다.", 4, "", "judge", "변호인 의견은 알겠습니다. 시계가 가리킨 시각이 범행 시각인지는 다른 증거와 함께 판단하겠습니다."],
             ["진범이 누명을 씌우려고 시계를 맞췄다고 단정한다|피고인에게 누명을 씌우려는 진범이 맞춘 것입니다.", -3, "", "pros", "그 진범이 누구입니까? 이름도 없는 사람입니다."],
             ["(넘어간다)", 0]])]),
         Object.assign(D("찻잔이 다투는 과정에서 함께 엎어졌다는 증인의 말을 반박할 자료는?", "teaop", 4, ["법의학 자문 의견서입니다. 찻물이 엉긴 피 위로 얇게 번져 있고, 경계가 선명합니다. 피와 함께 쏟아졌다면 섞여 경계가 흐려집니다.", "찻잔은 다투다 함께 엎어진 것이 아닙니다. 피해자가 쓰러지고 피가 상당히 엉긴 뒤에 누군가 엎은 것입니다."], "그 자료로는 찻잔이 언제 엎어졌는지 알 수 없습니다.", "teaok", [["w3", "찻잔은 다투는 과정에서 함께 엎어진 것으로 봅니다."]]), { alt: {
@@ -10634,6 +10690,8 @@ setTimeout(() => { new Image().src = document.documentElement.classList.contains
       }
     });
   };
+  // 12-17 검수: 창을 연 채 폴드를 접거나 펴면 노란 버튼 글자도 다시 맞춘다(두 줄로 나눈 것은 한 줄로 되돌린 뒤 잰다)
+  addEventListener("resize", () => { document.querySelectorAll(".pop .nl-foot[data-ff]").forEach(f => { delete f.dataset.ff; f.querySelectorAll(".nl-2").forEach(x => { x.textContent = x.textContent.replace("\n", " · "); x.classList.remove("nl-2"); }); }); fitFoot(); });
   new MutationObserver(() => { deco(); fitCard(); requestAnimationFrame(() => { fitCourt(); fitFoot(); }); /* 버튼 모양(btn.js)이 입혀진 뒤, 화면에 그리기 직전에 잰다 */ }).observe(document.body, { childList: true, subtree: true });
   // 12-16 검수: 높게 열리는 창(증거 목록·장소 많은 이동)에서는 뒤 사람의 정수리만 남지 않게 숨긴다
   const tall = () => { const c = document.querySelector(".pop:not(.smenu-pop):not(.ctp) .pop-card"); document.body.classList.toggle("nl-tall", !!c && phone() && c.offsetHeight > zone() + 12); };
@@ -10743,6 +10801,47 @@ h1-eom 2,48 h1-evid 3,55 h1-shim 1,47 h1-pharmacist 1,50 h1-ko 2,45 h1-tak 1,51 
   new MutationObserver(group).observe(document.body, { childList: true, subtree: true }); addEventListener("resize", group);
   new MutationObserver(fit).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src", "class"] });
   addEventListener("resize", fit); fit();
+})();
+
+// 12-17 작가: 이동 창의 장소 버튼 앞에 장소 종류별 아이콘. 버튼 크기는 아이콘 없을 때 그대로 묶고 글자만 옆으로 민다. 안 들어가는 긴 이름만 글자를 줄인다(모양은 move-icons.css)
+(() => {
+  // 장소 id(장마다 뜻이 다르면 id:장). 여기에 없는 곳은 지도 아이콘
+  const K = {
+    law: "_office wrap kang:m4 tlaw mok kangf kang:f2 kang:f3",
+    gov: "_office:f4 guard:f4 press:f4 special sp city cityhall gu jung:h1 rule natdesk gear drv",
+    rec: "rec docs oldrec archive registry cityfile jung:m3 evid",
+    police: "noj insp",
+    apt: "home lee banpo guard:h1 apt1402",
+    food: "chauffeur diner jung2 member outside noodle song peer",
+    shop: "laund clerk bookshop pharm grudge",
+    hosp: "hosp hospital lab",
+    school: "klab",
+    work: "appr shell assoc cho mokfloor mokb office eom kwon:h1 press:h1 leasedesk minutes vlog welfare union legal board oldoff daeyang forensic doold",
+    truck: "cctv rest parcel term branch jae dump driver"
+  };
+  const kind = id => { for (const s of [id + ":" + G.k, id]) for (const k in K) if (K[k].split(" ").includes(s)) return k; return "etc"; };
+  const put = card => {
+    const bs = [...card.querySelectorAll(".pop-btns > .ch")]; if (!bs.length) return;
+    card.dataset.pi = 1;
+    bs.forEach(b => { b.classList.remove("pi", "pi2"); b.style.removeProperty("--pf"); b.style.removeProperty("--ph"); });
+    const was = bs.map(b => [b.getBoundingClientRect().height, parseFloat(getComputedStyle(b).fontSize)]);
+    bs.forEach((b, i) => { b.style.setProperty("--ph", was[i][0] + "px"); b.style.setProperty("--pf", was[i][1] + "px"); });
+    bs.forEach((b, i) => {
+      const name = b.textContent.trim(), id = Object.keys(G.P).find(x => G.P[x].n === name);
+      b.classList.add("pi", "pi-" + kind(id));
+      const g = document.createRange(); g.selectNodeContents(b);
+      const fits = () => g.getBoundingClientRect().right <= b.getBoundingClientRect().right - 5;
+      for (let f = was[i][1]; f >= 12; f -= .5) { b.style.setProperty("--pf", f + "px"); if (fits()) return; }
+      b.classList.add("pi2"); // 12px로도 안 들어가면 두 줄
+    });
+  };
+  const run = again => {
+    if (document.documentElement.classList.contains("pc")) return;
+    const card = document.querySelector(".pop .pop-card.nl-where"); if (card && (again || !card.dataset.pi)) put(card);
+  };
+  new MutationObserver(() => requestAnimationFrame(() => run())).observe(document.body, { childList: true });
+  addEventListener("resize", () => run(true));
+  if (document.fonts) document.fonts.addEventListener("loadingdone", () => run(true)); // 글꼴이 늦게 들어오면 다시 잰다
 })();
 
 </script>
