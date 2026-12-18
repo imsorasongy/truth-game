@@ -1067,6 +1067,19 @@ html:not(.pc) body .ev-scene .evs-tag { z-index: 6; }
 html:not(.pc) body .ev-scene .evs-stage { clip-path: none !important; z-index: auto !important; }
 html:not(.pc) body .ev-scene .evs-tag { z-index: 6 !important; }
 
+/* 12-18 작가 9·10·11: 보고서 0건이면 칸을 흐리게 '없음' · 사무실 관리 여섯 칸을 갈색 선택지+아이콘 · 보고서 '목록으로'는 제목 줄 오른쪽 '‹ 목록' */
+html:not(.pc) body #mRep { position: relative; }
+html:not(.pc) body #mRep.k-none { filter: brightness(.6) saturate(.6) !important; }
+html:not(.pc) body #mRep .k-no { position: absolute; top: 8px; right: 10px; padding: 0 7px; border-radius: 9px; background: #00000066; color: #cdbb98; font-size: 12px; line-height: 20px; }
+html:not(.pc) body #app .mk-tiles .k-tile { position: relative; padding-left: 56px !important; display: flex !important; flex-direction: column; align-items: flex-start !important; justify-content: center; min-height: 92px; color: #f6e7c8 !important; }
+html:not(.pc) body #app .mk-tiles .k-tile .eyebrow { color: #e9c98a !important; }
+html:not(.pc) body #app .mk-tiles .k-tile .note { color: #d9c4a0 !important; }
+html:not(.pc) body #app .mk-tiles .k-tile::after { color: #e9c98a !important; }
+html:not(.pc) body .k-tic { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 30px; height: 30px; }
+html:not(.pc) body .k-tic svg { width: 100%; height: 100%; fill: none; stroke: #f0cf82; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+html:not(.pc) body #app .k-dh:has(.k-back) { position: relative; padding-right: 74px; }
+html:not(.pc) body #app .k-dh .k-back { position: absolute; right: 0; top: 0; height: 32px; line-height: 30px; box-sizing: border-box; padding: 0 12px; font-size: 13.5px; color: #6b4a22; border: 1px solid #8a6a3a88; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+
 /* ══ 12-16 작가: 메뉴 창 디자인(일반사건·스토리 공용, menu.css). 나무 테두리와 금장식이 있는 가죽 판, 단추마다 금색 아이콘, 닫기는 황동 명판 ══ */
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card) { position: relative; width: min(100%, 344px) !important; max-width: none !important; max-height: calc(100dvh - 40px) !important; box-sizing: border-box; border: 0 solid transparent !important; border-radius: 16px !important; background: none !important; box-shadow: none !important; filter: drop-shadow(0 14px 26px #000d); padding: 26px 30px 28px !important; gap: 9px !important; display: flex !important; flex-direction: column; align-items: stretch !important; isolation: isolate; overflow: visible !important; }
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card)::before { content: "" !important; display: block !important; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; border: 58px solid transparent; border-image: url("_기획/새화면/img/menu_frame.webp") 98 98 98 98 fill / 58px / 0 stretch; pointer-events: none; }
@@ -32736,18 +32749,19 @@ function opsHub() {
   S.phase = "hub";
   const myWait = S.today.filter(t => t.status === "wait" || t.status === "deal").length;
   const rep = S.reports.filter(r => r.status === "pending").length;
+  const repAny = S.reports.filter(opsRepValid).length; // 12-18: 0건이면 눌러도 빈 화면이라 미리 흐리게
   const hubG = () => opsGuide("hub", "내가 맡은 사건은 '내 의뢰인 상담'에서 직접 진행한다. 손님이 대표 혼자 맡을 수 있는 수(한 달 5건)보다 많아지면 '사무실 관리'에서 변호사를 뽑자. 손님을 늘리려면 광고를 켜야 한다.");
   if (isPC()) { opsHubPC(myWait, rep); return hubG(); }
   show(`<div class="ofc-banner" style="background-image:url('${sceneImage("office")}')"><div class="ofc-name">${esc(S.firm)}<small>${monthLabel(S.day)} · ${opsYear()}년차</small></div>${opsSeats()}</div>
     <div class="note" style="text-align:center;margin:4px 0">${esc(opsGoalTxt())}</div>
     <div class="k-menu">
       <button class="k-mb" id="mMine">${OPS_IC.talk}내 의뢰인 <br>상담${myWait ? `<span class="bd">${myWait}</span>` : ""}</button>
-      <button class="k-mb" id="mRep">${OPS_IC.doc}보고서 검토${rep ? `<span class="bd">${rep}</span>` : ""}</button>
+      <button class="k-mb${repAny ? "" : " k-none"}" id="mRep">${OPS_IC.doc}보고서 검토${rep ? `<span class="bd">${rep}</span>` : repAny ? "" : `<span class="k-no">없음</span>`}</button>
       <button class="k-mb" id="mOfc">${OPS_IC.office}사무실 관리</button>
       <button class="k-mb go" id="mGo">${OPS_IC.go}진행</button>
     </div>`, "");
   on("#mMine", opsMine);
-  on("#mRep", opsReports);
+  on("#mRep", () => repAny ? opsReports() : toast("이번 달 고용 변호사 보고서가 없습니다."));
   on("#mOfc", () => { officeBack = opsHub; opsOffice(); });
   on("#mGo", opsGoAsk);
   hubG();
@@ -33081,7 +33095,7 @@ function opsReport(i) {
     : rec ? `${REC_BACK} ${opsRecWhy(r)}`.trim()
     : `${r.over ? "재판이 쉽지 않을 수 있다고 설명하고 수임료를 낮춰 " : ""}착수금 ${won(r.fee)}, 성공보수 ${won(r.bonus)}으로 계약하겠습니다.`;
   const docInner = `
-      <div class="k-dh"><img src="${a.face}" alt=""><div><div class="eyebrow">사건 검토 보고서 · 담당 ${esc(a.name)} 변호사</div><h2>${esc(c.client.name)} · ${esc(c.category)}</h2></div></div>
+      <div class="k-dh"><img src="${a.face}" alt=""><div><div class="eyebrow">사건 검토 보고서 · 담당 ${esc(a.name)} 변호사</div><h2>${esc(c.client.name)} · ${esc(c.category)}</h2></div>${isPC() || done ? "" : `<span class="k-back" id="rpBack" role="button">‹ 목록</span>`}</div>
       <div class="k-concl"><div class="k-sec">검토 결론 <span class="k-vtag ${r.verdict}">${VD_TXT[r.verdict]}</span></div><p class="k-p">${esc(lines.join(" "))} ${esc(opinion)}</p></div>
       <div class="k-sec">사건 개요</div><p class="k-p">${esc(opsSummary(c))}</p><p class="k-p k-said0">${esc(c.client.name)} 씨가 처음 한 말: "${esc(c.opening)}"</p>
       <div class="k-sec">진술 요지</div><ol class="k-ol">${said.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
@@ -33089,7 +33103,7 @@ function opsReport(i) {
       <div class="k-sec">상담 기록</div><div class="k-qa">${qa || `<div>기록이 없습니다.</div>`}</div>`;
   const invBtn = crewOf("inv").length ? `<button class="btn" id="rpInv">조사<small>${r.inv ? "끝" : `${Math.max(0, opsInvLeft())}건 남음`}</small></button>` : "";
   const acts = done ? `<button class="btn primary" id="${isPC() ? "rpHub" : "rpBack"}">${isPC() ? "본부로" : "목록으로"}</button>`
-    : `<div class="k-acts"><button class="btn" id="rpOk">승인<small class="pco">보고서대로 진행</small></button><button class="btn" id="rpFix">수정<small class="pco">판단 바로잡기 · 돌려보내기</small></button><button class="btn" id="rpJoint">동석 상담<small>${S.joint}회 남음</small></button>${invBtn}</div>${isPC() ? "" : `<button class="btn ghost" id="rpBack">목록으로</button>`}`; // 12-03: 휴대폰은 검토 전 보고서에도 목록으로 돌아갈 버튼
+    : `<div class="k-acts"><button class="btn" id="rpOk">승인<small class="pco">보고서대로 진행</small></button><button class="btn" id="rpFix">수정<small class="pco">판단 바로잡기 · 돌려보내기</small></button><button class="btn" id="rpJoint">동석 상담<small>${S.joint}회 남음</small></button>${invBtn}</div>`; // 12-03: 휴대폰은 검토 전 보고서에도 목록으로 돌아갈 버튼
   if (isPC()) {
     // 컴퓨터: 보고서는 왼쪽 장면에 큰 서류로, 담당 변호사는 그 옆에 크게. 오른쪽 패널은 이번 달 보고서 목록과 의뢰인
     const rows = S.reports.map((x, j) => ({ x, j })).filter(({ x }) => opsRepValid(x)).map(({ x, j }) => { const cc = BY_ID[x.id]; return `<button class="pc-rrow ${j === i ? "on" : ""} ${x.status !== "pending" ? "done" : ""}" data-rp="${j}"><img src="${opsFace(x.who)}" alt=""><span class="m">${esc(cc.client.name)} · ${esc(cc.category)}<small>${esc(opsName(x.who))} 변호사</small></span><span class="st">${j === i && !done ? "검토 중" : REP_ST[x.status] || ""}</span></button>`; }).join("");
@@ -33710,9 +33724,18 @@ function opsFinal() {
 
 /* ---------- 사무실 관리 ---------- */
 const priceTile = () => { const pr = opsPrices(), v = PRICE_KINDS.map(k => pr[k]); return v.every(x => x === v[0]) ? PRICE[v[0]].name : PRICE_KINDS.map(k => `${k[0]} ${PRICE[pr[k]].name}`).join(" · "); };
+// 12-18 작가: 사무실 관리 여섯 칸 아이콘
+const OFC_IC = {
+  oAds: '<svg viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>',
+  oPrice: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8.5 9l2 6 1.5-4 1.5 4 2-6M8 12h8"/></svg>',
+  oAssoc: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-4 3.6-6 7-6s6.2 2 7 6"/><path d="M12 14l-1.2 3 1.2 1.5 1.2-1.5z"/></svg>',
+  oCrew: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M3.5 19c.6-3.4 2.7-5 5.5-5s4.9 1.6 5.5 5M14.5 14.2c2.6-.4 5 .9 6 4.3"/></svg>',
+  oInt: '<svg viewBox="0 0 24 24"><path d="M7 20h10M12 20v-8M6 12h12l-2.5-7h-7z"/></svg>',
+  oMove: '<svg viewBox="0 0 24 24"><path d="M5 20V6l7-3v17M12 9h7v11M8 8v.01M8 11v.01M8 14v.01M15 12v.01M15 15v.01M3 20h18"/></svg>'
+};
 function opsOffice() {
   const cur = office(), nx = nextOffice(), mv = OPS_MOVE[(S.office || 0) + 1];
-  const tile = (id, lbl, val, sub) => `<button class="pn" id="${id}" style="text-align:left;font:inherit;color:inherit"><span class="eyebrow">${lbl}</span><b style="font-size:calc(16px * var(--pcf))">${val}</b>${sub ? `<span class="note">${sub}</span>` : ""}</button>`;
+  const tile = (id, lbl, val, sub) => `<button class="pn${isPC() ? "" : " ch k-tile"}" id="${id}" style="text-align:left;font:inherit;color:inherit">${isPC() ? "" : `<i class="k-tic">${OFC_IC[id] || ""}</i>`}<span class="eyebrow">${lbl}</span><b style="font-size:calc(16px * var(--pcf))">${val}</b>${sub ? `<span class="note">${sub}</span>` : ""}</button>`;
   // 광고가 둘 이상이면 가장 비싼 광고 외 몇 개
   const adOn = ADS.filter(a => S.ads[a.k]).sort((a, b) => b.cost - a.cost);
   const ads = adOn.length ? adOn[0].name.split("·")[0].replace(/ 광고$/, "") + (adOn.length > 1 ? ` 외 ${adOn.length - 1}개` : "") : "";
