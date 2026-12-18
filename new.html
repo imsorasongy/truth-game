@@ -30722,11 +30722,11 @@ function screenOffice() {
   const cur = office(), nx = nextOffice();
   // 직원 얼굴은 그림 맨 아래 줄에. 주인공 얼굴(그림 높이 33~46%)이 그 위에 오도록 보여 줄 부분을 맞춘다
   const banner = `<div class="ofc-banner" style="background-image:url('${sceneImage("office")}')">
-      <div class="ofc-name" id="firmEdit" role="button">${esc(S.firm || "")}<small>${esc(cur.name)}</small></div>
+      <div class="ofc-name" id="firmEdit" role="button">${esc(S.firm || "")}</div>
     <div class="ofc-staff" ${isStory() ? 'style="display:none"' : ""}>${STAFF.map(s => `<div class="ofc-seat ${has(s.key) ? "on" : ""}" data-seat="${s.key}" role="button"><img src="${staffFace(s.key)}" alt=""><span>${staffOf(s.key) ? esc(staffOf(s.key).name) : s.name}</span></div>`).join("")}</div></div>`;
   // 사무실은 이름만 두 칸. 누르면 자세한 내용
   const tile = (lbl, o, extra = "") => `<button class="pn ofc-tile ${extra}" data-ofc="${OFFICES.findIndex(x => x.name === o.name)}"><span class="eyebrow">${lbl}</span><span class="pn-name">${esc(o.name)}</span></button>`;
-  show(`<div><div class="eyebrow">자금 ${won(S.money)} · 월 고정비 ${won(monthlyCost())}</div><h2>사무실 관리</h2></div>
+  show(`<div><div class="eyebrow">월 고정비 ${won(monthlyCost())}</div><h2>사무실 관리</h2></div>
     ${banner}
     <div class="ofc-tiles">${tile("지금 사무실", cur)}${nx ? tile(canMove() ? "다음 단계 · 이전 가능" : "다음 단계", nx, canMove() ? "on" : "") : `<div class="pn ofc-tile"><span class="eyebrow">다음 단계</span><span class="note">${isStory() ? ((S.office || 0) < 2 ? "명성 50이 되면 서초동으로 옮깁니다" : "더 옮기지 않습니다") : "가장 좋은 사무실"}</span></div>`}</div>`,
     `<button class="btn primary" id="backLedger">${officeBack ? "돌아가기" : "장부로 돌아가기"}</button>`);
@@ -30915,7 +30915,7 @@ function screenDayEnd() {
     ${S.deficit ? `<div class="pn warn">자금이 바닥났습니다. 적자 ${S.deficit}개월째 · 3개월 연속이면 폐업합니다.</div>` : ""}
     ${S.moveNote ? `<div class="pn on">명성 ${nextOffice().need} 달성 · ${esc(nextOffice().name)}${josaRo(nextOffice().name)} 이전할 수 있습니다.</div>` : ""}
     <button class="btn ghost" id="toOffice">사무실 관리</button>
-    <p class="note">다음 달 예상 손님 ${visitorRange(S.rep).map((n, i) => Math.max(1, n + office().guests - (S.rumor || 0)) + (hired("kang") ? (Math.min(...office().tiers) === 1 ? 2 : 1) : 0) + (hired("yoon") ? 1 : 0) + (hired("jo") ? (i ? 3 : 1) : 0)).join("~")}명 · 수임료 배율 ×${feeMult(S.rep).toFixed(2)}</p>`,
+    <p class="note">다음 달 예상 손님 ${visitorRange(S.rep).map((n, i) => Math.max(1, n + office().guests - (S.rumor || 0)) + (hired("kang") ? (Math.min(...office().tiers) === 1 ? 2 : 1) : 0) + (hired("yoon") ? 1 : 0) + (hired("jo") ? (i ? 3 : 1) : 0)).join("~")}명</p>`,
     `<button class="btn primary" id="nextDay">다음 달로</button>`);
   on("#toOffice", () => { officeBack = null; screenOffice(); });
   on("#nextDay", () => { S.day++; S.moveNote = false; planDay(); save(); monthFlip(screenDayIntro); });
@@ -33955,7 +33955,6 @@ function opsMovePop() {
 function opsPriceScr() {
   const pr = opsPrices(), cur = (S.mon && !S.mon.settled && S.mon.prices) || pr;
   show(`<h2>수임료 기준</h2>
-    <div class="note">고용 변호사가 맡는 보고서 사건의 수임료 기준입니다. 대표가 직접 상담하는 사건은 상담에서 금액을 직접 정하므로 이 기준과 상관없습니다. 바꾼 기준은 다음 달 손님부터 적용됩니다.</div>
     ${PRICE_KINDS.map(k => `<div class="pn"><div class="k-sec">${k} 사건${cur[k] !== pr[k] ? ` · 이번 달은 ${PRICE[cur[k]].name}` : ""}</div><div class="k-act">${["low", "mid", "high"].map(p => `<button class="mini ${pr[k] === p ? "gold" : ""}" data-pr="${k}:${p}">${PRICE[p].name}</button>`).join("")}</div></div>`).join("")}
     <div class="pn"><div class="k-due"><span>싸게</span><span>수임료 ×0.85 · 손님 ×1.25</span></div><div class="k-due"><span>보통</span><span>수임료 ×1 · 손님 ×1</span></div><div class="k-due"><span>비싸게</span><span>수임료 ×1.2 · 손님 ×0.8 · 보고서 사건 의뢰인 8%가 계약 안 함</span></div></div>`,
     `<button class="btn primary" id="prBack">돌아가기</button>`);
@@ -34034,14 +34033,14 @@ function opsAssocScr(pickMode) {
 function opsCrewScr() {
   const cap = CREW_CAP[S.office || 0];
   // 11-29 작가: 얼굴을 보여 주고 설명은 짧게. 자세한 내용은 얼굴을 누르면 나온다
-  const load = { mgr: "재판 서류 보조 · 보조를 못 받은 사건은 실수가 날 수 있음", sec: "1명당 보고서 한 달 6건 귀띔", inv: "1명당 보고서 조사 한 달 4건" };
+  const load = { mgr: "재판 서류 보조", sec: "1명당 보고서 한 달 6건 귀띔", inv: "1명당 보고서 조사 한 달 4건" };
   const sec = k => `<div class="pn"><div class="k-sec">${CREW_ROLE[k]} · ${load[k]}</div><div class="stack">${STAFF_PICKS[k].map(p => {
       const on_ = crewOf(k).includes(p.id);
       return `<div class="staff-row on"><div class="sf" data-op="c:${k}:${p.id}"><img src="assets/staff/${p.face}.webp" alt=""></div><div>
         <div class="pn-top"><span><b>${esc(p.name)}</b> · 월 ${won(crewPay(p))}</span><button class="mini ${on_ ? "" : "gold"}" data-crew="${k}:${p.id}">${on_ ? "해고" : "고용"}</button></div>
         <div class="note">${esc(OPS_CREW_SHORT[p.id] || opsCrewDesc(p))}</div></div></div>`;
     }).join("")}</div></div>`;
-  show(`<h2>직원 ${crewCount()} / ${cap}</h2><div class="note">고용한 달부터 월급이 나갑니다. 얼굴을 누르면 자세히 볼 수 있습니다.</div>${["mgr", "sec", "inv"].map(sec).join("")}`, `<button class="btn primary" id="cBack">돌아가기</button>`);
+  show(`<h2>직원 ${crewCount()} / ${cap}</h2>${["mgr", "sec", "inv"].map(sec).join("")}`, `<button class="btn primary" id="cBack">돌아가기</button>`);
   on("[data-crew]", e => {
     const [k, id] = e.currentTarget.dataset.crew.split(":");
     S.crew = S.crew || { mgr: [], sec: [], inv: [] }; S.crew[k] = S.crew[k] || [];
