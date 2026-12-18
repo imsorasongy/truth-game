@@ -29055,7 +29055,7 @@ const HOWTO = [
     "변호사 한 사람이 아니라 로펌 대표가 되는 모드입니다. 동기 둘과 세운 법무법인을 사실상 혼자 떠맡아, 변호사를 뽑고 사건을 나눠 맡기고 돈을 관리합니다.",
     "목표는 3년 안에 이름난 경쟁 법인들을 넘어 한국 최고의 로펌을 만드는 것입니다. 3년 뒤 순자산과 보고서 검토 정확도에 따라 결말이 달라집니다.",
     "스피드 모드와 다른 점: 명성 100을 채워도 끝나지 않고, 3년이 지나면 끝납니다. 사건을 고용 변호사에게 맡길 수 있습니다. 맡긴 사건은 그 변호사가 진행하고 보고서를 올리며, 보고서를 보고 판단이 틀렸으면 바로잡을 수 있습니다. 직접 맡는 사건만 아래 방식으로 진행합니다. 대표가 직접 맡을 수 있는 사건은 한 달 5건이고, 나머지는 고용 변호사가 맡습니다. 사무실 이전은 '사무실 관리'에서 하며, 명성 말고도 고용 변호사 수 조건이 있습니다. 매달 운영비와 광고·직원 비용을 챙겨야 하고, 보수를 안 주는 의뢰인에게는 독촉하거나 지급명령을 신청합니다. 해마다 경쟁 법인과 순위가 매겨집니다.",
-    "고정비(월세·생활비·월급·광고비)는 그달에 한 번이라도 쓴 것을 모두 냅니다. 달 중간에 광고를 끄거나 사람을 내보내도 그달 비용은 나가고, 달 중간에 켠 광고는 다음 달 손님부터 효과가 있습니다. 수임료 기준도 바꾸면 다음 달부터 적용됩니다.",
+    "고정비(월세·생활비·월급·광고비)는 그달에 한 번이라도 쓴 것을 모두 냅니다. 달 중간에 광고를 끄거나 사람을 해고해도 그달 비용은 나가고, 달 중간에 켠 광고는 다음 달 손님부터 효과가 있습니다. 수임료 기준도 바꾸면 다음 달부터 적용됩니다.",
     "정산을 마친 뒤 남은 현금이 다음 달 고정비보다 적은 달이 석 달 이어지면 폐업합니다."]],
   ["스토리 모드", [
     "주인공 변호사의 이야기를 따라가는 모드입니다. 일반 사건으로 이름을 쌓다 보면, 주인공이 예전에 맡았던 사건과 이어진 큰 사건들이 하나씩 찾아옵니다.",
@@ -30777,7 +30777,7 @@ function staffPop(k) {
   ov.innerHTML = `<div class="sp-card"><div class="sp-face"><img src="assets/staff/${who.face}.webp" alt=""></div>
     <div class="sp-name">${esc(who.name)} <small>${role}</small></div>
     <div class="sp-row">월급 ${won(who.pay)}</div><div class="sp-row">${who.desc}</div>
-    <div class="row2"><button class="btn ghost" id="spFire">내보내기</button><button class="btn ghost" id="spClose">닫기</button></div></div>`;
+    <div class="row2"><button class="btn ghost" id="spFire">해고</button><button class="btn ghost" id="spClose">닫기</button></div></div>`;
   document.body.appendChild(ov);
   const close = () => ov.remove();
   ov.addEventListener("click", e => { if (e.target === ov) close(); });
@@ -30789,7 +30789,7 @@ function screenHire(k) {
   const role = STAFF.find(s => s.key === k);
   const full = staffCount() >= capacity();
   show(`<div><div class="eyebrow">${role.name} 고용 · 직원 정원 ${staffCount()} / ${capacity()}</div><h2>누구를 뽑을까</h2></div>
-    ${full ? `<div class="pn warn">정원이 찼습니다. 다른 직원을 내보내거나 더 큰 사무실로 옮겨야 합니다.</div>` : ""}
+    ${full ? `<div class="pn warn">정원이 찼습니다. 다른 직원을 해고하거나 더 큰 사무실로 옮겨야 합니다.</div>` : ""}
     <div class="stack">${STAFF_PICKS[k].map(x => `<div class="pn staff-row on"><div class="sf"><img src="assets/staff/${x.face}.webp" alt=""></div><div>
       <div class="pn-top"><span><b>${esc(x.name)}</b> · 월 ${won(x.pay)}</span><button class="mini gold" data-pick="${x.id}" ${full ? "disabled" : ""}>고용</button></div>
       <div class="note">${x.desc}</div></div></div>`).join("")}</div>`,
@@ -32860,7 +32860,7 @@ function opsAssign() {
 // 12-03: 변호사·직원을 내보내기 전에 묻는다
 function opsAskFire(msg, yes) {
   const ov = document.createElement("div"); ov.className = "staff-pop";
-  ov.innerHTML = `<div class="sp-card"><div class="sp-row">${msg}</div><div class="row2"><button class="btn ghost" data-k="yes">내보낸다</button><button class="btn" data-k="no">취소</button></div></div>`;
+  ov.innerHTML = `<div class="sp-card"><div class="sp-row">${msg}</div><div class="row2"><button class="btn ghost" data-k="yes">해고한다</button><button class="btn" data-k="no">취소</button></div></div>`;
   document.body.appendChild(ov);
   ov.querySelector("[data-k=yes]").onclick = () => { ov.remove(); yes(); };
   ov.querySelector("[data-k=no]").onclick = () => ov.remove();
@@ -33949,8 +33949,7 @@ function opsPriceScr() {
   show(`<h2>수임료 기준</h2>
     <div class="note">고용 변호사가 맡는 보고서 사건의 수임료 기준입니다. 대표가 직접 상담하는 사건은 상담에서 금액을 직접 정하므로 이 기준과 상관없습니다. 바꾼 기준은 다음 달 손님부터 적용됩니다.</div>
     ${PRICE_KINDS.map(k => `<div class="pn"><div class="k-sec">${k} 사건${cur[k] !== pr[k] ? ` · 이번 달은 ${PRICE[cur[k]].name}` : ""}</div><div class="k-act">${["low", "mid", "high"].map(p => `<button class="mini ${pr[k] === p ? "gold" : ""}" data-pr="${k}:${p}">${PRICE[p].name}</button>`).join("")}</div></div>`).join("")}
-    <div class="pn"><div class="k-due"><span>싸게</span><span>수임료 ×0.85 · 손님 ×1.25</span></div><div class="k-due"><span>보통</span><span>수임료 ×1 · 손님 ×1</span></div><div class="k-due"><span>비싸게</span><span>수임료 ×1.2 · 손님 ×0.8 · 보고서 사건 의뢰인 8%가 계약 안 함</span></div>
-      <div class="note">손님 수에는 종류별 손님 비율(민사 55% · 형사 33% · 가사 12%)만큼 반영됩니다. 계약하지 않은 의뢰인은 생각해 보고 다시 올 수 있습니다.</div></div>`,
+    <div class="pn"><div class="k-due"><span>싸게</span><span>수임료 ×0.85 · 손님 ×1.25</span></div><div class="k-due"><span>보통</span><span>수임료 ×1 · 손님 ×1</span></div><div class="k-due"><span>비싸게</span><span>수임료 ×1.2 · 손님 ×0.8 · 보고서 사건 의뢰인 8%가 계약 안 함</span></div></div>`,
     `<button class="btn primary" id="prBack">돌아가기</button>`);
   on("[data-pr]", e => { const [k, p] = e.currentTarget.dataset.pr.split(":"); if (PRICE[p]) { opsPrices()[k] = p; save(); opsPriceScr(); } });
   on("#prBack", opsOffice);
@@ -33989,7 +33988,7 @@ function opsAssocScr(pickMode) {
   const card = (a, hiredNow) => `<div class="k-card k-asc" data-tfold><div class="portrait"><img src="${a.face}" alt="" style="width:100%;height:100%;object-fit:cover;object-position:50% 12%"></div>
     <div><div class="nm">${esc(a.name)} <small class="note">${traitName(a)} · ${a.lvl}단계</small></div><div class="k-tdesc">${TRAIT_DESC[a.trait] || ""}</div>
     <div class="ct">월급 ${won(a.pay)} · 한 달 ${assocCap(a)}건 · 질문 ${assocQ(a)}개${hiredNow ? ` · 승소 ${Math.floor(a.wins || 0)}${a.lvl < 3 ? ` · 다음 단계까지 ${Math.ceil(Math.max(0, LVL_NEED[a.lvl] - (a.prog || 0)))}승` : ""}<br>${opsAccTxt(a)}` : ""}</div>
-    ${!hiredNow && (S.gone || {})[a.id] ? `<div class="ct">${S.gone[a.id].rival ? `「${esc(shortFirm(S.gone[a.id].rival))}」에서 나와 다시 일자리를 찾고 있습니다.` : "예전에 우리 법인에서 일했습니다."}</div>` : ""}</div><div class="k-hb">${hiredNow ? `<button class="mini" data-fire="${a.id}">내보내기</button>` : `<button class="mini gold" data-hire="${a.id}">뽑기</button>`}</div></div>`;
+    ${!hiredNow && (S.gone || {})[a.id] ? `<div class="ct">${S.gone[a.id].rival ? `「${esc(shortFirm(S.gone[a.id].rival))}」에서 나와 다시 일자리를 찾고 있습니다.` : "예전에 우리 법인에서 일했습니다."}</div>` : ""}</div><div class="k-hb">${hiredNow ? `<button class="mini" data-fire="${a.id}">해고</button>` : `<button class="mini gold" data-hire="${a.id}">고용</button>`}</div></div>`;
   if (pickMode) {
     // 후보는 그달에 한 번만 정한다. 화면을 다시 열어도 같은 세 명이고, 다음 달에 새로 온다
     if (!S.cand || S.cand.day !== S.day) { S.cand = { day: S.day, ids: shuffle(ASSOC_POOL.filter(a => !myAssoc(a.id) && !opsGoneNow(a.id))).slice(0, 3).map(a => a.id) }; save(); }
@@ -33998,7 +33997,7 @@ function opsAssocScr(pickMode) {
     show(`<h2>고용 변호사 후보</h2><div class="k-list">${cand.map(a => card(a, false)).join("") || `<div class="note">이번 달에는 더 볼 후보가 없습니다.</div>`}</div>`, `<button class="btn ghost" id="aBack">돌아가기</button>`);
   } else {
     show(`<h2>고용 변호사 ${opsAssocN()} / ${cap}${myAssoc("jg") ? " · 전관 1명" : ""}</h2><div class="k-list">${S.assocs.map(a => card(a, true)).join("") || `<div class="note">아직 없습니다.</div>`}</div>`,
-      `${opsAssocN() < cap ? `<button class="btn ghost" id="aPick">새로 뽑기</button>` : ""}<button class="btn ghost" id="aBack">돌아가기</button>`);
+      `${opsAssocN() < cap ? `<button class="btn ghost" id="aPick">새로 고용</button>` : ""}<button class="btn ghost" id="aBack">돌아가기</button>`);
   }
   on("[data-tfold]", e => { if (!e.target.closest("button")) e.currentTarget.classList.toggle("open"); });
   on("[data-hire]", e => {
@@ -34011,9 +34010,9 @@ function opsAssocScr(pickMode) {
   on("[data-fire]", e => {
     const id = e.currentTarget.dataset.fire;
     // 이번 달 맡긴 사건이 끝나기 전에는 내보낼 수 없다
-    if (opsAssocBusy(id)) return toast("이번 달 맡긴 사건이 끝나면 내보낼 수 있습니다.");
+    if (opsAssocBusy(id)) return toast("이번 달 맡긴 사건이 끝나면 해고할 수 있습니다.");
     const a = myAssoc(id);
-    opsAskFire(`${esc(a ? a.name : "")} 변호사를 내보낼까요? 이번 달 월급은 그대로 나가고, ${id === "jg" ? "다시 영입할 수 없습니다" : "12달 동안 다시 뽑을 수 없습니다"}.`, () => {
+    opsAskFire(`${esc(a ? a.name : "")} 변호사를 해고할까요? 이번 달 월급은 그대로 나가고, ${id === "jg" ? "다시 영입할 수 없습니다" : "12달 동안 다시 뽑을 수 없습니다"}.`, () => {
       // 배정 중이면 그 변호사에게 맡긴 사건은 다시 배정하도록 비운다
       (S.list || []).forEach(x => { if (x.who === id && S.phase === "assign") x.who = null; });
       S.gone = S.gone || {}; S.gone[id] = { day: S.day, rival: "" };
@@ -34031,17 +34030,17 @@ function opsCrewScr() {
   const sec = k => `<div class="pn"><div class="k-sec">${CREW_ROLE[k]} · ${load[k]}</div><div class="stack">${STAFF_PICKS[k].map(p => {
       const on_ = crewOf(k).includes(p.id);
       return `<div class="staff-row on"><div class="sf" data-op="c:${k}:${p.id}"><img src="assets/staff/${p.face}.webp" alt=""></div><div>
-        <div class="pn-top"><span><b>${esc(p.name)}</b> · 월 ${won(crewPay(p))}</span><button class="mini ${on_ ? "" : "gold"}" data-crew="${k}:${p.id}">${on_ ? "내보내기" : "뽑기"}</button></div>
+        <div class="pn-top"><span><b>${esc(p.name)}</b> · 월 ${won(crewPay(p))}</span><button class="mini ${on_ ? "" : "gold"}" data-crew="${k}:${p.id}">${on_ ? "해고" : "고용"}</button></div>
         <div class="note">${esc(OPS_CREW_SHORT[p.id] || opsCrewDesc(p))}</div></div></div>`;
     }).join("")}</div></div>`;
-  show(`<h2>직원 ${crewCount()} / ${cap}</h2><div class="note">뽑은 달부터 월급이 나갑니다. 얼굴을 누르면 자세히 볼 수 있습니다.</div>${["mgr", "sec", "inv"].map(sec).join("")}`, `<button class="btn primary" id="cBack">돌아가기</button>`);
+  show(`<h2>직원 ${crewCount()} / ${cap}</h2><div class="note">고용한 달부터 월급이 나갑니다. 얼굴을 누르면 자세히 볼 수 있습니다.</div>${["mgr", "sec", "inv"].map(sec).join("")}`, `<button class="btn primary" id="cBack">돌아가기</button>`);
   on("[data-crew]", e => {
     const [k, id] = e.currentTarget.dataset.crew.split(":");
     S.crew = S.crew || { mgr: [], sec: [], inv: [] }; S.crew[k] = S.crew[k] || [];
     const l = S.crew[k];
     if (l.includes(id)) {
       const nm = (e.currentTarget.closest(".staff-row") || document).querySelector("b");
-      return opsAskFire(`${esc(nm ? nm.textContent : "")} ${CREW_ROLE[k]}${josaEul(CREW_ROLE[k])} 내보낼까요? 이번 달 월급은 그대로 나갑니다.`, () => {
+      return opsAskFire(`${esc(nm ? nm.textContent : "")} ${CREW_ROLE[k]}${josaEul(CREW_ROLE[k])} 해고할까요? 이번 달 월급은 그대로 나갑니다.`, () => {
         S.crew[k] = l.filter(x => x !== id); S.staff = S.staff || {};
         ["mgr", "sec", "inv"].forEach(r => { S.staff[r] = (S.crew[r] || [])[0] || false; });
         opsCostTouch(); save(); opsCrewScr();
