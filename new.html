@@ -34749,7 +34749,7 @@ h1-eom 2,48 h1-evid 3,55 h1-shim 1,47 h1-pharmacist 1,50 h1-ko 2,45 h1-tak 1,51 
 
 // 12-18 작가: '600만 / 원'처럼 단위 한 글자만 다음 줄로 넘어가지 않게, 숫자와 단위 사이 띄어쓰기를 줄바꿈 없는 칸으로 바꾼다(운영·스피드·스토리 공통)
 ;(() => {
-  const RE = /(\d[\d,.]*(?:\s?[만천억조])?)\s(원|명|건|회|번|개|장|일|달|주|년|개월|시간|분|초|층|평|대|세|살|퍼센트|%|kg|km|m|cm|mm|ml|L)(?=$|[^가-힣A-Za-z]|[을를이가은는의에와과도만로으씩까째쯤씨])/g;
+  const RE = /(\d[\d,.]*(?:\s?[만천억조])?)\s(원|명|건|회|번|개|장|일|달|주|년|개월|시간|분|초|층|평|대|세|살|퍼센트|%|kg|km|m|cm|mm|ml|L)(?![가-힣A-Za-z])/g;
   const fix = root => {
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => /\d/.test(n.nodeValue) && !(n.parentElement && n.parentElement.closest("script, style, textarea, input")) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
     const list = []; while (w.nextNode()) list.push(w.currentNode);
