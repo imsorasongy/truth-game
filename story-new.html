@@ -1598,7 +1598,7 @@ function toTrial() {
   const pi = raw.findIndex(x => x && typeof x === "object" && !Array.isArray(x) && x.pick);
   // 각 장의 마지막 기일(기일이 하나뿐인 장은 그 재판)은 메인 테마 「검증의 악장」, 그 앞 기일은 재판 곡
   const last = !c.rounds || (G.round || 0) >= c.rounds.length - 1;
-  const go = () => fade(() => { bgm(last ? "main" : "trial"); trial(); }, courtCard(c));
+  const go = () => fade(() => { bgm(last ? "main" : "trial"); trial(); }, { ...courtCard(c), hold: 2000, slow: true }); // 12-19 작가: 재판 들어가는 검은 화면을 2초 띄우고 천천히 연다
   const run = () => {
     if (pi < 0) return say(conv(raw), go);
     const pk = raw[pi].pick, rest = conv(raw.slice(pi + 1));
@@ -2313,7 +2313,9 @@ function trial() {
     });
   };
   tilt(); faces();
-  next();
+  // 12-19 작가: 재판으로 갑자기 넘어갔다. 공판기일 검은 화면이 다 걷히고 법정이 보인 뒤에 첫 대사를 시작한다
+  const begin = () => $("fade").classList.contains("on") ? setTimeout(begin, 100) : setTimeout(next, 700);
+  begin();
 }
 // 기일이 끝나면 다음 기일까지 추가 조사
 function roundEnd() {
