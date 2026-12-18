@@ -2177,18 +2177,20 @@ html body .k-act .mini { width:100%; height:40px; border-radius:8px; padding:0 6
 .mk-r3h { font-size: calc(13px * var(--pcf)); color:#a8987c; text-align:right; margin:-4px 0 6px; }
 .visitors:has(> .mk-r3) { display:flex; flex-direction:column; gap:8px; }
 .mk-r3 { border-radius:12px; background:#2a1c13e6; border:1px solid #c9a24a55; overflow:hidden; }
-.mk-r3 .row { display:flex; align-items:center; gap:10px; padding:10px 14px 10px 10px; cursor:pointer; }
+.mk-r3 .row { display:flex; align-items:center; gap:8px; padding:10px 14px 10px 10px; cursor:pointer; }
 .mk-r3 .pt { flex:none; width:40px; height:40px; border-radius:50%; overflow:hidden; border:1.5px solid #c9a24a; background:#1a120c; }
 .mk-r3 .pt .portrait { width:100%; height:100%; }
 .mk-r3 .pt :is(img, svg) { width:100%; height:100%; object-fit:cover; object-position:50% 12%; }
 .mk-r3 .stp { flex:none; padding:1px 8px 2px; border:2px solid currentColor; border-radius:4px; transform:rotate(-4deg); font:800 calc(15px * var(--pcf))/1.3 var(--f-doc, serif); letter-spacing:.08em; }
 .mk-r3.w .stp { color:#7fd08e; } .mk-r3.l .stp { color:#ff8a7a; } .mk-r3.p .stp { color:#e2c27e; }
-.mk-r3 .nm { font-size: calc(17px * var(--pcf)); font-weight:700; color:#f6ead2; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.mk-r3 .nm { flex:none; font-size: calc(17px * var(--pcf)); font-weight:700; color:#f6ead2; white-space:nowrap; } /* 12-18: 표시가 둘이면 이름이 잘리던 것 → 이름은 줄이지 않고 표시를 위아래로 */
+.mk-r3 .bads { flex:none; display:flex; flex-direction:column; align-items:flex-start; gap:2px; }
 .mk-r3 .bad { flex:none; font-size: calc(12.5px * var(--pcf)); font-weight:700; color:#ff8a7a; border:1px solid #ff8a7a88; border-radius:99px; padding:1px 7px; }
 .mk-r3 .mn { margin-left:auto; flex:none; font-size: calc(16px * var(--pcf)); font-weight:700; color:#f0cf82; }
 .mk-r3 .mn.ok { color:#7fd08e; font-size: calc(14px * var(--pcf)); } .mk-r3 .mn.ng { color:#ff8a7a; font-size: calc(14px * var(--pcf)); }
 .mk-r3 .ar { color:#c9a24a; font-size:20px; line-height:1; transition:transform .15s; }
 .mk-r3.open .ar { transform:rotate(90deg); }
+@media (max-width:380px) { .mk-r3 .row { gap:6px; padding-right:10px; } .mk-r3 .stp { padding:1px 5px 2px; letter-spacing:.02em; } .mk-r3 .bad { padding:1px 5px; } }
 .mk-r3 .more { display:none; padding:10px 14px 13px; border-top:1px solid #c9a24a33; font-size: calc(14.5px * var(--pcf)); line-height:1.6; color:#e6d6b6; }
 .mk-r3.open .more { display:block; }
 .mk-r3 .more .pen { color:#ff8a7a; }
@@ -33478,9 +33480,8 @@ function opsBook(c, who, res, fee, bonus, pay, slip, err) {
   }
   if (res === "win") { const gk = groupOf(c); S.fieldW = S.fieldW || {}; S.fieldW[gk] = (S.fieldW[gk] || 0) + 1; if (S.fieldW[gk] % 5 === 0 && S.fieldW[gk] <= 10) S.suitNews = (S.suitNews || []).concat({ t: `"${gk} 사건은 ${myQ()}"… 입소문`, s: "이 분야 손님이 더 찾아온다.", good: "손님 증가", v: nwViews(0) }); }
   if (res === "win" && c.id !== TUT_ID) { galAdd(c.base || c.id, { m: S.day, money: fee + b }); S.wonLog = (S.wonLog || []).concat({ id: c.id, day: S.day }); }
-  // 판단을 잘못해 진 사건: 의뢰인이 항의해 35% 확률로 착수금 30%를 돌려준다
-  let refund = 0;
-  if (err && fee > 0 && Math.random() < 0.35) { refund = Math.round(fee * 0.3 / 10) * 10; S.money -= refund; S.mon.fee -= refund; S.mon.refund = (S.mon.refund || 0) + refund; }
+  // 12-18 작가: 착수금을 저절로 돌려주던 것을 뺌. 돌려 달라는 요구는 의뢰인이 찾아오는 사무실 소식(1인 시위)에서만 생긴다
+  const refund = 0;
   S.mon.results.push({ id: c.id, who, res, fee, bonus: b, rep: repD, want, slip, err: !!err, refund });
 }
 // 재판을 볼 때: 판결 화면 대신 짧은 결과 후 다음 재판
@@ -33515,7 +33516,7 @@ function opsResults() {
     const rp = !x.rpt ? "" : (x.rpt.orig ? "보고서 판단 맞음" : "보고서 판단 틀림") + (!x.rpt.fix ? "" : x.rpt.fix === "ok" ? (x.rpt.orig ? " · 대표가 맞게 고침" : " · 대표가 바로잡음") : x.rpt.orig ? " · 대표가 고친 판단은 틀림" : " · 대표가 고친 판단도 틀림");
     const err = x.rpt && !x.rpt.orig && x.rpt.fix !== "ok" && ERR_TXT[x.rpt.err] ? `<div>${esc(ERR_TXT[x.rpt.err])}</div>` : "";
     const who = x.who === "me" ? "대표 직접" : `${esc(opsName(x.who))} 변호사`;
-    return `<div class="mk-r3 ${x.res === "win" ? "w" : x.res === "lose" ? "l" : "p"}"><div class="row"><span class="pt">${portrait(c)}</span><b class="stp">${lab}</b><span class="nm">${esc(c.client.name)}</span>${x.slip ? `<span class="bad">명성 −2</span>` : ""}${x.refund ? `<span class="bad">환불</span>` : ""}<span class="mn">+${won(x.fee - (x.refund || 0))}</span><span class="ar">›</span></div>
+    return `<div class="mk-r3 ${x.res === "win" ? "w" : x.res === "lose" ? "l" : "p"}"><div class="row"><span class="pt">${portrait(c)}</span><b class="stp">${lab}</b><span class="nm">${esc(c.client.name)}</span>${x.slip || x.refund ? `<span class="bads">${x.slip ? `<span class="bad">명성 −2</span>` : ""}${x.refund ? `<span class="bad">환불</span>` : ""}</span>` : ""}<span class="mn">+${won(x.fee - (x.refund || 0))}</span><span class="ar">›</span></div>
       <div class="more"><div>${esc(c.category)}</div><div>${who}${rp ? ` · ${rp}` : ""}${x.vs ? ` · <b class="k-vs">vs ${esc(shortFirm(x.vs))}</b>` : ""}</div>${err}${x.why ? `<div>${esc(x.why)}</div>` : ""}${x.bonus ? `<div>성공보수 ${won(x.bonus)}은 나중에 들어옵니다.</div>` : ""}${x.refund ? `<div class="pen">항의로 착수금 ${won(x.refund)}을 돌려줬습니다.</div>` : ""}${x.slip ? `<div class="pen">사무장 보조를 못 받아 업무 실수가 났습니다. 명성 −2</div>` : ""}</div></div>`;
   }).join("");
   // 돌려보낸 보고서 사건: 돌려보낸 판단이 맞았는지
