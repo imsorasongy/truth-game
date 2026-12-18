@@ -1158,7 +1158,7 @@ body .k-dim > .ln { max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 10
 /* 12-18 작가: 변호사·직원 정보 창은 인사기록 같은 모양(미색 종이·표·증명사진). 제목은 '변호사 정보' */
 .staff-pop .sp-card.cv { position: relative; width: min(88vw, 360px) !important; max-height: 90dvh; overflow: auto; background: #f4efe4 !important; border: 0 !important; border-radius: 3px !important; box-shadow: 0 18px 40px #000c !important; color: #2a2016 !important; padding: 26px 22px 20px !important; text-align: left !important; font-family: var(--f-body); }
 .staff-pop .sp-card.cv > * { align-self: stretch !important; }
-.cv-hd { display: flex; align-items: baseline; gap: 10px; border-bottom: 2px solid #2a2016; padding: 0 56px 6px 0; margin-bottom: 12px; }
+.cv-hd { display: flex; align-items: baseline; gap: 10px; border-bottom: 2px solid #2a2016; padding: 0 0 6px 0; margin-bottom: 12px; }
 .cv-hd b { font: 700 21px/1.1 "Noto Serif KR", serif; letter-spacing: .12em; color: #1d150d; white-space: nowrap; }
 .cv-hd span { font-size: 11px; color: #6b5a44; }
 .cv-seal { position: absolute; top: 14px; right: 18px; width: 48px; height: 48px; border: 2px solid #b3322acc; border-radius: 50%; color: #b3322acc; font: 700 10px/1.15 "Noto Serif KR", serif; display: grid; place-items: center; text-align: center; transform: rotate(-12deg); }
@@ -31843,7 +31843,7 @@ function opsPersonPop(key) {
     top = [["성명", `<b class="nm">${esc(a.name)}</b>`], ["직위", "고용 변호사"], ["성향", traitName(a)], ["단계", `${a.lvl}단계`]];
     secs = [["근무 조건", [["월급", won(a.pay)], ["업무량", `한 달 ${assocCap(a)}건 · 질문 ${assocQ(a)}개`]]],
       ["근무 성적", [["승소", `${Math.floor(a.wins || 0)}승${a.lvl < 3 ? ` · 다음 단계까지 ${Math.ceil(Math.max(0, LVL_NEED[a.lvl] - (a.prog || 0)))}승` : ""}`], ["보고서", opsAccTxt(a).replace(/^보고서 /, "")]]]];
-    note = TRAIT_DESC[a.trait] || "";
+    note = "";
   } else {
     const p = pickPerson(k, id); if (!p) return;
     face = `assets/staff/${p.face}.webp`; title = "직원 정보";
@@ -31852,7 +31852,7 @@ function opsPersonPop(key) {
     note = esc(opsCrewDesc(p)) + (k === "mgr" ? "<br>사무장 보조를 못 받은 사건은 업무 실수가 날 수 있습니다." : "");
   }
   const ov = document.createElement("div"); ov.className = "staff-pop";
-  ov.innerHTML = `<div class="sp-card cv"><div class="cv-hd"><b>${title}</b><span>${esc(S.firm || "")} · 인사기록</span></div><div class="cv-seal">재직<br>중</div>
+  ov.innerHTML = `<div class="sp-card cv"><div class="cv-hd"><b>${title}</b><span>${esc(S.firm || "")} · 인사기록</span></div>
     <div class="cv-top"><div class="cv-ph"><img src="${face}" alt=""></div>${tb(top)}</div>
     ${secs.map(([h, r]) => `<div class="cv-sec">${h}</div>${tb(r)}`).join("")}${note ? `<p class="cv-note">${note}</p>` : ""}
     <button class="btn primary" id="spClose">닫기</button></div>`;
