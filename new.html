@@ -1033,6 +1033,32 @@ html:not(.pc) body #app.court.hit-us .side.us, html:not(.pc) body #app.court.hit
 /* 12-16 작가: 설명문이 나올 때는 사람 얼굴을 띄우지 않는다 */
 .ks-col:has(.ks-narr) .ks-stage .who { visibility: hidden; }
 
+/* ══ 12-18 작가: 운영 '사무실 소식' 장면(면접·이벤트)도 교수 장면과 같은 대화창. 줄마다 창이 움직이지 않고, 사람은 창 왼쪽 위, 얼굴 아래를 흐리지 않는다 ══ */
+html:not(.pc) body .ev-scene { display: block !important; overflow: hidden; }
+html:not(.pc) body .ev-scene::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--sw-h) + var(--sw-b) + 120px); background: linear-gradient(transparent, #0d0806e0 45%, #0d0806 78%); z-index: 0; pointer-events: none; }
+html:not(.pc) body .ev-scene .evs-in { position: absolute; inset: 0; max-width: none; padding: 0; display: block; z-index: 1; }
+html:not(.pc) body .ev-scene .evs-ttl { position: absolute; left: 0; right: 0; top: 14px; text-shadow: 0 2px 4px #000; }
+html:not(.pc) body .ev-scene .evs-stage { position: absolute; left: 2px; bottom: calc(var(--sw-b) + var(--sw-h)); width: var(--sw-face); height: var(--sw-face); margin: 0; display: block; clip-path: inset(-400px -14px 0 -14px); }
+html:not(.pc) body .ev-scene .evs-stage > :is(img, svg) { --sz: var(--sw-face); position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 14%, #000 86%, transparent 100%); filter: drop-shadow(0 10px 18px #000c); }
+html:not(.pc) body .ev-scene .evs-stage > .portrait { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; }
+html:not(.pc) body .ev-scene .evs-tag { position: absolute; left: 26px; bottom: -11px; transform: none; z-index: 3; font: 700 12.5px/1.6 var(--f-body); padding: 3px 12px; border-radius: 6px; background: #d2ab5a; color: #1b140c; }
+html:not(.pc) body .ev-scene :is(.evs-panel, .evs-rbox) { position: absolute; left: 14px; right: 14px; bottom: var(--sw-b); height: var(--sw-h); max-width: 792px; margin: 0 auto; overflow: visible; display: block; }
+html:not(.pc) body .ev-scene .evs-rbox { height: var(--sw-h) !important; margin: 0 auto !important; }
+html:not(.pc) body .ev-scene .evs-say, html:not(.pc) body .ev-scene .evs-rbox { box-sizing: border-box; padding: 22px 18px 26px; background: #120d09f2; border: 1.5px solid #d2ab5a; border-radius: 12px; box-shadow: 0 10px 30px #000a; overflow-y: auto; }
+html:not(.pc) body .ev-scene .evs-say { height: 100%; }
+html:not(.pc) body .ev-scene .evs-say.evs-mono { border-color: #d2ab5a66; }
+html:not(.pc) body .ev-scene .evs-say p, html:not(.pc) body .ev-scene .evs-rbox p { font-size: 17px; line-height: 1.7; margin: 0; }
+html:not(.pc) body .ev-scene .evs-hint { display: none; }
+html:not(.pc) body .ev-scene .evs-panel:has(.evs-hint)::after { content: "▼"; position: absolute; right: 14px; bottom: 8px; font-size: 11px; color: #d2ab5a; animation: nlMore 1s ease-in-out infinite alternate; }
+html:not(.pc) body .ev-scene .evs-ok { position: absolute; left: 14px; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); max-width: 792px; width: auto !important; margin: 0 auto !important; height: 42px; min-height: 42px; }
+html:not(.pc) body .ev-scene .evs-panel .evs-ok { left: 0; right: 0; bottom: auto; top: calc(100% + 14px); }
+html:not(.pc) body .ev-scene .evs-picks { position: absolute; left: 0; right: 0; bottom: calc(100% + 14px); display: flex; flex-direction: column; gap: 8px; z-index: 4; }
+html:not(.pc) body .ev-scene .evs-picks .evs-pick { width: 100%; margin: 0; }
+/* 12-18: 보고서 제목은 18px라 굵은 제목 글꼴(20px 이상만)을 쓰지 않고 명조 굵게 */
+html:not(.pc) body .k-dh h2 { font-family: var(--f-doc) !important; font-weight: 800 !important; letter-spacing: 0 !important; }
+/* 낮은 화면(360×640 등)에서 고를 것이 셋이면 제목과 겹치므로, 고르는 동안만 제목을 감춘다 */
+@media (max-height: 720px) { html:not(.pc) body .ev-scene:has(.evs-picks .evs-pick:nth-child(3)) .evs-ttl { display: none; } }
+
 /* ══ 12-16 작가: 메뉴 창 디자인(일반사건·스토리 공용, menu.css). 나무 테두리와 금장식이 있는 가죽 판, 단추마다 금색 아이콘, 닫기는 황동 명판 ══ */
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card) { position: relative; width: min(100%, 344px) !important; max-width: none !important; max-height: calc(100dvh - 40px) !important; box-sizing: border-box; border: 0 solid transparent !important; border-radius: 16px !important; background: none !important; box-shadow: none !important; filter: drop-shadow(0 14px 26px #000d); padding: 26px 30px 28px !important; gap: 9px !important; display: flex !important; flex-direction: column; align-items: stretch !important; isolation: isolate; overflow: visible !important; }
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card)::before { content: "" !important; display: block !important; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; border: 58px solid transparent; border-image: url("_기획/새화면/img/menu_frame.webp") 98 98 98 98 fill / 58px / 0 stretch; pointer-events: none; }
@@ -1079,6 +1105,14 @@ html:not(.pc) body .slot-pop .row2 > .btn.btn { flex: 1 1 0 !important; width: a
 html:not(.pc) body .pop.smenu-pop .pop-card.pop-card .pop-btns.yn { display: flex !important; flex-direction: row !important; gap: 10px !important; }
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card .pop-btns.yn, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card .row2, .k-pop .row2) > .btn.btn { flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; min-height: 46px !important; margin: 0 !important; padding: 4px 8px !important; justify-content: center !important; text-align: center !important; }
 html:not(.pc) body :is(.staff-pop:has([data-a], [data-y]) .sp-card.sp-card, .k-pop) .row2 { display: flex !important; flex-direction: row !important; gap: 10px !important; width: 100% !important; margin-top: 4px; }
+/* 12-18 작가: 운영 확인 창(이번 달을 마칠까요·스카우트·월급·미수금·보고서 수정·사무실 이전 등)도 메뉴 창과 같은 나무 테두리 가죽 판. 두 단추는 한 줄 */
+html:not(.pc) body :is(.k-pop, .staff-pop .sp-card.mv-card) { position: relative; width: min(calc(100vw - 24px), 360px) !important; max-width: none !important; box-sizing: border-box; background: none !important; border: 0 !important; border-radius: 16px !important; box-shadow: none !important; filter: drop-shadow(0 14px 26px #000d); padding: 28px 28px 26px !important; isolation: isolate; overflow: visible !important; color: #f0e2c6; }
+html:not(.pc) body :is(.k-pop, .staff-pop .sp-card.mv-card)::before { content: "" !important; display: block !important; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; border: 58px solid transparent; border-image: url("_기획/새화면/img/menu_frame2.webp") 98 98 98 98 fill / 58px / 0 stretch; pointer-events: none; }
+html:not(.pc) body :is(.k-pop > h3, .staff-pop .sp-card.mv-card > .sp-name) { color: #f0cf82 !important; text-shadow: 0 2px 3px #000, 0 0 14px #d2ab5a44; }
+html:not(.pc) body .k-pop .sub:not([style*="color"]) { color: #dccaa6 !important; }
+html:not(.pc) body .k-pop .sub[style*="--lose"] { color: #ff8a7a !important; }
+html:not(.pc) body .k-pop .row2.go3 > .btn.btn { font-size: 15px !important; padding: 4px 4px !important; }
+html:not(.pc) body .k-pop .row2 > .btn.btn { white-space: normal !important; line-height: 1.25 !important; }
 
 /* ══ 12-16 작가: 버튼 통일(일반사건·스토리 공용, btn.css + btn.js). 버튼은 전부 살짝 볼록한 조금 어두운 노랑(입체 초안 1안), 선택지는 같은 모양의 갈색. 그림 파일 없이 여기서 그린다. 다른 모양을 새로 만들지 않는다 ══ */
 html:not(.pc) body .nb:not(#a#a#a#a#a#a#a) { box-sizing: border-box !important; min-height: 42px !important; border: 0 !important; border-radius: 13px !important; border-image: none !important; background: linear-gradient(#e6bf52, #d8ab38 50%, #c79829) !important; box-shadow: inset 0 1px 0 #fbe6a3, inset 0 -2px 2px #8a611080, 0 2px 4px #000a !important; filter: none !important; opacity: 1 !important; color: #2a1a08 !important; -webkit-text-fill-color: #2a1a08 !important; font-family: Pretendard, sans-serif !important; font-weight: 700 !important; font-size: 16px !important; line-height: 1.25 !important; letter-spacing: 0 !important; text-shadow: none !important; text-align: center !important; padding: 7px 13px !important; }
@@ -32164,14 +32198,14 @@ function opsMonthPops() {
   }
   const sc = opsScoutBlock();
   if (sc) {
-    const d = opsPop(`<div class="k-pop" style="text-align:left">${sc.html}${sc.btns.map((b, i) => `<button class="btn" data-sc="${i}" style="text-align:center">${esc(b[0])}</button>`).join("")}</div>`);
+    const d = opsPop(`<div class="k-pop" style="text-align:left">${sc.html}<div class="row2">${sc.btns.map((b, i) => `<button class="btn" data-sc="${i}" style="text-align:center">${esc(b[0])}</button>`).join("")}</div></div>`);
     d.querySelectorAll("[data-sc]").forEach(b => b.onclick = () => { sc.btns[+b.dataset.sc][1](); opsCostTouch(); save(); d.remove(); if (onAssignScr()) opsAssign(); else opsMonthPops(); });
     return;
   }
   // 단계가 오른 변호사의 월급 면담
   const ra = opsRaiseBlock();
   if (ra) {
-    const d = opsPop(`<div class="k-pop" style="text-align:left">${ra.html}${ra.btns.map((b, i) => `<button class="btn" data-ra="${i}" style="text-align:center">${esc(b[0])}</button>`).join("")}</div>`);
+    const d = opsPop(`<div class="k-pop" style="text-align:left">${ra.html}<div class="row2">${ra.btns.map((b, i) => `<button class="btn" data-ra="${i}" style="text-align:center">${esc(b[0])}</button>`).join("")}</div></div>`);
     d.querySelectorAll("[data-ra]").forEach(b => b.onclick = () => { const t = ra.btns[+b.dataset.ra][1](); S.raiseAsk.shift(); opsCostTouch(); save(); d.remove(); if (t) toast(t); opsMonthPops(); });
     return;
   }
@@ -32540,7 +32574,7 @@ function opsEventPop() {
       d.onclick = () => { btns[0][1](); S.ev = e.back || null; save(); renderHud(); const vr = typeof v.res === "function" ? v.res(e) : v.res; if (vr) resScreen(vr); else end(); };
       return;
     }
-    draw(l, btns.map((b, i) => `<button class="btn evs-pick" data-ev="${i}">${esc(b[0])}${b[2] ? `<small>${esc(b[2])}</small>` : ""}</button>`).join(""));
+    draw(l, `<div class="evs-picks">${btns.map((b, i) => `<button class="btn evs-pick" data-ev="${i}">${esc(b[0])}${b[2] ? `<small>${esc(b[2])}</small>` : ""}</button>`).join("")}</div>`);
     d.querySelectorAll("[data-ev]").forEach(b => b.onclick = ev => {
       ev.stopPropagation();
       const r = btns[+b.dataset.ev][1]();
@@ -33147,7 +33181,7 @@ function opsWhy(i) {
     // 고용 변호사가 근거를 들어 반박할 수 있다: 지적이 틀렸으면 50%, 맞았어도 20%(꼼꼼한 변호사는 30%)
     const push = !same && Math.random() < (ok ? (a.trait === "careful" ? 0.3 : 0.2) : 0.5);
     if (!push) { apply(); return fixedMsg(); }
-    d.innerHTML = `<div class="k-pop k-why">${head(`${voiceOf(a, "push") || "제 생각은 다릅니다."} ${opsBasis(r, c)}`)}<button class="btn" id="wForce">그래도 고쳐라</button><button class="btn" id="wKeep">보고서대로 둔다</button></div>`;
+    d.innerHTML = `<div class="k-pop k-why">${head(`${voiceOf(a, "push") || "제 생각은 다릅니다."} ${opsBasis(r, c)}`)}<div class="row2"><button class="btn" id="wForce">그래도 고쳐라</button><button class="btn" id="wKeep">보고서대로 둔다</button></div></div>`;
     // 반박을 누르고 고치게 하면 서운함이 하나 더 쌓인다. 보고서대로 두면 이 보고서는 다시 지적할 수 없다
     d.querySelector("#wForce").onclick = () => { a.slights = (a.slights || 0) + 1; apply(); fixedMsg(); };
     d.querySelector("#wKeep").onclick = () => { r.argued = true; save(); close(); opsReport(i); };
@@ -33170,7 +33204,7 @@ function opsGoAsk() {
     ${left ? `<div class="sub" style="color:var(--lose)">상담 안 한 의뢰인 ${left}명은 다른 법인으로 갑니다</div>` : ""}
     ${firstGo ? `<div class="sub">진행하면 이번 달이 끝나고 월세·월급·광고비가 나갑니다. 남은 현금이 다음 달 고정비보다 적은 달이 석 달 이어지면 폐업합니다.</div>` : ""}
     ${pendL.length ? `<div class="sub">검토 안 한 보고서 ${pendL.length}건: 보고서대로 진행 ${pendGo}건${pendBack ? ` · 돌려보냄 ${pendBack}건` : ""}</div>` : ""}
-    ${mine ? `<button class="btn ghost" id="gWatch" style="text-align:center">내 재판을 본다</button><button class="btn ghost" id="gSkip" style="text-align:center">결과만 본다</button>` : `<button class="btn ghost" id="gSkip" style="text-align:center">결과 보기</button>`}<button class="btn ghost" id="gNo" style="text-align:center">취소</button></div>`;
+    <div class="row2 go3">${mine ? `<button class="btn ghost" id="gWatch" style="text-align:center">내 재판을 본다</button><button class="btn ghost" id="gSkip" style="text-align:center">결과만 본다</button>` : `<button class="btn ghost" id="gSkip" style="text-align:center">결과 보기</button>`}<button class="btn ghost" id="gNo" style="text-align:center">취소</button></div></div>`;
   document.body.appendChild(d);
   const close = () => d.remove();
   d.querySelector("#gNo").onclick = close;
@@ -33653,7 +33687,13 @@ function opsOffice() {
   on("#oInt", () => {
     if (S.interior >= 2) return;
     if (S.money < intCost) return toast("돈이 모자랍니다.");
-    S.money -= intCost; S.interior = (S.interior || 0) + 1; save(); opsOffice(); toast("인테리어를 바꿨습니다. 손님이 늘고, 다시 찾아오는 손님도 늘고, 상담 때 수임료를 조금 더 받을 수 있습니다.");
+    // 12-18 작가: 한 번 누르면 바로 돈이 나가던 것을 확인 창으로 묻는다
+    const d = document.createElement("div"); d.className = "k-dim";
+    d.innerHTML = `<div class="k-pop"><h3>인테리어 ${(S.interior || 0) + 1}단계</h3><div>${won(intCost)}이 듭니다. 손님이 늘고, 다시 찾아오는 손님도 늘고, 상담 때 수임료를 조금 더 받을 수 있습니다.</div>${nx ? `<div class="sub">사무실을 옮기면 인테리어는 0단계가 됩니다.</div>` : ""}<div class="row2"><button class="btn primary" id="intOk">바꾼다</button><button class="btn ghost" id="intNo">취소</button></div></div>`;
+    document.body.appendChild(d);
+    d.addEventListener("click", e => { if (e.target === d) d.remove(); });
+    d.querySelector("#intNo").onclick = () => d.remove();
+    d.querySelector("#intOk").onclick = () => { d.remove(); if (S.money < intCost) return toast("돈이 모자랍니다."); S.money -= intCost; S.interior = (S.interior || 0) + 1; save(); renderHud(); opsOffice(); toast("인테리어를 바꿨습니다."); };
   });
   on("#oMove", () => { if (nx && mv) opsMovePop(); });
 }
