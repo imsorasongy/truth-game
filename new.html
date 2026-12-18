@@ -1137,6 +1137,10 @@ html:not(.pc) body .ev-scene .evs-stage { --sw-face: min(280px, 68vw); left: -27
 html:not(.pc) body .ev-scene .evs-stage.evs-rt { left: auto !important; right: -27px !important; }
 html:not(.pc) body .ev-scene .evs-stage .evs-tag { left: 41px !important; }
 html:not(.pc) body .ev-scene .evs-stage.evs-rt .evs-tag { left: auto !important; right: 41px !important; }
+/* 12-18 작가: 스토리보다 몸이 많이 나온다. 스토리처럼 그림 아래 40px을 대화창 뒤로 넣어 가슴 위까지만 보이게 */
+html:not(.pc) body .ev-scene .evs-stage { bottom: calc(var(--sw-b) + var(--sw-h) - 40px) !important; }
+html:not(.pc) body .ev-scene .evs-stage .evs-tag { bottom: 29px !important; }
+html:not(.pc) body .ev-scene :is(.evs-panel, .evs-rbox) { z-index: 2; }
 
 /* ══ 12-16 작가: 메뉴 창 디자인(일반사건·스토리 공용, menu.css). 나무 테두리와 금장식이 있는 가죽 판, 단추마다 금색 아이콘, 닫기는 황동 명판 ══ */
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card) { position: relative; width: min(100%, 344px) !important; max-width: none !important; max-height: calc(100dvh - 40px) !important; box-sizing: border-box; border: 0 solid transparent !important; border-radius: 16px !important; background: none !important; box-shadow: none !important; filter: drop-shadow(0 14px 26px #000d); padding: 26px 30px 28px !important; gap: 9px !important; display: flex !important; flex-direction: column; align-items: stretch !important; isolation: isolate; overflow: visible !important; }
