@@ -1185,6 +1185,14 @@ html body .stack.proof .ev .ev-desc { display: -webkit-box !important; -webkit-l
 .evp .bt { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; margin-top: 16px; }
 .evp .bt .btn { width: auto !important; margin: 0 !important; }
 .evp .evp-x { font: 600 16px var(--f-body); color: #2a2016; border: 1px solid #8a7656; background: none; border-radius: 12px; min-height: 48px; cursor: pointer; }
+/* 12-18 점검: 변호사·직원 정보 창도 위쪽에 고정(내용 길이에 따라 움직이지 않게) */
+body .staff-pop:has(> .sp-card.cv) { align-items: flex-start !important; padding-top: calc(env(safe-area-inset-top, 0px) + 104px) !important; }
+/* 12-18 점검: 펼친 폴더블(600px 넘음)에서는 팝업을 넓게 */
+@media (min-width: 600px) {
+  .staff-pop .sp-card.cv { width: min(80vw, 520px) !important; }
+  .evp { width: min(80vw, 560px) !important; }
+  .ln { width: min(80vw, 560px) !important; }
+}
 
 /* ══ 12-16 작가: 메뉴 창 디자인(일반사건·스토리 공용, menu.css). 나무 테두리와 금장식이 있는 가죽 판, 단추마다 금색 아이콘, 닫기는 황동 명판 ══ */
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card) { position: relative; width: min(100%, 344px) !important; max-width: none !important; max-height: calc(100dvh - 40px) !important; box-sizing: border-box; border: 0 solid transparent !important; border-radius: 16px !important; background: none !important; box-shadow: none !important; filter: drop-shadow(0 14px 26px #000d); padding: 26px 30px 28px !important; gap: 9px !important; display: flex !important; flex-direction: column; align-items: stretch !important; isolation: isolate; overflow: visible !important; }
@@ -33987,7 +33995,7 @@ function opsAssocScr(pickMode) {
   const cap = ASSOC_CAP[S.office || 0];
   const card = (a, hiredNow) => `<div class="k-card k-asc" data-tfold><div class="portrait"><img src="${a.face}" alt="" style="width:100%;height:100%;object-fit:cover;object-position:50% 12%"></div>
     <div><div class="nm">${esc(a.name)} <small class="note">${traitName(a)} · ${a.lvl}단계</small></div><div class="k-tdesc">${TRAIT_DESC[a.trait] || ""}</div>
-    <div class="ct">월급 ${won(a.pay)} · 한 달 ${assocCap(a)}건 · 질문 ${assocQ(a)}개${hiredNow ? ` · 승소 ${Math.floor(a.wins || 0)}${a.lvl < 3 ? ` · 다음 단계까지 ${Math.ceil(Math.max(0, LVL_NEED[a.lvl] - (a.prog || 0)))}승` : ""}<br>${opsAccTxt(a)}` : ""}</div>
+    <div class="ct">월급 ${won(a.pay)} · 한 달 ${assocCap(a)}건 · 질문 ${assocQ(a)}개${hiredNow ? ` · ${Math.floor(a.wins || 0)}승${a.lvl < 3 ? ` · 다음 단계까지 ${Math.ceil(Math.max(0, LVL_NEED[a.lvl] - (a.prog || 0)))}승` : ""}<br>${opsAccTxt(a)}` : ""}</div>
     ${!hiredNow && (S.gone || {})[a.id] ? `<div class="ct">${S.gone[a.id].rival ? `「${esc(shortFirm(S.gone[a.id].rival))}」에서 나와 다시 일자리를 찾고 있습니다.` : "예전에 우리 법인에서 일했습니다."}</div>` : ""}</div><div class="k-hb">${hiredNow ? `<button class="mini" data-fire="${a.id}">해고</button>` : `<button class="mini gold" data-hire="${a.id}">고용</button>`}</div></div>`;
   if (pickMode) {
     // 후보는 그달에 한 번만 정한다. 화면을 다시 열어도 같은 세 명이고, 다음 달에 새로 온다
@@ -34741,7 +34749,7 @@ h1-eom 2,48 h1-evid 3,55 h1-shim 1,47 h1-pharmacist 1,50 h1-ko 2,45 h1-tak 1,51 
 
 // 12-18 작가: '600만 / 원'처럼 단위 한 글자만 다음 줄로 넘어가지 않게, 숫자와 단위 사이 띄어쓰기를 줄바꿈 없는 칸으로 바꾼다(운영·스피드·스토리 공통)
 ;(() => {
-  const RE = /(\d[\d,.]*(?:\s?[만천억조])?)\s(원|명|건|회|번|개|장|일|달|주|년|개월|시간|분|초|층|평|대|세|살|퍼센트|%|kg|km|m|cm|mm|ml|L)(?![가-힣A-Za-z])/g;
+  const RE = /(\d[\d,.]*(?:\s?[만천억조])?)\s(원|명|건|회|번|개|장|일|달|주|년|개월|시간|분|초|층|평|대|세|살|퍼센트|%|kg|km|m|cm|mm|ml|L)(?=$|[^가-힣A-Za-z]|[을를이가은는의에와과도만로으씩까째쯤씨])/g;
   const fix = root => {
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => /\d/.test(n.nodeValue) && !(n.parentElement && n.parentElement.closest("script, style, textarea, input")) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
     const list = []; while (w.nextNode()) list.push(w.currentNode);
