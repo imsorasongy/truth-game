@@ -1155,6 +1155,24 @@ html:not(.pc) body .visitors:has([data-rp]) { gap: 8px !important; }
 /* 12-18 작가: 로 뉴스 창은 기사 수에 따라 위아래로 움직이지 않게 위쪽에 고정(윗줄 정보 바로 아래) */
 body .k-dim:has(> .ln) { align-items: flex-start !important; padding-top: calc(env(safe-area-inset-top, 0px) + 104px); box-sizing: border-box; }
 body .k-dim > .ln { max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 104px - 16px) !important; }
+/* 12-18 작가: 변호사·직원 정보 창은 인사기록 같은 모양(미색 종이·표·증명사진). 제목은 '변호사 정보' */
+.staff-pop .sp-card.cv { position: relative; width: min(88vw, 360px) !important; max-height: 90dvh; overflow: auto; background: #f4efe4 !important; border: 0 !important; border-radius: 3px !important; box-shadow: 0 18px 40px #000c !important; color: #2a2016 !important; padding: 26px 22px 20px !important; text-align: left !important; font-family: var(--f-body); }
+.staff-pop .sp-card.cv > * { align-self: stretch !important; }
+.cv-hd { display: flex; align-items: baseline; gap: 10px; border-bottom: 2px solid #2a2016; padding: 0 56px 6px 0; margin-bottom: 12px; }
+.cv-hd b { font: 700 21px/1.1 "Noto Serif KR", serif; letter-spacing: .12em; color: #1d150d; white-space: nowrap; }
+.cv-hd span { font-size: 11px; color: #6b5a44; }
+.cv-seal { position: absolute; top: 14px; right: 18px; width: 48px; height: 48px; border: 2px solid #b3322acc; border-radius: 50%; color: #b3322acc; font: 700 10px/1.15 "Noto Serif KR", serif; display: grid; place-items: center; text-align: center; transform: rotate(-12deg); }
+.cv-top { display: grid; grid-template-columns: 84px 1fr; gap: 12px; margin-bottom: 4px; }
+.cv-ph { width: 84px; height: 108px; border: 1px solid #5a4a36; background: #e9dfc8; overflow: hidden; }
+.cv-ph img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+.sp-card.cv table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.sp-card.cv th, .sp-card.cv td { border: 1px solid #8a7656; padding: 5px 7px; text-align: left; vertical-align: middle; }
+.sp-card.cv th { width: 64px; background: #2a201610; font-weight: 600; color: #4a3b28; white-space: nowrap; font-size: 12px; }
+.sp-card.cv td { color: #1f170e; font-weight: 500; }
+.sp-card.cv td .nm { font: 700 17px "Noto Serif KR", serif; }
+.cv-sec { font-size: 11.5px; font-weight: 700; color: #6b5a44; margin: 14px 0 4px; letter-spacing: .1em; border-bottom: 1px solid #8a7656; padding-bottom: 3px; }
+.cv-note { font-size: 12.5px; line-height: 1.5; color: #3d2f1e; border-left: 2px solid #b4945c; padding: 2px 0 2px 8px; margin: 12px 0 0; }
+.sp-card.cv .btn { margin-top: 14px !important; width: 100%; }
 
 /* ══ 12-16 작가: 메뉴 창 디자인(일반사건·스토리 공용, menu.css). 나무 테두리와 금장식이 있는 가죽 판, 단추마다 금색 아이콘, 닫기는 황동 명판 ══ */
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card) { position: relative; width: min(100%, 344px) !important; max-width: none !important; max-height: calc(100dvh - 40px) !important; box-sizing: border-box; border: 0 solid transparent !important; border-radius: 16px !important; background: none !important; box-shadow: none !important; filter: drop-shadow(0 14px 26px #000d); padding: 26px 30px 28px !important; gap: 9px !important; display: flex !important; flex-direction: column; align-items: stretch !important; isolation: isolate; overflow: visible !important; }
@@ -31815,21 +31833,28 @@ const OPS_CREW_SHORT = {
 const opsAccTxt = a => a && a.rpt && a.rpt.n ? `보고서 적중 ${a.rpt.ok}/${a.rpt.n} (${Math.round(a.rpt.ok / a.rpt.n * 100)}%)` : "보고서 적중 기록 없음";
 // 얼굴을 누르면 자세한 내용(고용 변호사·직원)
 function opsPersonPop(key) {
+  // 12-18 작가: 인사기록 같은 모양으로(제목 '변호사 정보' / 직원은 '직원 정보')
   const [t, k, id] = key.split(":");
-  let face, name, rows;
+  const tb = r => `<table>${r.map(([h, v]) => `<tr><th>${h}</th><td>${v}</td></tr>`).join("")}</table>`;
+  let face, title, top, secs, note;
   if (t === "a") {
     const a = myAssoc(k); if (!a) return;
-    face = a.face; name = `${esc(a.name)} <small>고용 변호사</small>`;
-    rows = [`${traitName(a)} · ${a.lvl}단계`, `월급 ${won(a.pay)}`, `한 달 ${assocCap(a)}건 · 질문 ${assocQ(a)}개`,
-      `승소 ${Math.floor(a.wins || 0)}${a.lvl < 3 ? ` · 다음 단계까지 ${Math.ceil(Math.max(0, LVL_NEED[a.lvl] - (a.prog || 0)))}승` : ""}`, opsAccTxt(a)];
+    face = a.face; title = "변호사 정보";
+    top = [["성명", `<b class="nm">${esc(a.name)}</b>`], ["직위", "고용 변호사"], ["성향", traitName(a)], ["단계", `${a.lvl}단계`]];
+    secs = [["근무 조건", [["월급", won(a.pay)], ["업무량", `한 달 ${assocCap(a)}건 · 질문 ${assocQ(a)}개`]]],
+      ["근무 성적", [["승소", `${Math.floor(a.wins || 0)}승${a.lvl < 3 ? ` · 다음 단계까지 ${Math.ceil(Math.max(0, LVL_NEED[a.lvl] - (a.prog || 0)))}승` : ""}`], ["보고서", opsAccTxt(a).replace(/^보고서 /, "")]]]];
+    note = TRAIT_DESC[a.trait] || "";
   } else {
     const p = pickPerson(k, id); if (!p) return;
-    const role = CREW_ROLE[k];
-    face = `assets/staff/${p.face}.webp`; name = `${esc(p.name)} <small>${role}</small>`;
-    rows = [esc(opsCrewDesc(p)), ...(k === "mgr" ? ["사무장 보조를 못 받은 사건은 업무 실수가 날 수 있습니다."] : []), `월급 ${won(crewPay(p))}`];
+    face = `assets/staff/${p.face}.webp`; title = "직원 정보";
+    top = [["성명", `<b class="nm">${esc(p.name)}</b>`], ["직위", CREW_ROLE[k]], ["월급", won(crewPay(p))]];
+    secs = [];
+    note = esc(opsCrewDesc(p)) + (k === "mgr" ? "<br>사무장 보조를 못 받은 사건은 업무 실수가 날 수 있습니다." : "");
   }
   const ov = document.createElement("div"); ov.className = "staff-pop";
-  ov.innerHTML = `<div class="sp-card"><div class="sp-face"><img src="${face}" alt=""></div><div class="sp-name">${name}</div>${rows.map(r => `<div class="sp-row">${r}</div>`).join("")}
+  ov.innerHTML = `<div class="sp-card cv"><div class="cv-hd"><b>${title}</b><span>${esc(S.firm || "")} · 인사기록</span></div><div class="cv-seal">재직<br>중</div>
+    <div class="cv-top"><div class="cv-ph"><img src="${face}" alt=""></div>${tb(top)}</div>
+    ${secs.map(([h, r]) => `<div class="cv-sec">${h}</div>${tb(r)}`).join("")}${note ? `<p class="cv-note">${note}</p>` : ""}
     <button class="btn primary" id="spClose">닫기</button></div>`;
   document.body.appendChild(ov);
   const close = () => ov.remove();
