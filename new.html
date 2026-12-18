@@ -33548,8 +33548,8 @@ function opsResults() {
     const rp = !x.rpt ? "" : (x.rpt.orig ? "보고서 판단 맞음" : "보고서 판단 틀림") + (!x.rpt.fix ? "" : x.rpt.fix === "ok" ? (x.rpt.orig ? " · 대표가 맞게 고침" : " · 대표가 바로잡음") : x.rpt.orig ? " · 대표가 고친 판단은 틀림" : " · 대표가 고친 판단도 틀림");
     const err = x.rpt && !x.rpt.orig && x.rpt.fix !== "ok" && ERR_TXT[x.rpt.err] ? `<div>${esc(ERR_TXT[x.rpt.err])}</div>` : "";
     const who = x.who === "me" ? "대표 직접" : `${esc(opsName(x.who))} 변호사`;
-    return `<div class="mk-r3 ${x.res === "win" ? "w" : x.res === "lose" ? "l" : "p"}"><div class="row"><span class="pt">${portrait(c)}</span><b class="stp">${lab}</b><span class="nm">${esc(c.client.name)}</span>${x.slip || x.refund ? `<span class="bads">${x.slip ? `<span class="bad">업무 실수</span>` : ""}${x.refund ? `<span class="bad">환불</span>` : ""}</span>` : ""}<span class="mn">+${won(x.fee - (x.refund || 0))}</span><span class="ar">›</span></div>
-      <div class="more"><div>${esc(c.category)}</div><div>${who}${rp ? ` · ${rp}` : ""}${x.vs ? ` · <b class="k-vs">vs ${esc(shortFirm(x.vs))}</b>` : ""}</div>${err}${x.why ? `<div>${esc(x.why)}</div>` : ""}${x.bonus ? `<div>성공보수 ${won(x.bonus)}은 나중에 들어옵니다.</div>` : ""}${x.refund ? `<div class="pen">항의로 착수금 ${won(x.refund)}을 돌려줬습니다.</div>` : ""}${x.slip ? `<div class="pen">사무장 보조를 못 받아 업무 실수가 났습니다. 재판 점수 −2</div>` : ""}</div></div>`;
+    return `<div class="mk-r3 ${x.res === "win" ? "w" : x.res === "lose" ? "l" : "p"}"><div class="row"><span class="pt">${portrait(c)}</span><b class="stp">${lab}</b><span class="nm">${esc(c.client.name)}</span>${x.refund ? `<span class="bads">${x.refund ? `<span class="bad">환불</span>` : ""}</span>` : ""}<span class="mn">+${won(x.fee - (x.refund || 0))}</span><span class="ar">›</span></div>
+      <div class="more"><div>${esc(c.category)}</div><div>${who}${rp ? ` · ${rp}` : ""}${x.vs ? ` · <b class="k-vs">vs ${esc(shortFirm(x.vs))}</b>` : ""}</div>${err}${x.why ? `<div>${esc(x.why)}</div>` : ""}${x.bonus ? `<div>성공보수 ${won(x.bonus)}은 나중에 들어옵니다.</div>` : ""}${x.refund ? `<div class="pen">항의로 착수금 ${won(x.refund)}을 돌려줬습니다.</div>` : ""}${x.slip ? `<div class="pen">사무장 보조를 못 받아 업무 실수가 났습니다.</div>` : ""}</div></div>`;
   }).join("");
   // 돌려보낸 보고서 사건: 돌려보낸 판단이 맞았는지
   const outs = (S.reports || []).filter(r => r.status === "out" && !r.angry && BY_ID[r.id]);
@@ -34680,6 +34680,21 @@ h1-eom 2,48 h1-evid 3,55 h1-shim 1,47 h1-pharmacist 1,50 h1-ko 2,45 h1-tak 1,51 
   new MutationObserver(group).observe(document.body, { childList: true, subtree: true }); addEventListener("resize", group);
   new MutationObserver(fit).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src", "class"] });
   addEventListener("resize", fit); fit();
+})();
+
+</script>
+<script id="nobreak-js">
+
+// 12-18 작가: '600만 / 원'처럼 단위 한 글자만 다음 줄로 넘어가지 않게, 숫자와 단위 사이 띄어쓰기를 줄바꿈 없는 칸으로 바꾼다(운영·스피드·스토리 공통)
+;(() => {
+  const RE = /(\d[\d,.]*(?:\s?[만천억조])?)\s(원|명|건|회|번|개|장|일|달|주|년|개월|시간|분|초|층|평|대|세|살|퍼센트|%|kg|km|m|cm|mm|ml|L)(?![가-힣A-Za-z])/g;
+  const fix = root => {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => /\d/.test(n.nodeValue) && !(n.parentElement && n.parentElement.closest("script, style, textarea, input")) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+    const list = []; while (w.nextNode()) list.push(w.currentNode);
+    list.forEach(n => { const v = n.nodeValue.replace(RE, "$1 $2"); if (v !== n.nodeValue) n.nodeValue = v; });
+  };
+  const start = () => { fix(document.body); new MutationObserver(ms => ms.forEach(m => m.type === "characterData" ? fix(m.target.parentNode || document.body) : m.addedNodes.forEach(a => a.nodeType === 1 ? fix(a) : a.nodeType === 3 && a.parentNode && fix(a.parentNode)))).observe(document.body, { childList: true, subtree: true, characterData: true }); };
+  document.body ? start() : addEventListener("DOMContentLoaded", start);
 })();
 
 </script>
