@@ -41,7 +41,8 @@ body:has(.pop) .panel .hint { visibility: hidden; }
 .pop-card:has(.pop-pic.big) { width: min(100%, 440px); }
 .pop-pic.big { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; background: #000; }
 .zoomv { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; overflow: hidden; background: #000e; animation: popin .2s; }
-.zoomv img { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+.zoomv img { display: block; width: 100vw; height: auto; max-height: 100vh; object-fit: contain; }
+.pop-pic.zm { cursor: zoom-in; }
 .zoomv .zx { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); right: 12px; padding: 8px 14px; border: 1px solid var(--brass); border-radius: 10px; background: #1f150fe6; color: var(--text); font: inherit; font-size: 15px; }
 .pop-ico svg { width: 42px; height: 42px; fill: none; stroke: var(--brass); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .pop-btns { width: 100%; display: flex; flex-direction: column; gap: 6px; margin-top: 4px; position: sticky; bottom: -18px; background: #1f150f; padding: 8px 0 18px; margin-bottom: -18px; } /* 설명이 길어도 버튼은 창 아래에 늘 보인다 */
@@ -1074,13 +1075,16 @@ function popup({ k = "", t, body = "", pic = "", big = false, ico = "", btns = [
   const o = document.createElement("div");
   o.className = "pop";
   o.innerHTML = `<div class="pop-card">${pic ? `<img class="pop-pic${big ? " big" : ""}" src="${pic}" alt="" onerror="var n=this.nextElementSibling;if(n)n.hidden=false;this.remove()">` : ""}${ico ? `<div class="pop-ico" ${pic ? "hidden" : ""}>${ico}</div>` : ""}${k ? `<div class="pop-k">${k}</div>` : ""}<h3>${t}</h3>${body ? `<div class="pop-b">${body}</div>` : ""}<div class="pop-btns">${btns.map((b, i) => `<button class="btn ${b[2] || ""}" data-pb="${i}"${/here/.test(b[2] || "") ? " disabled" : ""}>${b[0]}</button>`).join("")}</div></div>`;
+  // 12-19 작가: 창이 다른 창으로 바로 바뀔 때(증거 목록→증거→다시 고른다) 어두운 막이 사라졌다 다시 생기며 깜빡였다. 바로 이어지는 창은 나타나는 효과 없이 띄운다
+  if (popup.swap) o.style.animation = "none";
   document.body.appendChild(o);
-  const pp = o.querySelector(".pop-pic"); if (pp && big) pp.onclick = e => { e.stopPropagation(); zoomPic(pic); };
-  o.querySelectorAll("[data-pb]").forEach(b => b.onclick = e => { e.stopPropagation(); o.remove(); const f = btns[+b.dataset.pb][1]; if (f) f(); });
+  // 12-19 작가: 증거 그림은 모두 누르면 폰 가로를 채우는 크기로 크게 본다(평면도 포함)
+  const pp = o.querySelector(".pop-pic"); if (pp) { pp.classList.add("zm"); pp.onclick = e => { e.stopPropagation(); zoomPic(pic); }; }
+  o.querySelectorAll("[data-pb]").forEach(b => b.onclick = e => { e.stopPropagation(); o.remove(); const f = btns[+b.dataset.pb][1]; popup.swap = true; try { if (f) f(); } finally { popup.swap = false; } });
   // 창 바깥을 누르면 닫는다: 아무 동작 없는 버튼(닫기·다시 고른다)이 있을 때만
   if (btns.some(b => !b[1])) o.onclick = e => { if (e.target === o) { e.stopPropagation(); o.remove(); } };
 }
-// 12-16 작가: 크게 보기는 평면도(big)만. 화면 안에 다 들어오는 크기로 보여 주고, 아무 데나 누르면 닫힌다
+// 12-19 작가: 증거 그림은 모두 크게 볼 수 있다. 폰 가로를 채우는 크기(넘치면 화면 높이에 맞춤)로 보여 주고, 아무 데나 누르면 닫힌다
 function zoomPic(src) {
   const z = document.createElement("div"); z.className = "zoomv";
   z.innerHTML = `<img src="${src}" alt=""><button class="zx">닫기</button>`;
