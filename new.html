@@ -1173,6 +1173,18 @@ body .k-dim > .ln { max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 10
 .cv-sec { font-size: 11.5px; font-weight: 700; color: #6b5a44; margin: 14px 0 4px; letter-spacing: .1em; border-bottom: 1px solid #8a7656; padding-bottom: 3px; }
 .cv-note { font-size: 12.5px; line-height: 1.5; color: #3d2f1e; border-left: 2px solid #b4945c; padding: 2px 0 2px 8px; margin: 12px 0 0; }
 .sp-card.cv .btn { margin-top: 14px !important; width: 100%; }
+/* 12-18 작가: 추궁(어떤 증거를 내밀까) 카드는 이름·한 줄 요약만, 누르면 팝업에서 전부 읽고 '이 증거를 내민다' */
+html body .stack.proof .evlist { grid-auto-rows: 100px !important; }
+html body .stack.proof .ev { height: 100px !important; min-height: 0 !important; overflow: hidden !important; }
+html body .stack.proof .ev .ev-desc { display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden !important; font-size: 12.5px !important; }
+.evp-dim { position: fixed; inset: 0; background: #000b; z-index: 60; display: flex; align-items: flex-start; justify-content: center; padding-top: calc(env(safe-area-inset-top, 0px) + 104px); box-sizing: border-box; }
+.evp { width: min(88vw, 380px); max-height: calc(100dvh - 130px); overflow: auto; background: #f1e6cc url("_기획/새화면/img/ev_paper.webp") center/cover; border-radius: 4px; box-shadow: 0 18px 40px #000c; color: #2a2016; padding: 22px 20px 18px; font-family: var(--f-body); text-align: left; }
+.evp h3 { margin: 0 0 4px; font: 700 19px/1.3 "Noto Serif KR", serif; color: #1d150d; }
+.evp .d { font-size: 13px; color: #5a4a36; border-bottom: 1px solid #8a765688; padding-bottom: 10px; margin-bottom: 12px; }
+.evp .t { font-size: 15px; line-height: 1.7; color: #1f170e; }
+.evp .bt { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; margin-top: 16px; }
+.evp .bt .btn { width: auto !important; margin: 0 !important; }
+.evp .evp-x { font: 600 16px var(--f-body); color: #2a2016; border: 1px solid #8a7656; background: none; border-radius: 12px; min-height: 48px; cursor: pointer; }
 
 /* ══ 12-16 작가: 메뉴 창 디자인(일반사건·스토리 공용, menu.css). 나무 테두리와 금장식이 있는 가죽 판, 단추마다 금색 아이콘, 닫기는 황동 명판 ══ */
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card) { position: relative; width: min(100%, 344px) !important; max-width: none !important; max-height: calc(100dvh - 40px) !important; box-sizing: border-box; border: 0 solid transparent !important; border-radius: 16px !important; background: none !important; box-shadow: none !important; filter: drop-shadow(0 14px 26px #000d); padding: 26px 30px 28px !important; gap: 9px !important; display: flex !important; flex-direction: column; align-items: stretch !important; isolation: isolate; overflow: visible !important; }
@@ -29845,14 +29857,24 @@ function screenProof(kind, apply) {
   show(`${clientCard(c)}
     <div class="talk"><div class="bubble">${esc(c.deny.say)}</div></div>
     <div><div class="eyebrow">추궁</div><h2>어떤 증거를 내밀까</h2></div>
-    <div class="stack proof"><div class="evlist">${c.evidence.map(e => `<button class="ev" data-pf="${esc(e.id)}"><div class="ev-name">${evIcon(e)}${esc(e.name)}</div><div class="ev-desc">${esc(e.desc)}</div><div class="ev-detail">${esc(e.detail)}</div></button>`).join("")}</div></div>
+    <div class="stack proof"><div class="evlist">${c.evidence.map(e => `<button class="ev" data-pf="${esc(e.id)}"><div class="ev-name">${evIcon(e)}${esc(e.name)}</div><div class="ev-desc">${esc(e.desc)}</div></button>`).join("")}</div></div>
     <button class="btn ghost" id="back">다시 생각하기</button>`);
+  // 12-18 작가: 카드는 접어 두고, 누르면 팝업에서 전부 읽은 뒤 '이 증거를 내민다'로 내민다
   on("[data-pf]", e => {
-    const id = e.currentTarget.dataset.pf;
+    const ev = c.evidence.find(x => x.id === e.currentTarget.dataset.pf); if (!ev) return;
+    const d = document.createElement("div"); d.className = "evp-dim";
+    d.innerHTML = `<div class="evp"><h3>${esc(ev.name)}</h3><div class="d">${esc(ev.desc)}</div><div class="t">${esc(ev.detail)}</div><div class="bt"><button class="evp-x" id="evpX">닫기</button><button class="btn primary" id="evpGo">이 증거를 내민다</button></div></div>`;
+    document.body.appendChild(d);
+    const close = () => d.remove();
+    d.addEventListener("click", x => { if (x.target === d) close(); });
+    d.querySelector("#evpX").onclick = close;
+    d.querySelector("#evpGo").onclick = () => { close(); proofGo(ev.id); };
+  });
+  const proofGo = id => {
     if (tutWarn(!(c.deny.proof || []).includes(id), !(c.deny.proof || []).includes(id) && TK(tutLad("pf", ["그 서류는 의뢰인이 숨기고 있는 사실과 관련이 없어 보이는구나. 의뢰인은 지금 친구한테 받은 돈이 한 푼도 없다고 버티고 있다.", "친구한테 돈을 받은 기록이 있는 서류를 찾아서 보여 주거라.", "통장 거래내역에 친구한테 돈을 받은 기록이 있지. 그걸 보여 주면 순순히 인정할 게다."]), "이걸로는 못 따진다. 돈이 들어온 기록이 있는 증거를 들이밀자."))) return;
     if ((c.deny.proof || []).includes(id)) return apply(c.confession, "증거를 들이밀자 털어놓았습니다.");
     C.reaction = { say: c.deny.fail || pick(LINES.denyHold), note: "의뢰인은 끝까지 부인합니다." }; C.fxOnce = true; screenFee();
-  });
+  };
   on("#back", () => screenDeny(kind, apply, 1));
   tutSet(() => tutKang() ? { t: "의뢰인은 한 푼도 안 받았다고 한다. 그 말과 맞지 않는 서류를 보여 줘라.", sel: "[data-pf]", top: true } : ({ t: "작년 6월에 200만 원이 들어온 기록이 있었다. 그 증거를 고르자.", sel: '[data-pf="e2"]' }));
 }
