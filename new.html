@@ -1152,6 +1152,9 @@ html:not(.pc) body .visitors .visitor[data-rp] { padding: 8px 12px !important; g
 html:not(.pc) body .visitors .visitor[data-rp] .portrait { width: 46px !important; height: 46px !important; border-radius: 8px !important; }
 html:not(.pc) body .visitors .visitor[data-rp] .vn { font-size: 16px !important; }
 html:not(.pc) body .visitors:has([data-rp]) { gap: 8px !important; }
+/* 12-18 작가: 로 뉴스 창은 기사 수에 따라 위아래로 움직이지 않게 위쪽에 고정(윗줄 정보 바로 아래) */
+body .k-dim:has(> .ln) { align-items: flex-start !important; padding-top: calc(env(safe-area-inset-top, 0px) + 104px); box-sizing: border-box; }
+body .k-dim > .ln { max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 104px - 16px) !important; }
 
 /* ══ 12-16 작가: 메뉴 창 디자인(일반사건·스토리 공용, menu.css). 나무 테두리와 금장식이 있는 가죽 판, 단추마다 금색 아이콘, 닫기는 황동 명판 ══ */
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card) { position: relative; width: min(100%, 344px) !important; max-width: none !important; max-height: calc(100dvh - 40px) !important; box-sizing: border-box; border: 0 solid transparent !important; border-radius: 16px !important; background: none !important; box-shadow: none !important; filter: drop-shadow(0 14px 26px #000d); padding: 26px 30px 28px !important; gap: 9px !important; display: flex !important; flex-direction: column; align-items: stretch !important; isolation: isolate; overflow: visible !important; }
