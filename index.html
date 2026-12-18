@@ -1184,7 +1184,6 @@ html body .stack.proof .ev .ev-desc { display: -webkit-box !important; -webkit-l
 .evp .t { font-size: 15px; line-height: 1.7; color: #1f170e; }
 .evp .bt { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; margin-top: 16px; }
 .evp .bt .btn { width: auto !important; margin: 0 !important; }
-.evp .evp-x { font: 600 16px var(--f-body); color: #2a2016; border: 1px solid #8a7656; background: none; border-radius: 12px; min-height: 48px; cursor: pointer; }
 /* 12-18 점검: 변호사·직원 정보 창도 위쪽에 고정(내용 길이에 따라 움직이지 않게) */
 body .staff-pop:has(> .sp-card.cv) { align-items: flex-start !important; padding-top: calc(env(safe-area-inset-top, 0px) + 104px) !important; }
 /* 12-18 점검: 펼친 폴더블(600px 넘음)에서는 팝업을 넓게 */
@@ -29871,7 +29870,7 @@ function screenProof(kind, apply) {
   on("[data-pf]", e => {
     const ev = c.evidence.find(x => x.id === e.currentTarget.dataset.pf); if (!ev) return;
     const d = document.createElement("div"); d.className = "evp-dim";
-    d.innerHTML = `<div class="evp"><h3>${esc(ev.name)}</h3><div class="d">${esc(ev.desc)}</div><div class="t">${esc(ev.detail)}</div><div class="bt"><button class="evp-x" id="evpX">닫기</button><button class="btn primary" id="evpGo">이 증거를 내민다</button></div></div>`;
+    d.innerHTML = `<div class="evp"><h3>${esc(ev.name)}</h3><div class="d">${esc(ev.desc)}</div><div class="t">${esc(ev.detail)}</div><div class="bt"><button class="btn" id="evpX">닫기</button><button class="btn primary" id="evpGo">증거 제시</button></div></div>`;
     document.body.appendChild(d);
     const close = () => d.remove();
     d.addEventListener("click", x => { if (x.target === d) close(); });
@@ -33241,9 +33240,9 @@ function opsReport(i) {
       <div class="k-sec">진술 요지</div><ol class="k-ol">${said.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
       <div class="k-sec">증거 목록</div><div class="k-evl">${c.evidence.map((e, n) => `<button class="k-evr" data-evd="${e.id}"><b>${n + 1}. ${esc(e.name)}</b>${e.id === r.skipEv ? ` <i class="k-skip">(검토 안 함)</i>` : e.id === gid ? ` <i class="k-base">(근거)</i>` : ""} <span>${esc(e.desc)}</span></button><div class="k-evd" id="evd-${e.id}" hidden>${esc(e.detail || "")}</div>`).join("")}</div>
       <div class="k-sec">상담 기록</div><div class="k-qa">${qa || `<div>기록이 없습니다.</div>`}</div>`;
-  const invBtn = crewOf("inv").length ? `<button class="btn" id="rpInv">조사<small>${r.inv ? "끝" : `${Math.max(0, opsInvLeft())}건 남음`}</small></button>` : "";
+  const invBtn = crewOf("inv").length ? `<button class="btn" id="rpInv">조사${r.inv ? "<small>끝</small>" : ""}</button>` : "";
   const acts = done ? `<button class="btn primary" id="${isPC() ? "rpHub" : "rpBack"}">${isPC() ? "본부로" : "목록으로"}</button>`
-    : `<div class="k-acts"><button class="btn" id="rpOk">승인<small class="pco">보고서대로 진행</small></button><button class="btn" id="rpFix">수정<small class="pco">판단 바로잡기 · 돌려보내기</small></button><button class="btn" id="rpJoint">동석 상담<small>${S.joint}회 남음</small></button>${invBtn}</div>`; // 12-03: 휴대폰은 검토 전 보고서에도 목록으로 돌아갈 버튼
+    : `<div class="k-acts"><button class="btn" id="rpOk">승인<small class="pco">보고서대로 진행</small></button><button class="btn" id="rpFix">수정<small class="pco">판단 바로잡기 · 돌려보내기</small></button><button class="btn" id="rpJoint">동석 상담</button>${invBtn}</div>`; // 12-03: 휴대폰은 검토 전 보고서에도 목록으로 돌아갈 버튼
   if (isPC()) {
     // 컴퓨터: 보고서는 왼쪽 장면에 큰 서류로, 담당 변호사는 그 옆에 크게. 오른쪽 패널은 이번 달 보고서 목록과 의뢰인
     const rows = S.reports.map((x, j) => ({ x, j })).filter(({ x }) => opsRepValid(x)).map(({ x, j }) => { const cc = BY_ID[x.id]; return `<button class="pc-rrow ${j === i ? "on" : ""} ${x.status !== "pending" ? "done" : ""}" data-rp="${j}"><img src="${opsFace(x.who)}" alt=""><span class="m">${esc(cc.client.name)} · ${esc(cc.category)}<small>${esc(opsName(x.who))} 변호사</small></span><span class="st">${j === i && !done ? "검토 중" : REP_ST[x.status] || ""}</span></button>`; }).join("");
