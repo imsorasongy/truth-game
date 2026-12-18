@@ -2111,10 +2111,14 @@ html body .k-act .mini { width:100%; height:40px; border-radius:8px; padding:0 6
 .mk-ad .sw.on { background:var(--brass); color:#1b120d; border-color:var(--brass); }
 .mk-ad.lock { opacity:.45; }
 /* 12-18 작가: 광고·사건 결과는 접어 두고 누르면 자세히 */
-.mk-ad { grid-template-columns:40px 1fr auto; column-gap:12px; }
-.mk-ad .mk-adic { grid-column:1; grid-row:1 / span 2; width:40px; height:40px; border-radius:10px; background:#3a2618; border:1px solid #c9a24a66; display:grid; place-items:center; }
-.mk-ad .mk-adic svg { width:24px; height:24px; fill:none; stroke:#f0cf82; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
-.mk-ad.lock .mk-adic svg { stroke:#9c8f7b; }
+.mk-ad { grid-template-columns:48px 1fr auto; column-gap:12px; }
+/* 아이콘은 도드라진 단추: 누르면 설명이 펼쳐지고, 눌린 동안 들어가 빛난다 */
+.mk-ad .mk-adic { grid-column:1; grid-row:1 / span 2; width:48px; height:48px; box-sizing:border-box; border-radius:13px; border:1px solid #e2bd6a; display:grid; place-items:center; cursor:pointer; background:radial-gradient(circle at 32% 22%, #9a6a3e 0%, #5a361d 55%, #2e1a0e 100%); box-shadow:inset 0 1.5px 0 #ffe3a588, inset 0 -4px 6px #0009, 0 3px 0 #1a0f08, 0 6px 10px #000b; transition:transform .1s; }
+.mk-ad .mk-adic svg { width:27px; height:27px; fill:none; stroke:#ffe2a0; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 1.5px 0 #0009); }
+.mk-ad.lock .mk-adic { filter:saturate(.3) brightness(.7); }
+.mk-ad.open .mk-adic { transform:translateY(2px); background:radial-gradient(circle at 50% 40%, #c9963f 0%, #7a4c22 60%, #3a2210 100%); box-shadow:inset 0 2px 5px #000a, 0 1px 0 #1a0f08, 0 0 12px #f0cf8266; }
+.mk-adcost { margin-left:auto; font-family:var(--f-body, sans-serif); font-size: calc(14px * var(--pcf)); font-weight:500; color:#dccaa6; letter-spacing:0; text-shadow:none; }
+.mk-adcost b { color:#f0cf82; font-size: calc(16px * var(--pcf)); }
 .mk-ad .t, .mk-ad .s1 { grid-column:2; }
 .mk-ad .sw { grid-column:3; grid-row:1 / span 2; font:inherit; font-size: calc(12px * var(--pcf)); background:transparent; cursor:pointer; }
 .mk-ad .s1 { font-size: calc(14.5px * var(--pcf)); color:#e6d6b6; margin-top:2px; }
@@ -33800,13 +33804,14 @@ function opsPriceScr() {
 function opsAds() {
   const lvl = S.office || 0, onCost = ADS.filter(a => S.ads[a.k]).reduce((x, a) => x + a.cost, 0);
   const monAd = S.mon && !S.mon.settled ? Object.entries(S.mon.costs || {}).filter(([k]) => k.startsWith("ad:")).reduce((a, [, v]) => a + v[1], 0) : null;
-  show(`<div class="eyebrow">켜 둔 광고 월 ${won(onCost)}${monAd != null ? ` · 이번 달 낼 광고비 ${won(monAd)}` : ""}</div><h2>광고</h2>
+  // 12-18 작가: '켜 둔 광고 월 · 이번 달 낼 광고비' 두 금액이 이상하다. 제목 옆 한 줄로
+  show(`<h2 style="display:flex;align-items:baseline;gap:10px">광고<span class="mk-adcost">${monAd != null ? "이번 달 광고비" : "광고비 월"} <b>${won(monAd != null ? monAd : onCost)}</b></span></h2>
     <div class="mk-ads">${ADS.map(a => {
       const lock = lvl < a.from, on_ = !!S.ads[a.k];
       const extra = a.k === "yt" && S.subs ? ` · 구독자 ${(S.subs / 10000).toFixed(1)}만명` : a.k === "blog" && on_ ? ` · ${(S.adAge || {}).blog || 0}달째` : "";
       // 12-18 작가: 설명이 장황하다. 아이콘·이름·값·손님 몇 %만 보이고 누르면 자세히. 켜고 끄기는 오른쪽 단추로만
       return `<div class="mk-ad ${lock ? "lock" : ""}" data-adx="${a.k}"><i class="mk-adic">${AD_IC[a.k] || ""}</i><span class="t">${a.name} <span class="note">월 ${won(a.cost)}</span></span>
-        <button class="sw ${on_ ? "on" : ""}" data-ad="${a.k}">${lock ? "잠김" : on_ ? "켬" : "끔"}</button><span class="s1">${esc(a.s)}${extra} <i>자세히 ›</i></span><span class="d">${esc(a.role)}</span></div>`;
+        <button class="sw ${on_ ? "on" : ""}" data-ad="${a.k}">${lock ? "잠김" : on_ ? "켬" : "끔"}</button><span class="s1">${esc(a.s)}${extra}</span><span class="d">${esc(a.role)}</span></div>`;
     }).join("")}</div>`, `<button class="btn primary" id="adBack">돌아가기</button>`);
   on("[data-adx]", e => e.currentTarget.classList.toggle("open"));
   on("[data-ad]", e => { e.stopPropagation(); const a = ADS.find(x => x.k === e.currentTarget.dataset.ad); if (lvl < a.from) return toast(`${OFFICES[a.from].name.split(" ")[0]}부터 할 수 있습니다.`); if (S.mon && S.mon.settled) return toast("이번 달 정산이 끝났습니다. 광고는 다음 달이 시작된 뒤에 바꿀 수 있습니다."); /* 12-04: 정산 뒤에 켜면 광고비 없이 효과만 나던 것을 막음 */ S.ads[a.k] = !S.ads[a.k]; opsCostTouch(); save(); opsAds(); });
