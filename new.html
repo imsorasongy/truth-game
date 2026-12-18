@@ -1080,6 +1080,29 @@ html:not(.pc) body .k-tic svg { width: 100%; height: 100%; fill: none; stroke: #
 html:not(.pc) body #app .k-dh:has(.k-back) { position: relative; padding-right: 74px; }
 html:not(.pc) body #app .k-dh .k-back { position: absolute; right: 0; top: 0; height: 32px; line-height: 30px; box-sizing: border-box; padding: 0 12px; font-size: 13.5px; color: #6b4a22; border: 1px solid #8a6a3a88; border-radius: 8px; cursor: pointer; white-space: nowrap; }
 
+/* 12-18 작가 5: 배정 칸은 얼굴 · 이름 · 분야 · 배정 동그라미 한 줄, 누르면 사건명과 사연 */
+html:not(.pc) body #app .k-card.k-fold { grid-template-columns: 46px 1fr !important; align-items: center !important; gap: 10px !important; padding: 8px 10px !important; cursor: pointer; }
+html:not(.pc) body #app .k-card.k-fold > .portrait { width: 46px !important; height: 46px !important; border-radius: 50% !important; border: 1.5px solid #c9a24a !important; overflow: hidden; margin: 0 !important; }
+html:not(.pc) body #app .k-card.k-fold > .portrait :is(img, svg) { width: 100% !important; height: 100% !important; object-fit: cover; object-position: 50% 12%; }
+html:not(.pc) body #app .k-card.k-fold > div:last-child { display: grid !important; grid-template-columns: 1fr auto; align-items: center; column-gap: 6px; }
+html:not(.pc) body #app .k-card.k-fold .nm { grid-column: 1; margin: 0 !important; display: flex; flex-direction: column; line-height: 1.3; }
+html:not(.pc) body #app .k-card.k-fold .nm .ct { display: block; margin: 2px 0 0 !important; font-size: 13px !important; white-space: nowrap; }
+html:not(.pc) body #app .k-card.k-fold .k-pick { grid-column: 2; grid-row: 1; margin: 0 !important; gap: 2px !important; }
+html:not(.pc) body #app .k-card.k-fold .k-pick .k-pk i { width: 34px !important; height: 34px !important; }
+html:not(.pc) body #app .k-card.k-fold .k-pick .k-pk em { font-size: 11px !important; }
+html:not(.pc) body #app .k-card.k-fold .k-open { display: none !important; grid-column: 1 / -1; }
+html:not(.pc) body #app .k-card.k-fold.open .k-open { display: block !important; margin-top: 8px !important; padding-top: 8px; border-top: 1px solid #c9a24a33; -webkit-line-clamp: unset !important; overflow: visible !important; }
+html:not(.pc) body #app .k-card.k-fold.open { outline: 1.5px solid #c9a24a; }
+/* 12-18 작가 6: 고용 변호사 칸은 둥근 얼굴 · 이름 옆 성격·단계 · 단추 오른쪽, 누르면 성격 뜻 */
+.k-card.k-asc .k-tdesc { display: none; margin: 3px 0 2px; font-size: calc(13.5px * var(--pcf)); line-height: 1.45; color: #efe2c8; }
+.k-card.k-asc.open .k-tdesc { display: block; }
+html:not(.pc) body #app .k-card.k-asc { grid-template-columns: 58px 1fr auto !important; align-items: center !important; gap: 12px !important; padding: 12px !important; cursor: pointer; }
+html:not(.pc) body #app .k-card.k-asc > .portrait { width: 58px !important; height: 58px !important; border-radius: 50% !important; border: 2px solid #c9a24a !important; overflow: hidden; }
+html:not(.pc) body #app .k-card.k-asc .nm { display: flex !important; align-items: baseline; gap: 8px; flex-wrap: wrap; font-size: 17px !important; white-space: normal !important; }
+html:not(.pc) body #app .k-card.k-asc .nm small { display: inline !important; margin: 0 !important; font-size: 13.5px !important; color: #e2c27e !important; }
+html:not(.pc) body #app .k-card.k-asc .k-hb { align-self: center; }
+html:not(.pc) body #app .k-card.k-asc .k-hb .mini { min-width: 64px; }
+
 /* ══ 12-16 작가: 메뉴 창 디자인(일반사건·스토리 공용, menu.css). 나무 테두리와 금장식이 있는 가죽 판, 단추마다 금색 아이콘, 닫기는 황동 명판 ══ */
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card) { position: relative; width: min(100%, 344px) !important; max-width: none !important; max-height: calc(100dvh - 40px) !important; box-sizing: border-box; border: 0 solid transparent !important; border-radius: 16px !important; background: none !important; box-shadow: none !important; filter: drop-shadow(0 14px 26px #000d); padding: 26px 30px 28px !important; gap: 9px !important; display: flex !important; flex-direction: column; align-items: stretch !important; isolation: isolate; overflow: visible !important; }
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card)::before { content: "" !important; display: block !important; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; border: 58px solid transparent; border-image: url("_기획/새화면/img/menu_frame.webp") 98 98 98 98 fill / 58px / 0 stretch; pointer-events: none; }
@@ -31589,6 +31612,9 @@ const ASSOC_HELLO = {
   go: "월급은 적게 주셔도 됩니다. 대신 사건은 많이 주세요. 꼼꼼하진 않아도 손은 빠릅니다.",
   osj: "이번에 변호사시험 붙었습니다. 증거는 하나도 안 빼고 다 보겠습니다." }; // 12-08 작가 확정
 const TRAIT = { careful: "꼼꼼", sloppy: "덜렁", nice: "사람 좋음", field: "분야통" };
+// 12-18 작가: '분야통(형사)' 대신 '형사통·노동통'
+const traitName = a => a.trait === "field" && a.field ? a.field + "통" : TRAIT[a.trait];
+const TRAIT_DESC = { careful: "보고서가 정확합니다.", sloppy: "한 달 1건 더 맡지만 실수가 많습니다.", nice: "진실한 의뢰인은 거의 다 알아보고, 늦게 주는 보수도 절반은 제때 받아 냅니다.", field: "자기 분야 사건은 정확하고 재판에 강합니다." };
 const ASSOC_CAP = [3, 4, 5, 6], CREW_CAP = [2, 4, 6, 9];
 const CREW_LOAD = { mgr: 8, sec: 6, inv: 4 };
 const CREW_ROLE = { mgr: "사무장", sec: "비서", inv: "조사원" };
@@ -31739,7 +31765,7 @@ function opsPersonPop(key) {
   if (t === "a") {
     const a = myAssoc(k); if (!a) return;
     face = a.face; name = `${esc(a.name)} <small>고용 변호사</small>`;
-    rows = [`${TRAIT[a.trait]}${a.field ? "(" + a.field + ")" : ""} · ${a.lvl}단계`, `월급 ${won(a.pay)}`, `한 달 ${assocCap(a)}건 · 질문 ${assocQ(a)}개`,
+    rows = [`${traitName(a)} · ${a.lvl}단계`, `월급 ${won(a.pay)}`, `한 달 ${assocCap(a)}건 · 질문 ${assocQ(a)}개`,
       `승소 ${Math.floor(a.wins || 0)}${a.lvl < 3 ? ` · 다음 단계까지 ${Math.ceil(Math.max(0, LVL_NEED[a.lvl] - (a.prog || 0)))}승` : ""}`, opsAccTxt(a)];
   } else {
     const p = pickPerson(k, id); if (!p) return;
@@ -32648,6 +32674,7 @@ function opsEventPop() {
     });
   });
 }
+const asOpen = new Set(); // 배정 화면에서 펼쳐 둔 손님(다시 그려도 유지)
 function opsAssign() {
   if (!S.intro) { S.intro = true; save(); }
   const people = ["me"].concat(S.assocs.map(a => a.id));
@@ -32660,7 +32687,9 @@ function opsAssign() {
     const c = BY_ID[x.id];
     const picks = people.map(p => `<span class="k-pk"><i class="${x.who === p ? "on" : ""}" data-as="${i}" data-p="${p}"><img src="${opsFace(p)}" alt=""></i><em>${esc(tagOf(p))}</em></span>`).join("")
       + `<span class="k-pk"><i class="${x.who === "out" ? "on" : ""}" data-as="${i}" data-p="out">✕</i><em>안 맡음</em></span>`;
-    return `<div class="k-card"><div class="portrait">${portrait(c)}</div><div style="min-width:0"><div class="nm">${esc(c.client.name)}${x.back ? ` <small class="note">다시 옴</small>` : ""}<span class="ct"><b class="k-tier">${"★".repeat(c.tier)}</b> ${kindLabel(c)} · ${esc(c.category)}</span></div><div class="k-open">${esc(c.opening)}</div><div class="k-pick">${picks}</div></div></div>`;
+    // 12-18 작가: 구구절절 설명 빼고 칸을 낮게. 휴대폰은 분야만, 누르면 사건명과 사연
+    const pc = isPC();
+    return `<div class="k-card${pc ? "" : " k-fold"}${asOpen.has(x.id) ? " open" : ""}" data-fold="${x.id}"><div class="portrait">${portrait(c)}</div><div style="min-width:0"><div class="nm">${esc(c.client.name)}${x.back ? ` <small class="note">다시 옴</small>` : ""}<span class="ct"><b class="k-tier">${"★".repeat(c.tier)}</b> ${kindLabel(c)}${pc ? ` · ${esc(c.category)}` : ""}</span></div><div class="k-open">${pc ? "" : `<b>${esc(c.category)}</b><br>`}${esc(c.opening)}</div><div class="k-pick">${picks}</div></div></div>`;
   };
   function autoAssign() {
     const todo = S.list.filter(x => !x.who).sort((a, b) => BY_ID[b.id].tier - BY_ID[a.id].tier);
@@ -32696,6 +32725,7 @@ function opsAssign() {
     save(); opsAssign();
     toast(!done ? (left ? "맡을 사람이 없습니다." : "배정할 사건이 없습니다.") : left ? `${done}건 배정 · ${left}건은 자리가 없어 남았습니다.` : `${done}건 배정했습니다.`);
   });
+  on("[data-fold]", e => { if (e.target.closest(".k-pick")) return; const id = e.currentTarget.dataset.fold; asOpen.has(id) ? asOpen.delete(id) : asOpen.add(id); e.currentTarget.classList.toggle("open"); });
   on("[data-as]", e => {
     const x = S.list[+e.currentTarget.dataset.as], p = e.currentTarget.dataset.p;
     if (x.who === p) x.who = null;
@@ -32772,7 +32802,7 @@ function opsHubPC(myWait, rep) {
   const used = id => S.list.filter(x => x.who === id).length;
   const bars = (n, cap) => `<div class="pcs-load">${Array.from({ length: cap }, (_, k) => `<i class="${k < n ? "on" : ""}"></i>`).join("")}</div>`;
   const law = [{ id: "me", name: S.name || heroOf().name, face: heroOf().img, tr: "대표", cap: opsMeCap() }]
-    .concat(S.assocs.map(a => ({ id: a.id, name: a.name, face: a.face, tr: `${TRAIT[a.trait]}${a.field ? " " + a.field : ""} · ${a.lvl}단계`, cap: assocCap(a) })));
+    .concat(S.assocs.map(a => ({ id: a.id, name: a.name, face: a.face, tr: `${traitName(a)} · ${a.lvl}단계`, cap: assocCap(a) })));
   const seats = ASSOC_CAP[S.office || 0] + 1;
   const lawCards = law.map(p => `<div class="pcs-lc ${p.id === "me" ? "me" : ""}"><img src="${p.face}" alt=""><div class="in"><b>${esc(p.name)}</b><span>${esc(p.tr)}</span>${bars(used(p.id), p.cap)}<span class="n">${used(p.id)}건</span></div></div>`).join("")
     // 남는 자리는 7칸까지 사람 모양 빈칸으로. 지금 사무실에서 뽑을 수 있는 자리와 사무실을 옮겨야 열리는 자리를 나눈다
@@ -33110,7 +33140,7 @@ function opsReport(i) {
     show(`<button class="pc-back" id="rpHub">← 본부로</button><div class="eyebrow">이번 달 보고서 ${S.reports.filter(x => opsRepValid(x)).length}건</div><div class="pc-rlist">${rows}</div>
       ${hint ? `<div class="eyebrow">직원 의견</div>${hint}` : ""}`, acts);
     pcStage(`<div class="pcs-doc k-doc">${docInner}</div>
-      <div class="pcs-assoc"><img src="${a.face}" alt=""><div class="plate"><b>${esc(a.name)}</b><span>${TRAIT[a.trait]}${a.field ? " " + a.field : ""} · ${a.lvl}단계 · 이번 달 ${S.list.filter(x => x.who === a.id).length}건 · ${opsAccTxt(myAssoc(r.who))}</span></div></div>`, "ops-rep");
+      <div class="pcs-assoc"><img src="${a.face}" alt=""><div class="plate"><b>${esc(a.name)}</b><span>${traitName(a)} · ${a.lvl}단계 · 이번 달 ${S.list.filter(x => x.who === a.id).length}건 · ${opsAccTxt(myAssoc(r.who))}</span></div></div>`, "ops-rep");
     on("[data-rp]", e => opsReport(+e.currentTarget.dataset.rp));
     on("#rpHub", opsHub);
   } else show(`<div class="k-doc">${docInner}
@@ -33844,20 +33874,21 @@ function opsAds() {
 const opsAssocBusy = id => S.phase === "hub" && (S.reports || []).some(r => r.who === id && (r.status === "pending" || r.status === "ok"));
 function opsAssocScr(pickMode) {
   const cap = ASSOC_CAP[S.office || 0];
-  const card = (a, hiredNow) => `<div class="k-card"><div class="portrait"><img src="${a.face}" alt="" style="width:100%;height:100%;object-fit:cover;object-position:50% 12%"></div>
-    <div><div class="nm">${esc(a.name)} <small class="note">${TRAIT[a.trait]}${a.field ? "(" + a.field + ")" : ""} · ${a.lvl}단계</small></div>
+  const card = (a, hiredNow) => `<div class="k-card k-asc" data-tfold><div class="portrait"><img src="${a.face}" alt="" style="width:100%;height:100%;object-fit:cover;object-position:50% 12%"></div>
+    <div><div class="nm">${esc(a.name)} <small class="note">${traitName(a)} · ${a.lvl}단계</small></div><div class="k-tdesc">${TRAIT_DESC[a.trait] || ""}</div>
     <div class="ct">월급 ${won(a.pay)} · 한 달 ${assocCap(a)}건 · 질문 ${assocQ(a)}개${hiredNow ? ` · 승소 ${Math.floor(a.wins || 0)}${a.lvl < 3 ? ` · 다음 단계까지 ${Math.ceil(Math.max(0, LVL_NEED[a.lvl] - (a.prog || 0)))}승` : ""}<br>${opsAccTxt(a)}` : ""}</div>
-    ${!hiredNow && (S.gone || {})[a.id] ? `<div class="ct">${S.gone[a.id].rival ? `「${esc(shortFirm(S.gone[a.id].rival))}」에서 나와 다시 일자리를 찾고 있습니다.` : "예전에 우리 법인에서 일했습니다."}</div>` : ""}<div style="margin-top:6px">${hiredNow ? `<button class="mini" data-fire="${a.id}">내보내기</button>` : `<button class="mini gold" data-hire="${a.id}">뽑기</button>`}</div></div></div>`;
+    ${!hiredNow && (S.gone || {})[a.id] ? `<div class="ct">${S.gone[a.id].rival ? `「${esc(shortFirm(S.gone[a.id].rival))}」에서 나와 다시 일자리를 찾고 있습니다.` : "예전에 우리 법인에서 일했습니다."}</div>` : ""}</div><div class="k-hb">${hiredNow ? `<button class="mini" data-fire="${a.id}">내보내기</button>` : `<button class="mini gold" data-hire="${a.id}">뽑기</button>`}</div></div>`;
   if (pickMode) {
     // 후보는 그달에 한 번만 정한다. 화면을 다시 열어도 같은 세 명이고, 다음 달에 새로 온다
     if (!S.cand || S.cand.day !== S.day) { S.cand = { day: S.day, ids: shuffle(ASSOC_POOL.filter(a => !myAssoc(a.id) && !opsGoneNow(a.id))).slice(0, 3).map(a => a.id) }; save(); }
     // 그달 후보 목록을 뽑은 뒤에 내보낸 변호사도 12달 동안은 후보에서 뺀다(12-03: 내보내자마자 같은 달 후보에 다시 나오던 문제)
     const cand = S.cand.ids.map(id => ASSOC_POOL.find(a => a.id === id)).filter(a => a && !myAssoc(a.id) && !opsGoneNow(a.id));
-    show(`<h2>고용 변호사 후보</h2><div class="note">꼼꼼: 보고서가 정확함 · 덜렁: 한 달 1건 더 맡지만 실수가 많음 · 사람 좋음: 진실한 의뢰인은 거의 다 알아보고, 보수를 늦게 주는 의뢰인에게서도 절반은 제때 받아 냄 · 분야통: 자기 분야 사건은 정확하고 재판에 강함. 뽑으면 이번 달 월급부터 나갑니다. 후보는 달마다 바뀝니다.</div><div class="k-list">${cand.map(a => card(a, false)).join("") || `<div class="note">이번 달에는 더 볼 후보가 없습니다.</div>`}</div>`, `<button class="btn ghost" id="aBack">돌아가기</button>`);
+    show(`<h2>고용 변호사 후보</h2><div class="k-list">${cand.map(a => card(a, false)).join("") || `<div class="note">이번 달에는 더 볼 후보가 없습니다.</div>`}</div>`, `<button class="btn ghost" id="aBack">돌아가기</button>`);
   } else {
     show(`<h2>고용 변호사 ${opsAssocN()} / ${cap}${myAssoc("jg") ? " · 전관 1명" : ""}</h2><div class="k-list">${S.assocs.map(a => card(a, true)).join("") || `<div class="note">아직 없습니다.</div>`}</div>`,
       `${opsAssocN() < cap ? `<button class="btn ghost" id="aPick">새로 뽑기</button>` : ""}<button class="btn ghost" id="aBack">돌아가기</button>`);
   }
+  on("[data-tfold]", e => { if (!e.target.closest("button")) e.currentTarget.classList.toggle("open"); });
   on("[data-hire]", e => {
     if (opsAssocN() >= cap) return toast("고용 변호사 자리가 없습니다.");
     const a = ASSOC_POOL.find(x => x.id === e.currentTarget.dataset.hire); if (!a || myAssoc(a.id) || opsGoneNow(a.id)) return;
