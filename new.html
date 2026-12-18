@@ -1184,8 +1184,6 @@ html body .stack.proof .ev .ev-desc { display: -webkit-box !important; -webkit-l
 .evp .t { font-size: 15px; line-height: 1.7; color: #1f170e; }
 .evp .bt { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; margin-top: 16px; }
 .evp .bt .btn { width: auto !important; margin: 0 !important; }
-/* 12-18 작가: 닫기는 게임의 다른 갈색 단추와 같은 모양 */
-.evp .evp-x { min-height: 48px; border: 0; border-radius: 13px; cursor: pointer; font: 600 17px var(--f-body); background: linear-gradient(#643f29, #533320 50%, #452819); box-shadow: inset 0 1px 0 #a1765680, inset 0 -2px 2px #1e0f0799, 0 2px 4px #000a; color: #f6ead6; text-shadow: 0 1px 2px #0009; }
 /* 12-18 점검: 변호사·직원 정보 창도 위쪽에 고정(내용 길이에 따라 움직이지 않게) */
 body .staff-pop:has(> .sp-card.cv) { align-items: flex-start !important; padding-top: calc(env(safe-area-inset-top, 0px) + 104px) !important; }
 /* 12-18 점검: 펼친 폴더블(600px 넘음)에서는 팝업을 넓게 */
@@ -29872,7 +29870,7 @@ function screenProof(kind, apply) {
   on("[data-pf]", e => {
     const ev = c.evidence.find(x => x.id === e.currentTarget.dataset.pf); if (!ev) return;
     const d = document.createElement("div"); d.className = "evp-dim";
-    d.innerHTML = `<div class="evp"><h3>${esc(ev.name)}</h3><div class="d">${esc(ev.desc)}</div><div class="t">${esc(ev.detail)}</div><div class="bt"><button class="evp-x" id="evpX">닫기</button><button class="btn primary" id="evpGo">이 증거를 내민다</button></div></div>`;
+    d.innerHTML = `<div class="evp"><h3>${esc(ev.name)}</h3><div class="d">${esc(ev.desc)}</div><div class="t">${esc(ev.detail)}</div><div class="bt"><button class="btn" id="evpX">닫기</button><button class="btn primary" id="evpGo">이 증거를 내민다</button></div></div>`;
     document.body.appendChild(d);
     const close = () => d.remove();
     d.addEventListener("click", x => { if (x.target === d) close(); });
