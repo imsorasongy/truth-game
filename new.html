@@ -1103,6 +1103,19 @@ html:not(.pc) body #app .k-card.k-asc .nm small { display: inline !important; ma
 html:not(.pc) body #app .k-card.k-asc .k-hb { align-self: center; }
 html:not(.pc) body #app .k-card.k-asc .k-hb .mini { min-width: 64px; }
 
+/* 12-18 작가: 변호사가 여럿이어도 손님 한 명이 한 줄. 얼굴·동그라미를 줄이고, 넷 이상이면 동그라미 밑 이름을 뺀다(위 담당자 줄에서 봄) */
+html:not(.pc) body #app .k-card.k-fold { grid-template-columns: 40px 1fr !important; gap: 8px !important; padding: 8px !important; }
+html:not(.pc) body #app .k-card.k-fold > .portrait { width: 40px !important; height: 40px !important; }
+html:not(.pc) body #app .k-card.k-fold .k-pick { flex-wrap: nowrap !important; gap: 2px !important; }
+html:not(.pc) body #app .k-card.k-fold .k-pick .k-pk { min-width: 0 !important; }
+html:not(.pc) body #app .k-card.k-fold .nm { min-width: 0; white-space: nowrap; }
+html:not(.pc) body #app .k-card.k-fold .nm .ct { font-size: 12.5px !important; letter-spacing: -0.2px; }
+html:not(.pc) body #app .k-card.k-fold .nm .ct .k-tier { letter-spacing: -1.5px; }
+html:not(.pc) body #app .k-card.k-fold.k-many .k-pick .k-pk { width: auto !important; }
+html:not(.pc) body #app .k-card.k-fold.k-many .k-pick .k-pk i { width: 29px !important; height: 29px !important; }
+html:not(.pc) body #app .k-card.k-fold.k-many .k-pick .k-pk em { display: none !important; }
+html:not(.pc) body #app .k-cap { flex-wrap: wrap; row-gap: 4px; }
+
 /* ══ 12-16 작가: 메뉴 창 디자인(일반사건·스토리 공용, menu.css). 나무 테두리와 금장식이 있는 가죽 판, 단추마다 금색 아이콘, 닫기는 황동 명판 ══ */
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card) { position: relative; width: min(100%, 344px) !important; max-width: none !important; max-height: calc(100dvh - 40px) !important; box-sizing: border-box; border: 0 solid transparent !important; border-radius: 16px !important; background: none !important; box-shadow: none !important; filter: drop-shadow(0 14px 26px #000d); padding: 26px 30px 28px !important; gap: 9px !important; display: flex !important; flex-direction: column; align-items: stretch !important; isolation: isolate; overflow: visible !important; }
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card)::before { content: "" !important; display: block !important; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; border: 58px solid transparent; border-image: url("_기획/새화면/img/menu_frame.webp") 98 98 98 98 fill / 58px / 0 stretch; pointer-events: none; }
@@ -32685,11 +32698,11 @@ function opsAssign() {
   const capHtml = () => people.map(p => `<span><img src="${opsFace(p)}" alt="">${esc(tagOf(p))} <b>${usedOf(p)}</b>/${capOf(p)}</span>`).join("");
   const card = (x, i) => {
     const c = BY_ID[x.id];
-    const picks = people.map(p => `<span class="k-pk"><i class="${x.who === p ? "on" : ""}" data-as="${i}" data-p="${p}"><img src="${opsFace(p)}" alt=""></i><em>${esc(tagOf(p))}</em></span>`).join("")
-      + `<span class="k-pk"><i class="${x.who === "out" ? "on" : ""}" data-as="${i}" data-p="out">✕</i><em>안 맡음</em></span>`;
+    // 12-18 작가: ✕(안 맡음)는 뺀다. 아무에게도 안 맡기면 그게 안 맡음
+    const picks = people.map(p => `<span class="k-pk"><i class="${x.who === p ? "on" : ""}" data-as="${i}" data-p="${p}"><img src="${opsFace(p)}" alt=""></i><em>${esc(tagOf(p))}</em></span>`).join("");
     // 12-18 작가: 구구절절 설명 빼고 칸을 낮게. 휴대폰은 분야만, 누르면 사건명과 사연
     const pc = isPC();
-    return `<div class="k-card${pc ? "" : " k-fold"}${asOpen.has(x.id) ? " open" : ""}" data-fold="${x.id}"><div class="portrait">${portrait(c)}</div><div style="min-width:0"><div class="nm">${esc(c.client.name)}${x.back ? ` <small class="note">다시 옴</small>` : ""}<span class="ct"><b class="k-tier">${"★".repeat(c.tier)}</b> ${kindLabel(c)}${pc ? ` · ${esc(c.category)}` : ""}</span></div><div class="k-open">${pc ? "" : `<b>${esc(c.category)}</b><br>`}${esc(c.opening)}</div><div class="k-pick">${picks}</div></div></div>`;
+    return `<div class="k-card${pc ? "" : " k-fold" + (people.length > 3 ? " k-many" : "")}${asOpen.has(x.id) ? " open" : ""}" data-fold="${x.id}"><div class="portrait">${portrait(c)}</div><div style="min-width:0"><div class="nm">${esc(c.client.name)}${x.back ? ` <small class="note">다시 옴</small>` : ""}<span class="ct"><b class="k-tier">${"★".repeat(c.tier)}</b> ${kindLabel(c)}${pc ? ` · ${esc(c.category)}` : ""}</span></div><div class="k-open">${pc ? "" : `<b>${esc(c.category)}</b><br>`}${esc(c.opening)}</div><div class="k-pick">${picks}</div></div></div>`;
   };
   function autoAssign() {
     const todo = S.list.filter(x => !x.who).sort((a, b) => BY_ID[b.id].tier - BY_ID[a.id].tier);
@@ -32715,7 +32728,7 @@ function opsAssign() {
     <div class="k-list">${S.list.map(card).join("")}</div>`,
     `<div class="row2"><button class="btn" id="asAuto">자동 배정</button><button class="btn ghost" id="asDone">이대로 맡기기</button></div>`);
   opsMonthPops();
-  opsGuide("assign", "사건마다 얼굴 칸을 누르면 그 사람에게 맡기고, ✕를 누르면 돌려보낸다." + (S.assocs.length ? "" : ` 지금은 변호사가 나 혼자라 이번 달에는 ${opsMeCap()}건까지만 맡을 수 있다.` + (S.list.length > opsMeCap() ? " 맡을 사람이 없는 사건은 돌려보낼 수밖에 없다." : "")));
+  opsGuide("assign", "사건마다 얼굴 칸을 누르면 그 사람에게 맡긴다. 아무에게도 맡기지 않은 의뢰인은 돌려보낸다." + (S.assocs.length ? "" : ` 지금은 변호사가 나 혼자라 이번 달에는 ${opsMeCap()}건까지만 맡을 수 있다.` + (S.list.length > opsMeCap() ? " 맡을 사람이 없는 사건은 돌려보낼 수밖에 없다." : "")));
   // 자동 배정: 아직 안 정한 사건만. 분야 맞는 사건은 그 변호사에게, 큰 사건 두 건은 대표, 나머지는 고용 변호사 → 남으면 대표
   // 12-03: 자동으로 정했던 사건은 풀고 새로 뽑은 변호사까지 넣어 다시 나눈다. 손으로 정한 사건은 그대로 둔다
   on("#asAuto", () => {
