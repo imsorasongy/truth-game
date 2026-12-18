@@ -33240,7 +33240,7 @@ function opsReport(i) {
       <div class="k-sec">진술 요지</div><ol class="k-ol">${said.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
       <div class="k-sec">증거 목록</div><div class="k-evl">${c.evidence.map((e, n) => `<button class="k-evr" data-evd="${e.id}"><b>${n + 1}. ${esc(e.name)}</b>${e.id === r.skipEv ? ` <i class="k-skip">(검토 안 함)</i>` : e.id === gid ? ` <i class="k-base">(근거)</i>` : ""} <span>${esc(e.desc)}</span></button><div class="k-evd" id="evd-${e.id}" hidden>${esc(e.detail || "")}</div>`).join("")}</div>
       <div class="k-sec">상담 기록</div><div class="k-qa">${qa || `<div>기록이 없습니다.</div>`}</div>`;
-  const invBtn = crewOf("inv").length ? `<button class="btn" id="rpInv">조사<small>${r.inv ? "끝" : `${Math.max(0, opsInvLeft())}건 남음`}</small></button>` : "";
+  const invBtn = crewOf("inv").length ? `<button class="btn" id="rpInv">조사${r.inv ? "<small>끝</small>" : ""}</button>` : "";
   const acts = done ? `<button class="btn primary" id="${isPC() ? "rpHub" : "rpBack"}">${isPC() ? "본부로" : "목록으로"}</button>`
     : `<div class="k-acts"><button class="btn" id="rpOk">승인<small class="pco">보고서대로 진행</small></button><button class="btn" id="rpFix">수정<small class="pco">판단 바로잡기 · 돌려보내기</small></button><button class="btn" id="rpJoint">동석 상담</button>${invBtn}</div>`; // 12-03: 휴대폰은 검토 전 보고서에도 목록으로 돌아갈 버튼
   if (isPC()) {
