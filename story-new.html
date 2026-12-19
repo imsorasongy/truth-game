@@ -41,9 +41,10 @@ body:has(.pop) .panel .hint { visibility: hidden; }
 .pop-card:has(.pop-pic.big) { width: min(100%, 440px); }
 .pop-pic.big { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; background: #000; }
 .zoomv { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; overflow: hidden; background: #000e; animation: popin .2s; }
-.zoomv img { display: block; width: 100vw; height: auto; max-height: 100vh; object-fit: contain; }
+.zoomv .zw { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.zoomv img { display: block; width: 100vw; height: auto; max-height: calc(100vh - 80px); object-fit: contain; }
 .pop-pic.zm { cursor: zoom-in; }
-.zoomv .zx { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); right: 12px; padding: 8px 14px; border: 1px solid var(--brass); border-radius: 10px; background: #1f150fe6; color: var(--text); font: inherit; font-size: 15px; }
+.zoomv .zx { position: static; width: auto !important; min-width: 120px; min-height: 48px; margin: 0 12px 0 0 !important; padding: 8px 22px; font-size: 18px !important; flex: none; }
 .pop-ico svg { width: 42px; height: 42px; fill: none; stroke: var(--brass); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .pop-btns { width: 100%; display: flex; flex-direction: column; gap: 6px; margin-top: 4px; position: sticky; bottom: -18px; background: #1f150f; padding: 8px 0 18px; margin-bottom: -18px; } /* 설명이 길어도 버튼은 창 아래에 늘 보인다 */
 .pop-btns .btn { text-align: center; border-left-width: 1px; }
@@ -1087,7 +1088,7 @@ function popup({ k = "", t, body = "", pic = "", big = false, ico = "", btns = [
 // 12-19 작가: 증거 그림은 모두 크게 볼 수 있다. 폰 가로를 채우는 크기(넘치면 화면 높이에 맞춤)로 보여 주고, 아무 데나 누르면 닫힌다
 function zoomPic(src) {
   const z = document.createElement("div"); z.className = "zoomv";
-  z.innerHTML = `<img src="${src}" alt=""><button class="zx">닫기</button>`;
+  z.innerHTML = `<div class="zw"><button class="nb zx">닫기</button><img src="${src}" alt=""></div>`; // 12-19 작가: 닫기는 크게, 그림 바로 위 오른쪽에
   z.onclick = e => { e.stopPropagation(); z.remove(); };
   document.body.appendChild(z);
 }
