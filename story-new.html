@@ -1072,15 +1072,15 @@ function card(title, sub, hold, then) {
 }
 const busy = () => $("fade").classList.contains("on");
 // 팝업. btns: [[글자, 동작, 모양]]
-function popup({ k = "", t, body = "", pic = "", big = false, ico = "", btns = [["확인", null, "go"]] }) {
+function popup({ k = "", t, body = "", pic = "", big = false, zoom = false, ico = "", btns = [["확인", null, "go"]] }) {
   const o = document.createElement("div");
   o.className = "pop";
   o.innerHTML = `<div class="pop-card">${pic ? `<img class="pop-pic${big ? " big" : ""}" src="${pic}" alt="" onerror="var n=this.nextElementSibling;if(n)n.hidden=false;this.remove()">` : ""}${ico ? `<div class="pop-ico" ${pic ? "hidden" : ""}>${ico}</div>` : ""}${k ? `<div class="pop-k">${k}</div>` : ""}<h3>${t}</h3>${body ? `<div class="pop-b">${body}</div>` : ""}<div class="pop-btns">${btns.map((b, i) => `<button class="btn ${b[2] || ""}" data-pb="${i}"${/here/.test(b[2] || "") ? " disabled" : ""}>${b[0]}</button>`).join("")}</div></div>`;
   // 12-19 작가: 창이 다른 창으로 바로 바뀔 때(증거 목록→증거→다시 고른다) 어두운 막이 사라졌다 다시 생기며 깜빡였다. 바로 이어지는 창은 나타나는 효과 없이 띄운다
   if (popup.swap) o.style.animation = "none";
   document.body.appendChild(o);
-  // 12-19 작가: 증거 그림은 모두 누르면 폰 가로를 채우는 크기로 크게 본다(평면도 포함)
-  const pp = o.querySelector(".pop-pic"); if (pp) { pp.classList.add("zm"); pp.onclick = e => { e.stopPropagation(); zoomPic(pic); }; }
+  // 12-19 작가: 증거 그림은 모두 누르면 폰 가로를 채우는 크기로 크게 본다(평면도 포함). 증거 창(zoom)만. 조사·장소 그림은 확대하지 않는다(12-19 작가: 뜬금없이 확대됨)
+  const pp = zoom && o.querySelector(".pop-pic"); if (pp) { pp.classList.add("zm"); pp.onclick = e => { e.stopPropagation(); zoomPic(pic); }; }
   o.querySelectorAll("[data-pb]").forEach(b => b.onclick = e => { e.stopPropagation(); o.remove(); const f = btns[+b.dataset.pb][1]; popup.swap = true; try { if (f) f(); } finally { popup.swap = false; } });
   // 창 바깥을 누르면 닫는다: 아무 동작 없는 버튼(닫기·다시 고른다)이 있을 때만
   if (btns.some(b => !b[1])) o.onclick = e => { if (e.target === o) { e.stopPropagation(); o.remove(); } };
@@ -1101,7 +1101,7 @@ function gains(list, then) {
 const GV = it => typeof it.gives === "function" ? (typeof G !== "undefined" && G ? it.gives(G) : null) : it.gives;
 // gives는 [id, 카드] 하나 또는 [[id, 카드], [id, 카드]] 여러 개
 const GVS = it => { const g = GV(it); return !g || !g.length ? [] : Array.isArray(g[0]) ? g : [g]; };
-const evGain = (key, e) => ({ k: "증거 획득", t: e.n, body: e.d, pic: evSrc(key, e), big: !!e.big, ico: `<svg viewBox="0 0 24 24">${ICONS[evKind(e.n)]}</svg>` });
+const evGain = (key, e) => ({ k: "증거 획득", t: e.n, body: e.d, pic: evSrc(key, e), big: !!e.big, zoom: true, ico: `<svg viewBox="0 0 24 24">${ICONS[evKind(e.n)]}</svg>` });
 const placeGain = p => { let pic = ""; try { if (!document.documentElement.classList.contains("pc")) { pic = placeBg(Object.keys(G.c.places).find(x => G.c.places[x] === p)) || ""; if (pic === BG[G.c.hero]) pic = ""; } } catch (e) {} return { k: "갈 곳 추가", t: p.n, pic }; };
 function playScenes(list, then) {
   G.prologue = true;
@@ -1796,7 +1796,7 @@ function doTopic(it, who, back) {
     if (it.leave) (G.leaveQ = G.leaveQ || []).push(...[].concat(typeof it.leave === "function" ? it.leave(G) : it.leave)); // leave: 그 장소를 떠날 때(이동을 고른 뒤, 배경이 바뀌기 전) 나오는 서술
     const pops = [];
     // 조사한 물건을 그림으로 보여 줄 때(증거는 아님)
-    if (it.pic) pops.push({ k: "조사", t: it.picT || "", pic: `${A}story/${it.pic}`, big: !!it.picBig });
+    if (it.pic) pops.push({ k: "조사", t: it.picT || "", pic: `${A}story/${it.pic}`, big: !!it.picBig, zoom: !!it.picBig });
     { for (const gv of GVS(it)) { G.cards[gv[0]] = gv[1]; pops.push(evGain(gv[0], gv[1])); } }
     // 12-06: 다음 기일부터 갈 수 있는 곳(round가 지금보다 큼)은 목록에만 넣어 두고, 안내는 그 기일 준비가 시작될 때 한다
     (it.opens || []).forEach(x => { if (G.c.places[x] && !G.open.includes(x)) { G.open.push(x); if ((G.c.places[x].round || 0) <= (G.round || 0)) pops.push(placeGain(G.c.places[x])); } });
@@ -1926,7 +1926,7 @@ const evSrc = (k, e) => e.img ? `${A}story/${e.img}` : EV_IMG[k] ? `${A}story/${
 const evThumb = (k, e) => `<span class="evt"><svg viewBox="0 0 24 24">${ICONS[evKind(e.n)]}</svg>${evSrc(k, e) ? `<img src="${evSrc(k, e)}" alt="" onerror="this.remove()">` : ""}</span>`;
 function evDetail(k, pick, label, back) {
   const e = G.cards[k];
-  popup({ k: "증거", t: e.n, body: e.d + ((e.bad || e.contra) && G.confessed ? '<br><b style="color:var(--lose)">의뢰인의 말과 맞지 않는 자료다.</b>' : ""), pic: evSrc(k, e), big: !!e.big, ico: `<svg viewBox="0 0 24 24">${ICONS[evKind(e.n)]}</svg>`,
+  popup({ k: "증거", t: e.n, body: e.d + ((e.bad || e.contra) && G.confessed ? '<br><b style="color:var(--lose)">의뢰인의 말과 맞지 않는 자료다.</b>' : ""), pic: evSrc(k, e), big: !!e.big, zoom: true, ico: `<svg viewBox="0 0 24 24">${ICONS[evKind(e.n)]}</svg>`,
     btns: pick ? [[label || "이것을 보여 준다", pick, "go"], ["다시 고른다", back || null, "ghost"]] : [["닫기", null, "ghost"]] });
 }
 // 12-10 인물편람: 장마다 c.cast = [[이름, 역할, 소개, { face, show: G => 보일지 }], ...]. show가 없으면 이 장에서 만나 대화한 사람(의뢰인 포함)만 보인다
