@@ -28398,8 +28398,8 @@ function gameMenu() {
     box(`${isStory() ? '<button class="btn" data-a="save" style="text-align:center">저장</button>' : ""}
       <button class="btn" data-a="load" style="text-align:center">불러오기</button>
       <button class="btn" data-a="snd" style="text-align:center">음악 ${soundOn ? "끄기" : "켜기"}</button>
-      <button class="btn" data-a="home" style="text-align:center">처음 화면으로</button>`);
-    ov.querySelectorAll("[data-a]").forEach(b => b.onclick = () => ({ save: saveMenu, load: loadMenu, io: () => { close(); saveIOPop(); }, snd: () => { toggleSound(); renderTabs(); main(); }, home: () => { close(); C = null; screenCover(); } })[b.dataset.a]());
+      <button class="btn" data-a="home" style="text-align:center">처음 화면으로</button>${(isNativeApp() || payTest()) ? (hasFull() ? '<button class="btn" data-a="restore" style="text-align:center">구매 복원</button><div class="sp-row" style="text-align:center;font-size:13px;opacity:.7;margin:-2px 0 2px">전체판 이용 중</div>' : '<button class="btn" data-a="full" style="text-align:center">전체판 구매</button>') : ""}`); // 12-19 유료화: 사기 전 '전체판 구매', 산 뒤 '전체판 이용 중'+'구매 복원'
+    ov.querySelectorAll("[data-a]").forEach(b => b.onclick = () => ({ save: saveMenu, load: loadMenu, io: () => { close(); saveIOPop(); }, snd: () => { toggleSound(); renderTabs(); main(); }, home: () => { close(); C = null; screenCover(); }, full: () => { close(); buyWindow("all"); }, restore: () => fullRestore(() => main()) })[b.dataset.a]());
   };
   const saveMenu = () => {
     slotBox("어느 칸에 저장할까요?", [1, 2, 3, 4, 5].map(n => slotBtn(n, loadSlot(n), "data-sv", n === SLOT)).join(""));
@@ -28545,7 +28545,8 @@ function startNew(slotThen) {
   document.body.appendChild(ov);
   const pick = go => { ov.remove(); if (slotThen) return slotThen(go); go(); };
   ov.querySelector("#mdSpeed").onclick = () => pick(() => { S = fresh(); screenCreate(); });
-  ov.querySelector("#mdOps").onclick = () => pick(() => { S = fresh(); S.mode = "opsNew"; screenCreate(); });
+  ov.querySelector("#mdOps").onclick = () => { const go = () => pick(() => { S = fresh(); S.mode = "opsNew"; screenCreate(); }); hasFull() ? go() : buyWindow("ops", go); }; // 12-19 유료화
+  if (!hasFull()) { const m = ov.querySelector("#mdOps"); m.style.position = "relative"; m.insertAdjacentHTML("beforeend", `<em style="position:absolute;right:10px;top:8px;font-style:normal;font-size:12px;border:1px solid #d9b25f;color:#f0cf82;background:linear-gradient(#3a2614,#22150b);padding:2px 8px;border-radius:6px;font-weight:700">전체판</em>`); }
   ov.querySelector("#mdStory").onclick = () => { ov.remove(); storyPick(() => startNew(slotThen)); };
   ov.querySelector("#mdBack").onclick = () => ov.remove();
 }
@@ -28641,6 +28642,8 @@ function storyCheck(next) {
   const since = st.since != null ? st.since : st.snooze;
   const waited = n > 0 && since != null && S.day >= since + 2;
   if (!(n === 0 ? S.day >= 3 : S.rep >= step.need || waited)) return false;
+  // 12-19 유료화: 한서준 2장부터·윤서연 이야기는 전체판. 안 샀으면 구매 창, '나중에'면 이번 달은 넘기고 다음 달에 다시 묻는다
+  if (!hasFull() && (hero0 === "f" || n > 0)) { buyWindow(hero0 === "f" ? "f1" : "m2", () => { if (!storyCheck(next)) next(); }, () => { st.snooze = S.day; save(); next(); }); return true; }
   if (n > 0 && S.rep < step.need) S.rep = step.need;
   const hero = S.hero || "m";
   // 조사하다 끊긴 장이면 자동 저장된 자리에서 이어서 연다
@@ -28788,6 +28791,8 @@ function storyPick(back, tab) {
   ov.style.cssText = "position:fixed;inset:0;z-index:9000;background:#0f0b08;color:#f1e6d0;overflow:auto;display:flex;justify-content:center";
   const card = n => {
     const k = h + n, r = c[k], ok = open(n), cl = done(n), [title, bg] = REPLAY_CH[h][n - 1];
+    // 12-19 유료화: 안 산 사람은 열릴 차례인 장만 '전체판'(누르면 구매 창), 나머지는 '잠김'. 남주 1장·마지막 사건은 그대로
+    const buy = ok && !hasFull() && n !== 5 && !(h === "m" && n === 1);
     const im = `background:url('assets/story/${bg}.webp') center/cover;${ok ? "" : "filter:grayscale(1) brightness(.35);"}`;
     const sub = !ok && n === 5 ? "주인공들의 이야기를 클리어하면 열립니다" : "";
     return `<div style="position:relative;height:84px;border-radius:12px;overflow:hidden;border:1px solid #6b5338;margin:0 0 12px">
@@ -28798,7 +28803,8 @@ function storyPick(back, tab) {
         <div style="font-size:calc(18px * var(--pcf));font-weight:700;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${ok ? "#f1e6d0" : "#8d7c63"}">${ok ? title : "? ? ?"}</div>
         ${sub ? `<div style="font-size:calc(12px * var(--pcf));color:#c9b796;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sub}</div>` : ""}</div>
       ${cl ? `<div style="position:absolute;right:12px;top:8px;border:2px solid #e2b85a;color:#e2b85a;font-weight:800;padding:2px 8px;border-radius:6px;transform:rotate(8deg);font-size:calc(12px * var(--pcf));letter-spacing:1px">CLEAR</div>` : ""}
-      ${ok ? `<button data-go="${n}" style="position:absolute;right:12px;bottom:9px;background:#b8892c;color:#1a120a;font-weight:700;padding:5px 11px;border-radius:7px;font-size:calc(13px * var(--pcf));border:0;cursor:pointer">${cl || r ? "다시 하기" : "시작"}</button>`
+      ${buy ? `<button data-buy="${n}" style="position:absolute;right:12px;bottom:9px;border:1px solid #d9b25f;color:#f0cf82;background:linear-gradient(#3a2614,#22150b);font-weight:700;padding:5px 12px;border-radius:7px;font-size:calc(13px * var(--pcf));cursor:pointer">전체판</button>`
+        : ok ? `<button data-go="${n}" style="position:absolute;right:12px;bottom:9px;background:#b8892c;color:#1a120a;font-weight:700;padding:5px 11px;border-radius:7px;font-size:calc(13px * var(--pcf));border:0;cursor:pointer">${cl || r ? "다시 하기" : "시작"}</button>`
         : `<button data-lock="${n}" style="position:absolute;right:12px;bottom:9px;color:#8d7c63;border:1px solid #5a4630;background:none;padding:6px 12px;border-radius:8px;font-size:calc(14px * var(--pcf))">🔒 잠김</button>`}
     </div>`;
   };
@@ -28813,6 +28819,7 @@ function storyPick(back, tab) {
   document.body.appendChild(ov);
   ov.querySelector("#pkBack").onclick = () => { ov.remove(); back(); };
   ov.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { ov.remove(); storyPick(back, b.dataset.tab); });
+  ov.querySelectorAll("[data-buy]").forEach(b => b.onclick = () => buyWindow(h === "f" ? "f1" : "m2", () => { ov.remove(); storyPick(back, h); }));
   ov.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { ov.remove(); const n = +b.dataset.go; if (n === 5) return hiddenStart(() => storyPick(back, h)); storyStartAt(h, n, () => storyPick(back, h)); });
   // 잠긴 장을 누르면 안내 한 줄을 띄운다. 12-10 작가: 예전 체험판으로 하던 분들을 위해 마지막 사건은 코드(9981)로도 열 수 있게 코드 칸을 다시 둔다
   ov.querySelectorAll("[data-lock]").forEach(b => b.onclick = () => {
@@ -30967,6 +30974,93 @@ function endingRoll(done) {
   const next = () => { i++; if (i >= pages.length) return finish(); render(); };
   ov.onclick = () => { if (!busy) next(); };
   render();
+}
+/* ---------- 12-19 유료화: 전체판(full_unlock 5,900원) ----------
+   작가 결정(작업취지·출시 로드맵 12-19): 무료는 스피드 모드 + 한서준 1장. 앱에서만 잠근다(웹판은 앱 출시 때 내림).
+   장 고르기: 안 산 사람은 남주 2~4장 '잠김' → 남주 1장을 깨면 2장만 '전체판'. 여주 1장 '전체판', 2~4장 '잠김'. 운영 모드 칸에 '전체판'.
+   구매 창 문구는 작가 결정 대기(지금은 시안 그대로). 시험: 웹에서 localStorage 'truth-paytest'='1'이면 앱처럼 잠그고 구매는 흉내만 낸다. */
+const FULL_ID = "full_unlock", FULL_KEY = "truth-full";
+const billApi = () => window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Billing;
+const payTest = () => { try { return localStorage.getItem("truth-paytest") === "1"; } catch (e) { return false; } };
+const isNativeApp = () => !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+let fullPrice = "5,900원";
+const hasFull = () => { if (!isNativeApp() && !payTest()) return true; try { return localStorage.getItem(FULL_KEY) === "1"; } catch (e) { return false; } };
+const setFull = on => { try { on ? localStorage.setItem(FULL_KEY, "1") : localStorage.removeItem(FULL_KEY); } catch (e) {} };
+// 앱을 켤 때: 구글 플레이에 산 기록이 있으면 열고(폰을 바꿔도), 환불돼 기록이 없어졌으면 닫는다. 연결이 안 되면 그대로 둔다
+function fullSync() {
+  const B = billApi(); if (!B) return;
+  B.owned({ id: FULL_ID }).then(r => { if (r && r.ok) setFull(!!r.owned); }).catch(() => {});
+  B.product({ id: FULL_ID }).then(r => { if (r && r.price) fullPrice = r.price; }).catch(() => {});
+}
+setTimeout(fullSync, 1500);
+const BUY_CSS = `.buy-ov{position:fixed;inset:0;z-index:9600;background:#0a0604c4;display:flex;align-items:center;justify-content:center;padding:12px;font-family:Pretendard,sans-serif;word-break:keep-all;color:#f1e6d0}
+.buy-ov .card{width:100%;max-width:380px;max-height:100%;overflow:auto;background:#1f150f;border:1px solid #c9a24a;border-radius:14px;box-shadow:0 14px 40px #000c}
+.buy-ov .in{padding:14px 16px 12px}.buy-ov .nb{flex:1;min-height:42px;font-size:16px;padding:7px 10px}
+.buy-ov .row{display:flex;gap:8px;margin-top:12px}.buy-ov .row .w{flex:1.75}
+.buy-ov .ft{display:flex;justify-content:center;margin-top:10px;font-size:13px;color:#cdbb99}.buy-ov .ft u{text-underline-offset:3px;cursor:pointer}
+.buy-ov .law{margin:7px 0 0;text-align:center;font-size:12px;line-height:1.45;color:#a8967a}.buy-ov .pr{margin:11px 0 0;text-align:center;font-size:13px;color:#e4d6bb}
+.buy-ov .lst{border:1px solid #6b5338;border-radius:10px;background:#281b13;padding:4px 13px}
+.buy-ov .lst>div{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;font-size:15px;font-weight:600}
+.buy-ov .lst>div+div{border-top:1px solid #4a3826}.buy-ov .lst>div>span{font-size:13px;font-weight:400;color:#dcb76a}
+.buy-ov .pic{position:relative;height:226px;background:center/cover;overflow:hidden}
+.buy-ov .pic.all{height:250px}.buy-ov .pic:after{content:"";position:absolute;inset:0;background:linear-gradient(#1f150f00 45%,#1f150f 100%)}
+.buy-ov h2{margin:0;font:400 24px/1.35 "Black Han Sans";text-align:center;color:#f6e7c8}.buy-ov h2 b{font-weight:400;color:#f0cf82}
+.buy-ov .eb{font-size:13px;color:#dcb76a;letter-spacing:.5px}.buy-ov .who{position:absolute;right:-34px;top:20px;height:262px;z-index:1}
+.buy-ov .say{font:700 19px/1.45 "Nanum Myeongjo";margin-top:6px}.buy-ov .sayb{position:absolute;left:16px;bottom:12px;width:176px;z-index:2}
+.buy-ov .nm{font-size:13px;color:#e4d6bb;margin-top:7px;text-shadow:0 1px 3px #000}.buy-ov .body{padding-top:12px;position:relative;z-index:3;background:#1f150f;border-top:1px solid #6b5338}
+@media(max-width:380px){.buy-ov .who{right:-46px}.buy-ov .say{font-size:17px}.buy-ov .sayb{width:150px}}
+@media(min-width:600px){.buy-ov .card{max-width:600px}.buy-ov .in{padding:18px 26px 16px}.buy-ov .pic{height:260px}.buy-ov .who{right:10px;height:300px}.buy-ov .sayb{left:28px;width:290px;bottom:34px}.buy-ov .say{font-size:25px}.buy-ov .lst>div{font-size:17px;padding:9px 0}.buy-ov .lst>div>span{font-size:15px}.buy-ov .pr{font-size:15px}.buy-ov .pic.all{height:330px;background-position:50% 37%!important}}`;
+// 창 위쪽: 여는 곳마다 다르다(12-19 시안). 문구는 작가가 정하면 여기만 바꾼다
+const BUY_TOP = {
+  m2: () => `<div class="pic" style="background-image:linear-gradient(90deg,#1f150fe6 30%,#1f150f33 75%),url(assets/story/m2-altar.webp)"><img src="assets/story/cut/face-mother.webp" class="who" alt=""><div class="sayb"><div class="eb">한서준 이야기 제2장</div><div class="say">“소송을 이겼는데 돈을 못 받는다는 게 말이 돼요?”</div><div class="nm">조경숙 · 타워 붕괴 유족</div></div></div>`,
+  f1: () => `<div class="pic" style="background-image:linear-gradient(90deg,#1f150fe6 30%,#1f150f33 75%),url(assets/story/ch-f1.webp)"><img src="assets/story/face-bang.webp" class="who" alt=""><div class="sayb"><div class="eb">윤서연 이야기 제1장 · 책도둑</div><div class="say">“택배 하나 없어졌다고 절도로 걸렸습니다.”</div><div class="nm">방재호 · 택배 기사</div></div></div>`,
+  ops: () => `<div class="pic" style="height:170px;background-image:url(assets/op/mode-ops.webp)"></div><div class="in" style="margin-top:-38px;position:relative;padding-top:0;padding-bottom:0"><h2>운영 모드</h2><p style="text-align:center;font-size:14px;line-height:1.6;margin:4px 0 0;color:#e4d6bb">로펌 대표로 3년간 법인을 키웁니다.<br>변호사를 뽑아 사건을 맡기고,<br>보고서에서 의뢰인의 거짓말을 찾습니다.</p></div>`,
+  all: () => `<div class="pic all" style="background:url(assets/title.webp) 50% 39%/100% auto"></div><div class="in" style="margin-top:-30px;position:relative;z-index:3;padding-top:0;padding-bottom:0"><h2 style="text-shadow:0 2px 6px #000;font-size:22px">의뢰인의 말에서 거짓말을 찾아내세요.<br><b>재판 24회와 로펌 운영 3년이 추가됩니다.</b></h2></div>`
+};
+// 구매 창. kind: m2 | f1 | ops | all. done: 산 뒤(또는 이미 산 경우) 이어 갈 일. later: '나중에'
+function buyWindow(kind, done, later) {
+  if (hasFull()) { if (done) done(); return; }
+  if (!document.getElementById("buyCss")) { const st = document.createElement("style"); st.id = "buyCss"; st.textContent = BUY_CSS; document.head.appendChild(st); }
+  const ov = document.createElement("div"); ov.className = "buy-ov";
+  const top = (BUY_TOP[kind] || BUY_TOP.all)();
+  const list = `<div class="lst"><div>한서준 이야기 2~4장<span>재판 9회</span></div><div>윤서연 이야기 1~4장<span>재판 10회</span></div><div>마지막 사건<span>재판 5회</span></div><div>운영 모드<span>법무법인 3년 경영</span></div></div>`;
+  ov.innerHTML = `<div class="card">${top}<div class="in body">${list}<p class="pr">한 번 결제 · 광고 없음 · 하던 기록은 그대로 이어집니다</p>
+    <div class="row"><button class="nb" data-later>나중에</button><button class="nb w" data-buy>전체판 구매 · ${fullPrice}</button></div>
+    <div class="ft"><u data-restore>구매 복원</u></div><p class="law">결제는 구글 플레이에서 처리됩니다.<br>이용을 시작한 뒤에는 청약철회가 제한됩니다.</p></div></div>`;
+  document.body.appendChild(ov);
+  const close = () => ov.remove();
+  const opened = () => { setFull(true); close(); buyDone(done); };
+  ov.querySelector("[data-later]").onclick = () => { close(); if (later) later(); };
+  ov.onclick = e => { if (e.target === ov) { close(); if (later) later(); } };
+  let busy = false;
+  ov.querySelector("[data-buy]").onclick = () => {
+    if (busy) return; busy = true;
+    const B = billApi();
+    if (!B) { if (payTest()) return opened(); busy = false; return toast("앱에서 구매할 수 있습니다."); }
+    B.buy({ id: FULL_ID }).then(r => {
+      busy = false;
+      if (r && r.state === "purchased") return opened();
+      if (r && r.state === "pending") return toast("결제가 끝나면 전체판이 열립니다.");
+      if (r && r.state === "owned") return opened();
+      toast(r && r.state === "canceled" ? "결제가 취소되었습니다." : "결제를 마치지 못했습니다. 잠시 뒤 다시 해 주세요.");
+    }).catch(() => { busy = false; toast("결제를 마치지 못했습니다. 잠시 뒤 다시 해 주세요."); });
+  };
+  ov.querySelector("[data-restore]").onclick = () => fullRestore(ok => { if (ok) opened(); });
+}
+function fullRestore(then) {
+  const B = billApi();
+  if (!B) { if (payTest()) { toast("시험: 산 기록이 없습니다."); } else toast("앱에서 복원할 수 있습니다."); if (then) then(false); return; }
+  B.owned({ id: FULL_ID }).then(r => {
+    if (r && r.owned) { setFull(true); toast("전체판을 다시 열었습니다."); if (then) then(true); }
+    else { toast(r && r.ok ? "이 구글 계정으로 산 기록이 없습니다." : "구글 플레이에 연결하지 못했습니다."); if (then) then(false); }
+  }).catch(() => { toast("구글 플레이에 연결하지 못했습니다."); if (then) then(false); });
+}
+// 산 직후: 가죽 판 창(12-19 작가: 소소한 안내가 아닌 창은 가죽 판)
+function buyDone(done) {
+  const ov = document.createElement("div"); ov.className = "staff-pop"; ov.style.zIndex = 9650;
+  ov.innerHTML = `<div class="sp-card lth"><div class="sp-name">전체판이 열렸습니다</div><div class="sp-row">한서준 2~4장 · 윤서연 1~4장<br>마지막 사건 · 운영 모드</div><div class="sp-row" style="opacity:.75;font-size:14px">하던 기록은 그대로 이어집니다.</div><div class="row2"><button class="btn primary" id="bdOk">확인</button></div></div>`;
+  document.body.appendChild(ov);
+  ov.querySelector("#bdOk").onclick = () => { ov.remove(); if (done) done(); };
 }
 /* ---------- 12-04 전체 랭킹 등록 화면(구글 플레이 게임즈 리더보드, 앱에서만) ---------- */
 const LB = { speed: "CgkI7d7jgo0GEAIQAQ", ops: "CgkI7d7jgo0GEAIQAg" };
