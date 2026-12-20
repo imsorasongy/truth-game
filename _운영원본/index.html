@@ -28661,6 +28661,8 @@ function screenFee(extra) {
   // 처음 제시액은 내 기준 수임료(시세 × 명성 × 사무실). 의뢰인 형편에 따라 셋 중 하나꼴로 깎자고 한다
   const myRate = v => roundTo(v * mult * (1 + office().up), step);
   if (C.offerF == null) { [C.offerF, C.offerB] = fitStake(c, [myRate(marketFee(c)), myRate(marketBonus(c))]); }
+  // 12-20 작가: 튜토리얼은 수임료를 바꾸지 못하게 고정한다(100만 원으로 바꿨다가 계약이 안 돼 진행 못 한 일이 있었다)
+  const fixFee = c.id === TUT_ID;
   const talk = [`<div class="bubble">${esc(C.reaction.say)}</div>`];
   if (C.reaction.note) talk.push(`<div class="bubble sys">${esc(C.reaction.note)}</div>`);
   if (extra) talk.push(extra);
@@ -28672,20 +28674,21 @@ function screenFee(extra) {
       <div><div class="eyebrow">수임료 제시</div>
       <div class="market">비슷한 사건 시세 착수금 <b>${won(fitStake(c, [marketFee(c), marketBonus(c)])[0])}</b> · 성공보수 <b>${won(fitStake(c, [marketFee(c), marketBonus(c)])[1])}</b></div></div>
       ${hired("han") ? secHint(c) : ""}
-      <div class="feerow"><span class="lbl">착수금</span><button data-adj="F" data-d="-1" aria-label="착수금 내리기">−</button>
-        <span class="amt"><input id="offerF" inputmode="numeric" value="${C.offerF.toLocaleString()}"><span class="unit">만원</span></span>
-        <button data-adj="F" data-d="1" aria-label="착수금 올리기">+</button></div>
-      <div class="feerow"><span class="lbl">성공보수</span><button data-adj="B" data-d="-1" aria-label="성공보수 내리기">−</button>
-        <span class="amt"><input id="offerB" inputmode="numeric" value="${C.offerB.toLocaleString()}"><span class="unit">만원</span></span>
-        <button data-adj="B" data-d="1" aria-label="성공보수 올리기">+</button></div>
+      <div class="feerow"><span class="lbl">착수금</span><button data-adj="F" data-d="-1" aria-label="착수금 내리기"${fixFee ? " disabled" : ""}>−</button>
+        <span class="amt"><input id="offerF" inputmode="numeric" value="${C.offerF.toLocaleString()}"${fixFee ? " readonly" : ""}><span class="unit">만원</span></span>
+        <button data-adj="F" data-d="1" aria-label="착수금 올리기"${fixFee ? " disabled" : ""}>+</button></div>
+      <div class="feerow"><span class="lbl">성공보수</span><button data-adj="B" data-d="-1" aria-label="성공보수 내리기"${fixFee ? " disabled" : ""}>−</button>
+        <span class="amt"><input id="offerB" inputmode="numeric" value="${C.offerB.toLocaleString()}"${fixFee ? " readonly" : ""}><span class="unit">만원</span></span>
+        <button data-adj="B" data-d="1" aria-label="성공보수 올리기"${fixFee ? " disabled" : ""}>+</button></div>
     </div>`,
     `<div class="row2"><button class="btn ghost" id="propose">이 금액으로 제시</button><button class="btn ghost" id="refuse">돌려보낸다</button></div>`);
   const read = id => Math.max(0, parseInt(document.getElementById(id).value.replace(/[^\d]/g, ""), 10) || 0);
-  const sync = () => { C.offerF = read("offerF"); C.offerB = read("offerB"); };
+  const sync = () => { if (fixFee) return; C.offerF = read("offerF"); C.offerB = read("offerB"); };
   document.querySelectorAll("#offerF, #offerB").forEach(el => el.addEventListener("input", sync));
   on("[data-adj]", e => {
     sync();
     const k = e.currentTarget.dataset.adj, d = +e.currentTarget.dataset.d * step;
+    if (fixFee) return;
     C["offer" + k] = Math.max(0, C["offer" + k] + d);
     document.getElementById("offer" + k).value = C["offer" + k].toLocaleString();
   });

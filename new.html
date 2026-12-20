@@ -29983,6 +29983,8 @@ function screenFee(extra) {
   // 처음 제시액은 내 기준 수임료(시세 × 명성 × 사무실). 의뢰인 형편에 따라 셋 중 하나꼴로 깎자고 한다
   const myRate = v => roundTo(v * mult * (1 + office().up), step);
   if (C.offerF == null) { [C.offerF, C.offerB] = fitStake(c, [myRate(marketFee(c)), myRate(marketBonus(c))]); }
+  // 12-20 작가: 튜토리얼은 수임료를 바꾸지 못하게 고정한다(100만 원으로 바꿨다가 계약이 안 돼 진행 못 한 일이 있었다)
+  const fixFee = c.id === TUT_ID;
   const talk = [`<div class="bubble">${esc(C.reaction.say)}</div>`];
   if (C.reaction.note) talk.push(`<div class="bubble sys">${esc(C.reaction.note)}</div>`);
   if (extra) talk.push(extra);
@@ -29994,20 +29996,21 @@ function screenFee(extra) {
       <div><div class="eyebrow">수임료 제시</div>
       <div class="market">비슷한 사건 시세 착수금 <b>${won(fitStake(c, [marketFee(c), marketBonus(c)])[0])}</b> · 성공보수 <b>${won(fitStake(c, [marketFee(c), marketBonus(c)])[1])}</b></div></div>
       ${hired("han") ? secHint(c) : ""}
-      <div class="feerow"><span class="lbl">착수금</span><button data-adj="F" data-d="-1" aria-label="착수금 내리기">−</button>
-        <span class="amt"><input id="offerF" inputmode="numeric" value="${C.offerF.toLocaleString()}"><span class="unit">만원</span></span>
-        <button data-adj="F" data-d="1" aria-label="착수금 올리기">+</button></div>
-      <div class="feerow"><span class="lbl">성공보수</span><button data-adj="B" data-d="-1" aria-label="성공보수 내리기">−</button>
-        <span class="amt"><input id="offerB" inputmode="numeric" value="${C.offerB.toLocaleString()}"><span class="unit">만원</span></span>
-        <button data-adj="B" data-d="1" aria-label="성공보수 올리기">+</button></div>
+      <div class="feerow"><span class="lbl">착수금</span><button data-adj="F" data-d="-1" aria-label="착수금 내리기"${fixFee ? " disabled" : ""}>−</button>
+        <span class="amt"><input id="offerF" inputmode="numeric" value="${C.offerF.toLocaleString()}"${fixFee ? " readonly" : ""}><span class="unit">만원</span></span>
+        <button data-adj="F" data-d="1" aria-label="착수금 올리기"${fixFee ? " disabled" : ""}>+</button></div>
+      <div class="feerow"><span class="lbl">성공보수</span><button data-adj="B" data-d="-1" aria-label="성공보수 내리기"${fixFee ? " disabled" : ""}>−</button>
+        <span class="amt"><input id="offerB" inputmode="numeric" value="${C.offerB.toLocaleString()}"${fixFee ? " readonly" : ""}><span class="unit">만원</span></span>
+        <button data-adj="B" data-d="1" aria-label="성공보수 올리기"${fixFee ? " disabled" : ""}>+</button></div>
     </div>`,
     `<div class="row2"><button class="btn ghost" id="propose">이 금액으로 제시</button><button class="btn ghost" id="refuse">돌려보낸다</button></div>`);
   const read = id => Math.max(0, parseInt(document.getElementById(id).value.replace(/[^\d]/g, ""), 10) || 0);
-  const sync = () => { C.offerF = read("offerF"); C.offerB = read("offerB"); };
+  const sync = () => { if (fixFee) return; C.offerF = read("offerF"); C.offerB = read("offerB"); };
   document.querySelectorAll("#offerF, #offerB").forEach(el => el.addEventListener("input", sync));
   on("[data-adj]", e => {
     sync();
     const k = e.currentTarget.dataset.adj, d = +e.currentTarget.dataset.d * step;
+    if (fixFee) return;
     C["offer" + k] = Math.max(0, C["offer" + k] + d);
     document.getElementById("offer" + k).value = C["offer" + k].toLocaleString();
   });
@@ -34798,7 +34801,7 @@ document.addEventListener("click", e => {
 
 /* ══ 12-16 작가: 스토리모드 대화 인물의 얼굴 크기 통일. 그림마다 [머리 끝, 턱] 위치(위에서 몇 %)를 재어, 머리 끝~턱 길이와 턱 높이가 모두 같게 놓는다. 값이 없는 그림은 기본값 ══ */
 (() => {
-  const T = {}; `hero-m 3,62 hero-f 3,63 hero-f_confident 3,65 face-oh-50 4,60 face-kang 1,59 face-kang-casual 1,60 face-jung-40 1,64 face-bang 2,61 face-mother 1,64 face-baechang-plain 1,39 face-baechang-court 6,61 face-lee 1,68 face-lee-suui 0,68 face-choi 1,62 insp 4,61 face-citylaw 0,64 face-pf 0,66 face-im 1,50 face-park 7,65 face-park-suui 7,66 face-yoo 2,62 face-special 16,72 face-namki 1,47 face-anjae 2,55 face-yang 1,54 face-baeseong 1,47 face-domi 1,53 face-mun 1,52 face-gowife 1,51 prosecutor2 2,65
+  const T = {}; `hero-m 3,62 hero-f 3,63 hero-f_confident 3,65 face-oh-50 4,60 face-kang 1,59 face-kang-casual 1,60 face-jung-40 1,64 face-bang 2,61 face-mother 1,64 face-baechang-plain 1,39 face-baechang-court 6,61 face-lee 1,68 face-lee-suui 0,68 face-choi 1,62 insp 1,64 kwon 4,61 face-citylaw 0,64 face-pf 0,66 face-im 1,50 face-park 7,65 face-park-suui 7,66 face-yoo 2,62 face-special 16,72 face-namki 1,47 face-anjae 2,55 face-yang 1,54 face-baeseong 1,47 face-domi 1,53 face-mun 1,52 face-gowife 1,51 prosecutor2 2,65
 n50f1 3,64 n30m4 3,67 n30f1 3,62 n60m3 4,67 n60f4 5,71 n30m1 3,63 n30f3 6,69 n40m3 2,65 n50m2 5,68 n20f2 6,69 n40f1 5,66 n60f1 2,69 n50m3 3,67 n40f3 4,69 n40m1 4,66 n40f2 3,68 n40m4 3,68 n50m1 4,67 n50f3 3,70 n60f2 1,69 n60m1 2,67 n50m4 3,67 n60m4 3,69 n60f3 3,69 n20m2 5,68 n30f2 3,68 n20f3 2,68 n60m2 6,67 n30m3 3,67 n30m2 5,67 n30f4 3,67 n40m2 3,66 n50f2 4,68 n20f1 3,71
 p-f2-owner 6,60 p-f2-clerk 1,62 p-f2-mom 2,62 p-f2-gear 1,58 p-f2-boss 2,63 p-m3-civil 1,60 p-f3-desk 1,62 p-f3-comp 1,62 p-f3-acct 3,64 p-f3-peer 0,58 p-f3-union 2,62 p-f3-legal 1,60 p-f3-guard 1,64 p-f3-outside 2,65 p-f4-desk 1,61 p-f4-guard 3,64 p-f4-clerk2 3,63 p-f4-arch 2,61 p-f4-clerkgu 1,63 p-f4-nurse 1,62 p-f4-books 2,64 p-f4-reporter 2,63 m-baesang 2,60 p-m4-keeper 3,62 p-mok-mgr 2,60 p-h1-cln 1,63 p-h1-lnd 1,64 p-h1-tka 1,64 p-h1-ndl 3,61 p-h1-sgp 1,60 p-h1-grd 2,62 p-h1-prs 2,60 p-h1-drvp 1,63 p-h1-ndp 0,60 p-h1-nb 3,62 p-h1-guest 2,63 p-h1-fmd 2,64 p-f3-sec 3,63 p-f3-wife 5,65 p-f4-ethics 1,62 p-m4-kimbap 1,65
 h1-eom 2,48 h1-evid 3,55 h1-shim 1,47 h1-pharmacist 1,50 h1-ko 2,45 h1-tak 1,51 h1-tak-scar 1,51 h1-tak-suui 1,50 h1-no 1,51 h1-manager 2,49 h1-forensic 3,52 m-father 2,45 f-father 2,46 m-mom 3,57 f-mom 3,58 f-seong2 5,48 f-kid 8,65 m-kid 7,60`.trim().split(/\s+/).forEach((x, i, a) => { if (i % 2 === 0) T[x] = a[i + 1].split(",").map(Number); });
