@@ -948,6 +948,7 @@ html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where .pop-btns>.ch.pi.pi2:
 .pi-work { --pi: url("_기획/새화면/img/icons/place_work.webp"); }
 .pi-truck { --pi: url("_기획/새화면/img/icons/place_truck.webp"); }
 /* 12-20 작가: 서류 증거는 확대하면 그림 대신 화면 글자로 쓴 서류를 보여 준다(지금 설명 글에 있는 말만) */
+@font-face { font-family: "Nanum Pen Script"; src: url("assets/fonts/NanumPenScript-Regular.woff2") format("woff2"); font-display: swap; } /* 12-20 손글씨: KS 한글 2350자로 줄인 파일(만드는 법은 작업취지.md) */
 .zoomv .evdoc { width: min(94vw, 520px); max-height: calc(100vh - 90px); overflow: auto; font-family: "Nanum Myeongjo", serif; text-align: left; }
 .evdoc .paper { background: radial-gradient(ellipse at 30% 20%, #f8f2e4, #ece2cb 70%, #ddd0b4); color: #241a10; padding: 22px 20px 20px; font-size: 15px; line-height: 1.7; box-shadow: 0 6px 20px #000a; }
 .evdoc h3 { text-align: center; font-size: 19px; letter-spacing: 6px; margin: 2px 0 12px; border-bottom: 2px solid #3a2a18; padding-bottom: 7px; font-weight: 700; }
@@ -977,6 +978,7 @@ html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where .pop-btns>.ch.pi.pi2:
 .evdoc .book { display: flex; box-shadow: 0 6px 20px #000a; }
 .evdoc .book .paper { flex: 1; box-shadow: none; padding: 16px 12px; font-size: 13px; }
 .evdoc .book .paper + .paper { border-left: 1px solid #b9a888; }
+.zoomv .evdoc td.hand, .zoomv .evdoc .hand { font-size: 22px; line-height: 1.2; } .zoomv .evdoc .note { font-size: 24px; }
 
 </style>
 </head><body><div id="bg"></div>
