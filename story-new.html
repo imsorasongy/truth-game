@@ -1127,7 +1127,7 @@ function zoomPic(src) {
 // 증거·갈 곳 안내 팝업을 차례로
 function gains(list, then) {
   let i = 0;
-  const go = () => { if (i >= list.length) return then(); const g = list[i++]; popup({ ...g, btns: [["확인", go, "go"]] }); };
+  const go = () => { if (i >= list.length) return then(); const g = list[i++]; if (g.ev && G.pendEv && G.pendEv[g.ev]) { delete G.pendEv[g.ev]; try { renderTabs(); } catch (e) {} } popup({ ...g, btns: [["확인", go, "go"]] }); };
   go();
 }
 const GV = it => typeof it.gives === "function" ? (typeof G !== "undefined" && G ? it.gives(G) : null) : it.gives;
@@ -1195,7 +1195,7 @@ function renderTabs() {
     look: free && G.hired && P && (avail(P.looks).length > 0 || (P.calls || []).length > 0)
   };
   const b = (k, label, ok = true) => `<button class="tab ${openTab === k ? "on" : ""} ${ok ? "" : "off"}" id="tab-${k}" ${ok ? "" : "disabled"}><svg viewBox="0 0 24 24">${TAB_ICO[k]}</svg>${label}</button>`;
-  t.innerHTML = b("ev", `증거 ${Object.keys(G.cards).length}`) + b("log", "대화 기록") + b("move", "이동", on.move) + b("talk", "대화", on.talk) + b("look", "조사", on.look);
+  t.innerHTML = b("ev", `증거 ${Object.keys(G.cards).filter(k => !(G.pendEv && G.pendEv[k])).length}`) + b("log", "대화 기록") + b("move", "이동", on.move) + b("talk", "대화", on.talk) + b("look", "조사", on.look);
   $("tab-ev").onclick = () => toggle("ev", openEv);
   $("tab-log").onclick = () => toggle("log", openLog);
   if (on.move) $("tab-move").onclick = () => { closeSheets(); moveMenu(); };
@@ -1277,8 +1277,19 @@ function saveNow(n) {
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".smenu-b"); if (b) { e.stopPropagation(); smenu(); } }, true);
 // 스페이스바·엔터로 대사 넘기기(고르기 창·증거 창이 열려 있거나 버튼에 초점이 있으면 원래대로)
 document.addEventListener("keydown", e => {
+  // 12-20 듀엣 평가: Esc로 큰 그림·대화 기록·닫을 수 있는 창을 닫는다(맨 위 것부터)
+  if (e.key === "Escape") {
+    const z = document.querySelector(".zoomv"); if (z) { z.remove(); return; }
+    if (document.querySelector(".sheet")) { closeSheets(); try { renderTabs(); } catch (x) {} return; }
+    const ps = document.querySelectorAll(".pop"), p = ps[ps.length - 1]; if (p) p.click(); // 바깥을 누른 것과 같다(닫기 단추가 있는 창만 닫힌다)
+    return;
+  }
   if (e.key !== " " && e.key !== "Enter") return;
   if (e.target.closest && e.target.closest("input, textarea, select, button")) return;
+  // 12-20 듀엣 평가: 창이 떠 있으면 Enter가 먹지 않았다. 단추가 "확인" 하나뿐인 창(증거 획득·갈 곳 추가 등)은 Enter로 넘긴다. 고르는 창은 그대로
+  { const z = document.querySelector(".zoomv"); if (z) { e.preventDefault(); z.remove(); return; } }
+  { const ps = document.querySelectorAll(".pop"), p = ps[ps.length - 1], bs = p ? p.querySelectorAll(".pop-btns .btn") : [];
+    if (p && bs.length === 1 && bs[0].classList.contains("go") && !document.querySelector(".sheet")) { e.preventDefault(); bs[0].click(); return; } }
   if (document.querySelector(".pop, .sheet")) return;
   e.preventDefault(); app.click();
 });
@@ -1797,9 +1808,9 @@ function hangUp(person) {
 }
 const SHOW = 3; // 12-16 작가: 한 창에 3개까지
 // 3개만 보일 때 진행에 필요한 것(증거·갈 곳·보여 줄 증거·앞 조건이 있는 것)을 앞에 둔다. 같은 무리 안에서는 원래 순서
-// 다른 대화의 조건(req의 "t:주제id", "q3")으로 쓰이는 대화도 진행에 필요한 것으로 본다
+// 다른 대화의 조건(req의 "t:주제id", "q3")으로 쓰이는 대화도 진행에 필요한 것으로 본다. 12-20 듀엣 평가: 회신을 기다리게 하는 신청(wait로 가리키는 것)도 넣는다(특검 자료 송부 신청이 잡담 뒤에 묻혔다)
 const RQ = new WeakMap();
-const reqd = () => { if (!G || !G.P) return new Set(); if (RQ.has(G.P)) return RQ.get(G.P); const s = new Set(), add = it => (it && it.req || []).forEach(r => typeof r === "string" && (r.startsWith("t:") ? s.add(r.slice(2)) : /^q\d+$/.test(r) && s.add(r)));
+const reqd = () => { if (!G || !G.P) return new Set(); if (RQ.has(G.P)) return RQ.get(G.P); const s = new Set(), add = it => (it && it.wait && s.add(it.wait), it && it.req || []).forEach(r => typeof r === "string" && (r.startsWith("t:") ? s.add(r.slice(2)) : /^q\d+$/.test(r) && s.add(r)));
   Object.values(G.P).forEach(p => { (p.op || p.people || []).forEach(x => (x.topics || []).forEach(add)); (p.ph || []).forEach(x => (x.topics || []).forEach(add)); (p.looks || []).forEach(add); }); (G.c.qs || []).forEach(q => (q[3] || []).forEach(r => add({ req: [r] }))); RQ.set(G.P, s); return s; };
 // 열어 주는 곳이 빈 목록([])이면 없는 것으로 본다
 const KEY = it => it.repeat ? 0 : (it.gives || (Array.isArray(it.opens) ? it.opens.length : it.opens) || it.needs || (it.req && it.req.length) || (it.id && reqd().has(it.id)) || (it._k && reqd().has(it._k))) ? 1 : 2;
@@ -1829,7 +1840,8 @@ function doTopic(it, who, back) {
     const pops = [];
     // 조사한 물건을 그림으로 보여 줄 때(증거는 아님)
     if (it.pic) pops.push({ k: "조사", t: it.picT || "", pic: `${A}story/${it.pic}`, big: !!it.picBig, zoom: !!it.picBig });
-    { for (const gv of GVS(it)) { G.cards[gv[0]] = gv[1]; pops.push(evGain(gv[0], gv[1])); } }
+    // 12-20 듀엣 평가: 증거 수가 획득 창보다 먼저 올라갔다. 카드는 지금 넣되(대사가 쓸 수 있게) 획득 창이 뜰 때까지 수에서 뺀다
+    { for (const gv of GVS(it)) { if (!G.cards[gv[0]]) (G.pendEv = G.pendEv || {})[gv[0]] = true; G.cards[gv[0]] = gv[1]; pops.push({ ...evGain(gv[0], gv[1]), ev: gv[0] }); } }
     // 12-06: 다음 기일부터 갈 수 있는 곳(round가 지금보다 큼)은 목록에만 넣어 두고, 안내는 그 기일 준비가 시작될 때 한다
     (it.opens || []).forEach(x => { if (G.c.places[x] && !G.open.includes(x)) { G.open.push(x); if ((G.c.places[x].round || 0) <= (G.round || 0)) pops.push(placeGain(G.c.places[x])); } });
     const gd = G.c.guide || {}, got = GVS(it).map(gv => gv[0]);
@@ -8843,7 +8855,7 @@ CH.h1 = { hero: "m", speaker: "f", title: "마지막 사건 · 그리고 아무�
         { q: "책장 위 단체 사진을 본다", a: ["2019년에 찍은 서울중앙지검 간부 사진이다. 맨 앞줄 가운데에 검사장 강도윤이 있고, 그 오른쪽에 차장검사 심재곤이 있다. 부장검사 고영진은 뒷줄 끝에 서 있다.", ["고영진", "선배님이 옷 벗으시기 한 해 전이오. 가운데가 선배님, 그 옆이 심재곤 차장이오. 나는 뒷줄 끝이오."], "심재곤은 지금 국회 법사위원장이다."] },
         { q: "식탁 위 약봉지를 본다", a: ["혈압약과 수면제다. 처방일이 9월 15일부터 2주씩 이어져 있다.", ["고영진의 아내", "9월 전에는 그 사람이 수면제를 안 먹었어요. 그날 이후로는 밤에 세 번씩 깨요."]] },
         { id: "phoneq", q: "베란다 화분 밑을 본다", round: 3, req: ["t:burnq"], a: ["비닐에 싸인 구형 휴대폰이 있다. 전원을 켜니 배터리가 40% 남아 있다.", "통화 목록에는 저장되지 않은 번호 하나뿐이다. 수첩에 '번호 B'라고 적었다. 마지막 통화는 2037. 9. 8. 18:40, 2분.", "녹음 폴더에 파일이 두 개다. 9. 8. 18:40 통화 녹음 2분, 그리고 9. 8. 21:20부터 21:59까지의 녹음.", "18시 40분 파일은 열지 않았다. 의뢰인이 열지 말라고 한 파일이다.", "휴대폰을 증거 봉투에 넣어 사무실로 가져왔다. 윤서연 변호사와 두 파일의 해시값을 뽑아 두었다. 21시 20분 파일은 USB 사본과 같은 파일이다."],
-          gives: ["burner", { n: "차명폰(원본)", d: "고영진이 베란다 화분 밑에 둔 휴대폰. 통화 상대는 저장되지 않은 번호 B 하나뿐. 마지막 통화 9. 8. 18:40, 2분. 녹음 파일 원본 둘: 9. 8. 18:40 통화 2분(피고인 요청으로 열지 않음), 9. 8. 21:20~21:59(해시값이 USB 사본과 같음).", img: "ev/h1-burner.webp" }] },
+          gives: ["burner", { n: "차명폰(원본)", get d() { return "고영진이 베란다 화분 밑에 둔 휴대폰. 통화 상대는 저장되지 않은 번호 B 하나뿐. 마지막 통화 9. 8. 18:40, 2분. 녹음 파일 원본 둘: 9. 8. 18:40 통화 2분" + (typeof G !== "undefined" && G && G.flags && G.flags.rec1840ok ? "(4회 공판 뒤 피고인이 열어도 된다고 함)" : "(피고인 요청으로 열지 않음)") + ", 9. 8. 21:20~21:59(해시값이 USB 사본과 같음)."; }, img: "ev/h1-burner.webp" }] },
         { q: "현관 신발장을 본다", a: ["구두가 세 켤레 있다. 검은 것이 둘, 갈색이 하나다. 앞코가 다 닳아 있다. 맨 아래 칸에는 등산화 한 켤레가 있다.", ["고영진의 아내", "경찰이 가져간 구두는 아직 안 돌려줬어요. 제일 편하다고 매일 신던 거예요. 요즘은 갈색을 신어요. 양복하고 안 맞는데요."]] },
         { q: "거실 책장을 본다", a: ["형법 주석서와 판례집이 칸마다 꽂혀 있다. 맨 아래 칸은 바둑 책이다. 『정석 사전』, 『사활 묘수』, 『포석 입문』.", ["고영진", "검사 그만두고 배웠소. 약수터 영감들한테 날마다 지오. 지는 게 하나도 안 억울한 건 바둑밖에 없소."]] },
         { q: "거실 창가의 고무나무를 본다", round: 3, req: ["t:phoneq"], a: ["베란다에 있던 고무나무 화분이 거실 창가로 들어와 있다. 잎이 넓고 먼지가 앉지 않았다.", ["고영진의 아내", "칠 년 동안 물 준 화분인데, 그 밑에 그 휴대폰이 있었다니까 처음엔 쳐다보기도 싫었어요. 그래도 화분이 무슨 잘못이 있나요. 물은 계속 줘요."]] }] },
@@ -9757,6 +9769,8 @@ CH.h1 = { hero: "m", speaker: "f", title: "마지막 사건 · 그리고 아무�
         ["윤서연", "그날 뒷문을 열어 두기 전에 누구한테서 무슨 말을 들으셨어요?", H1F.hf],
         G => G.doneIds.burnq || G.cards.burner || G.cards.cell ? ["고영진", "송림에서 받은 그 휴대폰으로 여섯 시 사십 분에 통화한 사람이오. 무슨 말을 들었는지는 법정에서 하겠소. 들은 그대로.", H1F.go] : ["고영진", "9월 8일 저녁 여섯 시 사십 분에 청장님한테 전화를 했소. 송림에서 받은 휴대폰으로. 무슨 말을 들었는지는 법정에서 하겠소.", H1F.go],
         // 18시 40분 녹음은 고영진이 열지 말라고 했던 파일이다. 5회 심재곤 신문에서 내려면 여기서 허락을 받는다(11-25 작가)
+        // 12-20 듀엣 평가: 고영진이 18:40 녹음을 허락한 뒤에도 카드에 "열지 않음"이 남아 있었다. 허락한 자리에서 카드 글을 바꾼다
+        G => { if (G.cards.burner) G.flags.rec1840ok = true; return null; },
         G => G.cards.burner ? ["고영진", "화분 밑 휴대폰의 여섯 시 사십 분 녹음, 이제 열어 봐도 되오. 심 의원이 증인석에 서면 그때 내시오.", H1F.go] : null,
         G => G.cards.burner ? ["윤서연", G.flags.ev_burner ? "휴대폰은 지난 기일에 법원에 냈으니까, 녹음 파일 복사를 신청해서 들어 볼게요. 심 의원 신문 전에는 저희만 들을게요." : "알겠어요. 그 전에는 저희만 들을게요.", H1F.hf] : null,
         ["고영진", "그동안은 말할 수 없었던 것이 많았소. 이번엔 묻는 건 다 답하겠소.", H1F.go],

@@ -34243,6 +34243,13 @@ function opsHudLine() {
 }
 function renderHud() {
   if (!S) { hud.innerHTML = ""; return; }
+  // 12-20 듀엣 평가: 마지막 사건 칸(S.h1)은 운영 숫자가 없다. 명성 100/50·2030.3·"대한민국 최고의 변호사"(정직 2년 중인데)가 보였다. 사건 이름과 진행 상태만 보인다
+  if (S.h1) {
+    hud.innerHTML = `<div class="pills"><span class="pill">${esc(S.name || "마지막 사건")}</span><span class="pill r">${S.h1.done ? "끝난 판" : "진행 중"}</span></div><div class="rk" style="display:flex;align-items:center;gap:8px"><span style="flex:1;min-width:0">${esc(S.firm || "")}</span>${isPC() ? "" : `<button class="gmenu-b" type="button" style="flex:0 0 auto;border:1px solid var(--brass);background:#0b0806cc;color:var(--brass);border-radius:8px;font-size:calc(12px * var(--pcf));padding:3px 10px">≡ 메뉴</button>`}</div>`;
+    hud.querySelectorAll(".gmenu-b").forEach(b => b.onclick = e => { e.stopPropagation(); gameMenu(); });
+    document.body.style.setProperty("--hudh", hud.offsetHeight + "px");
+    return;
+  }
   const ym = `${ymOf(S.day)[0]}.${ymOf(S.day)[1]}`;
   hud.innerHTML = `<div class="pills">
       <span class="pill"><i>₩</i>${won(S.money)}</span>
