@@ -28719,7 +28719,10 @@ function storyClearLoad() {
   }
   return c;
 }
-function storyClearSave(k, v) { try { const c = storyClearLoad(); c[k] = v; localStorage.setItem(CLEAR_KEY, JSON.stringify(c)); } catch (e) {} }
+// 12-20 듀엣 평가·작가: 다시 하기에서 더 낮은 결말로 끝나도 전에 받은 더 좋은 결말 기록을 덮어쓰지 않는다(모든 장). 4장 기록이 내려가면 마지막 사건이 다시 잠겼다
+// 좋은 결말: 여주 4장은 진실 결말(truth…), 그 밖의 장은 win. 같은 등급끼리는 새 기록으로 바꾼다
+const storyEndRank = (k, end) => (k === "f4" ? /^truth/ : /^win/).test(end || "") ? 2 : 1;
+function storyClearSave(k, v) { try { const c = storyClearLoad(); if (c[k] && storyEndRank(k, c[k].end) > storyEndRank(k, v.end)) return; c[k] = v; localStorage.setItem(CLEAR_KEY, JSON.stringify(c)); } catch (e) {} }
 // 이야기 다시 하기: 역전재판처럼 장을 골라 다시 한다. 깬 장은 CLEAR, 안 깬 장은 제목을 숨기고 잠근다
 const REPLAY_CH = {
   m: [["운수 좋은 날", "ch-m1"], ["황폐한 집", "m2-tower"], ["사상누각", "ch-m3"], ["수구여병", "ch-m4"], ["그리고 아무도 말하지 않았다", "ch-h1"]],
