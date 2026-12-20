@@ -34244,8 +34244,9 @@ function opsHudLine() {
 function renderHud() {
   if (!S) { hud.innerHTML = ""; return; }
   // 12-20 듀엣 평가: 마지막 사건 칸(S.h1)은 운영 숫자가 없다. 명성 100/50·2030.3·"대한민국 최고의 변호사"(정직 2년 중인데)가 보였다. 사건 이름과 진행 상태만 보인다
-  if (S.h1) {
-    hud.innerHTML = `<div class="pills"><span class="pill">${esc(S.name || "마지막 사건")}</span><span class="pill r">${S.h1.done ? "끝난 판" : "진행 중"}</span></div><div class="rk" style="display:flex;align-items:center;gap:8px"><span style="flex:1;min-width:0">${esc(S.firm || "")}</span>${isPC() ? "" : `<button class="gmenu-b" type="button" style="flex:0 0 auto;border:1px solid var(--brass);background:#0b0806cc;color:var(--brass);border-radius:8px;font-size:calc(12px * var(--pcf));padding:3px 10px">≡ 메뉴</button>`}</div>`;
+  // 12-20 작가: 남주·여주 스토리 모드를 끝낸 뒤(S.ended)에도 같은 문제(명성 100/50, 정직 2년 뒤 칭호)가 있었다. 끝난 스토리도 이름과 결과만 보인다
+  if (S.h1 || (S.mode === "story" && S.ended)) {
+    hud.innerHTML = `<div class="pills"><span class="pill">${esc(S.name || "마지막 사건")}</span><span class="pill r">${S.h1 ? (S.h1.done ? "끝난 판" : "진행 중") : S.story && S.story.bad ? "배드 엔딩" : "스토리 완결"}</span></div><div class="rk" style="display:flex;align-items:center;gap:8px"><span style="flex:1;min-width:0">${esc(S.firm || "")}</span>${isPC() ? "" : `<button class="gmenu-b" type="button" style="flex:0 0 auto;border:1px solid var(--brass);background:#0b0806cc;color:var(--brass);border-radius:8px;font-size:calc(12px * var(--pcf));padding:3px 10px">≡ 메뉴</button>`}</div>`;
     hud.querySelectorAll(".gmenu-b").forEach(b => b.onclick = e => { e.stopPropagation(); gameMenu(); });
     document.body.style.setProperty("--hudh", hud.offsetHeight + "px");
     return;
@@ -34253,7 +34254,7 @@ function renderHud() {
   const ym = `${ymOf(S.day)[0]}.${ymOf(S.day)[1]}`;
   hud.innerHTML = `<div class="pills">
       <span class="pill"><i>₩</i>${won(S.money)}</span>
-      <span class="pill"><i>★</i>${S.rep}${office().repCap < 100 ? `<small>/${office().repCap}</small>` : ""}</span>
+      <span class="pill"><i>★</i>${S.rep}${office().repCap < 100 && S.rep <= office().repCap ? `<small>/${office().repCap}</small>` : ""}</span>
       <span class="pill r">${ym} · 수임 ${isOps() ? opsTaken() + "/" + opsCapAll() : (S.taken || 0) + "/" + intakeCap()}</span>
     </div>
     <div class="rk" style="display:flex;align-items:center;gap:8px"><span style="flex:1;min-width:0">${isOps() ? opsHudLine() : `${S.name ? esc(S.name) + " · " : ""}${esc(rankOf(S.rep))} · 승률 ${trials() ? winRate() + "%" : "—"}`}</span>${isPC() ? "" : '<button class="gmenu-b" type="button" style="flex:0 0 auto;border:1px solid var(--brass);background:#0b0806cc;color:var(--brass);border-radius:8px;font-size:calc(12px * var(--pcf));padding:3px 10px">≡ 메뉴</button>'}</div>`;
