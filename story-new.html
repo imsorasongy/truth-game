@@ -983,6 +983,8 @@ html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where .pop-btns>.ch.pi.pi2:
 .evdoc .evfoot { background: #000c; color: #e8dcc0; font-family: Pretendard, sans-serif; font-size: 13.5px; line-height: 1.5; margin: 8px 0 0; padding: 8px 12px; border-left: 3px solid #c9a24a; } /* 12-20 덧붙임 줄 */
 .zoomv .evfoot-pic { max-width: min(94vw, 520px); margin: 8px auto 0; text-align: left; }
 
+.zoomv .evdoc img.evpic { width: 100%; max-height: none; display: block; margin: 0; }
+
 </style>
 </head><body><div id="bg"></div>
 <div id="fade" class="on"></div>
@@ -8682,7 +8684,7 @@ CH.h1 = { hero: "m", speaker: "f", title: "마지막 사건 · 그리고 아무�
   preKeep: [0, 2],
   cards0: {
     gong: { n: "공소장", d: "", img: "ev/h1-gong.webp" },
-    cctv: { n: "목멱 건물 CCTV 캡처", d: "", img: "ev/h1-cctv.webp" },
+    cctv: { n: "목멱 건물 CCTV 캡처", d: "", img: "ev/h1-cctv2.webp" },
     trial1: { n: "강도윤 사건 1회 공판조서", d: "", img: "ev/h1-trial1.webp" },
     autopsy: { n: "부검 감정서·발견 경위", d: "", img: "ev/h1-autopsy.webp" },
     scene: { n: "현장 감식 사진", d: "", img: "ev/h1-scene.webp" },
@@ -11159,7 +11161,7 @@ Object.assign(EV_FOOT, {
     "m4|m4-kwon2.webp": "\"부장검사가 '남산에서 정리된 건'이라고 했다. 불기소 의견을 올렸다.\" 법정에 나오겠다고 약속.",
     "m4|m4-jungn.webp": "\"제가 그날 본 게 사실이었다고 어디든 한 줄 적히는 걸 봐야겠어요.\" 증인으로 나오겠다는 동의.",
     "m4|m4-plate.webp": "한서준이 관리실을 다녀간 날 오후, 목멱 직원이 6층 우편함에서 청람·정헌·서진·한강로 이름표를 떼어 가고 그 방 우편물을 목멱으로 보내 달라고 했다는 관리인의 말.",
-    "h1|h1-cctv.webp": "로비: 21:12 피고인 지하에서 엘리베이터로 올라옴, 22:01 지하로 내려감. 6층 복도: 21:15 피고인 601호 정문으로 들어감, 21:58 나옴. 22:05 차윤희 605호에서 나와 퇴근. 그 밖에 19:12 엄수경 퇴근 뒤로 601호 정문 출입 없음. 피고인은 들어갈 때와 나올 때 양복 한 벌 차림, 외투·가방 없음.",
+    "h1|h1-cctv2.webp": "로비: 21:12 피고인 지하에서 엘리베이터로 올라옴, 22:01 지하로 내려감. 6층 복도: 21:15 피고인 601호 정문으로 들어감, 21:58 나옴. 22:05 차윤희 605호에서 나와 퇴근. 그 밖에 19:12 엄수경 퇴근 뒤로 601호 정문 출입 없음. 피고인은 들어갈 때와 나올 때 양복 한 벌 차림, 외투·가방 없음.",
     "h1|h1-munjin.webp": "청동 문진, 길이 25cm, 무게 2.4kg. 밑면 각인 '守口如甁 · 2020. 2. 영진 올림'. 피해자 혈흔. 지문은 피고인 것만(밑면 각인 둘레와 옆면). 9. 10. 피고인 차량 트렁크 바닥 매트 아래에서 목멱 서류봉투에 싸인 채 발견.",
     "h1|h1-carx.webp": "피고인 승용차(9. 10. 압수). 트렁크 바닥 매트 아래 문진 발견. 트렁크 안 미상 모발 1점(길이·색이 피고인과 다름, '감정 불요'). 뒷좌석 등받이는 트렁크 쪽으로 접히는 구조이고, 걸쇠는 트렁크 안쪽에서도 당길 수 있다(첨부 사진). 블랙박스(전방 1채널): 9. 8. 주차 중 충격 감지 녹화 3건, '외부 영상 특이사항 없음'.",
     "h1|h1-crown.webp": "감식반이 피해자 손목에서 풀어 앞뒤로 찍은 손목시계. 감식 보고서 기재 '시계 줄 혈흔 — 피해자 혈흔으로 보여 개별 감정 생략'.",
@@ -11177,6 +11179,8 @@ Object.assign(EV_FOOT, {
     "h1|h1-refer.webp": "2030년 오명환은 '아는 교수님이 괜찮은 제자놈이 있다고 했다'며 처제인 약사에게 한서준의 명함을 전해 달라고 했다. 처제 소개로 갔다고 하라는 것도 그 교수의 말.",
     "h1|h1-neighbor.webp": "반포 아파트 지하 2층, 피고인 차 맞은편에 세운 1402호 주민 차의 충격 감지 녹화. 9. 8. 20:25~20:32. 20:25 검은 모자·마스크·장갑 차림의 남자가 피고인 차 뒤쪽으로 걸어가는 뒷모습, 화면 밖으로 벗어남. 20:31 화면 밖에서 트렁크가 닫히는 듯한 소리(블랙박스 마이크). 남자는 다시 화면에 나오지 않음. 주민이 9. 10. 메모리카드를 빼서 보관.",
 });
+// 12-21 작가: 사진·지도·필적처럼 그림 자체가 증거인 서류(의견서 등)는 확대하면 그림 위, 서류 글자 아래로 함께 보인다
+const EV_WITHPIC = new Set(["h1|h1-teaop.webp","h1|h1-hand37.webp","h1|h1-suit.webp","h1|h1-keylog.webp","h1|h1-broken.webp","h1|h1-guard.webp","h1|h1-songrim.webp","h1|h1-memo821.webp","h1|h1-bbox.webp","h1|h1-dvr.webp","h1|h1-nav.webp","m1|m1-carlamp.webp","m1|m1-nowarrant.webp","m3|m3-bore.webp","m3|m3-map.webp","m3|m3-report.webp","f3|f3-trust.webp","f2|f2-noburn.webp"]);
 { const zp = zoomPic;
   zoomPic = function (src) {
     const f = String(src).split("/").pop(), key = typeof G !== "undefined" && G ? G.k + "|" + f : "";
@@ -11188,7 +11192,7 @@ Object.assign(EV_FOOT, {
     if (!d) { zp(src); const zs = document.querySelectorAll(".zoomv .zw"), zw = zs[zs.length - 1]; if (zw) zw.insertAdjacentHTML("beforeend", `<p class="evfoot evfoot-pic">${ft}</p>`); return; }
     if (typeof d === "function") d = d(); if (typeof ft === "function") ft = ft();
     const z = document.createElement("div"); z.className = "zoomv";
-    z.innerHTML = `<div class="zw"><button class="nb zx">닫기</button><div class="evdoc">${d}${ft ? `<p class="evfoot">${ft}</p>` : ""}</div></div>`;
+    z.innerHTML = `<div class="zw"><button class="nb zx">닫기</button><div class="evdoc">${EV_WITHPIC.has(key) ? `<img class="evpic" src="${src}" alt="">` : ""}${d}${ft ? `<p class="evfoot">${ft}</p>` : ""}</div></div>`;
     z.onclick = e => { e.stopPropagation(); z.remove(); };
     document.body.appendChild(z);
   };
