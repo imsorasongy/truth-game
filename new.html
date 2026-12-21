@@ -28809,9 +28809,8 @@ function storyPick(back, tab) {
   const ov = document.createElement("div");
   ov.className = "replay-ov";
   ov.style.cssText = "position:fixed;inset:0;z-index:9000;background:#0f0b08;color:#f1e6d0;overflow:auto;display:flex;justify-content:center";
-  // 12-21: 자동 저장이 이 장을 하던 중이면 '이어 하기'
-  const auto = loadSlot(h === "f" ? 8 : 9), ast = auto && !auto.ended && auto.mode === "story" && !auto.h1 && auto.story;
-  const goLbl = (n, again) => ast && !ast.done && ast.next === n - 1 && (ast.playing === n - 1 || (ast.adjourn && ast.adjourn.n === n - 1)) ? "이어 하기" : again ? "다시 하기" : "시작";
+  // 12-21 작가: 하던 장을 잇는 것은 첫 화면의 '이어하기'에서 한다. 장 고르기(시작하기)는 늘 새로 시작한다
+  const goLbl = (n, again) => again ? "다시 하기" : "시작";
   const card = n => {
     const k = h + n, r = c[k], ok = open(n), cl = done(n), [title, bg] = REPLAY_CH[h][n - 1];
     // 12-19 유료화: 안 산 사람은 열릴 차례인 장만 '전체판'(누르면 구매 창), 나머지는 '잠김'. 남주 1장·마지막 사건은 그대로
@@ -28858,7 +28857,9 @@ function storyStartAt(h, n, cancel) {
   const sl = h === "f" ? 8 : 9, a = loadSlot(sl);
   // 12-21 작가: 장을 마치면 장 고르기로 돌아온다. 자동 저장이 바로 이 장 차례(또는 이 장을 하던 중)이면 지우지 않고 이어서 연다
   const ast = a && !a.ended && a.mode === "story" && !a.h1 && a.story;
-  if (ast && !ast.done && ast.next === n - 1) { useSlot(sl); S = a; S.office = S.office || 0; S.staff = S.staff || {}; if (!storyCheck(storyHome)) storyHome(); return; }
+  // 12-21 작가: 장을 하던 중(기일 사이 포함)인 저장은 잇지 않고 새로 시작한다(아래 확인 창). 장과 장 사이에서 이 장 차례이면 앞 장 결과를 그대로 쓰도록 연다
+  const mid = ast && (ast.playing === n - 1 || (ast.adjourn && ast.adjourn.n === n - 1));
+  if (ast && !ast.done && ast.next === n - 1 && !mid) { useSlot(sl); S = a; S.office = S.office || 0; S.staff = S.staff || {}; if (!storyCheck(storyHome)) storyHome(); return; }
   if (cancel && a && !a.ended) {
     const ov = document.createElement("div"); ov.className = "staff-pop"; ov.style.zIndex = 9100;
     ov.innerHTML = `<div class="sp-card lth"><div class="sp-name">새로 시작할까요?</div><div class="sp-row">진행 중인 ${autoName(sl)} 이야기(${slotWhen(a)})가 지워집니다. 저장 칸 1~5번에 남긴 기록은 그대로 있습니다.</div>
