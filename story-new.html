@@ -1399,7 +1399,8 @@ function start(k) {
     setBg(homeBg());
     say(linesOf(c.intro, null), () => say([...c.greet.map(([w, t]) => w === null ? [null, t] : [w === "h" ? H[c.hero].n : c.client.n, t]), [c.client.n, c.opening]], () => guide("g1", () => topicMenu(G.P._office.cp)), c.client.img));
   }, { title: c.title.split(" · ")[1], sub: c.no });
-  const toScenes = () => playScenes((c.prologue || []).map(s => ({ bg: bgOf(s.bg), lines: s.lines, dream: s.dream, title: s.title, sub: s.sub })), c.decide ? () => decide(c.decide, begin) : begin);
+  // 12-21 작가: 프롤로그 전에 달이 바뀌면(c.calPre: [해, 달, 시작 달]) 달력을 먼저 넘긴다(여주 1장: 1월 택배 터미널 → 3월)
+  const toScenes = () => c.calPre && !G.calPreShown ? (G.calPreShown = true, fade(() => calendar(toScenes, ...c.calPre))) : playScenes((c.prologue || []).map(s => ({ bg: bgOf(s.bg), lines: s.lines, dream: s.dream, title: s.title, sub: s.sub })), c.decide ? () => decide(c.decide, begin) : begin);
   bgm(jump || c.prologue ? "opening" : themeOf(), true);
   // 시간 도약: 예전 사무실에서 세월이 흘렀다는 독백 → 페이드 → "n년 후"
   const PREV = Math.max(0, Math.min(3, +q.get("prev") || 0));
@@ -3095,6 +3096,7 @@ CH.m1.cast = [
 
 CH.f1 = { hero: "f", tags: G => [G.doneIds.pot && "pot", G.doneIds.sold && "sold", G.doneIds.waybill && "waybill"], title: "여주 1장 · 책도둑", no: "2031고정342 절도", truth: "liar",
   client: { n: "방재호", m: "47세 · 택배 기사", img: A + "story/face-bang.webp" },
+  calPre: [2031, 3, 1], // 12-21 작가: 오프닝 택배 터미널(2031년 1월) 뒤 두 달 지나 3월(개업 다섯 달째)에 시작
   prologue: [{ bg: "diner-baekban", lines: [
     [null, "2030년 10월에 개업하고 다섯 달째. 점심시간에 사무실 문이 열리더니 강도윤 교수님이 고개를 들이미셨다. 사무실을 한 바퀴 둘러보시고는 밥부터 먹자고 하셨다."],
     [null, "상가 1층 백반집. 은발에 무테안경, 쓰리피스 양복에 변호사 배지까지 단 분이 플라스틱 의자에 앉자, 주인아주머니가 물을 두 번 가져왔다."],
