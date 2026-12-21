@@ -1344,6 +1344,13 @@ html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom:has(.stack.proof) > #bac
 /* 12-17: 첫 화면에서 뜨는 창은 종류와 상관없이 명패 버튼(z-index 2)보다 위 */
 html:not(.pc) body .title-pop { z-index:21; }
 
+/* 12-21 작가: 스킵 단추는 메뉴 단추와 크기·모양이 같은 원. 안에 ▶▶, 켜지면 노랗게 채우고 빛남 */
+html:not(.pc) body #app .top .skip-b.skip-b:not(#a#a#a#a#a#a) { position: relative; flex: none; width: 32px !important; height: 32px !important; min-height: 0 !important; padding: 0 !important; margin-top: 0 !important; margin-bottom: 0 !important; font-size: 0 !important; border: 1px solid #d2ab5a55 !important; border-radius: 50% !important; background: #1a130d !important; box-shadow: none !important; }
+html:not(.pc) body #app .top .skip-b.skip-b:not(#a#a#a#a#a#a)::after { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 11px; transform: translate(-50%, -50%); background: #d2ab5a; clip-path: polygon(0 0, 50% 50%, 50% 0, 100% 50%, 50% 100%, 50% 50%, 0 100%); }
+html:not(.pc) body #app .top .skip-b.skip-b.on:not(#a#a#a#a#a#a) { background: linear-gradient(#ffe48a, #e6b93e) !important; border-color: #ffe48a !important; box-shadow: 0 0 10px 3px rgba(255, 214, 90, .75) !important; }
+html:not(.pc) body #app .top .skip-b.skip-b.on:not(#a#a#a#a#a#a)::after { background: #2a1a08; }
+html:not(.pc) body #app.court .top .skip-b.skip-b:not(#a#a#a#a#a#a) { margin-top: -6px !important; margin-bottom: -6px !important; }
+
 </style>
 </head>
 <body>
@@ -34787,7 +34794,7 @@ document.addEventListener("click", e => {
 
 // 12-16 작가: 버튼 통일. 버튼이면 nb(노랑), 선택지면 ch(갈색)를 붙인다. 모양은 btn.css 한 곳에만 있다. 의뢰인 대화의 질문 목록(data-q)은 예전 줄 목록 그대로(12-16 작가)
 (() => {
-  const NOT = ".slotrow, .md-opt, .evp, .evtile, .smenu-b, .gmenu-b, .zx, .stack > .btn[data-q], .stack > .btn.nl-asked";
+  const NOT = ".slotrow, .md-opt, .evp, .evtile, .smenu-b, .skip-b, .gmenu-b, .zx, .stack > .btn[data-q], .stack > .btn.nl-asked";
   const CHOICE = ".stack .btn:not(.primary):not(.ghost), #press, #letgo, #choices .btn, .evs-pick, .k-mb:not(.go), .arg.pick, .mini[data-pr]:not(.gold), .btn:is([data-q], [data-v], [data-l], [data-sc], [data-ra], [data-jq], [data-ev]), .btn[data-o]:not([data-o=x]), .btn[data-f]:not([data-f=x]), .mk-ad .sw:not(.on)";
   const paint = () => document.querySelectorAll("button.btn, button.mini, .tbtn, #howBack, .replay-ov [data-go], #pkBack, #pkPwOk, .tutb-next, .er-skip, .k-mb, .mk-ad .sw, .arg.pick").forEach(b => {
     if (b.matches(NOT)) { if (b.matches(".ch, .nb")) b.classList.remove("ch", "nb", "nb-s"); return; }

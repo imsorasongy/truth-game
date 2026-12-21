@@ -244,7 +244,12 @@ html.pc #bg { left: 50%; right: auto; width: min(100vw, calc(100vh * 9 / 16)); t
 html.pc.dream #bg { transform: translateX(-50%) scale(1.04); }
 html.pc #bg.wide { left: 0; width: 100vw; transform: none; box-shadow: none; }
 .top .smenu-b { margin-left: auto; position: relative; z-index: 31; }
-.court .top .smenu-b { pointer-events: auto; }
+/* 12-21 스킵 단추: 메뉴 왼쪽. 대사가 나오는 화면에서만 보이고(자리는 그대로 둠), 켜지면 노랗게 */
+.top .skip-b { margin-left: auto; position: relative; z-index: 31; }
+.top .skip-b + .smenu-b { margin-left: 8px; }
+#app:not([data-say]):not(.court) .top .skip-b { visibility: hidden; pointer-events: none; }
+.top .skip-b.on { background: linear-gradient(#ffe48a, #e6b93e); color: #2a1a08; box-shadow: 0 0 10px 3px rgba(255, 214, 90, .75); }
+.court .top :is(.smenu-b, .skip-b) { pointer-events: auto; }
 .smenu-pop { z-index: 70; }
 .smenu-pop .btn small { display: block; }
 /* 11-29: 저장·불러오기 칸 목록은 창 아래에 붙이지 않는다(붙이면 아래 닫기 버튼을 덮음). 칸 설명은 한 줄, 지금 칸 표시는 오른쪽 위 작은 글씨 */
@@ -929,6 +934,13 @@ html:not(.pc) body #app#app.vn:not(.court) > .vn-bottom:has(.stack.proof) > #bac
 /* 12-17: 첫 화면에서 뜨는 창은 종류와 상관없이 명패 버튼(z-index 2)보다 위 */
 html:not(.pc) body .title-pop { z-index:21; }
 
+/* 12-21 작가: 스킵 단추는 메뉴 단추와 크기·모양이 같은 원. 안에 ▶▶, 켜지면 노랗게 채우고 빛남 */
+html:not(.pc) body #app .top .skip-b.skip-b:not(#a#a#a#a#a#a) { position: relative; flex: none; width: 32px !important; height: 32px !important; min-height: 0 !important; padding: 0 !important; margin-top: 0 !important; margin-bottom: 0 !important; font-size: 0 !important; border: 1px solid #d2ab5a55 !important; border-radius: 50% !important; background: #1a130d !important; box-shadow: none !important; }
+html:not(.pc) body #app .top .skip-b.skip-b:not(#a#a#a#a#a#a)::after { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 11px; transform: translate(-50%, -50%); background: #d2ab5a; clip-path: polygon(0 0, 50% 50%, 50% 0, 100% 50%, 50% 100%, 50% 50%, 0 100%); }
+html:not(.pc) body #app .top .skip-b.skip-b.on:not(#a#a#a#a#a#a) { background: linear-gradient(#ffe48a, #e6b93e) !important; border-color: #ffe48a !important; box-shadow: 0 0 10px 3px rgba(255, 214, 90, .75) !important; }
+html:not(.pc) body #app .top .skip-b.skip-b.on:not(#a#a#a#a#a#a)::after { background: #2a1a08; }
+html:not(.pc) body #app.court .top .skip-b.skip-b:not(#a#a#a#a#a#a) { margin-top: -6px !important; margin-bottom: -6px !important; }
+
 /* 12-17 작가: 이동 창 장소 종류별 아이콘(move-icons.js) */
 html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where .pop-btns>.ch.pi:not(#a#a#a#a#a#a#a#a#a#a#a){padding-left:37px!important;padding-right:5px!important;position:relative;white-space:nowrap!important;min-width:0!important;font-size:var(--pf)!important;height:var(--ph)!important;min-height:0!important;max-height:var(--ph)!important}
 html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where .pop-btns>.ch.pi::before{content:""!important;display:block!important;position:absolute;left:10px;top:50%;width:21px;height:21px;transform:translateY(-50%);background:var(--pi, url("_기획/새화면/img/icons/tab_move.webp")) center/contain no-repeat}
@@ -1215,7 +1227,21 @@ function openLog() {
   document.body.appendChild(d);
   d.firstElementChild.scrollTop = d.firstElementChild.scrollHeight;
 }
-function topBar(right = "") { return `<div class="top"><div class="tt">${G.c.title.split(" · ")[1]}</div>${right}${window.parent !== window ? '<button class="mini smenu-b" type="button">≡ 메뉴</button>' : ""}</div>`; }
+function topBar(right = "") { return `<div class="top"><div class="tt">${G.c.title.split(" · ")[1]}</div>${right}<button class="mini skip-b${SKIP ? " on" : ""}" type="button" aria-label="스킵">▶▶ 스킵</button>${window.parent !== window ? '<button class="mini smenu-b" type="button">≡ 메뉴</button>' : ""}</div>`; }
+// 12-21 작가: 스킵. ▶▶를 누르면 이미 읽은 대사를 계속 넘기고, 다시 누르면 멈춘다. 처음 보는 대사·선택지·증거 제시·고르는 창이 나오면 저절로 꺼진다. 자동 넘김은 넣지 않는다
+// 읽은 대사는 저장 칸과 상관없이 기기에 기억한다(장 + 말한 사람 + 대사)
+let SKIP = false, SKIP_T = 0, SAY_ID = 0, TRIAL_GO = null;
+const SEEN_KEY = "truth-story-seen";
+const SEEN = (() => { try { return new Set(JSON.parse(localStorage.getItem(SEEN_KEY)) || []); } catch (e) { return new Set(); } })();
+let seenSave = null;
+const seenKey = (n, t) => { const str = (G && G.k || "") + "|" + (n || "") + "|" + t; let h = 5381, h2 = 52711; for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); h = (h * 33) ^ c; h2 = (h2 * 33) ^ c; } return (h >>> 0).toString(36) + (h2 >>> 0).toString(36).slice(0, 3); };
+const markSeen = k => { if (SEEN.has(k)) return true; SEEN.add(k); clearTimeout(seenSave); seenSave = setTimeout(() => { try { localStorage.setItem(SEEN_KEY, JSON.stringify([...SEEN])); } catch (e) {} }, 400); return false; };
+addEventListener("pagehide", () => { if (seenSave) { clearTimeout(seenSave); try { localStorage.setItem(SEEN_KEY, JSON.stringify([...SEEN])); } catch (e) {} } });
+const skipUI = () => document.querySelectorAll(".skip-b").forEach(b => b.classList.toggle("on", SKIP));
+function setSkip(on) { SKIP = on; SKIP_T = Date.now(); skipUI(); if (!on) return; if (app.classList.contains("court")) { if (TRIAL_GO) TRIAL_GO(); } else if (say.go) say.go(); }
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".skip-b"); if (b) { e.stopPropagation(); e.preventDefault(); setSkip(!SKIP); } }, true);
+// 대사가 아닌 화면(고르는 창·증거·선택지)이 오래 떠 있으면 끈다. 검은 전환 화면 동안은 기다린다
+setInterval(() => { if (!SKIP) return; if (busy()) { SKIP_T = Date.now(); return; } if (document.querySelector(".pop, .sheet, .zoomv") || (app.dataset.say !== "1" && !app.classList.contains("court") && Date.now() - SKIP_T > 700)) setSkip(false); }, 150);
 // ≡ 메뉴: 저장·불러오기·음악·처음 화면으로. 저장 칸은 본 게임과 같은 1~5번(마지막 사건도 같다)
 let SLOTQ = new URLSearchParams(location.search).get("slot") || "";
 const SLOTS = [1, 2, 3, 4, 5];
@@ -1547,7 +1573,7 @@ function sayPre(u) { if (!u || SAY_PRE.has(u)) return; const im = new Image(); i
 function say(lines, then, who = null) {
   lines = lines.slice();
   if (!lines.length) return then();
-  let i = 0, click = null, pic = null, fb = false, wait = false, lastF = null;
+  let i = 0, click = null, pic = null, fb = false, wait = false, lastF = null; const sid = ++SAY_ID; let ended = false;
   // 12-16 작가: 대사는 있는데 얼굴이 없거나 앞사람 얼굴이 남는 장면을 없앤다
   // 12-16 작가: 말하는 사람 얼굴만 나온다. 설명문(말하는 사람이 없는 글)이 나올 때는 아무 얼굴도 띄우지 않는다. 얼굴이 없는 사람(방송 등)이 말해도 비운다
   const heroLike = n => n === heroN() || /^어린 서[준연]$/.test(n);
@@ -1570,7 +1596,8 @@ function say(lines, then, who = null) {
     return face && face === H[G.c.hero].img ? (m[heroN()] ? " rt" : "") : face && face === lastF ? fSide : "";
   };
   const show = () => {
-    if (i >= lines.length) { document.onclick = null; return then(); }
+    if (ended) return;
+    if (i >= lines.length) { ended = true; document.onclick = null; return then(); }
     // 음악 표시 줄("♪sad", "♪tense2", "♪normal"): 곡만 바꾸고 화면에는 띄우지 않는다
     const mk = typeof lines[i] === "string" ? lines[i] : typeof lines[i][1] === "string" ? lines[i][1] : "";
     // 번쩍임 표시 줄("⚡white", "⚡red"): 화면만 번쩍이고 넘어간다
@@ -1588,7 +1615,8 @@ function say(lines, then, who = null) {
     const [n, t0, f, cont] = lines[i], face = pickFace(n, f);
     let t = t0;
     if (n && G && !cont) G.log.push([n, t]);
-    const topH = G && G.prologue ? '<div class="top"></div>' : topBar();
+    // 12-21: 첫 장면(프롤로그)에도 스킵 단추를 같은 자리에. 메뉴는 그 자리만 비워 둔다(스킵이 옆으로 움직이지 않게)
+    const topH = G && G.prologue ? `<div class="top"><button class="mini skip-b${SKIP ? " on" : ""}" type="button" aria-label="스킵">▶▶ 스킵</button>${window.parent !== window ? '<button class="mini smenu-b" type="button" style="visibility:hidden;pointer-events:none" tabindex="-1">≡ 메뉴</button>' : ""}</div>` : topBar();
     const src = pic ? `${A}story/${pic}` : face ? cut(face) : "", sd = pic ? "" : sideOf(n, face), cls = pic ? "pic" : "who" + sd;
     const panelH = `<div class="say ${n ? "" : "mono"}${sd}">${n && isPC() ? (sf => sf ? `<img class="sf" src="${cut(sf)}" alt="">` : "")(n === H[G.c.hero].n ? H[G.c.hero].img : face || faceOf(n)) : ""}${n ? `<div class="n">${n}</div>` : ""}<p>${t}</p></div><div class="hint">화면을 누르면 넘어갑니다</div>`;
     const idx = i; i++;
@@ -1610,6 +1638,9 @@ function say(lines, then, who = null) {
       }
       const pe = app.querySelector(".say p");
       if (pe) { const pg = pageText(pe, t); if (pg.length > 1) { pe.innerHTML = pg[0]; lines.splice(idx + 1, 0, ...pg.slice(1).map(x => [n, x, f, true])); } }
+      // 12-21 스킵: 읽은 대사면 바로 다음으로, 처음 보는 대사면 스킵을 끈다
+      const was = markSeen(seenKey(n, pe ? pe.textContent : t));
+      if (SKIP) { SKIP_T = Date.now(); if (!was) setSkip(false); else setTimeout(skipNext, 70); }
     };
     // 얼굴이 바뀌면 그림이 다 읽힌 뒤(최대 0.3초) 글과 함께 바꾼다
     const curImg = app.dataset.say === "1" && app.querySelector(":scope > .stage img");
@@ -1622,6 +1653,9 @@ function say(lines, then, who = null) {
     }
     apply(null);
   };
+  // 스킵 중 다음 줄: 그림을 읽는 중이거나 검은 전환 화면이면 조금 뒤에 다시 본다
+  const skipNext = () => { if (!SKIP || sid !== SAY_ID || ended || document.querySelector(".pop, .sheet, .zoomv")) return; if (wait || busy()) return setTimeout(skipNext, 100); show(); };
+  say.go = () => { if (sid === SAY_ID && !ended && !wait && !busy() && app.dataset.say === "1" && !document.querySelector(".pop, .sheet, .zoomv")) show(); };
   show();
   click = e => { if (!wait && !busy() && !e.target.closest("button") && !e.target.closest(".sheet") && !e.target.closest(".pop")) show(); };
   setTimeout(() => { document.onclick = click; }, 0);
@@ -2137,7 +2171,7 @@ function trial() {
   setBg(BG.court);
   G.snap = { g: G.g, flags: { ...G.flags } };
   const c = G.c, rd = curRound(), steps = (rd ? rd.trial : c.trial).slice(), hero = H[c.speaker || c.hero];
-  let i = 0, typing = null, left = "pros", fx = ["neutral", "neutral"], zone = zoneOf(G.g);
+  let i = 0, typing = null, left = "pros", fx = ["neutral", "neutral"], zone = zoneOf(G.g), cSeen = false, curTap = null, curFn = null; // cSeen·curTap: 12-21 스킵
   const sideName = c.side ? c.side[0] : "최강혁 검사";
   const whoOf = w => w === "judge" ? P.judge : w === "pros" ? [sideName, ""] : w === "us" ? [hero.n + " 변호사", hero.img] : w === "n" ? ["", ""] : c.people[w];
   ["neutral", "confident", "flustered", "serious", "relieved"].forEach(e => { new Image().src = courtFace("us", e); if (e !== "relieved") new Image().src = courtFace("opp", e); });
@@ -2208,17 +2242,20 @@ function trial() {
     { const pg = pageText(tx, t, true); if (pg.length > 1) { t = pg[0]; rest = pg.slice(1); } }
     if (REDUCED) tx.innerHTML = brHtml(t);
     else { const ch = [...t]; let n = 0; typing = { el: tx, full: t, t: setInterval(() => { tx.innerHTML = brHtml(ch.slice(0, ++n).join("")); if (n >= ch.length) finishType(); }, 18) }; }
+    cSeen = markSeen(seenKey(p[0], t)); if (SKIP && !cSeen) setSkip(false);
     return rest;
   };
   const prompt = (label, text, extra) => {
-    finishType(); faces();
+    finishType(); faces(); if (SKIP) setSkip(false);
     $("logw").innerHTML = `<div class="log-line null asking"><div><span class="who">${label}</span><span class="tx">${text}</span></div><span class="d"></span></div>${extra}`; pcLog();
   };
-  const tapNext = fn => setTimeout(() => { document.onclick = e => {
+  const tapNext = fn => setTimeout(() => { document.onclick = curTap = e => {
     if (busy() || e.target.closest("button") || e.target.closest(".sheet")) return;
     if (typing) return finishType();
     document.onclick = null; fn();
-  }; }, 0);
+  }; curFn = fn; if (SKIP && cSeen) setTimeout(TRIAL_GO, 80); }, 0);
+  // 12-21 스킵: 읽은 법정 대사면 글자 찍기를 건너뛰고 바로 다음 줄로
+  TRIAL_GO = () => { if (!SKIP || !curTap || document.onclick !== curTap || document.querySelector(".pop, .sheet, .zoomv")) return; if (busy()) return setTimeout(TRIAL_GO, 100); finishType(); document.onclick = null; curTap = null; curFn(); };
   // 줄 형식: [말하는 사람, 대사, 심증 변화, 컷인 쪽("us"|"opp")]
   const lineThen = (arr, fn) => {
     arr = arr.slice();
@@ -10800,7 +10837,7 @@ new MutationObserver(() => {
 
 // 12-16 작가: 버튼 통일. 버튼이면 nb(노랑), 선택지면 ch(갈색)를 붙인다. 모양은 btn.css 한 곳에만 있다. 의뢰인 대화의 질문 목록(data-q)은 예전 줄 목록 그대로(12-16 작가)
 (() => {
-  const NOT = ".slotrow, .md-opt, .evp, .evtile, .smenu-b, .gmenu-b, .zx, .stack > .btn[data-q], .stack > .btn.nl-asked";
+  const NOT = ".slotrow, .md-opt, .evp, .evtile, .smenu-b, .skip-b, .gmenu-b, .zx, .stack > .btn[data-q], .stack > .btn.nl-asked";
   const CHOICE = ".stack .btn:not(.primary):not(.ghost), #press, #letgo, #choices .btn, .evs-pick, .k-mb:not(.go), .arg.pick, .mini[data-pr]:not(.gold), .btn:is([data-q], [data-v], [data-l], [data-sc], [data-ra], [data-jq], [data-ev]), .btn[data-o]:not([data-o=x]), .btn[data-f]:not([data-f=x]), .mk-ad .sw:not(.on)";
   const paint = () => document.querySelectorAll("button.btn, button.mini, .tbtn, #howBack, .replay-ov [data-go], #pkBack, #pkPwOk, .tutb-next, .er-skip, .k-mb, .mk-ad .sw, .arg.pick").forEach(b => {
     if (b.matches(NOT)) { if (b.matches(".ch, .nb")) b.classList.remove("ch", "nb", "nb-s"); return; }
