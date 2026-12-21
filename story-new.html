@@ -1391,7 +1391,8 @@ function start(k) {
     bgm(themeOf(), true);
     return card("한 달 뒤", `${(curRound() && curRound().tt) || "다음 기일"} 준비`, 1300, () => nextMonthTalk(ri, pops, ids));
   }
-  const begin = () => fade(() => {
+  // 12-21 작가: 프롤로그와 장 사이에 달이 바뀌면(c.cal: [해, 달, 시작 달]) 달력을 넘긴 뒤 시작한다
+  const begin = () => c.cal && !G.calShown ? (G.calShown = true, fade(() => calendar(begin, ...c.cal))) : fade(() => {
     // 프롤로그 끝(꿈에서 깨며 "♪normal")에 이미 테마곡이 나오고 있으면 처음부터 다시 틀지 않는다
     if (bgmNow !== themeOf()) bgm(themeOf(), true);
     G.prologue = false;
@@ -1497,11 +1498,15 @@ function calPage(y, m) {
   const cells = [..."일월화수목금토"].map(d => `<b>${d}</b>`).concat(Array(first).fill("<i></i>"), Array.from({ length: days }, (_, i) => `<i>${i + 1}</i>`));
   return `<div class="cal-y">${y}</div><div class="cal-m">${m}월</div><div class="cal-g">${cells.join("")}</div>`;
 }
-function calendar(then, y = 2030, mo = 1) {
+// from: 넘기기 시작할 달(같은 해). 없으면 앞달 한 장만 넘긴다. 12-21 작가: 남주 1장은 3월에서 5월로 두 장 넘긴다
+function calendar(then, y = 2030, mo = 1, from) {
   setBg("");
-  view(`<div class="calbox"><div class="cal-wrap"><div class="cal">${calPage(y, mo)}</div><div class="cal top">${mo === 1 ? calPage(y - 1, 12) : calPage(y, mo - 1)}</div></div></div>`);
-  setTimeout(() => { const t = app.querySelector(".cal.top"); if (t) t.classList.add("flip"); }, 900);
-  setTimeout(then, 3000);
+  const ms = from ? Array.from({ length: mo - from }, (_, i) => from + i) : [mo === 1 ? 0 : mo - 1];
+  const pg = m => m === 0 ? calPage(y - 1, 12) : calPage(y, m);
+  view(`<div class="calbox"><div class="cal-wrap"><div class="cal">${calPage(y, mo)}</div>${ms.slice().reverse().map(m => `<div class="cal top">${pg(m)}</div>`).join("")}</div></div>`);
+  const tops = [...app.querySelectorAll(".cal.top")].reverse();
+  tops.forEach((t, i) => setTimeout(() => t.classList.add("flip"), 900 + i * 900));
+  setTimeout(then, 2100 + tops.length * 900);
 }
 function opening(then, h) {
   playScenes(OPENING(h), then);
@@ -2556,6 +2561,7 @@ function verdict() {
 const M1HS = A + "story/cut/m1-student.webp";
 CH.m1 = { hero: "m", title: "남주 1장 · 운수 좋은 날", no: "2030고단1187 위험운전치상", truth: "liar", tags: G => [G.flags.lamp && "lamp", G.flags.drink && "drink"],
   toCourt: ["기록을 처음부터 끝까지 한 번 더 읽었다. 재판에서 내가 할 일은 검사가 내놓은 증거가 법이 정한 절차대로 수집된 것인지 하나씩 따지는 것이다.", "재판 전날 밤 교수님이 문자를 보내셨다. '내일 아침 굶지 말고 가라.' 답장으로 김밥 사진을 보내겠다고 했다.", "7월, 재판 날 아침. 약국 앞에서 아래층 약사가 잘 다녀오시라고 손을 흔들었다. 서류 가방을 고쳐 들고 서해광역시로 가는 기차를 탔다."],
+  cal: [2030, 5, 3], // 12-21 작가: 프롤로그(3월) 뒤 5월로 달력을 넘긴다
   client: { n: "오명환", m: "52세 · 서해광역시 건축과장", img: A + "story/face-oh-50.webp" },
   prologue: [{ bg: "m4-kang-office", lines: [
     [null, "2029년 10월. 개업했다는 소식도 전해 드릴 겸 인사를 드리러 법무법인 목멱에 들렀었다. 로스쿨 시절 내 모의법정 지도교수였던 강도윤 교수님의 사무실이다."],
@@ -3083,7 +3089,7 @@ CH.m1 = { hero: "m", title: "남주 1장 · 운수 좋은 날", no: "2030고단1
 // 12-10 인물편람: 증거 화면의 인물 칸에 나오는 사람(그 장에서 만난 사람만, show가 있으면 그 조건). 처음 나올 때 알 수 있는 사실만 쓴다
 CH.m1.cast = [
   ["오명환", "의뢰인", "서해광역시청 건축과장. 위험운전치상 사건의 피고인이다. 처제인 아래층 약국 약사의 소개로 찾아왔다."], // 근거: m1.js 3(client), 56(greet 처제)
-  ["강도윤", "은사", "로스쿨 시절 은사. 검사장을 지내고 나와 법무법인 목멱을 세우셨다. 개업 선물로 수구여병 액자를 써 주셨다.", { show: G => true }], // 근거: m1.js 5-6, 22-25 프롤로그에서 만남(전화를 안 걸어도 보이게)
+  ["강도윤", "은사", "로스쿨 시절 은사. 검사장을 지내고 나와 법무법인 목멱을 세우셨다. 개업 선물로 수구여병 액자를 써 주셨다.", { face: A + "story/face-kang.webp", show: G => true }], // 근거: m1.js 5-6, 22-25 프롤로그에서 만남(전화를 안 걸어도 보이게)
   ["정한별", "목격자", "서해광역시청 건축과 주무관. 오명환이 사고 차 운전석에서 내리는 것을 봤다고 진술했다.", { show: G => !!(G.met["city/jung"] || G.doneIds.wstmt) }], // 근거: m1.js 73(상담에서 이름), 144(진술조서 wstmt), 200(city/jung). 법정 증인(229 people.w)
 ];
 
@@ -8343,7 +8349,7 @@ CH.m4 = { winAt: 110, endBg: "f4-court-press", // 11-23 난이도 조정: 승소
 CH.m4.cast = [
   ["윤서연", "내 변호인", "변호사. 이 사건에서 내 변호를 맡았다."], // 근거: m4.js 182(client), 129(박진서 변호인 기사), 194-199(수임)
   ["오명환", "고소인", "서해광역시 도시국장. 과거 의뢰인. 나를 업무상비밀누설로 고소했다.", { show: G => true }], // 근거: m4.js 185(intro 고소), 295(고소장 "서해광역시 도시국장"), 463-467(1회 증인)
-  ["강도윤", "은사", "로스쿨 시절 은사. 오명환의 고소대리인인 목멱의 대표.", { show: G => true }], // 근거: m4.js 150-153(decide 전화, 프롤로그), 185, 318-320(kang 집무실)
+  ["강도윤", "은사", "로스쿨 시절 은사. 오명환의 고소대리인인 목멱의 대표.", { face: A + "story/face-kang.webp", show: G => true }], // 근거: m4.js 150-153(decide 전화, 프롤로그), 185, 318-320(kang 집무실)
   ["최강혁", "검사", "이 사건의 공판 검사. 2030년 오명환 사건 때도 공판 검사였다.", { face: A + "expr/prosecutor2_neutral.webp", show: G => (G.round || 0) >= 1 }], // 근거: m4.js 174(benchWho "최강혁 검사"), m1.js 234(2030년 공판 검사)
   ["차윤희", "고소대리인", "법무법인 목멱 변호사. 오명환 고소 사건의 담당 변호사.", { face: A + "story/face-citylaw.webp", show: G => !!(G.doneIds.recok || G.doneIds.visitq || G.doneIds.ch1) }], // 근거: m4.js 295(고소장 "담당 변호사 차윤희", recok 뒤에 읽음), 312(visitq), 386(ch1). 이 장에서는 직접 만나지 않음
   ["배상철", "대리기사", "대리기사. 2030년 오명환 사건 당시 사실확인서를 작성한 사람."], // 근거: m4.js 300-304(driver), m1.js 106(사실확인서)
@@ -10989,7 +10995,7 @@ const EV_DOC = {
   Object.assign(EV_DOC, {
     // 남주 1장
     "m1|m1-gong.webp": P("공 소 장", B("공소사실") + p("피고인은 혈중알코올농도 0.172% 상태로 골목 안 주차장에서 약 150m를 운전하다가 보행자를 쳐 전치 6주의 상해를 입혔다.")),
-    "m1|m1-note.webp": P("사 실 확 인 서", `<p class="hand" style="margin:14px 0">그날 제가 운전했습니다.</p>` + KV([["이름", H("○○○")], ["연락처", ""]])),
+    "m1|m1-note.webp": P("사 실 확 인 서", `<p class="hand" style="margin:14px 0">그날 제가 운전했습니다. 놀라서 도망갔습니다. 오명환 과장님께 죄송합니다.</p>` + KV([["이름", H("배상철")], ["연락처", ""]])), // 12-21 작가: 이름은 배상철, 연락처는 빈칸(상담 '이름은 있는데 연락처는 없습니다')
     "m1|m1-nohail.webp": AP("대리운전 앱 · 호출 내역", ["날짜", "호출"], [["사건 당일", "<b>기록 없음</b>"], ["지난 2년", "한 달에 두세 번"]]),
     "m1|m1-nowarrant.webp": P("수사기록 사본", KV([["혈액 채취", "의식 없는 피고인, 경찰 요청"], ["사전 영장", "없음"], ["사후 영장 청구", "기록 없음"]])),
     "m1|m1-carlamp.webp": P("실 황 조 사 서", sm("차량 상태란") + KV([["배터리", "충돌로 단자 빠짐"], ["전조등", "꺼짐"], ["실내등", "꺼짐"], ["운전석 문", "손으로 연 상태"]])),
