@@ -786,6 +786,13 @@ html:not(.pc) body #app.court .log-line { animation: none !important; }
 html:not(.pc) body #app.quake { animation: none !important; }
 html:not(.pc) body .pop.ctp { animation: none !important; }
 
+/* ══ 12-22 작가: 게임이 묻는 확인 창(법원으로 가기 전, 다시 하시겠습니까)은 대화창 자리가 아니라 화면 가운데 별도 팝업 ══ */
+html:not(.pc) body .pop.ask.ask:not(.smenu-pop) { align-items: center !important; justify-content: center !important; padding: 0 22px !important; background: #000b !important; z-index: 65; }
+html:not(.pc) body .pop.ask.ask:not(.smenu-pop) .pop-card { max-width: 380px !important; min-height: 0 !important; height: auto !important; padding: 26px 0 16px !important; }
+html:not(.pc) body .pop.ask.ask:not(.smenu-pop) .pop-card h3 { font-size: 18px !important; font-weight: 700 !important; color: var(--nl-ink) !important; text-align: center !important; padding: 0 20px 8px !important; word-break: keep-all; }
+html:not(.pc) body .pop.ask.ask:not(.smenu-pop) .pop-card .pop-b { text-align: center !important; padding: 0 20px 20px !important; word-break: keep-all; }
+html:not(.pc) body .pop.ask.ask:not(.smenu-pop) .pop-card .nl-foot { border-top: 0 !important; padding: 0 16px !important; }
+
 /* ══ 12-16 작가: 메뉴 창 디자인(일반사건·스토리 공용, menu.css). 나무 테두리와 금장식이 있는 가죽 판, 단추마다 금색 아이콘, 닫기는 황동 명판 ══ */
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card) { position: relative; width: min(100%, 344px) !important; max-width: none !important; max-height: calc(100dvh - 40px) !important; box-sizing: border-box; border: 0 solid transparent !important; border-radius: 16px !important; background: none !important; box-shadow: none !important; filter: drop-shadow(0 14px 26px #000d); padding: 26px 30px 28px !important; gap: 9px !important; display: flex !important; flex-direction: column; align-items: stretch !important; isolation: isolate; overflow: visible !important; }
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card)::before { content: "" !important; display: block !important; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; border: 58px solid transparent; border-image: url("_기획/새화면/img/menu_frame.webp") 98 98 98 98 fill / 58px / 0 stretch; pointer-events: none; }
@@ -1124,9 +1131,9 @@ function card(title, sub, hold, then) {
 }
 const busy = () => $("fade").classList.contains("on");
 // 팝업. btns: [[글자, 동작, 모양]]
-function popup({ k = "", t, body = "", pic = "", big = false, zoom = false, ico = "", btns = [["확인", null, "go"]] }) {
+function popup({ k = "", t, body = "", pic = "", big = false, zoom = false, ico = "", ask = false, btns = [["확인", null, "go"]] }) {
   const o = document.createElement("div");
-  o.className = "pop";
+  o.className = "pop" + (ask ? " ask" : ""); // ask: 누가 하는 말이 아니라 게임이 묻는 확인 창. 대화창 자리가 아니라 화면 가운데에 띄운다(12-22 작가)
   o.innerHTML = `<div class="pop-card">${pic ? `<img class="pop-pic${big ? " big" : ""}" src="${pic}" alt="" onerror="var n=this.nextElementSibling;if(n)n.hidden=false;this.remove()">` : ""}${ico ? `<div class="pop-ico" ${pic ? "hidden" : ""}>${ico}</div>` : ""}${k ? `<div class="pop-k">${k}</div>` : ""}<h3>${t}</h3>${body ? `<div class="pop-b">${body}</div>` : ""}<div class="pop-btns">${btns.map((b, i) => `<button class="btn ${b[2] || ""}" data-pb="${i}"${/here/.test(b[2] || "") ? " disabled" : ""}>${b[0]}</button>`).join("")}</div></div>`;
   // 12-19 작가: 창이 다른 창으로 바로 바뀔 때(증거 목록→증거→다시 고른다) 어두운 막이 사라졌다 다시 생기며 깜빡였다. 바로 이어지는 창은 나타나는 효과 없이 띄운다
   if (popup.swap) o.style.animation = "none";
@@ -1917,7 +1924,7 @@ function moveMenu() {
   const btns = ids.map(id => id === G.loc ? [G.P[id].n, () => {}, "here"] : [G.P[id].n, () => mg && id !== mg.place && id !== "_office" ? stop() : goTo(id)]);
   if (G.round || c.truth === "skip" || G.judged) {
     const go = () => mg ? stop() : toTrial();
-    btns.push([`법원으로 간다 · ${(curRound() && curRound().tt) || c.tt || "공판기일"}`, () => guideHas("g10") ? guide("g10", idle) : mg ? stop() : allFound() ? go() : popup({ k: "법원", t: "아직 찾을 것이 남아 있을지 모른다", body: "이대로 가면 찾지 못한 증거는 쓸 수 없다.", btns: [["그래도 간다", go, "go"], ["더 찾아본다", idle, "ghost"]] }), "go"]);
+    btns.push([`법원으로 간다 · ${(curRound() && curRound().tt) || c.tt || "공판기일"}`, () => guideHas("g10") ? guide("g10", idle) : mg ? stop() : allFound() ? go() : popup({ k: "법원", ask: true, t: "아직 찾을 것이 남아 있을지 모른다", body: "이대로 가면 찾지 못한 증거는 쓸 수 없다.", btns: [["그래도 간다", go, "go"], ["더 찾아본다", idle, "ghost"]] }), "go"]);
   }
   btns.push(["그만둔다", idle, "ghost"]);
   popup({ k: "이동", t: "어디로 갈까?", btns });
@@ -2483,7 +2490,7 @@ function ckptBack() {
 }
 function ckptAsk(end) {
   const c = G.c, lbl = `${((c.rounds || [])[c.retryFrom] || {}).tt || "이번 기일"} 준비부터 다시`;
-  popup({ k: c.title.split(" · ")[1], t: "다시 하시겠습니까?", body: `이야기를 끝내면 이 결말로 끝납니다. ${lbl.replace(/ 다시$/, "")} 다시 하면 다른 결말을 볼 때까지 다시 해 볼 수 있습니다.`, btns: [[lbl, ckptBack, "go"], ["이야기 끝내기", end, "ghost"]] });
+  popup({ k: c.title.split(" · ")[1], ask: true, t: "다시 하시겠습니까?", body: `이야기를 끝내면 이 결말로 끝납니다. ${lbl.replace(/ 다시$/, "")} 다시 하면 다른 결말을 볼 때까지 다시 해 볼 수 있습니다.`, btns: [[lbl, ckptBack, "go"], ["이야기 끝내기", end, "ghost"]] });
 }
 function nextMonthTalk(ri, pops, ids) {
   const rd = (G.c.rounds || [])[ri] || {};
@@ -2570,8 +2577,8 @@ function verdict() {
       const prepLbl = ck ? `${((c.rounds || [])[c.retryFrom] || {}).tt || "이번 기일"} 준비부터 다시` : "";
       const back = () => { const k = G.ckpt; Object.assign(G, JSON.parse(JSON.stringify(k.s))); G.ckpt = k; G.loc = "_office"; bgm(themeOf(), true); card(c.title.split(" · ")[1], `${((c.rounds || [])[c.retryFrom] || {}).tt} 준비`, 1300, () => nextMonthTalk(k.ri, k.ids.filter(id => c.places[id]).map(id => placeGain(c.places[id])), k.ids)); };
       const endIt = cleared ? () => finish(r, key) : endBad;
-      if (ck) return playScenes(scenes, () => popup({ k: c.title.split(" · ")[1], t: "다시 하시겠습니까?", body: G.flags.oath && G.flags.warned ? `이야기를 끝내면 이 결말로 끝납니다. ${prepLbl.replace(/ 다시$/, "")} 다시 하면 다른 결말을 볼 때까지 다시 해 볼 수 있습니다.` : `이야기를 끝내면 장부의 진실은 밝혀지지 않습니다. ${prepLbl.replace(/ 다시$/, "")} 다시 하면 진실을 밝힐 때까지 다시 해 볼 수 있습니다.`, btns: [[prepLbl, back, "go"], ["이야기 끝내기", endIt, "ghost"]] }));
-      playScenes(scenes, () => cleared ? finish(r, key) : G.k === "f4" || G.k === "h1" ? endBad() : prepOK ? popup({ k: "배드 엔딩", t: "다시 하시겠습니까?", body: `이야기를 끝내면 다음 장으로 넘어갈 수 없습니다. ${preLbl.replace(/ 다시$/, "")} 다시 하면 재판 전에 할 일을 다시 해 볼 수 있습니다.`, btns: [[preLbl, backPre, "go"], ["이야기 끝내기", endBad, "ghost"]] }) : noWin ? popup({ k: "배드 엔딩", t: "재판을 다시 하시겠습니까?", body: `이야기를 끝내면 다음 장으로 넘어갈 수 없습니다. 이 경로에서는 같은 기일을 다시 해도 ${stamps.win} 판결을 받을 수 없습니다. 다음 장으로 가려면 이 장을 처음부터 다시 해야 합니다.`, btns: [["이야기 끝내기", endBad, "go"], [reLbl, () => { bgm("trial", true); retry(); }, "ghost"]] }) : popup({ k: "배드 엔딩", t: "재판을 다시 하시겠습니까?", body: `이야기를 끝내면 다음 장으로 넘어갈 수 없습니다. ${reLbl} 하면 ${stamps.win} 판결을 받을 때까지 다시 해 볼 수 있습니다.`, btns: [[reLbl, () => { bgm("trial", true); retry(); }, "go"], ["이야기 끝내기", endBad, "ghost"]] }));
+      if (ck) return playScenes(scenes, () => popup({ k: c.title.split(" · ")[1], ask: true, t: "다시 하시겠습니까?", body: G.flags.oath && G.flags.warned ? `이야기를 끝내면 이 결말로 끝납니다. ${prepLbl.replace(/ 다시$/, "")} 다시 하면 다른 결말을 볼 때까지 다시 해 볼 수 있습니다.` : `이야기를 끝내면 장부의 진실은 밝혀지지 않습니다. ${prepLbl.replace(/ 다시$/, "")} 다시 하면 진실을 밝힐 때까지 다시 해 볼 수 있습니다.`, btns: [[prepLbl, back, "go"], ["이야기 끝내기", endIt, "ghost"]] }));
+      playScenes(scenes, () => cleared ? finish(r, key) : G.k === "f4" || G.k === "h1" ? endBad() : prepOK ? popup({ k: "배드 엔딩", ask: true, t: "다시 하시겠습니까?", body: `이야기를 끝내면 다음 장으로 넘어갈 수 없습니다. ${preLbl.replace(/ 다시$/, "")} 다시 하면 재판 전에 할 일을 다시 해 볼 수 있습니다.`, btns: [[preLbl, backPre, "go"], ["이야기 끝내기", endBad, "ghost"]] }) : noWin ? popup({ k: "배드 엔딩", ask: true, t: "재판을 다시 하시겠습니까?", body: `이야기를 끝내면 다음 장으로 넘어갈 수 없습니다. 이 경로에서는 같은 기일을 다시 해도 ${stamps.win} 판결을 받을 수 없습니다. 다음 장으로 가려면 이 장을 처음부터 다시 해야 합니다.`, btns: [["이야기 끝내기", endBad, "go"], [reLbl, () => { bgm("trial", true); retry(); }, "ghost"]] }) : popup({ k: "배드 엔딩", ask: true, t: "재판을 다시 하시겠습니까?", body: `이야기를 끝내면 다음 장으로 넘어갈 수 없습니다. ${reLbl} 하면 ${stamps.win} 판결을 받을 때까지 다시 해 볼 수 있습니다.`, btns: [[reLbl, () => { bgm("trial", true); retry(); }, "go"], ["이야기 끝내기", endBad, "ghost"]] }));
     };
   };
   courtVerdict(REDUCED, () => label, fin);
@@ -3248,7 +3255,7 @@ CH.f1 = { hero: "f", tags: G => [G.doneIds.pot && "pot", G.doneIds.sold && "sold
           { id: "dfine", q: "약식명령에 대하여|그런데 왜 재판도 없이 벌금이 나왔어요?", req: ["t:dwhy"], a: ["금액이 작고 전과가 없으면 공소청에서 보통 약식으로 청구해요. 판사가 서류만 보고 벌금을 정하니까 방 기사 얘기를 직접 들을 일이 없죠.", "방 기사도 벌금 300만 원 나오니까 그제야 억울하다고 하더라고요. 여기서는 손댄 적 없다는 말만 되풀이했거든요."] },
           { id: "dsearch", q: "수색 범위에 대하여|차는 뒤졌다던데, 휴게실이나 터미널은요?", req: ["t:dwhy"], a: ["차만 봤어요. 터미널은 하루에 수만 개가 오가는 데라 영장 없이 뒤질 수가 없어요.", "휴게실이요? …거기는 생각을 못 했네요."] }] }] },
     // 12-21 작가: 방재호 어머니가 고관절 수술 뒤 입원해 있는 병원(요양병원 아님. 여주 4장 2036년의 요양병원과는 다른 곳, 다른 간호사). 간호사 사실확인서는 양형 자료
-    nursing: { n: "병원 정형외과 병동", s: "방재호의 어머니", bg: "f-hospital",
+    nursing: { n: "병원 정형외과 병동", s: "방재호의 어머니", bg: "f1-ward",
       arrive: ["터미널에서 차로 십 분 거리의 병원. 정형외과 병동 복도 끝 6인실 창가 자리에 방재호 씨 어머니가 누워 계셨다.", "작년 가을 고관절을 다쳐 수술을 받고, 아직 혼자서는 일어나지 못하신다고 했다."],
       people: [{ id: "nurse1", n: "병동 간호사", face: A + "cut/p-f1-nurse.webp",
         intro: ["면회는 30분이에요. 보호자 아니시면 명부에 성함 적어 주세요.", ["윤서연", "방재호 씨 사건을 맡은 변호사예요. 어머님 일로 몇 가지 여쭤봐도 될까요?"]],
