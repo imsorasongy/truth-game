@@ -10675,6 +10675,26 @@ body.vdc-done .vd-stamp .stamp { animation: none !important; }`;
       }
     } catch (e) {}
   };
+  // 12-21 작가: 판결 도장 소리를 더 크고 묵직하게. 낮게 길게 떨어지는 소리 + 높은 소리 + 짧은 잡음(나무를 치는 느낌)을 겹치고 압축기로 키운다
+  const boom = at => {
+    if (!soundOn()) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === "suspended") ac.resume().catch(() => {});
+      const t = ac.currentTime + at, out = ac.createDynamicsCompressor(), mg = ac.createGain();
+      out.threshold.value = -18; out.ratio.value = 6; mg.gain.value = .85; // 소리가 깨지지 않는 데까지(최고 1 안쪽) out.connect(mg).connect(ac.destination);
+      for (const [type, a, b, d, v] of [["sine", 120, 32, .7, 1], ["sine", 180, 55, .35, .8], ["triangle", 320, 80, .18, .6]]) {
+        const o = ac.createOscillator(), g = ac.createGain(); o.type = type;
+        o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + d);
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+        o.connect(g).connect(out); o.start(t); o.stop(t + d + .03);
+      }
+      const n = ac.createBuffer(1, ac.sampleRate * .12, ac.sampleRate), dd = n.getChannelData(0);
+      for (let i = 0; i < dd.length; i++) dd[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / dd.length, 3);
+      const ns = ac.createBufferSource(), lp = ac.createBiquadFilter(), ng = ac.createGain(); ns.buffer = n; lp.type = "lowpass"; lp.frequency.value = 1400; ng.gain.value = .9;
+      ns.connect(lp).connect(ng).connect(out); ns.start(t);
+    } catch (e) {}
+  };
   const buzz = p => { try { if (soundOn() && navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
   // 심장 소리가 들리게 재판 곡을 줄였다가 되돌린다. 스토리는 바깥 화면(운영 화면)이 곡을 틀고 있다
   const music = (to, ms) => { try { const w = window.parent !== window ? window.parent : window; if (w.vdMusic) w.vdMusic(to, ms); } catch (e) {} };
@@ -10700,7 +10720,7 @@ body.vdc-done .vd-stamp .stamp { animation: none !important; }`;
         o.classList.remove("beat"); o.classList.add("still");
         const s = document.createElement("div"); s.className = "vds" + (lab.length > 2 ? " long" : ""); s.textContent = lab;
         s.style.top = Math.min(H - 130, eye + h * (P.desk - P.ey) * Z + 24) + "px"; o.appendChild(s);
-        thump(.08, 1, .8); buzz(120); T.push(setTimeout(quit, LEAVE * 1000));
+        boom(.08); buzz([180, 60, 90]); T.push(setTimeout(quit, LEAVE * 1000));
       };
       BEATS.forEach((s, i) => T.push(setTimeout(() => { const v = .55 + i * .09; thump(0, v); thump(.17, v * .7, .85); buzz([45, 90, 30]); o.classList.remove("beat"); void o.offsetWidth; o.classList.add("beat"); }, s * 1000)));
       T.push(setTimeout(() => o.classList.add("still"), STILL * 1000), setTimeout(hit, STAMP * 1000));
