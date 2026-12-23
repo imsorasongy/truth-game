@@ -31891,8 +31891,8 @@ const RIVALS0 = [
 const RIVAL_RENAME = { "한빛법률사무소": "법무법인 장란", "정의 법무법인": "법무법인 다부", "법무법인 한빛": "법무법인 장란", "법무법인 정의": "법무법인 다부", "우리들 법률사무소": "법무법인 뮈라" };
 // 등급은 순자산에 보고서 검토 정확도를 곱한 점수로 정한다(정확도 0% ×0.85 · 50% ×1 · 100% ×1.15)
 const GRADES = [
-  { g: "S", min: 500000, t: "한국 최고의 로펌" }, { g: "A", min: 400000, t: "한국 10대 로펌" },
-  { g: "B", min: 250000, t: "안정된 중견 로펌" }, { g: "C", min: 100000, t: "생계형 사무소" }, { g: "D", min: -Infinity, t: "자리를 잡지 못한 법인" }
+  { g: "S", min: 1000000, t: "한국 최고의 로펌" }, { g: "A", min: 800000, t: "한국 10대 로펌" },
+  { g: "B", min: 400000, t: "안정된 중견 로펌" }, { g: "C", min: 100000, t: "생계형 사무소" }, { g: "D", min: -Infinity, t: "자리를 잡지 못한 법인" }
 ];
 // 운영 모드 사무실 이전: 이전 비용과 조건(스피드 모드 OFFICES 값은 그대로 둔다)
 const OPS_MOVE = [null, { cost: 2000, day: 1, law: 0 }, { cost: 12000, day: 13, law: 3 }, { cost: 30000, day: 25, law: 4 }];
@@ -32034,10 +32034,14 @@ const opsName = who => who === "me" ? (S.name || heroOf().name) : (myAssoc(who) 
 
 /* ---------- 다시 나오는 사건: 쟁점과 금액은 그대로 두고 의뢰인 성만 바꾼다(금액을 바꾸면 말과 증거가 어긋난다) ---------- */
 const SURN = ["김", "이", "박", "최", "정", "강", "조", "윤", "장", "임", "한", "오", "서", "신", "권", "황", "안", "송", "전", "홍"];
+const surOf = n => /^(남궁|독고|황보|선우|제갈|사공|서문)/.test(n) ? n.slice(0, 2) : n[0];
+// 성을 바꾸면 안 되는 사건: 같은 성의 가족 이름이 나오는 사건, 외국인 의뢰인
+const NO_VARIANT = new Set(["s19", "z31"]);
+const canVary = c => !c.doomed && !NO_VARIANT.has(c.id) && /^[가-힣]+$/.test(c.client.name) && c.client.name.length - surOf(c.client.name).length <= 2;
 function variantOf(base, k) {
-  const old = base.client.name, sur = old[0];
+  const old = base.client.name, sur = surOf(old);
   const pool = SURN.filter(x => x !== sur), nsur = pool[(hash(base.id) + k * 7) % pool.length];
-  const name = nsur + old.slice(1);
+  const name = nsur + old.slice(sur.length);
   // 12-03: "노 약사", "장 사장"처럼 성 뒤에 호칭이 붙은 말도 함께 바꾼다(성만 바뀌고 호칭 앞 성은 그대로 남던 문제)
   const titled = new RegExp("(^|[^가-힣])" + sur + " (사장|약사|원장|대표|선생|과장|부장|팀장|소장|반장|여사|어르신|실장|기사|교수|회장|이사|총무)", "g");
   const walk = v => typeof v === "string" ? v.split(old).join(name).split(sur + " 씨").join(nsur + " 씨").replace(titled, "$1" + nsur + " $2")
@@ -32168,7 +32172,7 @@ function opsRivalMonth() {
     (flow[r.name] = flow[r.name] || { n: 0, why: {} }).n++; flow[r.name].why[why] = (flow[r.name].why[why] || 0) + 1;
     r.gain += c.doomed ? -1 : win ? 0.4 * c.tier : -0.4;
     rivalYr(r).k++; if (win) r.yr.w++;
-    stories.push({ name: c.client.name, firm: r.name, win, doomed: !!c.doomed, back: l.back, tier: c.tier });
+    stories.push({ name: c.client.name, firm: r.name, lab: resultLabel(c, win ? "win" : "lose"), win, doomed: !!c.doomed, back: l.back, tier: c.tier });
   });
   (S.lostThink || []).forEach(t => { const c = BY_ID[t.id]; if (!c) return; const r = routeLost(c, t.pay); t.firm = r.name; t.why = whyOf(r, c); rivalYr(r).k++; });
   S.flow = Object.entries(flow).map(([name, f]) => ({ name, n: f.n, why: Object.entries(f.why).sort((a, b) => b[1] - a[1])[0][0] })).sort((a, b) => b.n - a.n);
@@ -32219,7 +32223,7 @@ function opsMakeNews() {
   else if ((S.flow || []).length) { const tot = S.flow.reduce((a, f) => a + f.n, 0);
     news.push({ t: `${S.flow.map(f => `「${shortFirm(f.name)}」`).join("·")}, 이번 달 새 의뢰 늘어`, s: S.flow.length === 1 ? `${me} 받지 못한 손님 ${tot}명이 ${S.flow[0].why} ${fro(S.flow[0].name)} 갔다.` : `${me} 받지 못한 손님 ${tot}명 가운데 ${S.flow.map(f => `${f.n}명은 ${f.why} ${fro(f.name)}`).join(", ")} 갔다.`, v: nwViews(0) }); }
   const s = S.story;
-  if (s) news.push(s.doomed ? { t: `「${shortFirm(s.firm)}」, ${s.name} 씨 사건 패소`, s: `${me} 돌려보낸 사건이었다.`, img: "assets/court-2.webp", v: nwViews(0) } : { t: `「${shortFirm(s.firm)}」, ${s.name} 씨 사건 승소`, s: `${me} 맡지 못한 사건이었다.`, img: "assets/court-2.webp", v: nwViews(0) });
+  if (s) news.push(s.doomed ? { t: `「${shortFirm(s.firm)}」, ${s.name} 씨 사건 ${s.lab || "패소"}`, s: `${me} 돌려보낸 사건이었다.`, img: "assets/court-2.webp", v: nwViews(0) } : { t: `「${shortFirm(s.firm)}」, ${s.name} 씨 사건 ${s.lab || "승소"}`, s: `${me} 맡지 못한 사건이었다.`, img: "assets/court-2.webp", v: nwViews(0) });
   if (S.leftNews) news.push(S.leftNews);
   else if (S.move) news.push(S.move);
   else { const r = rv[(S.day * 7) % rv.length], list = RIVAL_NEWS[r.style] || RIVAL_NEWS.ad, it = list[(S.day + r.name.length) % list.length];
@@ -32386,8 +32390,9 @@ function opsNewMonth() {
   const others = S.rivals.reduce((a, r) => a + r.pull, 0), total = mine + others;
   let n = Math.max(3, Math.round(market * mine / total));
   // 광고 성과: 광고가 없었을 때 손님 수와 비교해 광고로 온 손님을 광고별로 나눈다
-  const noAd = opsPull(S.rep, 0, pm), nNo = Math.max(3, Math.round(market * noAd / (noAd + others)));
-  const adN = Math.max(0, n - nNo), adBy = {};
+  // 12-23: 상·인테리어로 늘어난 손님은 광고 몫에서 뺀다
+  const noAd = opsPull(S.rep, 0, pm) * (S.awardYr === opsYear() ? 1.15 : 1) * (1 + 0.06 * (S.interior || 0)), nNo = Math.max(3, Math.round(market * noAd / (noAd + others)));
+  const adN = boost > 0 ? Math.max(0, n - nNo) : 0, adBy = {};
   if (adN && boost > 0) { let left = adN; const ks = Object.keys(parts).sort((a, b) => parts[b] - parts[a]); ks.forEach((k, i) => { const v = i === ks.length - 1 ? left : Math.min(left, Math.round(adN * parts[k] / boost)); adBy[k] = v; left -= v; }); }
   if (S.viral) S.news.push(NEWS_OBJ.viral());
   // 이벤트 효과: 브로커 3달 +2, 고소 중 −1, 방송·선물·소개 다음 달
@@ -32408,13 +32413,18 @@ function opsNewMonth() {
   const tiers = office().tiers;
   const used = new Set(S.played || []);
   let pool = CASES.filter(c => c.id !== TUT_ID && tiers.includes(c.tier) && !used.has(c.id));
-  // 12-08 작가: 같은 판에서 했던 사건이 다시 나오지 않게. 사무실 단계에 맞는 안 한 사건이 모자라면 다른 단계의 안 한 사건을 먼저 쓰고, 그래도 모자랄 때만 했던 사건을 다시 쓴다
-  if (pool.length < n * 2) pool = pool.concat(CASES.filter(c => c.id !== TUT_ID && !tiers.includes(c.tier) && !used.has(c.id)));
-  if (pool.length < n * 2) {
+  // 12-23 작가: 큰 사건이 바닥나 강남 빌딩에도 작은 사건만 오던 것을 고침. 사무실에 맞는 규모마다 안 한 사건이 그달 손님 수보다 적으면, 나온 지 가장 오래된 사건부터 의뢰인 성을 바꿔 다시 낸다
+  {
     S.vk = S.vk || {};
-    const done = CASES.filter(c => c.id !== TUT_ID && tiers.includes(c.tier) && used.has(c.id) && !c.doomed);
-    shuffle(done).slice(0, n * 2).forEach(c => { const k = (S.vk[c.id] || 0) + 1; S.vk[c.id] = k; pool.push(ensureCase(c.id + "~" + k)); });
+    const lastAt = {}; (S.played || []).forEach((id, i) => { lastAt[String(id).split("~")[0]] = i; });
+    tiers.forEach(t => {
+      const lack = n - pool.filter(c => c.tier === t).length; if (lack <= 0) return;
+      CASES.filter(c => c.id !== TUT_ID && c.tier === t && used.has(c.id) && canVary(c)).sort((a, b) => lastAt[a.id] - lastAt[b.id]).slice(0, lack)
+        .forEach(c => pool.push(ensureCase(c.id + "~" + ((S.vk[c.id] || 0) + 1))));
+    });
   }
+  // 그래도 모자랄 때만 다른 규모의 안 한 사건
+  if (pool.length < n) pool = pool.concat(CASES.filter(c => c.id !== TUT_ID && !tiers.includes(c.tier) && !used.has(c.id)));
   // 12-08 작가: 어느 판에서도 본 적 없는 사건이 먼저 오게(스피드 모드와 같게). 본 사건은 가중치 1/8
   const seenAll = seenLoad();
   const w = c => (seenAll.has(String(c.id).split("~")[0]) ? 0.125 : 1) * (S.ads.portal && (c.truth === "liar" || c.doomed) ? 1.6 : 1) * (S.ads.tv && c.tier === 3 ? 2.5 : 1) * (S.jg && c.tier === 3 ? 2 : 1) * (S.ads.bus && c.tier === 1 ? 1.3 : 1) * ((S.office || 0) >= 3 && c.tier === 3 ? 1.3 : 1) * (c.ops ? 1.4 : 1) * opsFieldW(c);
@@ -32425,7 +32435,9 @@ function opsNewMonth() {
   // 12-07 작가: 동기가 소개한 큰 사건(3단계) 손님. 석 달 동안 달마다 dgRef.n명
   if (S.dgRef && S.dgRef.left > 0) { S.dgRef.left--; let k3 = S.dgRef.n;
     const t3 = shuffle(CASES.filter(c => c.id !== TUT_ID && c.tier === 3 && !used.has(c.id) && !c.doomed));
-    while (k3 > 0 && t3.length) { const c = t3.shift(); const i = pool.indexOf(c); if (i >= 0) pool.splice(i, 1); picks.push({ id: c.id, pay: opsPayStyle(), back: false }); k3--; n++; }
+    // 안 한 큰 사건이 다 나갔으면 이름을 바꿔 낸 큰 사건에서 고른다
+    if (t3.length < k3) t3.push(...pool.filter(c => c.tier === 3 && c.base));
+    while (k3 > 0 && t3.length) { const c = t3.shift(); const i = pool.indexOf(c); if (i >= 0) pool.splice(i, 1); picks.push({ id: c.id, pay: opsPayStyle(), back: false }); if (c.base) S.vk[c.base] = +String(c.id).split("~")[1]; k3--; n++; }
     S.share.me = n; }
   while (picks.length < n && pool.length) {
     const tot = pool.reduce((a, c) => a + w(c), 0); let r = Math.random() * tot, i = 0;
@@ -32434,6 +32446,7 @@ function opsNewMonth() {
     // 12-03: 이미 온 손님과 이름이 같은 의뢰인은 같은 달에 함께 오지 않게 건너뛴다
     const nm = (c.client || {}).name; if (nm && picks.some(p => ((BY_ID[p.id] || {}).client || {}).name === nm)) continue;
     picks.push({ id: c.id, pay: opsPayStyle(), back: false });
+    if (c.base) S.vk[c.base] = +String(c.id).split("~")[1];
   }
   picks.slice(0, S.evGood || 0).forEach(p => { p.pay = "good"; }); S.evGood = 0;
   S.list = picks.map(p => ({ id: p.id, pay: p.pay, back: !!p.back, who: null, status: "new" }));
@@ -32545,7 +32558,9 @@ function opsDebtPops(done) {
   const c = BY_ID[x.id], inv = crewOf("inv").length;
   if (!c) { x.state = "lost"; return opsDebtPops(done); }
   // 3년 결산 직전(마지막 달)에는 지급명령을 신청할 수 없으므로 조사원의 지급명령 이야기도 하지 않는다
-  const hint = inv && S.day < OPS_MONTHS ? staffSayP(pickPerson("inv", crewOf("inv")[0]), payStyle(c) === "poor" ? "재산이 거의 없어요. 지급명령이 확정돼도 강제집행으로 받을 게 없을 것 같아요." : "재산은 있어요. 지급명령을 신청하면 강제집행으로 받아 낼 수 있겠어요.") : "";
+  const hint = inv && !isCrim(c) && S.day < OPS_MONTHS ? staffSayP(pickPerson("inv", crewOf("inv")[0]), payStyle(c) === "poor" ? "재산이 거의 없어요. 지급명령이 확정돼도 강제집행으로 받을 게 없을 것 같아요." : "재산은 있어요. 지급명령을 신청하면 강제집행으로 받아 낼 수 있겠어요.") : "";
+  // 12-23 작가: 형사사건 성공보수 약정은 무효다. 의뢰인이 알아서 주면 받지만 지급명령으로는 받지 못한다
+  const crim = isCrim(c);
   // 지급명령 신청과 강제집행 비용. 조현태 사무장이 있으면 절반
   const suitCost = crewOf("mgr").includes("jo") ? 25 : 50;
   // 3년 결산 직전에는 지급명령 결과가 나올 달이 없으므로 신청할 수 없다
@@ -32555,7 +32570,7 @@ function opsDebtPops(done) {
   const suitNote = () => suitRate() < 1 ? ` 독촉하는 사이 의뢰인이 재산을 빼돌렸을 수 있어, 지급명령으로 받아 낼 가능성이 ${suitRate() >= 0.8 ? "조금" : "크게"} 줄었습니다.` : "";
   const d = opsPop(`<div class="k-pop"><div class="k-ev-face"><div class="portrait">${portrait(c)}</div></div><h3>${esc(x.name)} 씨 · ${won(x.amt)}</h3><div class="sub">${esc(c.category)} 사건 성공보수 ${won(x.amt)}을 아직 주지 않았습니다.</div><div>"${esc(DEBT_EXCUSE[hash(x.id + S.day) % DEBT_EXCUSE.length])}"</div>${hint}
     <div class="k-act">${(x.duns || 0) < 2 ? '<button class="mini" data-a="dun">독촉</button>' : ""}${suitBtn('data-a="suit"')}<button class="mini" data-a="drop">포기</button></div>
-    <div class="sub">${last ? "결산 직전이라 지급명령은 신청할 수 없습니다." : `지급명령을 신청하면 신청과 강제집행 비용 ${won(suitCost)}이 듭니다.${suitNote()}`}${(x.duns || 0) >= 2 ? " 독촉은 두 번까지 했습니다." : ""}</div></div>`);
+    <div class="sub">${last ? "결산 직전이라 지급명령은 신청할 수 없습니다." : crim ? `형사사건 성공보수 약정은 무효입니다. 비용 ${won(suitCost)}을 들여 지급명령을 신청해도 받지 못합니다.` : `지급명령을 신청하면 신청과 강제집행 비용 ${won(suitCost)}이 듭니다.${suitNote()}`}${(x.duns || 0) >= 2 ? " 독촉은 두 번까지 했습니다." : ""}</div></div>`);
   const next = () => { x.popDay = S.day; save(); renderHud(); d.remove(); opsDebtPops(done); };
   const suit = () => { if (S.money < suitCost) return toast("돈이 모자랍니다."); S.money -= suitCost; x.state = "suit"; x.due = S.day + 1; x.rate = suitRate(); next(); };
   const drop = () => { x.state = "lost"; next(); };
@@ -32573,7 +32588,7 @@ function opsDebtPops(done) {
     }
     // 독촉이 안 먹히면 그 자리에서 지급명령으로 넘어갈 수 있다
     x.duns = (x.duns || 0) + 1;
-    d.innerHTML = `<div class="k-pop"><h3>${esc(x.name)} 씨 · ${won(x.amt)}</h3><div>독촉했지만 연락이 없습니다.${x.duns >= 2 ? " 독촉은 두 번까지 할 수 있습니다." : ""}</div>${hint}${last ? "" : `<div class="sub">${suitNote()}</div>`}
+    d.innerHTML = `<div class="k-pop"><h3>${esc(x.name)} 씨 · ${won(x.amt)}</h3><div>독촉했지만 연락이 없습니다.${x.duns >= 2 ? " 독촉은 두 번까지 할 수 있습니다." : ""}</div>${hint}${last || crim ? "" : `<div class="sub">${suitNote()}</div>`}
       <div class="k-act">${suitBtn('id="dbSuit"')}${last ? "" : `<button class="mini" id="dbLater">다음 달에</button>`}<button class="mini" id="dbDrop">포기</button></div></div>`;
     if (!last) d.querySelector("#dbSuit").onclick = suit;
     if (!last) d.querySelector("#dbLater").onclick = next;
@@ -32710,7 +32725,7 @@ const EV = {
         return { say: [pitch, ["cl", "대표님이 그렇게까지 말씀하시면 한번 맡겨 볼게요."], ...(a ? [["self", `${a.name} 변호사가 고마워하는 눈치다.`]] : [])], res: `${a ? a.name + " 변호사가" : "담당 변호사가"} 사건을 맡습니다.` }; }]] },
   missed: { t: "변론기일을 놓침",
     sc: e => [["st", `대표님, 큰일 났습니다. ${evNm(e)} 씨 사건 변론기일을 달력에 잘못 적어서 아무도 법정에 나가지 못했습니다.`, `${evNm(e)} 씨 사건 변론기일을 달력에 잘못 적어 법정에 나가지 못했다.`],
-      ["st", "상대방도 나오지 않았습니다. 저희가 맡기 전 기일에도 양쪽이 모두 안 나왔는데, 이번이 두 번째입니다.", "상대방도 나오지 않았다. 우리가 맡기 전 기일에도 양쪽이 모두 안 나왔으니, 이번이 두 번째다."],
+      ["st", "상대방도 나오지 않았습니다. 지난 기일에도 양쪽이 모두 안 나왔는데, 이번이 두 번째입니다.", "상대방도 나오지 않았다. 지난 기일에도 양쪽이 모두 안 나왔으니, 이번이 두 번째다."],
       ["self", "한 달 안에 기일지정신청을 내지 않으면 소를 취하한 것으로 본다."]],
     btns: e => [["의뢰인에게 사실대로 말하고 기일지정신청을 낸다", () => { const d = opsRepAdd(-1);
         return { say: [["cl", "그런 일이 있었으면 바로 말씀을 해 주셨어야죠. 다음부터는 이런 일 없게 해 주세요."]], res: "기일지정신청서를 냈습니다. 의뢰인에게 실수를 알려 명성이 조금 떨어졌습니다." }; }],
@@ -32739,7 +32754,7 @@ const EV = {
         ["st", "합병하면 우리 사무실은 그쪽에 들어가고, 우리 이름으로 하는 운영은 여기서 끝납니다.", "합병하면 우리 사무실은 그쪽에 들어가고, 우리 이름으로 하는 운영은 여기서 끝난다."],
         ["self", "올해 매출은 경쟁 법인 셋보다 모두 적다. 받으면 지금 성적으로 결산하고, 흡수되는 쪽이라 등급은 한 단계 낮게 받는다."]]; },
     btns: () => [["합병한다", () => { S.merged = S.day - 1; S.opsEnd = true; /* 12-04: 합병은 달 시작 때 하므로 마친 달은 하나 적다 */ S.opsRolled = true;
-        return { say: [["st", "동기 두 분도 동의서를 보내 주셨습니다. 합병 계약서에 서명하셨습니다. 지금까지의 결과로 결산하겠습니다.", "동기 둘도 동의서를 보내왔다. 합병 계약서에 서명했다. 지금까지의 결과로 결산한다."]], res: "지금까지의 결과로 결산합니다." }; }],
+        return { say: [["st", (S.dgDone ? "남은 동기분도" : "동기 두 분도") + " 동의서를 보내 주셨습니다. 합병 계약서에 서명하셨습니다. 지금까지의 결과로 결산하겠습니다.", (S.dgDone ? "남은 동기도" : "동기 둘도") + " 동의서를 보내왔다. 합병 계약서에 서명했다. 지금까지의 결과로 결산한다."]], res: "지금까지의 결과로 결산합니다." }; }],
       ["거절한다", () => ({ say: [["self", "남은 기간은 우리 이름으로 해 보겠다."]] })]] },
   sued: { t: "의뢰인의 새 소송",
     sc: e => [["cl", "변호사님, 지난번 사건 상대방이 이번엔 저를 상대로 소송을 걸었어요."], ["cl", "이번 사건도 변호사님이 맡아 주세요."],
@@ -32798,13 +32813,16 @@ const opsMeCutAdd = () => { S.meCut = S.meCut && S.meCut.day === S.day ? { day: 
 const opsRankLast = () => (S.day - 1) % 12 >= 6 && (S.rivals || []).every(r => (r.yr ? r.yr.rev : 0) > (S.myYr ? S.myYr.rev : 0));
 // 12-03: "소를 취하한 것으로 봅니다"가 맞는 사건만: 우리가 원고인 1심 민사(항소심·가사비송·우리가 피고인 사건 제외)
 const missedOk = c => !!c && !isCrim(c) && !c.appeal && c.court !== "fnon" && c.indictSide !== "theirs" && !/^원고의 청구를 기각/.test((c.outcomes || {}).win || ""); // 12-09: 상대가 낸 소장(indictSide theirs)이면 우리가 피고라 제외
+// 12-23 작가: 그 판결로 실형을 사는 의뢰인(집행유예 없는 징역·금고)은 사무실에 찾아오지 못한다
+const inJail = (c, res) => { const o = (c && c.outcomes && c.outcomes[res]) || ""; return !!c && isCrim(c) && /징역|금고/.test(o) && !/집행을 유예|선고를 유예|무죄|면소|공소를 기각|형을 면제/.test(o); };
+const suedOk = x => { const c = BY_ID[x.id]; return !!c && kindLabel(c) === "민사"; };
 function opsPickEvent(last) {
   S.ev = null;
   if (opsMonthNo() === 11 && S.awSoon !== S.day) { S.awSoon = S.day; S.ev = { k: "awardSoon" }; return; } // 전관 재계약이 겹치면 재계약은 다음 달(jgAsk 유지)
   if (S.jgAsk && S.jg) { S.jgAsk = false; S.ev = { k: "jgre" }; return; }
   if (S.day < 3 || (S.evN || 0) >= EV_MAX || Math.random() > EV_RATE || !last) return;
-  const res = last.results || [], win = res.filter(x => x.res === "win"), err = res.filter(x => x.res === "lose" && x.err && !x.refund);
-  const old = (S.wonLog || []).filter(w => !w.seen && S.day - w.day >= 4 && S.day - w.day <= 12);
+  const res = last.results || [], win = res.filter(x => x.res === "win" && !inJail(BY_ID[x.id], "win")), err = res.filter(x => x.res === "lose" && x.err && !x.refund && !inJail(BY_ID[x.id], "lose"));
+  const old = (S.wonLog || []).filter(w => !w.seen && S.day - w.day >= 4 && S.day - w.day <= 12 && !inJail(ensureCase(w.id), "win"));
   const can = [];
   if ((last.total || 0) < opsCapAll() && !S.brokerLeft) can.push("broker");
   if (err.length && !S.protestLeft) can.push("protest");
@@ -32823,7 +32841,7 @@ function opsPickEvent(last) {
   if (lose.length) can.push("probe");
   if (big && (BY_ID[big.id] || {}).tier >= 2) can.push("press");
   if (S.day >= 13 && S.day < OPS_MONTHS && S.rivals && opsRankLast()) can.push("merge");
-  if (win.length) can.push("sued");
+  if (win.some(suedOk)) can.push("sued"); // 12-23 작가: 상대방이 소송을 거는 일은 민사 사건 의뢰인에게만(형사는 상대가 검사)
   if (S.day >= 7 && S.rentUp !== (S.office || 0) && S.rentAsk !== (S.office || 0)) can.push("rent");
   can.push("pro");
   const pool = can.filter(k => k !== S.evLast);
@@ -32839,7 +32857,7 @@ function opsPickEvent(last) {
   else if (k === "probe") { const x = pick(res.filter(x => x.res === "lose")); ensureCase(x.id); S.ev = { k, id: x.id }; }
   // 취재는 사건을 맡은 뒤에 온다: 배정을 마치면(이대로 맡기기) 맡은 사건 중 가장 큰 사건으로 정한다
   else if (k === "press") { S.ev = { k, later: true }; }
-  else if (k === "sued") { const x = pick(win); ensureCase(x.id); const r = (S.recv || []).find(y => y.id === x.id && y.pay === "bad" && y.state !== "paid" && y.state !== "lost"); S.ev = { k, id: x.id, owe: r ? r.amt : 0 }; }
+  else if (k === "sued") { const x = pick(win.filter(suedOk)); ensureCase(x.id); const r = (S.recv || []).find(y => y.id === x.id && y.pay === "bad" && y.state !== "paid" && y.state !== "lost"); S.ev = { k, id: x.id, owe: r ? r.amt : 0 }; }
   else if (k === "rent") { S.rentAsk = S.office || 0; S.ev = { k }; }
   else if (k === "dgshare") { S.dgDone = true; S.ev = { k, g: Math.random() < 0.5 ? 0 : 1, m: S.money || 0 }; }
   else S.ev = { k };
@@ -32888,7 +32906,7 @@ function opsEventPop() {
     };
     step();
   };
-  const end = () => { S.ev = e.back || null; save(); renderHud(); d.remove(); if (e.k === "hire") return opsAssocScr(); if (S.merged && S.opsEnd) opsFinal(); else if (onAssignScr()) opsAssign(); };
+  const end = () => { S.ev = e.back || null; save(); renderHud(); d.remove(); if (e.k === "missed" && opsEvDone) { const f = opsEvDone; opsEvDone = null; return f(); } if (e.k === "hire") return opsAssocScr(); if (S.merged && S.opsEnd) opsFinal(); else if (onAssignScr()) opsAssign(); };
   const finish = (l, res) => {
     if (res) { draw(l, hint); d.onclick = () => resScreen(res); return; }
     draw(l, `<button class="btn primary evs-ok">확인</button>`); d.querySelector(".evs-ok").onclick = ev => { ev.stopPropagation(); end(); };
@@ -32987,10 +33005,10 @@ function opsAssign() {
     // 수임료가 비싸다며 계약하지 않은 의뢰인은 생각해 보고 온다(다음 달 다시 올 수 있음)
     S.reports.filter(r => r.status === "left").forEach(r => { S.thinkers = (S.thinkers || []).concat({ id: r.id, pay: r.pay }); });
     // 미뤄 둔 취재 요청: 맡은 사건(규모 2 이상) 중 가장 큰 사건으로. 맡은 사건이 없으면 취재도 오지 않는다
-    if (S.ev && S.ev.later && S.ev.k === "missed") { const civ = S.list.filter(x => x.who && x.who !== "out" && missedOk(BY_ID[x.id])); const x = civ[Math.floor(Math.random() * civ.length)]; if (x) ensureCase(x.id); S.ev = x ? { k: "missed", id: x.id, self: !["mgr", "sec", "inv"].some(r => crewOf(r).length) } : null; }
-    if (S.ev && S.ev.later) { const big = S.list.filter(x => x.who && x.who !== "out" && (BY_ID[x.id] || {}).tier >= 2).sort((a, b) => BY_ID[b.id].tier - BY_ID[a.id].tier)[0]; S.ev = big ? { k: S.ev.k, id: big.id } : null; }
+    // 12-23: 기일을 놓친 일은 상담·계약을 마친 뒤여야 하므로 진행을 누른 뒤(opsRun)에 고른다
+    if (S.ev && S.ev.later && S.ev.k === "press") { const noDeal = new Set(S.reports.filter(r => r.status === "left").map(r => r.id)), big = S.list.filter(x => x.who && x.who !== "out" && !noDeal.has(x.id) && (BY_ID[x.id] || {}).tier >= 2).sort((a, b) => BY_ID[b.id].tier - BY_ID[a.id].tier)[0]; S.ev = big ? { k: S.ev.k, id: big.id } : null; }
     S.phase = "hub"; save(); opsHub();
-    if (S.ev && (S.ev.k === "press" || S.ev.k === "missed")) opsEventPop();
+    if (S.ev && S.ev.k === "press") opsEventPop();
   });
 }
 // 12-03: 변호사·직원을 내보내기 전에 묻는다
@@ -33145,7 +33163,9 @@ function opsMakeReport(x, k = 0) {
       const other = (list || []).map((_, i) => i).filter(i => i !== pickI);
       if (err === "target" && !other.length) err = "kind";
       if (err === "target") pickI = other[Math.floor(Math.random() * other.length)];
-      else if (err === "kind") { verdict = Math.random() < 0.6 ? "honest" : (c.truth === "hiding" ? "liar" : "hiding"); pickI = verdict === "honest" ? null : Math.floor(Math.random() * 3); }
+      else if (err === "kind") { verdict = Math.random() < 0.6 ? "honest" : (c.truth === "hiding" ? "liar" : "hiding"); pickI = null;
+        // 12-23: 같은 사실을 다른 보기로 짚은 것(mirror·touchIndex)은 정답으로 치므로 틀린 보고서에 넣지 않는다
+        if (verdict !== "honest") { const alt = verdict === "liar" ? c.mirror : c.touchIndex, l2 = ((verdict === "liar" ? c.lies : c.suspicions) || []).map((_, i) => i).filter(i => i !== alt); if (l2.length) pickI = l2[Math.floor(Math.random() * l2.length)]; else verdict = "honest"; } }
       else {
         // 근거 누락: 가장 불리한 증거를 열어 보지 않고 '진실'로 봄. 그 증거에 단서가 있다
         verdict = "honest"; pickI = null;
@@ -33284,12 +33304,17 @@ const doomTxt = c => !c || !c.doomedNote ? "" : String(c.doomedNote).replace(/([
 // 잘못 판단하고 돌려보내자는 보고서가 드는 이유: 그럴듯하지만 증거와 상담 기록에는 근거가 없다
 const REC_WRONG = {
   civ: ["상대에게 재산이 없어 보여 이겨도 받을 돈이 없을 것 같습니다.", "청구할 수 있는 기간이 이미 지난 것 같습니다.", "의뢰인이 상대와 따로 합의한 적이 있다고 들었습니다."],
+  civDef: ["상대가 낸 증거가 많아 다투기 어려워 보입니다.", "의뢰인이 상대와 따로 합의한 적이 있다고 들었습니다."],
+  civEtc: ["청구할 수 있는 기간이 이미 지난 것 같습니다.", "의뢰인이 상대와 따로 합의한 적이 있다고 들었습니다."],
+  admin: ["소송을 낼 수 있는 기간이 이미 지난 것 같습니다.", "기관이 재량으로 정할 수 있는 처분이라 뒤집기 어려워 보입니다."],
+  family: ["법원이 받아들이기 어려운 사건으로 보입니다.", "비슷한 사건에서 받아들여지지 않은 적이 많다고 들었습니다."],
   crim: ["검사 쪽 증거가 많아 다투기 어려워 보입니다.", "의뢰인 말과 다르게 진술한 목격자가 있다고 들었습니다."]
 };
 function opsRecWhy(r) {
   const c = BY_ID[r.id];
   if (r.fixed || r.right) return doomTxt(c);
-  const l = REC_WRONG[isCrim(c) ? "crim" : "civ"];
+  const kd = kindLabel(c), def = c.indictSide === "theirs" || /^원고의 청구를 기각/.test((c.outcomes || {}).win || "");
+  const l = REC_WRONG[isCrim(c) ? "crim" : kd === "행정" ? "admin" : def ? "civDef" : kd === "가사" ? "family" : c.stake ? "civ" : "civEtc"]; // 12-23: 사건 종류와 우리 쪽 자리에 맞는 이유만
   return l[hash(r.id) % l.length];
 }
 const josaGwa = w => hasJong(w) ? "과" : "와";
@@ -33361,7 +33386,7 @@ function opsReport(i) {
   const rec = opsRecBack(r);
   const opinion = r.status === "left" ? "의뢰인이 수임료가 비싸다며 계약하지 않았습니다. 생각해 보고 다시 오겠다고 했습니다."
     : rec ? `${REC_BACK} ${opsRecWhy(r)}`.trim()
-    : `${r.over ? "재판이 쉽지 않을 수 있다고 설명하고 수임료를 낮춰 " : ""}착수금 ${won(r.fee)}, 성공보수 ${won(r.bonus)}으로 계약하겠습니다.`;
+    : `착수금 ${won(r.fee)}, 성공보수 ${won(r.bonus)}으로 계약하겠습니다.`;
   const docInner = `
       <div class="k-dh"><img src="${a.face}" alt=""><div><div class="eyebrow">사건 검토 보고서 · 담당 ${esc(a.name)} 변호사</div><h2>${esc(c.client.name)} · ${esc(c.category)}</h2></div>${isPC() || done ? "" : `<span class="k-back" id="rpBack" role="button">‹ 목록</span>`}</div>
       <div class="k-concl"><div class="k-sec">검토 결론 <span class="k-vtag ${r.verdict}">${VD_TXT[r.verdict]}</span></div><p class="k-p">${esc(lines.join(" "))} ${esc(opinion)}</p></div>
@@ -33578,7 +33603,7 @@ function bestPlay(c, knows, hasK = true) {
 const noise = () => { const r = Math.random(); return r < 0.2 ? -1 : r > 0.8 ? 1 : 0; };
 const resOf = (sc, c) => c.doomed ? "lose" : sc >= 3 ? "win" : sc >= 1 ? "partial" : "lose";
 // 재판을 보는 중인 사건과 다음 재판으로 넘어가는 함수(저장에는 넣지 않는다)
-let opsJobCur = null, opsNextFn = null;
+let opsJobCur = null, opsNextFn = null, opsEvDone = null; // opsEvDone: 이벤트를 마친 뒤 이어서 할 일(변론기일을 놓친 일 → 재판)
 function opsRun(watch) {
   S.opsJob = null;
   // 상담 안 한 손님은 떠남, 계약만 하고 준비 안 한 손님은 기본으로 준비
@@ -33617,6 +33642,8 @@ function opsRun(watch) {
   });
   const jobs = ready.map(t => ({ kind: "me", t, slip: t.slip, vs: t.vs })).concat(oks.map(r => ({ kind: "as", r, slip: r.slip, vs: r.vs })));
   S.mon.total = ready.length + oks.length;
+  // 12-23: 변론기일을 놓친 일. 이번 달 재판할 민사 사건 가운데 하나로 정하고, 이야기가 끝나면 재판으로 넘어간다
+  if (S.ev && S.ev.k === "missed" && S.ev.later) { const civ = ready.concat(oks).filter(x => missedOk(BY_ID[x.id])), x = civ[Math.floor(Math.random() * civ.length)]; S.ev = x ? { k: "missed", id: x.id } : null; }
   save();
   let k = 0;
   const next = () => {
@@ -33629,6 +33656,7 @@ function opsRun(watch) {
     }
     opsSettleJob(j, null); next();
   };
+  if (S.ev && S.ev.k === "missed" && BY_ID[S.ev.id]) { opsEvDone = next; return opsEventPop(); }
   next();
 }
 // 재판 한 건의 결과를 기록(점수가 없으면 계산)
@@ -33695,7 +33723,7 @@ function opsBook(c, who, res, fee, bonus, pay, slip, err) {
   const want = res === "win" ? 1 + c.tier : res === "partial" ? 0 : -(1 + c.tier);
   // 명성은 실제로 바뀐 만큼 적는다(사무실 상한에 막히면 덜 오른다)
   const repD = opsRepAdd(want);
-  if (S.press && S.press.id === c.id) { if (res === "lose") { const d2 = opsRepAdd(-2); S.suitNews = (S.suitNews || []).concat({ t: `${myQ()}, 보도됐던 ${c.client.name} 씨 사건 패소`, s: "지난번 취재 기사가 난 사건이다.", bad: "명성 하락", img: "assets/court-2.webp", v: nwViews(0) }); } S.press = null; }
+  if (S.press && S.press.id === c.id) { if (res === "lose") { const d2 = opsRepAdd(-2); S.suitNews = (S.suitNews || []).concat({ t: `${myQ()}, 보도됐던 ${c.client.name} 씨 사건 ${resultLabel(c, "lose")}`, s: "지난번 취재 기사가 난 사건이다.", bad: "명성 하락", img: "assets/court-2.webp", v: nwViews(0) }); } S.press = null; }
   S[res === "win" ? "w" : res === "partial" ? "p" : "l"] = (S[res === "win" ? "w" : res === "partial" ? "p" : "l"] || 0) + 1;
   if (b > 0) {
     const due = pay === "good" ? S.day + 1 : pay === "late" ? S.day + 1 + Math.ceil(Math.random() * 3) : S.day + 1;
@@ -33765,7 +33793,7 @@ function opsSettle() {
     let bonus = 0;
     S.recv.forEach(x => {
       if (x.state === "wait" && x.due <= S.day) { if (x.pay === "bad") x.state = "bad"; else { x.state = "paid"; bonus += x.amt; } }
-      if (x.state === "suit" && x.due <= S.day) { const c = BY_ID[x.id]; const rich = !!c && payStyle(c) !== "poor", hid = rich && Math.random() >= (x.rate || 1), ok = rich && !hid; if (ok) { x.state = "paid"; bonus += x.amt; } else x.state = "lost"; /* 12-04 작가: 독촉하는 사이 재산을 빼돌릴 확률이 올라간다(rate = 받을 확률) */ S.suitNews = (S.suitNews || []).concat(ok ? { t: `${myQ()}, ${x.name} 씨 상대 밀린 보수 강제집행`, s: `지급명령이 확정되어 ${won(x.amt)}을 받았다.`, img: "assets/court-2.webp", v: nwViews(0) } : { t: `${x.name} 씨, 지급명령 확정에도 보수 안 내`, s: hid ? "독촉하는 사이 재산을 빼돌려 강제집행으로도 받지 못했다." : "재산이 없어 강제집행으로도 받지 못했다.", bad: "보수 못 받음", img: "assets/court-2.webp", v: nwViews(0) }); }
+      if (x.state === "suit" && x.due <= S.day) { const c = BY_ID[x.id], void_ = !!c && isCrim(c), rich = !!c && !void_ && payStyle(c) !== "poor", hid = rich && Math.random() >= (x.rate || 1), ok = rich && !hid; if (ok) { x.state = "paid"; bonus += x.amt; } else x.state = "lost"; /* 12-04 작가: 독촉하는 사이 재산을 빼돌릴 확률이 올라간다(rate = 받을 확률) */ S.suitNews = (S.suitNews || []).concat(void_ ? { t: `${x.name} 씨, 성공보수 지급명령에 이의`, s: "형사사건 성공보수 약정은 무효여서 받지 못했다.", bad: "보수 못 받음", img: "assets/court-2.webp", v: nwViews(0) } : ok ? { t: `${myQ()}, ${x.name} 씨 상대 밀린 보수 강제집행`, s: `지급명령이 확정되어 ${won(x.amt)}을 받았다.`, img: "assets/court-2.webp", v: nwViews(0) } : { t: `${x.name} 씨, 지급명령 확정에도 보수 안 내`, s: hid ? "독촉하는 사이 재산을 빼돌려 강제집행으로도 받지 못했다." : "재산이 없어 강제집행으로도 받지 못했다.", bad: "보수 못 받음", img: "assets/court-2.webp", v: nwViews(0) }); }
     });
     // 독촉으로 이번 달 받은 돈(이미 현금에 들어감)도 성공보수 매출에 넣는다
     S.money += bonus; S.mon.bonus = bonus + (S.mon.late || 0);
@@ -33821,7 +33849,7 @@ function opsAfterYear() {
 // 3년 결산: 순자산과 등급. 등급 점수 = 순자산 × (0.85 + 0.3 × 보고서 검토 정확도)
 function opsNet() {
   // 받을 돈: 떼먹는 의뢰인의 대기 보수와 재산 없는 의뢰인의 지급명령 건은 받을 수 없으니 뺀다
-  const recv = (S.recv || []).filter(x => (x.state === "wait" && x.pay !== "bad") || (x.state === "suit" && !(BY_ID[x.id] && payStyle(BY_ID[x.id]) === "poor"))).reduce((a, x) => a + (x.state === "suit" ? Math.round(x.amt * (x.rate || 1) / 10) * 10 : x.amt), 0); // 지급명령 중인 돈은 받을 확률만큼만 센다
+  const recv = (S.recv || []).filter(x => (x.state === "wait" && x.pay !== "bad") || (x.state === "suit" && !(BY_ID[x.id] && (isCrim(BY_ID[x.id]) || payStyle(BY_ID[x.id]) === "poor")))).reduce((a, x) => a + (x.state === "suit" ? Math.round(x.amt * (x.rate || 1) / 10) * 10 : x.amt), 0); // 지급명령 중인 돈은 받을 확률만큼만 센다
   // 이전에 실제로 쓴 돈(예전 저장은 그때 이전 비용으로 계산)
   const moved = S.movedPaid > 0 ? S.movedPaid : OFFICES.slice(1, (S.office || 0) + 1).reduce((a, o) => a + o.cost, 0);
   const net = S.money + Math.round(recv / 2) + Math.round(moved / 2);
@@ -33850,7 +33878,7 @@ const OPS_END = {
     { text: "큰돈은 못 벌었다. 그래도 문을 열고 들어오는 사람의 이름을 전부 안다." }] }),
   D: (f, r) => ({ head: `「${f}」, 3년째 자리 못 잡아`, body: `법률시장 경쟁이 거세지면서 자리를 잡지 못한 소형 법인이 늘고 있다. 창립 3년 차 「${f}」도 수임 건수와 매출이 3년 내내 제자리에 머물렀다. 업계에서는 변호사 수 증가와 수임료 하락이 겹친 결과로 보고 있다.`, lines: [
     { text: "3년 동안 번 돈은 대부분 월급과 월세로 나갔다." },
-    { text: "동기들은 법인을 정리하자고 한다. 아직 답하지 않았다." },
+    { text: (S.dgDone ? "남은 동기는" : "동기들은") + " 법인을 정리하자고 한다. 아직 답하지 않았다." },
     { text: "돈은 남기지 못했다. 그래도 의뢰인 말과 증거를 맞춰 보는 법은 몸에 익었다. 내일도 사무실 문을 연다." }] })
 };
 // 함께한 사람들의 마지막 한마디 [잘된 판, 안된 판]
@@ -34051,7 +34079,7 @@ function opsMovePop() {
   const conds = opsMoveConds(i), need = conds.filter(x => !x.ok), j = i - 1;
   const ro = n => n + (hasJong(n) && !rieul(n) ? "으로" : "로");
   const pct = u => u ? `+${Math.round(u * 100)}%` : "기본";
-  const rows = [["월세", won(cur.rent), won(o.rent)], ["생활비", won(cur.live), won(o.live)], ["고용 변호사 정원", ASSOC_CAP[j] + "명", ASSOC_CAP[i] + "명"], ["직원 정원", CREW_CAP[j] + "명", CREW_CAP[i] + "명"],
+  const rows = [["월세", won(opsRent()), won(o.rent)], ["생활비", won(cur.live), won(o.live)], ["고용 변호사 정원", ASSOC_CAP[j] + "명", ASSOC_CAP[i] + "명"], ["직원 정원", CREW_CAP[j] + "명", CREW_CAP[i] + "명"],
     ["사건 규모", tierTxt(cur.tiers), tierTxt(o.tiers)], ["명성 상한", cur.repCap, o.repCap], ["수임료", pct(cur.up), pct(o.up)]];
   const notes = [OPS_OFFICE_FX[i] ? `이전하면 ${OPS_OFFICE_FX[i].replace(/줄어듦$/, "줄어듭니다.").replace(/찾아옴$/, "찾아옵니다.")}` : "",
     S.interior ? `인테리어가 0단계가 됩니다(지금 ${S.interior}단계).` : "인테리어는 0단계부터 다시 합니다.",
