@@ -2115,6 +2115,8 @@ function pickLie() {
     // 오답 항목에 세 번째 칸(대꾸)이 있으면 그 말을 한다
     if (i !== c.keyLie && i !== c.altLie) return missed(c.lies[i][2] || "그건 진짜 그랬다니까요. 확인해 보셔도 돼요.", judge);
     const named = a => a.map(([w, t]) => [w === "h" ? H[c.hero].n : c.client.n, t]);
+    // 12-22 작가: 정해 둔 증거가 없는 장(남주 2장 조경숙)은 거짓말로 짚어도 증거를 내라고 하지 않고 바로 털어놓는다
+    if (!c.press.steps && !c.keyCard) { G.confessed = true; G.flags.confessed = true; return say([...named(c.press.open), ...named(c.press.show(G)), ...named(c.press.close || []), ...confessLines(), ...(c.confessPick ? [] : [[null, c.after]])], confessEnd, c.client.img); }
     const steps = c.press.steps || [{ card: c.keyCard, show: c.press.show }];
     // 증거가 여럿이면 순서와 상관없이, 아직 안 낸 것 중 맞는 것을 내면 된다. 다 내면 마무리 대사(close) 뒤 자백
     const left = steps.map((s, i) => i), used = new Set();
@@ -3896,8 +3898,7 @@ CH.m2 = { hero: "m", title: "남주 2장 · 황폐한 집", no: "2034가합58213
     } }] },
   file: ["지반조사 정산서: 시추공 24개분", "도원컨설팅 용역비 86억", "법무법인 포슈 자문의견서: 대법원 2011. 2. 30. 판결 인용"]
 };
-// 거짓말로 짚을 때 내밀 증거: 진술서 자체 또는 방송 일지
-CH.m2.press.steps = [{ card: "stmt", cards: ["log"], show: CH.m2.press.show }];
+// 12-22 작가: 거짓말로 짚어도 증거를 내밀 필요 없이 바로 털어놓는다(전에는 진술서나 방재실 일지를 내야 했다)
 
 // 12-10 인물편람: 증거 화면의 인물 칸에 나오는 사람(그 장에서 만난 사람만, show가 있으면 그 조건). 처음 나올 때 알 수 있는 사실만 쓴다
 CH.m2.cast = [
