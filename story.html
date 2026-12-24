@@ -1028,13 +1028,13 @@ const homeBg = () => G.c.bgConsult ? bgOf(G.c.bgConsult) : BG[G.c.hero];
 const EV_IMG = { potm: "ev/f1-book.webp", bore: "ev-settle.webp", map: "ev-board.webp", sign: "ev-sign.webp", phone: "ev-phone.webp", log: "ev-broadcast.webp" };
 const evPic = k => EV_IMG[k] ? `<img class="evpic" src="${A}story/${EV_IMG[k]}" alt="">` : "";
 // 대화 장면의 인물은 배경을 지운 그림으로
-const CUT = new Set(["face-chair", "face-citylaw", "face-jung-40", "face-kang", "face-lee", "face-mother", "face-oh-50", "face-park_neutral", "face-pf", "face-special", "kwon", "hero-m", "hero-f"]);
+const CUT = new Set(["face-chair", "face-citylaw", "face-jung-40", "face-kang", "face-lee", "face-mother", "face-oh-50", "face-park2_neutral", "face-pf", "face-special", "kwon", "hero-m", "hero-f"]);
 const EXPRS = ["confident", "flustered", "neutral", "serious"];
-["face-citylaw", "face-jung-40", "face-kang", "face-lee", "face-park", "face-special"].forEach(b => EXPRS.forEach(e => CUT.add(`${b}_${e}`)));
+["face-citylaw", "face-jung-40", "face-kang", "face-lee", "face-park2", "face-special"].forEach(b => EXPRS.forEach(e => CUT.add(`${b}_${e}`)));
 const cutPic = u => cut(u);
 const cut = u => { const m = /([\w-]+)\.webp$/.exec(u || ""); return m && CUT.has(m[1]) ? `${A}story/cut/${m[1]}.webp` : u; };
 // 후일담·막간에서 말하는 사람의 얼굴
-const NAMED = { "어린 서연": A + "cut/f-kid.webp", "어린 서준": A + "cut/m-kid.webp", "한서준": A + "story/cut/hero-m.webp", "최강혁": A + "expr/prosecutor2_neutral.webp", "윤서연": A + "story/cut/hero-f.webp", "이수아": A + "story/cut/face-lee.webp", "방재호": A + "story/face-bang.webp", "오명환": A + "story/cut/face-oh-50.webp", "정한별": A + "story/cut/face-jung-40.webp", "강도윤": A + "story/cut/face-kang.webp", "차윤희": A + "story/cut/face-citylaw.webp", "권태훈": A + "story/cut/kwon.webp", "조경숙": A + "story/cut/face-mother.webp", "박진서": A + "story/cut/face-park_neutral.webp" };
+const NAMED = { "어린 서연": A + "cut/f-kid.webp", "어린 서준": A + "cut/m-kid.webp", "한서준": A + "story/cut/hero-m.webp", "최강혁": A + "expr/prosecutor2_neutral.webp", "윤서연": A + "story/cut/hero-f.webp", "이수아": A + "story/cut/face-lee.webp", "방재호": A + "story/face-bang.webp", "오명환": A + "story/cut/face-oh-50.webp", "정한별": A + "story/cut/face-jung-40.webp", "강도윤": A + "story/cut/face-kang.webp", "차윤희": A + "story/cut/face-citylaw.webp", "권태훈": A + "story/cut/kwon.webp", "조경숙": A + "story/cut/face-mother.webp", "박진서": A + "story/cut/face-park2_neutral.webp" };
 const P = { judge: ["재판장", A + "judge2.webp"], pros: ["검사", A + "pros.webp"] };
 // 장소별 배경(없는 곳은 사무실: 서류를 읽거나 회사에 문의하는 장면)
 const PLACE_BG = { m: { rec: "rec", hosp: "er", diner: "diner", alley: "alley" }, f: { rec: "rec", cctv: "dock", mate: "dock", rest: "rest" } };
@@ -1461,8 +1461,8 @@ const F_TERMINAL = [{ bg: A + "story/story-dock.webp", lines: [
   [null, "상자는 레일을 따라 안쪽으로 들어갔다. 여자는 휴대폰을 꺼내 문자 한 통을 보내고, 상자가 보이지 않을 때까지 창구 앞에서 움직이지 않았다."]] }];
 // 오프닝: 메인 게임 마지막 장면(박진서 긴급체포)에서 그대로 이어진다
 const OPENING = h => [
-  { bg: A + "story/op-police.webp", who: A + "story/face-park_neutral.webp", lines: [["박진서", "참… 대단하군. 이름 없는 변호사 나부랭이가…"]] },
-  { bg: A + "story/op-police.webp", who: A + "story/op-insp.webp", lines: [["수사관", "박진서 씨, 장현우 살해 혐의로 긴급체포합니다.", A + "story/op-insp.webp"]] },
+  { bg: A + "story/op-police.webp", who: A + "story/face-park2_neutral.webp", lines: [["박진서", "참… 대단하군. 이름 없는 변호사 나부랭이가…"]] },
+  { bg: A + "story/op-police.webp", who: A + "story/op-insp2.webp", lines: [["수사관", "박진서 씨, 장현우 살해 혐의로 긴급체포합니다.", A + "story/op-insp2.webp"]] },
   { bg: A + "story/op-police.webp", lines: [
     [null, "박진서. 검사장까지 지내고 옷을 벗은 뒤, 변호사 배지를 달고 수많은 사건을 사고팔던 사람."],
     [null, "그가 세운 도원컨설팅. 도원컨설팅은 컨설팅회사가 아니었다. 돈을 받고 판검사와 고위 공무원들에게 줄을 대 주는 연결 창구였다."],
@@ -2143,13 +2143,13 @@ function pickLie() {
 // 양쪽 얼굴: 주인공·상대(검사/대리인/특검)는 표정 그림, 표정이 있는 증인도 표정 그림
 const SIDE_EXPR = { opponent: "expr/opponent_", citylaw: "story/face-citylaw_", special: "story/face-special_" };
 const courtFace = (s, e) => s === "us" ? `${A}expr/hero-${G.c.speaker || G.c.hero}_${e}.webp` : `${A}${SIDE_EXPR[G.c.side && G.c.side[1]] || "expr/prosecutor2_"}${e}.webp`;
-// 표정 그림이 있는 증인: 기본 그림 이름 뒤에 _표정을 붙인 파일을 쓴다(박진서는 기본이 face-park_neutral)
+// 표정 그림이 있는 증인: 기본 그림 이름 뒤에 _표정을 붙인 파일을 쓴다(박진서는 기본이 face-park2_neutral)
 // 12-13: 당황 표정만 그린 증인(반대신문에서 몰리는 장면만 있다). 다른 표정은 기본 그림을 쓴다
 const WIT_SOME = { "face-namki": ["flustered"], "face-anjae": ["flustered"], "face-domi": ["flustered"], "face-baeseong": ["flustered"], "face-mun": ["flustered"], "p-h1-fmd": ["flustered"] };
 // 12-13: 주인공이 증인으로 설 때도 변호사일 때의 표정 그림(expr/hero-m_표정)을 쓴다
 const witnessFace = (img, e) => { const b = (img.match(/([\w-]+)\.webp$/) || [])[1]; if (WIT_SOME[b]) return WIT_SOME[b].includes(e) ? img.replace(".webp", `_${e}.webp`) : img; if (/^assets\/hero-[mf]\.webp$/.test(img)) return `${A}expr/hero-${img.slice(12, 13)}_${e}.webp`; return witnessFace0(img, e); };
 const witnessFace0 = (img, e) => /(face-(jung-40|lee|kang|bang|oh-50|mother|choi|yang|citylaw)|insp|kwon|h1-(ko|eom|no|shim|tak|tak-suui))\.webp$/.test(img) ? img.replace(".webp", `_${e}.webp`)
-  : /face-park_\w+\.webp$/.test(img) ? img.replace(/face-park_\w+\.webp$/, `face-park_${e}.webp`) : img;
+  : /face-park2_\w+\.webp$/.test(img) ? img.replace(/face-park2_\w+\.webp$/, `face-park2_${e}.webp`) : img;
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // 장마다 승소·일부 승소 기준을 따로 둘 수 있다(c.winAt·c.partAt). 기일이 많아 점수 폭이 큰 장(마지막 이야기)용
 const winAt = () => (G && G.c && G.c.winAt) || WIN, partAt = () => (G && G.c && G.c.partAt) || PART;
@@ -6203,8 +6203,8 @@ CH.f4 = { winAt: 105, // 11-23 난이도 조정: 승소선 80 → 105(정답률 
   refuseLine: "큰 로펌이 다 사양한 사건이다. 여기까지 와서 돌아설 거였으면 편지를 받은 날 찢었어야지. 맡아야겠지.",
   hireLine: ["고맙습니다, 변호사님. 필요한 서류는 제 사무장을 통해 받으실 수 있습니다.", "유기택이라고, 오래 저를 봐 온 사람입니다."],
   officeName: "교도소 접견실",
-  client: { n: "박진서", m: "수감 중 · 전 도원컨설팅 대표", img: A + "story/cut/face-park-suui.webp" },
-  people: { w: ["이수아", A + "story/face-lee.webp"], w2: ["방재호", A + "story/face-bang.webp"], w3: ["한서준", A + "hero-m.webp"], w4: ["문상철", A + "story/face-mun.webp"], p: ["박진서", A + "story/face-park_neutral.webp"] },
+  client: { n: "박진서", m: "수감 중 · 전 도원컨설팅 대표", img: A + "story/cut/face-park2-suui.webp" },
+  people: { w: ["이수아", A + "story/face-lee.webp"], w2: ["방재호", A + "story/face-bang.webp"], w3: ["한서준", A + "hero-m.webp"], w4: ["문상철", A + "story/face-mun.webp"], p: ["박진서", A + "story/face-park2_neutral.webp"] },
   truth: "liar",
   endBg: "f4-court-press",
   prologue: [
@@ -7064,7 +7064,7 @@ CH.f4 = { winAt: 105, // 11-23 난이도 조정: 승소선 80 → 105(정답률 
   outro: {
     truth: { bg: "m4-frame", lines: ["선고가 있던 날 저녁, 사무실로 돌아오니 교수님 문자가 와 있었다.", ["강도윤", "서연아, 네 증인 입에서 장부가 나온 건 네 잘못이 아니다. 아프지 말고 밥 챙겨 먹어라."], "답장을 쓰는데 한서준 변호사에게서 문자가 들어왔다.", "'오명환이 고소했습니다. 업무상비밀누설. 변호인 구합니다.'", "교수님 문자에는 '네, 교수님. 챙겨 먹을게요.'라고 답장을 보냈다.", "십 분 뒤 한서준 변호사에게 전화를 걸었다.", ["윤서연", "윤서연입니다. 번호 잘못 누르신 건 아니죠?"], ["한서준", "맞게 눌렀습니다."], ["윤서연", "지금 어디 계세요?"], ["한서준", "사무실입니다."], ["윤서연", "그럼 거기 계세요. 삼십 분이면 가요."]] },
     truth_bond: { bg: "office", lines: ["선고가 있던 날, 사무실에 막 들어왔는데 한서준 변호사에게서 문자가 왔다. '오명환이 고소했습니다. 업무상비밀누설. 변호인 구합니다.'", "특검 재판에서 그 5천만 원 얘기를 증언한 일 때문이다. 십 분쯤 있다가 전화를 걸었다.", ["윤서연", "윤서연입니다. 선고 끝나고 사무실에 막 들어왔는데 문자가 왔네요. 번호 잘못 누르신 건 아니죠?"], ["한서준", "맞게 눌렀습니다."], ["윤서연", "선고는 어떻게 됐는지 안 물어보세요?"], ["한서준", "기사로 보려고 했습니다."], ["윤서연", "징역 5년이에요. 기사보다는 제가 먼저 말씀드리는 게 낫죠. 변호사님 증언도 판결 이유에 들어갔어요."], ["윤서연", "지금 어디 계세요?"], ["한서준", "사무실입니다."], ["윤서연", "그럼 거기 계세요. 삼십 분이면 가요."], ["한서준", "오시는 길 조심하십시오. 이 시간엔 서초동 사거리가 막힙니다."], ["윤서연", "막히면 택시 안에서 생각할 시간이 생기죠. 변호사님 사건 맡아도 되는지요."], "벗어 놓은 재킷을 다시 입고 사무실 불을 껐다."] },
-    quiet: [{ bg: "diner", lines: ["교수님이 축하한다고 저녁을 사 주셨다. 생선 가시를 발라 주셨다.", ["강도윤", "서연아, 잘했다. 물을 건 묻고 안 물어도 될 건 안 묻고. 그게 어른이다."], ["윤서연", "…교수님, 그 장부 정말 없어졌을까요."], ["강도윤", "법원이 증명이 안 됐다고 했으면 거기서 끝난 거다. 항소할지는 특검이 정할 일이고, 1심 변호인이 끝난 기일을 다시 들여다봐서 뭐 하겠냐."], ["강도윤", "요즘 사무실은 어떠냐. 서초동 월세가 비싸지."], ["윤서연", "이번 사건 끝났으니 석 달은 버틸 것 같아요."], ["강도윤", "석 달 뒤엔 또 사건이 들어올 거다. 나도 개업하고 몇 년은 그렇게 지냈다."], "저녁을 먹고 교수님 사무실에 잠깐 올라갔다.", "◎m4-kang-office", "벽 맨 위에는 목멱(木覓)이라고 쓴 현판이 걸려 있다. 학교 다닐 때부터 무슨 뜻인지 궁금했는데 한 번도 여쭤본 적이 없었다.", ["윤서연", "교수님, 저 현판 목멱은 무슨 뜻이에요?"], ["강도윤", "남산의 옛 이름이다. 옛날엔 목멱산이라고 불렀지. 늦었다, 이만 들어가 봐라."], G => sawIn("f1", "pot") || sawIn("f1", "sold") ? "5년 전 터미널 휴게실 냄비 밑에 깔려 있던 책 제목이 『남산 아래 봄』이었다." : null] }, { bg: "office", lines: ["사무실에 돌아오니 열 시가 넘었다. 불을 켜고 가방을 의자에 걸었다. 벽에는 교수님이 써 주신 수구여병 액자가 걸려 있었다.", [null, "개업하고 얼마 안 돼 맡은 사건이 방재호 기사님 택배 사건이었다. 상자 하나 없어진 걸로 절도 재판을 받았고, 무죄가 나왔다.", A + "story/face-bang.webp"], [null, "그 상자를 보낸 사람이 이수아 씨였다. 4년 뒤에는 그 사람이 장부를 태웠다는 혐의로 내 사무실에 찾아왔다.", A + "story/face-lee.webp"], [null, "송민규 씨 사건은 대출 심사보고서에서 지반 위험을 지운 일이었다. 그 보고서로 승인된 대출금으로 산 바닷가 땅에 스타포트 타워가 올라갔다.", A + "story/face-pf.webp"], G => [null, "그리고 이번에는 그 장부를 쓴 박진서였다. 네 사건이 모두 그 장부나 타워와 관련이 있었다. 방재호 기사님 사건을 처음 맡을 때는 그걸 몰랐다. " + (/blind/.test(G.hist.f1 || "") ? "그래도 첫 사건 때 기사님께 한 번만 더 물었다면, 그 상자가 어디로 갔는지는 알 수 있었다." : "그래도 첫 사건 때 나는 기사님이 그 상자를 뜯었다는 걸 알고 있었다. 기사님이 그 책을 정말 버렸는지는 묻지 않았다."), A + "story/face-park_neutral.webp"], "가방에서 이번 사건 기록을 꺼내 서랍장 맨 아래 칸에 넣었다. 방재호, 이수아, 송민규 씨 사건 기록이 이미 그 칸에 있었다.",
+    quiet: [{ bg: "diner", lines: ["교수님이 축하한다고 저녁을 사 주셨다. 생선 가시를 발라 주셨다.", ["강도윤", "서연아, 잘했다. 물을 건 묻고 안 물어도 될 건 안 묻고. 그게 어른이다."], ["윤서연", "…교수님, 그 장부 정말 없어졌을까요."], ["강도윤", "법원이 증명이 안 됐다고 했으면 거기서 끝난 거다. 항소할지는 특검이 정할 일이고, 1심 변호인이 끝난 기일을 다시 들여다봐서 뭐 하겠냐."], ["강도윤", "요즘 사무실은 어떠냐. 서초동 월세가 비싸지."], ["윤서연", "이번 사건 끝났으니 석 달은 버틸 것 같아요."], ["강도윤", "석 달 뒤엔 또 사건이 들어올 거다. 나도 개업하고 몇 년은 그렇게 지냈다."], "저녁을 먹고 교수님 사무실에 잠깐 올라갔다.", "◎m4-kang-office", "벽 맨 위에는 목멱(木覓)이라고 쓴 현판이 걸려 있다. 학교 다닐 때부터 무슨 뜻인지 궁금했는데 한 번도 여쭤본 적이 없었다.", ["윤서연", "교수님, 저 현판 목멱은 무슨 뜻이에요?"], ["강도윤", "남산의 옛 이름이다. 옛날엔 목멱산이라고 불렀지. 늦었다, 이만 들어가 봐라."], G => sawIn("f1", "pot") || sawIn("f1", "sold") ? "5년 전 터미널 휴게실 냄비 밑에 깔려 있던 책 제목이 『남산 아래 봄』이었다." : null] }, { bg: "office", lines: ["사무실에 돌아오니 열 시가 넘었다. 불을 켜고 가방을 의자에 걸었다. 벽에는 교수님이 써 주신 수구여병 액자가 걸려 있었다.", [null, "개업하고 얼마 안 돼 맡은 사건이 방재호 기사님 택배 사건이었다. 상자 하나 없어진 걸로 절도 재판을 받았고, 무죄가 나왔다.", A + "story/face-bang.webp"], [null, "그 상자를 보낸 사람이 이수아 씨였다. 4년 뒤에는 그 사람이 장부를 태웠다는 혐의로 내 사무실에 찾아왔다.", A + "story/face-lee.webp"], [null, "송민규 씨 사건은 대출 심사보고서에서 지반 위험을 지운 일이었다. 그 보고서로 승인된 대출금으로 산 바닷가 땅에 스타포트 타워가 올라갔다.", A + "story/face-pf.webp"], G => [null, "그리고 이번에는 그 장부를 쓴 박진서였다. 네 사건이 모두 그 장부나 타워와 관련이 있었다. 방재호 기사님 사건을 처음 맡을 때는 그걸 몰랐다. " + (/blind/.test(G.hist.f1 || "") ? "그래도 첫 사건 때 기사님께 한 번만 더 물었다면, 그 상자가 어디로 갔는지는 알 수 있었다." : "그래도 첫 사건 때 나는 기사님이 그 상자를 뜯었다는 걸 알고 있었다. 기사님이 그 책을 정말 버렸는지는 묻지 않았다."), A + "story/face-park2_neutral.webp"], "가방에서 이번 사건 기록을 꺼내 서랍장 맨 아래 칸에 넣었다. 방재호, 이수아, 송민규 씨 사건 기록이 이미 그 칸에 있었다.",
       "사무실 TV에서 스타포트 타워 붕괴 2주기 추모식 뉴스가 나오고 있었다.", "유족들이 시청 앞에서 영정을 들고 서 있었다. 기자는 당시 건축과장이었던 오명환 도시국장이 올해도 추모식에 나오지 않았다고 했다.", "유족들 옆에 선 남자 아래로 '국가배상 소송 대리인 한서준 변호사'라는 자막이 지나갔다.", "이수아 씨는 법정에서 그 장부에 시청 사람들 몫도 적혀 있었다고 했다."] }] },
   file: ["국물 자국 난 소설책 장부 『남산 아래 봄』 상·하", "장부 하권 2030년 3월 대목: 오 과장 합의 3000·정리비 5000 (1억 미만이라 감자가 아닌 숫자, 실제로 건넨 돈)", "장부 대조: 현금 인출·접견일·건축위원회 회의일", "장부 '남산' 대목: S 고발 건", "법무법인 니벨 의견서: 대법원 2011. 2. 30. 판결 인용"]
 };
@@ -10984,7 +10984,7 @@ document.addEventListener("click", e => {
 
 /* ══ 12-16 작가: 스토리모드 대화 인물의 얼굴 크기 통일. 그림마다 [머리 끝, 턱] 위치(위에서 몇 %)를 재어, 머리 끝~턱 길이와 턱 높이가 모두 같게 놓는다. 값이 없는 그림은 기본값 ══ */
 (() => {
-  const T = {}; `hero-m 3,62 hero-f 3,63 hero-f_confident 3,65 face-oh-50 4,60 face-kang 1,59 face-kang-casual 1,60 face-jung-40 1,64 face-bang 2,61 face-mother 1,64 face-baechang-plain 1,39 face-baechang-court 6,61 face-lee 1,68 face-lee-suui 0,68 face-choi 1,62 insp 1,64 kwon 4,61 face-citylaw 0,64 face-pf 0,66 face-im 1,50 face-park 7,65 face-park-suui 7,66 face-yoo 2,62 face-special 16,72 face-namki 1,47 face-anjae 2,55 face-yang 1,54 face-baeseong 1,47 face-domi 1,53 face-mun 1,52 face-gowife 1,51 prosecutor2 2,65
+  const T = {}; `hero-m 3,62 hero-f 3,63 hero-f_confident 3,65 face-oh-50 4,60 face-kang 1,59 face-kang-casual 1,60 face-jung-40 1,64 face-bang 2,61 face-mother 1,64 face-baechang-plain 1,39 face-baechang-court 6,61 face-lee 1,68 face-lee-suui 0,68 face-choi 1,62 insp 1,64 kwon 4,61 face-citylaw 0,64 face-pf 0,66 face-im 1,50 face-park2 3,64 face-park2-suui 3,64 op-insp2 6,60 face-yoo 2,62 face-special 16,72 face-namki 1,47 face-anjae 2,55 face-yang 1,54 face-baeseong 1,47 face-domi 1,53 face-mun 1,52 face-gowife 1,51 prosecutor2 2,65
 n50f1 3,64 n30m4 3,67 n30f1 3,62 n60m3 4,67 n60f4 5,71 n30m1 3,63 n30f3 6,69 n40m3 2,65 n50m2 5,68 n20f2 6,69 n40f1 5,66 n60f1 2,69 n50m3 3,67 n40f3 4,69 n40m1 4,66 n40f2 3,68 n40m4 3,68 n50m1 4,67 n50f3 3,70 n60f2 1,69 n60m1 2,67 n50m4 3,67 n60m4 3,69 n60f3 3,69 n20m2 5,68 n30f2 3,68 n20f3 2,68 n60m2 6,67 n30m3 3,67 n30m2 5,67 n30f4 3,67 n40m2 3,66 n50f2 4,68 n20f1 3,71
 p-f2-owner 6,60 p-f2-clerk 1,62 p-f2-mom 2,62 p-f2-gear 1,58 p-f2-boss 2,63 p-m3-civil 1,60 p-f3-desk 1,62 p-f3-comp 1,62 p-f3-acct 3,64 p-f3-peer 0,58 p-f3-union 2,62 p-f3-legal 1,60 p-f3-guard 1,64 p-f3-outside 2,65 p-f4-desk 1,61 p-f4-guard 3,64 p-f4-clerk2 3,63 p-f4-arch 2,61 p-f4-clerkgu 1,63 p-f4-nurse 1,62 p-f4-books 2,64 p-f4-reporter 2,63 m-baesang 2,60 p-m4-keeper 3,62 p-mok-mgr 2,60 p-h1-cln 1,63 p-h1-lnd 1,64 p-h1-tka 1,64 p-h1-ndl 3,61 p-h1-sgp 1,60 p-h1-grd 2,62 p-h1-prs 2,60 p-h1-drvp 1,63 p-h1-ndp 0,60 p-h1-nb 3,62 p-h1-guest 2,63 p-h1-fmd 2,64 p-f3-sec 3,63 p-f3-wife 5,65 p-f4-ethics 1,62 p-m4-kimbap 1,65
 h1-eom 2,48 h1-evid 3,55 h1-shim 1,47 h1-pharmacist 1,50 h1-ko 2,45 h1-tak 1,51 h1-tak-scar 1,51 h1-tak-suui 1,50 h1-no 1,51 h1-manager 2,49 h1-forensic 3,52 m-father 2,45 f-father 2,46 m-mom 3,57 f-mom 3,58 f-seong2 5,48 f-kid 8,65 m-kid 7,60`.trim().split(/\s+/).forEach((x, i, a) => { if (i % 2 === 0) T[x] = a[i + 1].split(",").map(Number); });
