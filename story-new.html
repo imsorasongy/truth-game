@@ -805,6 +805,7 @@ html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a
 html:not(.pc) body :is(.smenu-pop, .staff-pop) .btn.btn[data-a]::before { content: "" !important; display: block !important; position: absolute; left: 15px; top: 50%; width: 28px; height: 28px; transform: translateY(-50%); background: center / contain no-repeat; filter: drop-shadow(0 2px 2px #000a); }
 html:not(.pc) body :is(.smenu-pop, .staff-pop) .btn.btn[data-a="save"]::before { background-image: url("_기획/새화면/img/icons/menu_save.webp"); }
 html:not(.pc) body :is(.smenu-pop, .staff-pop) .btn.btn[data-a="load"]::before { background-image: url("_기획/새화면/img/icons/menu_load.webp"); }
+html:not(.pc) body :is(.smenu-pop, .staff-pop) .btn.btn[data-a="ency"]::before { background-image: url("_기획/새화면/img/icons/menu_dict.webp"); }
 html:not(.pc) body :is(.smenu-pop, .staff-pop) .btn.btn[data-a="snd"]::before { background-image: url("_기획/새화면/img/icons/menu_snd.webp"); }
 html:not(.pc) body :is(.smenu-pop, .staff-pop) .btn.btn[data-a="home"]::before { background-image: url("_기획/새화면/img/icons/menu_home.webp"); }
 html:not(.pc) body :is(.smenu-pop, .staff-pop) .btn.btn[data-a="io"]::before { background-image: url("_기획/새화면/img/icons/menu_io.webp"); }
@@ -1270,11 +1271,13 @@ function smenu() {
     box(`<div class="pop-btns">
       <button class="btn" data-a="save">저장</button>
       <button class="btn" data-a="load">불러오기</button>
+      <button class="btn" data-a="ency">백과사전</button>
       <button class="btn" data-a="snd">음악 ${r.sound ? "끄기" : "켜기"}</button>
       <button class="btn" data-a="home">처음 화면으로</button></div>`);
     o.querySelectorAll("[data-a]").forEach(b => b.onclick = e => { e.stopPropagation(); const a = b.dataset.a;
       if (a === "save") return pick("어느 칸에 저장할까요?", r.saveRows, n => saveTo(n, r));
       if (a === "load") return pick("어느 게임을 불러올까요?", r.loadRows, n => loadAsk(n, r.list.find(x => x.n === n) || {}));
+      if (a === "ency") { close(); return askParent({ story: "ency" }); } // 12-27 작가: 백과사전
       if (a === "snd") return askParent({ story: "sound" }, () => main());
       if (a === "home") { close(); askParent({ story: "home" }); }
     });
