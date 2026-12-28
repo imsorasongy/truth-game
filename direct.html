@@ -1419,8 +1419,9 @@ body:has(.dt-home) :is(#tabs, .tabs) { display: none !important; }
 .dt-th.hit { animation: dt-out .28s 1.4s forwards; } .dt-th.dump { animation: dt-out .22s .72s forwards; }
 @keyframes dt-out { to { opacity: 0; transform: translateY(-36px); } }
 .dt-th.hit .dt-c { box-shadow: 0 0 0 2px #ffe08a, 0 0 0 5px #3a2412, 0 0 0 6px #ffd35e, 0 0 50px #ffc94daa, 0 14px 26px #000c; }
-.dt-ray { position: absolute; left: 50%; top: 50%; width: 1100px; height: 1100px; margin: -550px 0 0 -550px; background: radial-gradient(circle, #ffe9a8aa 0, #ffc94d44 22%, #0000 46%), repeating-conic-gradient(#ffe08a26 0 5deg, #0000 5deg 13deg); -webkit-mask-image: radial-gradient(circle, #000 30%, #0000 68%); mask-image: radial-gradient(circle, #000 30%, #0000 68%); animation: dt-spin 9s linear infinite; }
-@keyframes dt-spin { to { transform: rotate(1turn); } }
+/* 햇살처럼 뻗는 무늬는 욱일기로 보여 쓰지 않는다(12-28 작가). 둥글게 퍼지는 빛만 */
+.dt-ray { position: absolute; left: 50%; top: 50%; width: 520px; height: 520px; margin: -260px 0 0 -260px; border-radius: 50%; background: radial-gradient(circle, #ffe9a8b0 0, #ffc94d4d 32%, #0000 68%); animation: dt-glow .5s ease-out backwards; }
+@keyframes dt-glow { from { transform: scale(.2); opacity: 0; } }
 .dt-th em { position: absolute; z-index: 3; left: 0; right: 0; bottom: -34px; text-align: center; font: 400 50px/1 "Black Han Sans", var(--f-body); color: #fff3cf; text-shadow: 0 0 2px #000, 0 3px 0 #6a3a10, 0 0 18px #000; animation: dt-word .26s .24s backwards; }
 @keyframes dt-word { from { transform: scale(2.2); opacity: 0; } }
 .dt-th.fall .dt-c { animation: dt-fall .7s forwards ease-in; }
