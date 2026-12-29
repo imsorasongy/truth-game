@@ -31156,7 +31156,9 @@ function runDirect() {
       if (ok) { if (k ? kNow : true) follow(o, id); return { ok: 2, d: x.v, say: line() }; }
       if (!half) { C.oppMiss.push(o.n); had.forEach(i => lost.add(i)); }
       if (half) return { ok: 1, d: ((h.includes(id) && x) ? x.v : 0) - Math.ceil(p / 2), say: h.includes(id) ? line() : argSay(o) || shortArg() };
-      const back = k && fits(o) && (id === C.arg || argWas) && !kNow && !kWas ? "말씀만 있고, 그 주장을 뒷받침할 자료는 하나도 내지 않으셨습니다."
+      // 12-30 작가 문장: 불리한 증거를 냈을 때는 상대가 "저희 주장을 뒷받침하는 자료"라고 한 뒤 이 말을 한다
+      const back = e && x.v < 0 ? "저희 측 의견에 대해서는 답을 못 하고 있습니다."
+        : k && fits(o) && (id === C.arg || argWas) && !kNow && !kWas ? "말씀만 있고, 그 주장을 뒷받침할 자료는 하나도 내지 않으셨습니다."
         : k && kNow && !fits(o) && argWas ? `${lawyer}께서는 그 사실을 스스로 인정하시면서도, 주장은 그 사실을 빼놓고 하고 계십니다. 앞뒤가 맞지 않습니다.`
         : id ? "지금 내신 것은 저희가 드린 말씀에 대한 답이 되지 않습니다." : `이 점에 대해 ${lawyer}께서는 아무 말씀도 없으십니다.`;
       return { ok: 0, d: !id && had.length ? -2 * p : -p, back, mine: kNow ? kLine(argWas) : id === C.arg ? (argSay(o) || formal(arg.text) + ".") : e ? G.put(x) : "" };
