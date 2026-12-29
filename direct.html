@@ -31169,7 +31169,7 @@ function runDirect() {
   };
   C.oppMiss = [];
   // 그림이 다 준비될 때까지 재판 준비 화면을 두었다가 카드판을 한 번에 띄운다
-  G.shown = () => { if (gone()) return; fr.style.opacity = 1; setTimeout(() => { if (!gone()) { show(`${trialHead(c)}<div id="verdict" class="stack"></div>`, "", "court"); setFaces("neutral", "neutral"); } }, 320); };
+  G.shown = () => { if (gone()) return; let ok = 0; const under = () => { if (ok || gone()) return; ok = 1; show(`${trialHead(c)}<div id="verdict" class="stack"></div>`, "", "court"); setFaces("neutral", "neutral"); }; fr.addEventListener("transitionend", () => requestAnimationFrame(() => requestAnimationFrame(under)), { once: true }); setTimeout(under, 1500); fr.style.opacity = 1; };
   const myC = C, gone = () => { if (C === myC) return false; fr.remove(); return true; };
   const fr = document.createElement("iframe"); fr.className = "dt-board"; fr.title = "재판"; fr.style.opacity = 0; fr.style.transition = "opacity .3s"; fr.setAttribute("allow", "autoplay");
   window.boardReady = w => { window.boardG = G; w.start(G); };
