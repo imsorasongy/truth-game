@@ -31474,6 +31474,29 @@ function screenOffice() {
   on("[data-seat]", e => staffPop(e.currentTarget.dataset.seat));
   on("#backLedger", () => { const b = officeBack || screenDayEnd; officeBack = null; b(); });
 }
+// 12-30 작가: 키보드가 올라오면 이름 칸이 아래 단추에 가려진다 → 쓰고 있는 칸을 보이는 자리로 올린다(모든 입력 칸)
+(() => {
+  const base = {};
+  const typing = e => e && e.matches && e.matches("input:not([type=radio]):not([type=checkbox]):not([type=file]):not([type=range]):not([readonly]), textarea");
+  const fit = () => {
+    const vv = window.visualViewport, h = Math.min(innerHeight, vv ? vv.height : innerHeight), W = innerWidth;
+    base[W] = Math.max(base[W] || 0, h);
+    const e = document.activeElement, kb = typing(e) && h < base[W] - 120;
+    document.documentElement.classList.toggle("kb", !!kb);
+    if (!kb) return;
+    const box = e.closest(".field, .feerow") || e;
+    let sc = box.parentElement;
+    while (sc && sc !== document.body && !(sc.scrollHeight > sc.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+    if (!sc || sc === document.body) return;
+    // 스크롤 칸의 아래쪽이 단추에 덮이면 그 위까지만 보이는 자리로 본다
+    const s = sc.getBoundingClientRect(), d = document.getElementById("dock"), dr = d && !sc.contains(d) && !d.contains(sc) ? d.getBoundingClientRect() : null;
+    const top = Math.max(s.top, 0), bottom = Math.min(s.bottom, h, dr && dr.height ? dr.top : h), r = box.getBoundingClientRect();
+    sc.scrollTop += r.top + r.height / 2 - (top + bottom) / 2;
+  };
+  const soon = () => { requestAnimationFrame(fit); setTimeout(fit, 250); };
+  addEventListener("resize", soon); if (window.visualViewport) visualViewport.addEventListener("resize", soon);
+  document.addEventListener("focusin", soon); document.addEventListener("focusout", soon);
+})();
 // 사무소 이름 바꾸기
 function firmPop() {
   const ov = document.createElement("div");
