@@ -1192,6 +1192,8 @@ body .staff-pop:has(> .sp-card.cv) { align-items: flex-start !important; padding
   .evp { width: min(80vw, 560px) !important; }
   .ln { width: min(80vw, 560px) !important; }
 }
+/* 12-30: 대표 혼잣말 창에서 누르는 방법(og-how)은 '다음' 단추 왼쪽 빈자리에 */
+html:not(.pc) body #opsg .og-how { position: absolute; left: 16px; right: 92px; bottom: 6px; min-height: 36px; margin: 0; display: flex; align-items: center; font: 500 13px/1.35 var(--f-body) !important; color: #8fb3d9 !important; }
 
 /* ══ 12-16 작가: 메뉴 창 디자인(일반사건·스토리 공용, menu.css). 나무 테두리와 금장식이 있는 가죽 판, 단추마다 금색 아이콘, 닫기는 황동 명판 ══ */
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card) { position: relative; width: min(100%, 344px) !important; max-width: none !important; max-height: calc(100dvh - 40px) !important; box-sizing: border-box; border: 0 solid transparent !important; border-radius: 16px !important; background: none !important; box-shadow: none !important; filter: drop-shadow(0 14px 26px #000d); padding: 26px 30px 28px !important; gap: 9px !important; display: flex !important; flex-direction: column; align-items: stretch !important; isolation: isolate; overflow: visible !important; }
@@ -1933,7 +1935,7 @@ html:not(.pc) #app.panel::after { content: ""; display: block; flex: none; heigh
 .tut .who { font-size: calc(12px * var(--pcf)); color: var(--brass); margin-bottom: 3px; }
 .tut p { margin: 0; font-size: calc(14.5px * var(--pcf)); line-height: 1.65; color: #f1e6cf; }
 .tut p b { color: var(--brass); }
-.tutb.opsg { z-index: 45; }
+.tutb.opsg { z-index: 45; } .opsg .og-how { margin-top: 8px; font: 500 14px/1.5 var(--f-body); color: #8fb3d9; word-break: keep-all; }
 .tutb.shake { animation: tutshake .35s; }
 .tutb-swap { animation: tutswap .35s ease-out; }
 #tutMore { position: fixed; z-index: 22; right: 30px; top: calc(var(--fx-y, 60vh) + var(--fx-win, 0px) - 32px); font-size: 13px; color: var(--brass); pointer-events: none; animation: tutmore 1.1s ease-in-out infinite alternate; }
@@ -33097,14 +33099,15 @@ function opsNewMonth() {
 const KNUM = ["", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열", "열한", "열두", "열세", "열네", "열다섯", "열여섯", "열일곱", "열여덟", "열아홉", "스무"];
 const kCount = n => KNUM[n] ? KNUM[n] + " 명" : `${n}명`;
 // 운영 모드 첫 안내: 화면마다 처음 한 번만 대표의 혼잣말로 띄운다(S.guide에 본 것을 적는다)
-function opsGuide(key, text) {
+// how: 누르는 방법. 주인공이 자기 얼굴을 누르자고 말하지 않게, 말과 떼어 작은 글씨로 적는다(12-30 작가)
+function opsGuide(key, text, how = "") {
   // 한 번 띄우면 본 것으로 적는다(다음을 안 누르고 넘어가도 다시 뜨지 않게)
   // 이미 한 달 넘게 한 저장 게임에는 첫 달 안내(배정·사무실·진행)를 띄우지 않는다
   if (key !== "rep" && (S.hist || []).length) return;
   S.guide = S.guide || {}; if (S.guide[key]) return; S.guide[key] = true; save();
   const old = document.getElementById("opsg"); if (old) old.remove();
   const b = document.createElement("div"); b.id = "opsg"; b.className = "tutb opsg";
-  b.innerHTML = `<div class="ava"><img src="${heroOf().img}" alt=""></div><div class="tutb-body"><div class="tn">${esc(S.name || heroOf().name)}</div><p>${esc(text)}</p></div><button class="tutb-next">다음</button>`;
+  b.innerHTML = `<div class="ava"><img src="${heroOf().img}" alt=""></div><div class="tutb-body"><div class="tn">${esc(S.name || heroOf().name)}</div><p>${esc(text)}</p>${how ? `<div class="og-how">${esc(how)}</div>` : ""}</div><button class="tutb-next">다음</button>`;
   document.body.appendChild(b);
   // 12-11: 위쪽에 띄우면 제목과 첫 사건(설명하는 바로 그 칸)을 가렸다 → 휴대폰은 아래 버튼줄 바로 위에 띄운다
   // 사무실 화면은 아래 메뉴 버튼을 설명하므로 그 버튼을 가리지 않게 위쪽(사무실 그림 위)에 띄운다
@@ -33603,9 +33606,10 @@ function opsAssign() {
     <div class="k-list">${S.list.map(card).join("")}</div>`,
     `<div class="row2"><button class="btn" id="asAuto">자동 배정</button><button class="btn ghost" id="asDone">이대로 맡기기</button></div>`);
   opsMonthPops();
-  opsGuide("assign", S.assocs.length ? "이번 달 사건을 누구한테 맡길지 정하자. 맡길 변호사의 얼굴을 누르면 된다. 아무도 맡지 않은 의뢰인은 돌려보내야 한다."
-    : S.list.length > opsMeCap() ? `변호사가 아직 나뿐이라 이번 달에는 ${opsMeCap()}건밖에 못 맡는다. 나머지는 돌려보내야 한다. 맡을 사건을 바꾸려면 내 얼굴을 눌러서 빼거나 넣자.`
-    : "변호사가 아직 나뿐이니 이번 달 사건은 다 내가 맡아야 한다. 맡기 싫은 사건이 있으면 그 사건에 있는 내 얼굴을 눌러서 빼자.");
+  opsGuide("assign", S.assocs.length ? "이번 달 사건을 누구한테 맡길지 정하자. 맡을 사람이 없는 사건은 돌려보내야 한다."
+    : S.list.length > opsMeCap() ? `나 혼자 맡을 수 있는 사건은 한 달에 ${opsMeCap()}건까지다. 나머지 의뢰인은 돌려보내야 한다.`
+    : "아직 변호사를 뽑지 않아서 이번 달 사건은 모두 내가 맡아야 한다. 맡고 싶지 않은 사건이 있으면 의뢰인을 돌려보내도 된다.",
+    S.assocs.length ? "사건마다 맡길 변호사를 누르세요." : "사건 칸의 ‘대표’를 누르면 맡을지 말지 바꿀 수 있습니다.");
   // 자동 배정: 아직 안 정한 사건만. 분야 맞는 사건은 그 변호사에게, 큰 사건 두 건은 대표, 나머지는 고용 변호사 → 남으면 대표
   // 12-03: 자동으로 정했던 사건은 풀고 새로 뽑은 변호사까지 넣어 다시 나눈다. 손으로 정한 사건은 그대로 둔다
   on("#asAuto", () => {
@@ -33670,7 +33674,7 @@ function opsHub() {
   const myWait = S.today.filter(t => t.status === "wait" || t.status === "deal").length;
   const rep = S.reports.filter(r => r.status === "pending").length;
   const repAny = S.reports.filter(opsRepValid).length; // 12-18: 0건이면 눌러도 빈 화면이라 미리 흐리게
-  const hubG = () => opsGuide("hub", "이제 '내 의뢰인 상담'에서 이번 달 의뢰인들을 만나 보자. 손님이 더 늘면 혼자서는 다 못 맡는다. 그때는 '사무실 관리'에서 변호사를 뽑아야겠다.");
+  const hubG = () => opsGuide("hub", `이제 '내 의뢰인 상담'에서 이번 달 의뢰인들을 만나 보자. 나 혼자 맡을 수 있는 사건은 한 달에 ${opsMeCap()}건까지다. 손님이 더 늘면 '사무실 관리'에서 변호사를 새로 뽑아야 한다.`);
   if (isPC()) { opsHubPC(myWait, rep); return hubG(); }
   show(`<div class="ofc-banner" style="background-image:url('${sceneImage("office")}')"><div class="ofc-name">${esc(S.firm)}<small>${monthLabel(S.day)} · ${opsYear()}년차</small></div>${opsSeats()}</div>
     <div class="note" style="text-align:center;margin:4px 0">${esc(opsGoalTxt())}</div>

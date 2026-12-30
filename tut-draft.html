@@ -1192,6 +1192,8 @@ body .staff-pop:has(> .sp-card.cv) { align-items: flex-start !important; padding
   .evp { width: min(80vw, 560px) !important; }
   .ln { width: min(80vw, 560px) !important; }
 }
+/* 12-30: 대표 혼잣말 창에서 누르는 방법(og-how)은 '다음' 단추 왼쪽 빈자리에 */
+html:not(.pc) body #opsg .og-how { position: absolute; left: 16px; right: 92px; bottom: 6px; min-height: 36px; margin: 0; display: flex; align-items: center; font: 500 13px/1.35 var(--f-body) !important; color: #8fb3d9 !important; }
 
 /* ══ 12-16 작가: 메뉴 창 디자인(일반사건·스토리 공용, menu.css). 나무 테두리와 금장식이 있는 가죽 판, 단추마다 금색 아이콘, 닫기는 황동 명판 ══ */
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card) { position: relative; width: min(100%, 344px) !important; max-width: none !important; max-height: calc(100dvh - 40px) !important; box-sizing: border-box; border: 0 solid transparent !important; border-radius: 16px !important; background: none !important; box-shadow: none !important; filter: drop-shadow(0 14px 26px #000d); padding: 26px 30px 28px !important; gap: 9px !important; display: flex !important; flex-direction: column; align-items: stretch !important; isolation: isolate; overflow: visible !important; }
@@ -1450,16 +1452,17 @@ html:not(.pc) body #app.court #log .log-line.dt-all .tx { font-size: 15px !impor
 .op-new .op-stage { position: absolute; inset: 0; z-index: 0; transform-origin: 50% 30%; will-change: transform, opacity; }
 .op-new .op-rain { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .op-new { cursor: pointer; } .op-new .op-line span { display: block; } .op-new .op-line span + span { margin-top: 7px; } .op-new .op-line { min-height: 3.4em; }
-.op-new .op-when { position: absolute; left: 0; right: 0; padding: 5px 0; background: radial-gradient(closest-side, #0b0705b8 30%, #0b070500) 50% 50% / 260px 100% no-repeat; top: calc(44px + env(safe-area-inset-top, 0px)); z-index: 2; text-align: center; font: 700 22px/1.3 var(--f-doc); letter-spacing: .12em; color: #fff3d8; text-shadow: 0 2px 10px #000, 0 0 24px #000; opacity: 0; transition: opacity 1.2s ease .4s; pointer-events: none; } .op-new .op-when.on { opacity: 1; }
+.op-new .op-when { position: absolute; left: 0; right: 0; padding: 5px 0; background: radial-gradient(closest-side, #0b0705b8 30%, #0b070500) 50% 50% / 260px 100% no-repeat; top: calc(44px + env(safe-area-inset-top, 0px)); z-index: 2; text-align: center; font: 700 22px/1.3 var(--f-doc); letter-spacing: .12em; color: #fff3d8; text-shadow: 0 2px 10px #000, 0 0 24px #000; pointer-events: none; }
+.op-full.op-new .op-line { transition: none; } .op-full.op-new .op-line.op-lo { opacity: 0; transition: opacity .2s; } .op-new .op-blur { position: absolute; inset: -40px; background: center / cover no-repeat; filter: blur(26px) brightness(.38); }
 .op-new .op-skip { position: absolute; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); z-index: 4; min-height: 36px; padding: 0 14px; border: 0; border-radius: 9px; background: linear-gradient(#e8c65c, #cf9f33); color: #241703; font: 700 14px var(--f-body); cursor: pointer; }
 .op-new .op-goal.op-gbg { background: linear-gradient(#0b0705a8, #0b0705d0), var(--gbg) 50% 30% / cover; }
 .op-new .op-more { position: absolute; right: 16px; bottom: 9px; font-style: normal; font-size: 13px; color: #d2ab5a; opacity: 0; } .op-new.op-end .op-more { opacity: 1; animation: opm 1s infinite alternate; } @keyframes opm { to { transform: translateY(4px); } }
 .op-new .op-goal { position: absolute; inset: 0; z-index: 5; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 24px; background: #0b0705c9; color: #f3e6cb; text-align: center; cursor: default; }
-.op-goaling .op-goal { display: flex; animation: opg .7s ease both; } @keyframes opg { from { opacity: 0; } } .op-goaling :is(.op-skip, .op-when, .op-more, .op-txt) { visibility: hidden; }
+.op-goaling .op-goal { display: flex; animation: opg .7s ease both; } @keyframes opg { from { opacity: 0; } } .op-goaling :is(.op-skip, .op-when, .op-more, .op-txt) { visibility: hidden; opacity: 0; transition: opacity .3s, visibility 0s .3s; }
 .op-goal small { font: 700 15px var(--f-body); letter-spacing: .3em; text-indent: .3em; color: #d2ab5a; } .op-goal b { font: 400 34px/1.3 "Black Han Sans", sans-serif; color: #f0c95c; } .op-goal strong { font: 400 31px/1.35 "Black Han Sans", sans-serif; color: #fff4dc; }
 .op-goal dl { display: grid; grid-template-columns: auto 1fr; gap: 9px 14px; width: min(100%, 340px); margin: 20px 0 24px; padding: 16px 18px; border: 1.5px solid #d2ab5a88; border-radius: 12px; background: #17100be6; text-align: left; font: 500 16px/1.5 var(--f-body); } .op-goal dt { color: #d2ab5a; white-space: nowrap; } .op-goal dd { margin: 0; word-break: keep-all; }
 .op-goal .btn { width: min(100%, 340px) !important; } .op-bye { opacity: 0; transition: opacity .4s; }
-html.pc .op-full.op-new { position: fixed; inset: 0; } html.pc .op-new .op-stage { position: absolute; inset: 0; z-index: 1; } html.pc .op-new .op-skip { position: fixed; top: 78px; bottom: auto; right: 32px; } html.pc .op-new .op-when { position: fixed; top: 100px; } html.pc .op-new .op-goal { position: fixed; } html.pc .op-full.op-new .op-txt { padding-right: 60px; }
+html.pc .op-full.op-new { position: fixed; inset: 0; } html.pc .op-new .op-stage { position: absolute; inset: 0; z-index: 1; overflow: hidden; } html.pc .op-new .op-skip { position: fixed; top: 78px; bottom: auto; right: 32px; } html.pc .op-new .op-when { position: fixed; top: 100px; } html.pc .op-new .op-goal { position: fixed; } html.pc .op-full.op-new .op-txt { padding-right: 60px; }
 html.pc .op-new .op-rain { display: none; }
 /* 튜토리얼: 이어지는 교수 말에 ▼, 증거 서랍 안내, 재판 준비에서 교수 말 자리 */
 .tutb.tut-more::after { content: "▼"; position: absolute; right: 14px; bottom: 7px; font-size: 13px; color: #8fb3d9; animation: opm 1s infinite alternate; }
@@ -1956,7 +1959,7 @@ html:not(.pc) #app.panel::after { content: ""; display: block; flex: none; heigh
 .tut .who { font-size: calc(12px * var(--pcf)); color: var(--brass); margin-bottom: 3px; }
 .tut p { margin: 0; font-size: calc(14.5px * var(--pcf)); line-height: 1.65; color: #f1e6cf; }
 .tut p b { color: var(--brass); }
-.tutb.opsg { z-index: 45; }
+.tutb.opsg { z-index: 45; } .opsg .og-how { margin-top: 8px; font: 500 14px/1.5 var(--f-body); color: #8fb3d9; word-break: keep-all; }
 .tutb.shake { animation: tutshake .35s; }
 .tutb-swap { animation: tutswap .35s ease-out; }
 #tutMore { position: fixed; z-index: 22; right: 30px; top: calc(var(--fx-y, 60vh) + var(--fx-win, 0px) - 32px); font-size: 13px; color: var(--brass); pointer-events: none; animation: tutmore 1.1s ease-in-out infinite alternate; }
@@ -29306,7 +29309,7 @@ const OP_STORY = {
     { img: `assets/op/o1-${heroKey()}-blank.webp`, sign: 1, from: 0, pages: [A(0, / (?=이제 새로운)/)] },
     { img: `assets/op/o2-${heroKey()}.webp`, pages: [[...A(1), "전화하면 둘 다 다음 주에는 나온다고 한다. 그 다음 주가 벌써 몇 달째다."]] },
     { img: "assets/op/s2.webp", when: "2030년 1월", pages: [["그래도 의뢰인은 찾아온다.", "상담도 재판도 지금은 나 혼자 한다."]] },
-    { img: "assets/office-0-empty.webp", pages: [[`법인 통장에 남은 돈은 ${won(OPS_START_MONEY).replace("만원", "만 원")}이다. 월세와 생활비로만 한 달에 ${won(opsRent() + OFFICES[0].live).replace("만원", "만 원")}이 나간다.`, "변호사를 뽑아야 사건을 더 맡을 텐데, 그러면 월급도 매달 나간다."]] },
+    { img: "assets/office-0-empty.webp", pages: [[`법인 통장에 남은 돈은 ${won(OPS_START_MONEY).replace("만원", "만 원")}이다. 월세와 생활비로만 한 달에 ${won(opsRent() + OFFICES[0].live).replace("만원", "만 원")}이 나간다.`, "사건을 더 맡으려면 변호사를 뽑아야 하고, 그러면 월급도 매달 나간다."]] },
     { img: "assets/op/o3-names.webp", pages: [["게다가 길 건너에는 먼저 자리 잡은 법인이 셋이나 있다. 장란은 광고를 많이 하고, 다부는 수임료가 싸고, 형사 사건은 뮈라가 많이 가져간다."], A(2, / (?=아니, 3년)/)] }
   ]
 };
@@ -29323,33 +29326,41 @@ function screenOpening(next, i = 0, doneLabel = "시작하기", cards = OPENING)
   const steps = [];
   cards.forEach((o, k) => o.pages.forEach((L, g) => L.forEach((x, n) => steps.push({ k, t: x, first: !g && !n, pre: L.slice(0, n) }))));
   steps.push({ goal: 1, k: cards.length - 1 });
-  show(`<section class="op op-full op-new" data-seq="${kind}" style="--opimg:url('${im(cards[0])}')"><div class="op-when"></div><button class="op-skip" type="button">건너뛰기</button>
+  show(`<section class="op op-full op-new" data-seq="${kind}" style="--opimg:url('${im(cards[0])}')"><button class="op-skip" type="button">건너뛰기</button>
       <div class="op-txt" data-name="${esc(name)} 변호사"><div class="op-hero"><div class="op-face"><img src="${hero.img}" alt=""></div><div><div class="op-name">${esc(name)} 변호사</div></div></div><p class="op-line"></p><i class="op-more">▼</i></div>
       <div class="op-goal"></div></section>`, "", "office", "opening");
   const sec = app.querySelector(".op-new"), line = sec.querySelector(".op-line"); let n = -1, typing = 0, busy = false, over = false;
   const end = () => { if (over) return; over = true; sec.classList.add("op-bye"); setTimeout(next, REDUCED ? 0 : 420); };
   const say = (t, pre = []) => { const put = v => { line.innerHTML = [...pre, v].map(x => `<span>${esc(x)}</span>`).join(""); }; clearInterval(typing); sec.classList.remove("op-end"); let c = 0; const fin = () => { clearInterval(typing); typing = 0; put(t); sec.classList.add("op-end"); }; if (REDUCED) return fin(); put(""); typing = setInterval(() => { put(t.slice(0, ++c)); if (c >= t.length) fin(); }, 34); say.fin = fin; };
+  const FADE = 700, hush = () => { line.classList.add("op-lo"); sec.classList.remove("op-end"); }, wake = () => { line.textContent = ""; line.classList.remove("op-lo"); };
   const scene = (k, then) => {
     const o = cards[k], src = im(o), old = sec.querySelector(".op-stage"), st = document.createElement("div"); st.className = "op-stage op-s" + k;
-    st.innerHTML = `<img class="op-bg" src="${src}" alt="">`; const pic = st.firstChild;
+    st.innerHTML = `${isPC() ? `<div class="op-blur" style="background-image:url('${src}')"></div>` : ""}<img class="op-bg" src="${src}" alt="">`; const pic = st.querySelector(".op-bg");
     const go = () => {
       if (!sec.isConnected) return;
-      sec.querySelectorAll(".op-stage").forEach(x => x !== old && x.remove()); sec.prepend(st); sec.style.setProperty("--opimg", `url('${src}')`);
+      sec.querySelectorAll(".op-stage").forEach(x => x !== old && x.remove());
+      // 12-30 작가: 넘어가는 게 부자연스럽다 → 새 그림을 앞 그림 위에 올려 겹치며 바꾸고, 글·날짜도 그림에 맞춘다
+      if (old) old.after(st); else sec.prepend(st); hush();
       if (o.sign) { const f = kind === "ops" && !/법무법인/.test(firm) ? "법무법인 " + firm : firm, keep = [...sec.querySelectorAll(".op-bg")]; keep.forEach(x => x !== pic && x.classList.remove("op-bg")); const q = src0[o.from].sign; signOn(f, typeof q === "function" ? q(heroKey()) : q); keep.forEach(x => x.classList.add("op-bg")); const g = [...sec.children].filter(x => x.classList.contains("op-sign")).pop(); if (g) st.appendChild(g); }
       if (o.rain && !REDUCED) rain(st);
-      if (!REDUCED) { st.animate([{ opacity: 0 }, { opacity: 1 }], { duration: old ? 900 : 1300, easing: "ease" }); if (!isPC()) st.animate(MOVE[k % MOVE.length], { duration: 14000, easing: "ease-out", fill: "forwards" }); }
-      setTimeout(() => old && old.remove(), REDUCED ? 0 : 900);
-      const w = sec.querySelector(".op-when"), ws = o.when || ""; if (ws) w.textContent = ws; w.classList.toggle("on", !!ws);
-      setTimeout(then, REDUCED ? 0 : old ? 450 : 900);
+      if (!REDUCED) { st.animate([{ opacity: 0 }, { opacity: 1 }], { duration: old ? FADE : 1300, easing: "ease-in-out" }); if (!isPC()) st.animate(MOVE[k % MOVE.length], { duration: 14000, easing: "ease-out", fill: "forwards" }); }
+      setTimeout(() => { if (old) old.remove(); sec.style.setProperty("--opimg", `url('${src}')`); }, REDUCED ? 0 : FADE + 60);
+      const w = sec.querySelector(".op-when:not(.off)"), ws = o.when || "";
+      if ((w ? w.textContent : "") !== ws) {
+        if (w) { w.classList.add("off"); if (REDUCED) w.remove(); else w.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE * .6, fill: "forwards" }).onfinish = () => w.remove(); }
+        if (ws) { const d = document.createElement("div"); d.className = "op-when"; d.textContent = ws; sec.appendChild(d); if (!REDUCED) d.animate([{ opacity: 0 }, { opacity: 1 }], { duration: old ? FADE : 1300, easing: "ease-in-out" }); }
+      }
+      setTimeout(then, REDUCED ? 0 : old ? FADE - 100 : 900);
     };
-    if (pic.complete) go(); else { pic.onload = go; pic.onerror = go; }
+    pic.decode().then(go, go);
   };
   const step = () => {
     if (busy || over || !sec.isConnected) return; if (typing) return say.fin();
     const s = steps[++n]; if (!s) return end();
     if (s.goal) { const g = OP_GOAL[kind](), d = sec.querySelector(".op-goal"); sec.classList.add("op-goaling"); if (g.bg) { d.style.setProperty("--gbg", `url('${g.bg}')`); d.classList.add("op-gbg"); } d.innerHTML = `<small>목표</small><b>${g.h}</b><strong>${g.p}</strong><dl>${g.l.map(x => `<dt>${x[0]}</dt><dd>${x[1]}</dd>`).join("")}</dl><button class="btn primary" type="button">${doneLabel}</button>`; d.querySelector("button").onclick = e => { e.stopPropagation(); end(); }; return; }
-    if (!s.first) return say(s.t, s.pre);
-    busy = true; line.textContent = ""; sec.classList.remove("op-end"); scene(s.k, () => { busy = false; say(s.t); });
+    if (!s.first && s.pre.length) return say(s.t, s.pre);
+    if (!s.first) { busy = true; hush(); setTimeout(() => { wake(); busy = false; say(s.t); }, REDUCED ? 0 : 220); return; }
+    busy = true; scene(s.k, () => { wake(); busy = false; say(s.t); });
   };
   sec.querySelector(".op-skip").onclick = e => { e.stopPropagation(); end(); };
   sec.onclick = () => { if (!sec.classList.contains("op-goaling")) step(); };
@@ -30660,7 +30671,7 @@ function screenTrial() {
   on("#plead", () => { if (tutWarn(tutKang() && C.c.id === TUT_ID && ["e1", "k"].some(x => !C.sub.has(x)), "그대로 내도 될까? 우리 주장을 받쳐 주는 서류가 빠져 있다.") || tutWarn(C.sub.has("e4"), C.sub.has("e4") && TK(tutLad("sub", ["그대로 내도 될까? 우리한테 불리한 서류가 아직 들어가 있다.", "상대는 이 돈이 투자금이라고 할 거다. 그 말이 맞는 것처럼 보이게 하는 서류를 찾아라.", "가게 장부에 '투자'라고 적혀 있다. 그걸 빼라."]), "가게 장부가 아직 들어가 있다. 빼고 가자.")) || tutWarn(C.card && C.arg !== "a3", C.card && C.arg !== "a3" && TK(tutLad("arg", ["그렇게 주장해도 될까? 의뢰인이 아까 뭘 털어놓았는지 생각해 봐라.", "그렇게 주장해도 될까? 의뢰인은 200만 원을 이미 받았다고 했다.", "받은 200만 원을 빼고 300만 원만 청구해라."]), "200만 원 받은 걸 털어놓았는데 이렇게 말하면 바로 걸린다. 받은 돈을 뺀 주장으로 가자."))) return; if (isOps()) return opsSavePrep(); runDirect(); });
   if (tutKang()) tutSet(() => !tutK("t1") ? { t: (isPC() ? "체크된" : "제출 도장이 찍힌") + " 서류만 재판에 가져간다. 한번 가져가면 안 쓴 서류도 마지막에 다 내야 하니, 우리한테 불리한 건 지금 빼라.", tap: "t1", more: 1 }
     : C.sub.has("e4") ? { t: "상대는 빌린 돈이 아니라고 할 거다. 이 중에 상대한테 도움이 되는 서류가 하나 있다. 찾아서 눌러라." + (isPC() ? "" : " ⓘ를 누르면 서류를 다시 읽을 수 있다."), sel: "label.ev", ok: "[data-inv]" }
-    : !tutK("t2") ? { t: "잘 뺐다. 장부에 '투자'라고 적혀 있으니, 그대로 냈으면 우리가 상대 말을 거들어 줄 뻔했다.", tap: "t2", more: 1 }
+    : !tutK("t2") ? { t: "잘 뺐다. 장부에 '투자'라고 적혀 있으니, 그대로 냈으면 투자금이라는 상대 주장에 도움이 됐을 거다.", tap: "t2", more: 1 }
     : !C.arg || (C.card && C.arg !== "a3") ? { t: "이제 재판에서 뭐라고 주장할지 골라라. 의뢰인이 아까 털어놓은 얘기와 다르게 주장하면 상대가 바로 따지고 들 거다.", sel: ".arg" }
     : { t: "그래, 그거다. 200만 원은 받았다고 우리가 먼저 밝히고 300만 원만 청구하면, 상대가 송금 기록을 꺼내도 문제 될 게 없다. 이제 <b>변론 시작</b>을 눌러라.", sel: "#plead" });
   else tutSet(() => !tutK("t1") ? { t: isPC() ? "체크된 증거만 재판에 나간다. 불리한 증거는 눌러서 빼면 된다." : "체크된 증거만 재판에 나간다. 불리한 증거는 눌러서 빼면 된다. 카드의 <b>ⓘ</b>를 누르면 자세한 내용이 나온다.", tap: "t1" }
@@ -33156,14 +33167,15 @@ function opsNewMonth() {
 const KNUM = ["", "한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열", "열한", "열두", "열세", "열네", "열다섯", "열여섯", "열일곱", "열여덟", "열아홉", "스무"];
 const kCount = n => KNUM[n] ? KNUM[n] + " 명" : `${n}명`;
 // 운영 모드 첫 안내: 화면마다 처음 한 번만 대표의 혼잣말로 띄운다(S.guide에 본 것을 적는다)
-function opsGuide(key, text) {
+// how: 누르는 방법. 주인공이 자기 얼굴을 누르자고 말하지 않게, 말과 떼어 작은 글씨로 적는다(12-30 작가)
+function opsGuide(key, text, how = "") {
   // 한 번 띄우면 본 것으로 적는다(다음을 안 누르고 넘어가도 다시 뜨지 않게)
   // 이미 한 달 넘게 한 저장 게임에는 첫 달 안내(배정·사무실·진행)를 띄우지 않는다
   if (key !== "rep" && (S.hist || []).length) return;
   S.guide = S.guide || {}; if (S.guide[key]) return; S.guide[key] = true; save();
   const old = document.getElementById("opsg"); if (old) old.remove();
   const b = document.createElement("div"); b.id = "opsg"; b.className = "tutb opsg";
-  b.innerHTML = `<div class="ava"><img src="${heroOf().img}" alt=""></div><div class="tutb-body"><div class="tn">${esc(S.name || heroOf().name)}</div><p>${esc(text)}</p></div><button class="tutb-next">다음</button>`;
+  b.innerHTML = `<div class="ava"><img src="${heroOf().img}" alt=""></div><div class="tutb-body"><div class="tn">${esc(S.name || heroOf().name)}</div><p>${esc(text)}</p>${how ? `<div class="og-how">${esc(how)}</div>` : ""}</div><button class="tutb-next">다음</button>`;
   document.body.appendChild(b);
   // 12-11: 위쪽에 띄우면 제목과 첫 사건(설명하는 바로 그 칸)을 가렸다 → 휴대폰은 아래 버튼줄 바로 위에 띄운다
   // 사무실 화면은 아래 메뉴 버튼을 설명하므로 그 버튼을 가리지 않게 위쪽(사무실 그림 위)에 띄운다
@@ -33662,9 +33674,10 @@ function opsAssign() {
     <div class="k-list">${S.list.map(card).join("")}</div>`,
     `<div class="row2"><button class="btn" id="asAuto">자동 배정</button><button class="btn ghost" id="asDone">이대로 맡기기</button></div>`);
   opsMonthPops();
-  opsGuide("assign", S.assocs.length ? "이번 달 사건을 누구한테 맡길지 정하자. 맡길 변호사의 얼굴을 누르면 된다. 아무도 맡지 않은 의뢰인은 돌려보내야 한다."
-    : S.list.length > opsMeCap() ? `변호사가 아직 나뿐이라 이번 달에는 ${opsMeCap()}건밖에 못 맡는다. 나머지는 돌려보내야 한다. 맡을 사건을 바꾸려면 내 얼굴을 눌러서 빼거나 넣자.`
-    : "변호사가 아직 나뿐이니 이번 달 사건은 다 내가 맡아야 한다. 맡기 싫은 사건이 있으면 그 사건에 있는 내 얼굴을 눌러서 빼자.");
+  opsGuide("assign", S.assocs.length ? "이번 달 사건을 누구한테 맡길지 정하자. 맡을 사람이 없는 사건은 돌려보내야 한다."
+    : S.list.length > opsMeCap() ? `나 혼자 맡을 수 있는 사건은 한 달에 ${opsMeCap()}건까지다. 나머지 의뢰인은 돌려보내야 한다.`
+    : "아직 변호사를 뽑지 않아서 이번 달 사건은 모두 내가 맡아야 한다. 맡고 싶지 않은 사건이 있으면 의뢰인을 돌려보내도 된다.",
+    S.assocs.length ? "사건마다 맡길 변호사를 누르세요." : "사건 칸의 ‘대표’를 누르면 맡을지 말지 바꿀 수 있습니다.");
   // 자동 배정: 아직 안 정한 사건만. 분야 맞는 사건은 그 변호사에게, 큰 사건 두 건은 대표, 나머지는 고용 변호사 → 남으면 대표
   // 12-03: 자동으로 정했던 사건은 풀고 새로 뽑은 변호사까지 넣어 다시 나눈다. 손으로 정한 사건은 그대로 둔다
   on("#asAuto", () => {
@@ -33729,7 +33742,7 @@ function opsHub() {
   const myWait = S.today.filter(t => t.status === "wait" || t.status === "deal").length;
   const rep = S.reports.filter(r => r.status === "pending").length;
   const repAny = S.reports.filter(opsRepValid).length; // 12-18: 0건이면 눌러도 빈 화면이라 미리 흐리게
-  const hubG = () => opsGuide("hub", "이제 '내 의뢰인 상담'에서 이번 달 의뢰인들을 만나 보자. 손님이 더 늘면 혼자서는 다 못 맡는다. 그때는 '사무실 관리'에서 변호사를 뽑아야겠다.");
+  const hubG = () => opsGuide("hub", `이제 '내 의뢰인 상담'에서 이번 달 의뢰인들을 만나 보자. 나 혼자 맡을 수 있는 사건은 한 달에 ${opsMeCap()}건까지다. 손님이 더 늘면 '사무실 관리'에서 변호사를 새로 뽑아야 한다.`);
   if (isPC()) { opsHubPC(myWait, rep); return hubG(); }
   show(`<div class="ofc-banner" style="background-image:url('${sceneImage("office")}')"><div class="ofc-name">${esc(S.firm)}<small>${monthLabel(S.day)} · ${opsYear()}년차</small></div>${opsSeats()}</div>
     <div class="note" style="text-align:center;margin:4px 0">${esc(opsGoalTxt())}</div>
