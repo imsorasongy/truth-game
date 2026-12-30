@@ -1273,7 +1273,7 @@ function smenu() {
       <button class="btn" data-a="load">불러오기</button>
       <button class="btn" data-a="ency">백과사전</button>
       <button class="btn" data-a="snd">음악 ${r.sound ? "끄기" : "켜기"}</button>
-      <button class="btn" data-a="home">처음 화면으로</button></div>`);
+      <button class="btn" data-a="home">처음 화면으로</button></div><div class="lawl" style="display:flex;justify-content:center;gap:18px;margin:6px 0 2px;font-size:14px"><a style="color:#cdbb99;text-decoration:underline;text-underline-offset:3px;padding:6px 2px" href="https://imsorasongy.github.io/truth-game/terms.html" target="_blank" rel="noopener">이용약관·사업자 정보</a><a style="color:#cdbb99;text-decoration:underline;text-underline-offset:3px;padding:6px 2px" href="https://imsorasongy.github.io/truth-game/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></div>`); // 12-30 약관·사업자 정보 링크
     o.querySelectorAll("[data-a]").forEach(b => b.onclick = e => { e.stopPropagation(); const a = b.dataset.a;
       if (a === "save") return pick("어느 칸에 저장할까요?", r.saveRows, n => saveTo(n, r));
       if (a === "load") return pick("어느 게임을 불러올까요?", r.loadRows, n => loadAsk(n, r.list.find(x => x.n === n) || {}));

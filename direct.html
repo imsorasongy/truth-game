@@ -28538,7 +28538,7 @@ function gameMenu() {
       <button class="btn" data-a="load" style="text-align:center">불러오기</button>
       <button class="btn" data-a="ency" style="text-align:center">백과사전</button>
       <button class="btn" data-a="snd" style="text-align:center">음악 ${soundOn ? "끄기" : "켜기"}</button>
-      <button class="btn" data-a="home" style="text-align:center">처음 화면으로</button>${(isNativeApp() || payTest()) ? (hasFull() ? '<button class="btn" data-a="restore" style="text-align:center">구매 복원</button><div class="sp-row" style="text-align:center;font-size:13px;opacity:.7;margin:-2px 0 2px">전체판 이용 중</div>' : '<button class="btn" data-a="full" style="text-align:center">전체판 구매</button>') : ""}`); // 12-19 유료화: 사기 전 '전체판 구매', 산 뒤 '전체판 이용 중'+'구매 복원'
+      <button class="btn" data-a="home" style="text-align:center">처음 화면으로</button>${(isNativeApp() || payTest()) ? (hasFull() ? '<button class="btn" data-a="restore" style="text-align:center">구매 복원</button><div class="sp-row" style="text-align:center;font-size:13px;opacity:.7;margin:-2px 0 2px">전체판 이용 중</div>' : '<button class="btn" data-a="full" style="text-align:center">전체판 구매</button>') : ""}<div class="lawl" style="display:flex;justify-content:center;gap:18px;margin:6px 0 2px;font-size:14px"><a style="color:#cdbb99;text-decoration:underline;text-underline-offset:3px;padding:6px 2px" href="https://imsorasongy.github.io/truth-game/terms.html" target="_blank" rel="noopener">이용약관·사업자 정보</a><a style="color:#cdbb99;text-decoration:underline;text-underline-offset:3px;padding:6px 2px" href="https://imsorasongy.github.io/truth-game/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></div>`); // 12-30 약관·사업자 정보 링크. // 12-19 유료화: 사기 전 '전체판 구매', 산 뒤 '전체판 이용 중'+'구매 복원'
     ov.querySelectorAll("[data-a]").forEach(b => b.onclick = () => ({ save: saveMenu, load: loadMenu, ency: () => { close(); encyPop(); }, io: () => { close(); saveIOPop(); }, snd: () => { toggleSound(); renderTabs(); main(); }, home: () => { close(); C = null; screenCover(); }, full: () => { close(); buyWindow("all"); }, restore: () => fullRestore(() => main()) })[b.dataset.a]());
   };
   const saveMenu = () => {
@@ -31732,7 +31732,7 @@ const BUY_CSS = `.buy-ov{position:fixed;inset:0;z-index:9600;background:#0a0604c
 .buy-ov .card{width:100%;max-width:380px;max-height:100%;overflow:auto;background:#1f150f;border:1px solid #c9a24a;border-radius:14px;box-shadow:0 14px 40px #000c}
 .buy-ov .in{padding:14px 16px 12px}.buy-ov .nb{flex:1;min-height:42px;font-size:16px;padding:7px 10px}
 .buy-ov .row{display:flex;gap:8px;margin-top:12px}.buy-ov .row .w{flex:1.75}
-.buy-ov .ft{display:flex;justify-content:center;margin-top:10px;font-size:13px;color:#cdbb99}.buy-ov .ft u{text-underline-offset:3px;cursor:pointer}
+.buy-ov .ft{display:flex;justify-content:center;gap:18px;margin-top:10px;font-size:13px;color:#cdbb99}.buy-ov .ft :is(u,a){color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .buy-ov .law{margin:7px 0 0;text-align:center;font-size:12px;line-height:1.45;color:#a8967a}.buy-ov .pr{margin:11px 0 0;text-align:center;font-size:13px;color:#e4d6bb}
 .buy-ov .lst{border:1px solid #6b5338;border-radius:10px;background:#281b13;padding:4px 13px}
 .buy-ov .lst>div{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;font-size:15px;font-weight:600}
@@ -31744,7 +31744,8 @@ const BUY_CSS = `.buy-ov{position:fixed;inset:0;z-index:9600;background:#0a0604c
 .buy-ov .say{font:700 19px/1.45 "Nanum Myeongjo";margin-top:6px}.buy-ov .sayb{position:absolute;left:16px;bottom:12px;width:176px;z-index:2}
 .buy-ov .nm{font-size:13px;color:#e4d6bb;margin-top:7px;text-shadow:0 1px 3px #000}.buy-ov .body{padding-top:12px;position:relative;z-index:3;background:#1f150f;border-top:1px solid #6b5338}
 @media(max-width:380px){.buy-ov .who{right:-46px}.buy-ov .say{font-size:17px}.buy-ov .sayb{width:150px}}
-@media(min-width:600px){.buy-ov .card{max-width:600px}.buy-ov .in{padding:18px 26px 16px}.buy-ov .pic{height:260px}.buy-ov .who{right:10px;height:300px}.buy-ov .sayb{left:28px;width:290px;bottom:34px}.buy-ov .say{font-size:25px}.buy-ov .lst>div{font-size:17px;padding:9px 0}.buy-ov .lst>div>span{font-size:15px}.buy-ov .pr{font-size:15px}.buy-ov .pic.all{height:330px;background-position:50% 37%!important}}`;
+@media(min-width:600px){.buy-ov .card{max-width:600px}.buy-ov .in{padding:18px 26px 16px}.buy-ov .pic{height:260px}.buy-ov .who{right:10px;height:300px}.buy-ov .sayb{left:28px;width:290px;bottom:34px}.buy-ov .say{font-size:25px}.buy-ov .lst>div{font-size:17px;padding:9px 0}.buy-ov .lst>div>span{font-size:15px}.buy-ov .pr{font-size:15px}.buy-ov .pic.all{height:330px;background-position:50% 37%!important}}
+@media(max-height:740px) and (max-width:599px){.buy-ov .pic,.buy-ov .pic.all{height:168px}.buy-ov .who{height:204px}.buy-ov h2{font-size:19px!important}.buy-ov .say{font-size:16px}}`;
 // 창 위쪽: 여는 곳마다 다르다(12-19 시안). 문구는 작가가 정하면 여기만 바꾼다
 const BUY_TOP = {
   m2: () => `<div class="pic" style="background-image:linear-gradient(90deg,#1f150fe6 30%,#1f150f33 75%),url(assets/story/m2-altar.webp)"><img src="assets/story/cut/face-mother.webp" class="who" alt=""><div class="sayb"><div class="eb">한서준 이야기 제2장</div><div class="say">“소송을 이겼는데 돈을 못 받는다는 게 말이 돼요?”</div><div class="nm">조경숙 · 타워 붕괴 유족</div></div></div>`,
@@ -31761,7 +31762,7 @@ function buyWindow(kind, done, later) {
   const list = `<div class="lst"><div>한서준 이야기 2~4장<span>재판 9회</span></div><div>윤서연 이야기 1~4장<span>재판 10회</span></div><div>마지막 사건<span>재판 5회</span></div><div>운영 모드<span>법무법인 3년 경영</span></div></div>`;
   ov.innerHTML = `<div class="card">${top}<div class="in body">${list}<p class="pr">한 번 결제 · 광고 없음 · 하던 기록은 그대로 이어집니다</p>
     <div class="row"><button class="nb" data-later>나중에</button><button class="nb w" data-buy>전체판 구매 · ${fullPrice}</button></div>
-    <div class="ft"><u data-restore>구매 복원</u></div><p class="law">결제는 구글 플레이에서 처리됩니다.<br>이용을 시작한 뒤에는 청약철회가 제한됩니다.</p></div></div>`;
+    <div class="ft"><u data-restore>구매 복원</u><a href="https://imsorasongy.github.io/truth-game/terms.html" target="_blank" rel="noopener">이용약관·사업자 정보</a></div><p class="law">결제는 구글 플레이에서 처리됩니다.<br>이용을 시작한 뒤에는 청약철회가 제한됩니다.</p></div></div>`;
   document.body.appendChild(ov);
   const close = () => ov.remove();
   const opened = () => { setFull(true); close(); buyDone(done); };
