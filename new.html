@@ -28052,7 +28052,7 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const isCrim = c => c.kind === "criminal";
 // 형사 사건에서 이긴 판결이 무죄가 아니면(감형·공소기각 등) 그 이름으로 부른다
 const crimWin = c => { const w = (c.outcomes && c.outcomes.win) || ""; return /무죄/.test(w) ? "무죄" : /공소를 기각/.test(w) ? "공소기각" : /면소/.test(w) ? "면소" : /형을 면제/.test(w) ? "형 면제" : /선고를 유예/.test(w) ? "선고유예" : "감형"; };
-const resultLabel = (c, r) => isCrim(c) ? { win: crimWin(c), partial: crimWin(c) === "감형" ? "일부 감형" : "감형", lose: "유죄" }[r] : { win: "승소", partial: "일부승소", lose: "패소" }[r];
+const resultLabel = (c, r) => isCrim(c) ? { win: crimWin(c), partial: crimWin(c) === "감형" ? "일부 감형" : "감형", lose: c.appeal ? "항소 기각" : "유죄" }[r] : { win: "승소", partial: "일부승소", lose: "패소" }[r];
 const hash = s => { let h = 2166136261; for (const ch of s) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 
 /* ---------- 초상 ---------- */
