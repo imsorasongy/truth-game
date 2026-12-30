@@ -10,7 +10,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<style>/* 12-03 작가: 대사를 길게 눌러도 글자 선택·복사 메뉴가 뜨지 않게(입력 칸은 예외) */ html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } input, textarea, [contenteditable], [contenteditable] * { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }</style>
+<style>/* 12-03 작가: 대사를 길게 눌러도 글자 선택·복사 메뉴가 뜨지 않게(입력 칸은 예외) */ html, body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } input, textarea, [contenteditable], [contenteditable] * { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }/* 12-30: 한지수 비서 말과 털어놓은 사실이 같이 나오면 성공보수 줄이 단추에 가려졌다 → 말상자를 조금 낮게(넘치는 글은 원래처럼 쪽으로 나뉜다), 금액 줄은 낮게 */
+html:not(.pc) #app.vn .vn-bottom:has(.fee-tight) { --fx-win:146px !important; }
+html:not(.pc) .fee-tight .feerow { padding-top:0 !important; padding-bottom:0 !important; min-height:40px !important; height:40px !important; }
+@media (max-height:740px) and (max-width:599px) { html:not(.pc) #app.vn .vn-bottom:has(.fee-tight) { --fx-win:104px !important; } html:not(.pc) .vn-bottom:has(.fee-tight) .bubble.sys { display:none; } }
+</style>
 <style>
 :root { --pcf: 1; }
 :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
@@ -1195,6 +1199,20 @@ body .staff-pop:has(> .sp-card.cv) { align-items: flex-start !important; padding
 /* 12-30: 대표 혼잣말 창에서 누르는 방법(og-how)은 '다음' 단추 왼쪽 빈자리에 */
 html:not(.pc) body #opsg .og-how { position: absolute; left: 16px; right: 92px; bottom: 6px; min-height: 36px; margin: 0; display: flex; align-items: center; font: 500 13px/1.35 var(--f-body) !important; color: #8fb3d9 !important; }
 
+/* 12-30 검수 */
+@media (max-width: 400px) { /* 맡길 사람이 일곱이 넘으면 이름이 한 글자만 남았다 → 얼굴 줄을 이름 아래로 */
+  html:not(.pc) body #app .k-card.k-fold.k-many:has(.k-pk:nth-child(7)) .k-pick { grid-column: 1 / -1 !important; grid-row: 2 !important; margin-top: 5px !important; justify-content: flex-start !important; }
+  html:not(.pc) body #app .k-card.k-fold.k-many:has(.k-pk:nth-child(7)) .nm { grid-column: 1 / -1 !important; flex-direction: row !important; align-items: baseline; gap: 8px; }
+}
+@media (max-height: 715px) and (max-width: 599px) { /* 선택지가 셋인 소식에서 글 셋째 줄이 가려졌다 */
+  html:not(.pc) body .ev-scene .evs-panel:has(.evs-pick:nth-child(3)) .evs-picks { gap: 5px !important; bottom: 8px !important; }
+  html:not(.pc) body .ev-scene .evs-panel:has(.evs-pick:nth-child(3)) .evs-picks .evs-pick { padding: 5px 14px !important; }
+}
+@media (min-width: 600px) { /* 폴드: 법정 번쩍임·"보십시오!"도 배경 너비만큼 */
+  html:not(.pc)[data-scene="court"] :is(.cutin, .flash) { left: calc(50% - min(50vw, 410px)) !important; right: auto !important; width: min(100vw, 820px) !important; }
+}
+html:not(.pc) body .vd-ledger > span:not(.r) { white-space: nowrap; }
+
 /* ══ 12-16 작가: 메뉴 창 디자인(일반사건·스토리 공용, menu.css). 나무 테두리와 금장식이 있는 가죽 판, 단추마다 금색 아이콘, 닫기는 황동 명판 ══ */
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card) { position: relative; width: min(100%, 344px) !important; max-width: none !important; max-height: calc(100dvh - 40px) !important; box-sizing: border-box; border: 0 solid transparent !important; border-radius: 16px !important; background: none !important; box-shadow: none !important; filter: drop-shadow(0 14px 26px #000d); padding: 26px 30px 28px !important; gap: 9px !important; display: flex !important; flex-direction: column; align-items: stretch !important; isolation: isolate; overflow: visible !important; }
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card)::before { content: "" !important; display: block !important; position: absolute; inset: 0; z-index: -1; box-sizing: border-box; border: 58px solid transparent; border-image: url("_기획/새화면/img/menu_frame.webp") 98 98 98 98 fill / 58px / 0 stretch; pointer-events: none; }
@@ -1250,6 +1268,9 @@ html:not(.pc) body .k-pop .sub:not([style*="color"]) { color: #dccaa6 !important
 html:not(.pc) body .k-pop .sub[style*="--lose"] { color: #ff8a7a !important; }
 html:not(.pc) body .k-pop .row2.go3 > .btn.btn { font-size: 15px !important; padding: 4px 4px !important; }
 html:not(.pc) body .k-pop .row2 > .btn.btn { white-space: normal !important; line-height: 1.25 !important; }
+
+/* 12-30 검수: 작은 폰에서 이전 창 단추가 화면 밖으로 나갔다 → 창을 화면에 들어오게 줄인다 */
+@media (max-height: 715px) and (max-width: 599px) { html:not(.pc) body .staff-pop .sp-card.mv-card.mv-card { zoom: .84; width: min(calc((100vw - 16px) / .84), 420px) !important; padding: 22px 26px 20px !important; gap: 2px !important; } }
 
 /* ══ 12-16 작가: 버튼 통일(일반사건·스토리 공용, btn.css + btn.js). 버튼은 전부 살짝 볼록한 조금 어두운 노랑(입체 초안 1안), 선택지는 같은 모양의 갈색. 그림 파일 없이 여기서 그린다. 다른 모양을 새로 만들지 않는다 ══ */
 html:not(.pc) body .nb:not(#a#a#a#a#a#a#a) { box-sizing: border-box !important; min-height: 42px !important; border: 0 !important; border-radius: 13px !important; border-image: none !important; background: linear-gradient(#e6bf52, #d8ab38 50%, #c79829) !important; box-shadow: inset 0 1px 0 #fbe6a3, inset 0 -2px 2px #8a611080, 0 2px 4px #000a !important; filter: none !important; opacity: 1 !important; color: #2a1a08 !important; -webkit-text-fill-color: #2a1a08 !important; font-family: Pretendard, sans-serif !important; font-weight: 700 !important; font-size: 16px !important; line-height: 1.25 !important; letter-spacing: 0 !important; text-shadow: none !important; text-align: center !important; padding: 7px 13px !important; }
@@ -2321,7 +2342,7 @@ html:not(.pc) #app.panel:has(> .k-menu) > .ofc-banner { flex: 1 1 auto; aspect-r
 .k-due { display:flex; justify-content:space-between; align-items:center; gap:10px; font-size: calc(14px * var(--pcf)); padding:4px 0; }
 .k-act { display:grid !important; grid-auto-flow:column; grid-auto-columns:1fr; gap:6px; margin:4px 0 8px; }
 html body .k-act .mini { width:100%; height:40px; border-radius:8px; padding:0 6px; font-size: calc(15px * var(--pcf)); }
-.k-toast { position:fixed; left:50%; bottom:110px; transform:translateX(-50%); background:#241912f2; border:1px solid var(--brass); color:var(--text); padding:9px 14px; border-radius:10px; z-index:60; font-size: calc(14px * var(--pcf)); max-width:86vw; text-align:center; }
+.k-toast { z-index:9990 !important; position:fixed; left:50%; bottom:110px; transform:translateX(-50%); background:#241912f2; border:1px solid var(--brass); color:var(--text); padding:9px 14px; border-radius:10px; z-index:60; font-size: calc(14px * var(--pcf)); max-width:86vw; text-align:center; }
 /* 보고서는 종이 문서처럼 */
 .k-doc { background:#f3ecdc; color:#2a1d14; border-radius:6px; padding:14px 14px 12px; box-shadow:0 4px 16px #0006; }
 .k-doc .k-sec { color:#8a6420; font-weight:700; margin:12px 0 4px; border-bottom:1px solid #c9a24a66; padding-bottom:3px; }
@@ -28310,7 +28331,7 @@ function music(mode) {
   audio.addEventListener("ended", () => { const m = audioMode; audioMode = null; music(m); });
   // 인터넷이 잠깐 끊겨 곡을 못 받으면 2초 뒤 같은 곡을 다시 받는다(세 번까지). 소리가 나기 시작하면 횟수를 되돌린다
   audio.addEventListener("playing", () => { musicRetry = 0; });
-  audio.addEventListener("error", () => { if (musicRetry++ < 3) setTimeout(() => { if (audioMode === mode && soundOn) { audioMode = null; music(mode); } }, 2000); });
+  audio.addEventListener("error", () => { if (window.IS_APP) return; /* 앱은 못 받은 곡을 앱에 든 곡으로 바꿔 튼다(sync-www.js). 여기서도 다시 틀면 2초마다 되풀이된다 */ if (musicRetry++ < 3) setTimeout(() => { if (audioMode === mode && soundOn) { audioMode = null; music(mode); } }, 2000); });
   audio.play().catch(() => {});
 }
 let musicRetry = 0;
@@ -28321,7 +28342,7 @@ function musicWake() {
   if (soundOn && audio && audio.paused && !audio.ended) audio.play().catch(() => {});
 }
 document.addEventListener("pointerdown", musicWake);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) musicWake(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) musicWake(); else if (window.IS_APP) { if (audio) audio.pause(); if (musicCtx && musicCtx.state === "running") musicCtx.suspend().catch(() => {}); } }); // 12-30 앱: 홈으로 나가면 음악을 멈춘다
 addEventListener("focus", musicWake);
 const sndBtn = () => `<button class="snd" aria-pressed="${soundOn}">${soundOn ? "♪ 음악 켬" : "♪ 음악 끔"}</button>`;
 function toggleSound() {
@@ -28354,7 +28375,8 @@ function sceneImage(name) {
 const PC_MQ = matchMedia("(min-width: 1100px) and (min-aspect-ratio: 4/3)");
 // 컴퓨터 배치는 아직 공개 전: 이 컴퓨터(localhost)에서만, 또는 주소에 ?pc=1을 붙였을 때만 켠다
 const PC_ON = /^(localhost|127.0.0.1)$/.test(location.hostname) || (() => { try { if (/[?&]pc=1/.test(location.search)) dtStore.setItem("truth-pc", "1"); return dtStore.getItem("truth-pc") === "1"; } catch (e) { return false; } })();
-const isPC = () => PC_ON && PC_MQ.matches;
+document.addEventListener("input", e => { const f = e.target.closest && e.target.closest(".field.need"); if (f) f.classList.remove("need"); }); // 이름을 쓰면 빨간 테두리를 없앤다
+const isPC = () => !window.IS_APP && PC_ON && PC_MQ.matches; // 앱의 주소도 localhost라서 앱은 뺀다
 const PC_BG = /^assets\/(office-[0-3]-[mf]\.webp|court-2\.webp|end-(top|close)-[mf]\.webp|title\.webp)$/;
 const pcImage = u => { const m = isPC() && PC_BG.exec(u); return m ? "assets/pc/" + m[1] : u; };
 // 컴퓨터 화면: 글자 크기만 화면 크기에 맞춰 키운다(1440×810 기준, 1~1.4배). 휴대폰은 1배 그대로
@@ -28958,7 +28980,7 @@ function storyPick(back, tab) {
       <div style="position:absolute;left:14px;top:${sub ? 9 : 12}px;right:120px">
         <div style="font-size:calc(12px * var(--pcf));color:${ok ? "#d9b25f" : "#7d6a4d"};letter-spacing:1px">${n === 5 ? "마지막 사건" : "제" + n + "장"}</div>
         <div style="font-size:calc(18px * var(--pcf));font-weight:700;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${ok ? "#f1e6d0" : "#8d7c63"}">${ok ? title : "? ? ?"}</div>
-        ${sub ? `<div style="font-size:calc(12px * var(--pcf));color:#c9b796;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sub}</div>` : ""}</div>
+        ${sub ? `<div style="font-size:calc(12px * var(--pcf));color:#c9b796;margin:1px -24px 0 0;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${sub}</div>` : ""}</div>
       ${cl ? `<div style="position:absolute;right:12px;top:8px;border:2px solid #e2b85a;color:#e2b85a;font-weight:800;padding:2px 8px;border-radius:6px;transform:rotate(8deg);font-size:calc(12px * var(--pcf));letter-spacing:1px">CLEAR</div>` : ""}
       ${buy ? `<button data-buy="${n}" style="position:absolute;right:12px;bottom:9px;border:1px solid #d9b25f;color:#f0cf82;background:linear-gradient(#3a2614,#22150b);font-weight:700;padding:5px 12px;border-radius:7px;font-size:calc(13px * var(--pcf));cursor:pointer">전체판</button>`
         : ok ? `<button data-go="${n}" style="position:absolute;right:12px;bottom:9px;background:#b8892c;color:#1a120a;font-weight:700;padding:5px 11px;border-radius:7px;font-size:calc(13px * var(--pcf));border:0;cursor:pointer">${goLbl(n, cl || r)}</button>`
@@ -30485,7 +30507,7 @@ function screenFee(extra) {
   show(`${clientCard(c, fx)}
     <div class="talk">${talk.join("")}</div>
     ${C.card ? `<div class="evlist"><div class="ev card-k"><div class="ev-name">${esc(c.confessionCard.name)}</div><div class="ev-desc">${esc(c.confessionCard.desc)}</div></div></div>` : ""}
-    <div class="feebox">
+    <div class="feebox${hired("han") && C.card ? " fee-tight" : ""}">
       <div><div class="eyebrow">수임료 제시</div>
       <div class="market">비슷한 사건 시세 착수금 <b>${won(fitStake(c, [marketFee(c), marketBonus(c)])[0])}</b> · 성공보수 <b>${won(fitStake(c, [marketFee(c), marketBonus(c)])[1])}</b></div></div>
       ${hired("han") ? secHint(c) : ""}
@@ -31747,8 +31769,8 @@ const setFull = on => { try { on ? dtStore.setItem(FULL_KEY, "1") : dtStore.remo
 // 앱을 켤 때: 구글 플레이에 산 기록이 있으면 열고(폰을 바꿔도), 환불돼 기록이 없어졌으면 닫는다. 연결이 안 되면 그대로 둔다
 function fullSync() {
   const B = billApi(); if (!B) return;
-  B.owned({ id: FULL_ID }).then(r => { if (r && r.ok) setFull(!!r.owned); }).catch(() => {});
-  B.product({ id: FULL_ID }).then(r => { if (r && r.price) fullPrice = r.price; }).catch(() => {});
+  // 가격은 산 기록을 확인한 뒤에 묻는다. 연결 중에 잇달아 부르면 구글이 가격을 주지 않는다(12-30)
+  B.owned({ id: FULL_ID }).then(r => { if (r && r.ok) setFull(!!r.owned); }).catch(() => {}).then(() => B.product({ id: FULL_ID })).then(r => { if (r && r.price) fullPrice = r.price; }).catch(() => {});
 }
 setTimeout(fullSync, 1500);
 const BUY_CSS = `.buy-ov{position:fixed;inset:0;z-index:9600;background:#0a0604c4;display:flex;align-items:center;justify-content:center;padding:12px;font-family:Pretendard,sans-serif;word-break:keep-all;color:#f1e6d0}
@@ -31800,7 +31822,7 @@ function buyWindow(kind, done, later) {
       busy = false;
       if (r && r.state === "purchased") return opened();
       if (r && r.state === "pending") return toast("결제가 끝나면 전체판이 열립니다.");
-      if (r && r.state === "owned") return opened();
+      if (r && r.state === "owned") return B.owned({ id: FULL_ID }).then(o => o && o.owned ? opened() : toast("결제가 끝나면 전체판이 열립니다.")); // 대기 중인 결제도 "이미 있음"으로 온다
       toast(r && r.state === "canceled" ? "결제가 취소되었습니다." : "결제를 마치지 못했습니다. 잠시 뒤 다시 해 주세요.");
     }).catch(() => { busy = false; toast("결제를 마치지 못했습니다. 잠시 뒤 다시 해 주세요."); });
   };
@@ -31918,6 +31940,7 @@ async function lbTopList(kind) {
     d.querySelectorAll("[data-s]").forEach(b => b.onclick = () => draw(b.dataset.s));
     d.querySelector("#lbClose").onclick = () => d.remove();
   };
+  d.innerHTML = `<div class="lb-p">순위를 불러오는 중입니다.</div><div class="lb-btns"><button class="btn primary" id="lbClose" style="grid-column:1/-1">닫기</button></div>`; d.querySelector("#lbClose").onclick = () => d.remove();
   document.body.appendChild(d); draw("all");
 }
 /* ---------- 12-04 결과 카드 공유: 엔딩·결산 화면에서 그림을 만들어 폰 공유 창으로 보낸다 ---------- */
@@ -32824,6 +32847,7 @@ function opsResume() {
   if (S.phase === "results") return opsResults();
   if (S.phase === "settle") return opsSettle();
   opsHub();
+  if (S.ev && S.ev.k === "press" && !S.ev.later && !document.querySelector(".ev-scene")) opsEventPop(); // 12-30: 취재 요청이 떠 있을 때 앱을 껐다 켜면 요청이 사라졌다
 }
 
 /* ---------- 이번 달 손님: 시장을 4개 사무소가 나눔 ---------- */
@@ -34691,7 +34715,7 @@ function opsEndingRoll() {
       return;
     }
     if (p.news) {
-      ov.insertAdjacentHTML("beforeend", `<div class="er-news"><img class="paper" src="${paper}" alt=""><div class="er-n-top"><div class="er-n-mast">서초일보</div><div class="er-n-date">${monthLabel(S.day)}</div><div class="er-n-head"${end.head.length > 28 ? ' style="font-size:min(5.6vw,3.1vh)"' : ""}>${esc(end.head)}</div></div><img class="photo" src="${scene}" alt=""><div class="er-n-body">${esc(end.body)}</div></div>${tap}${skipBtn}`);
+      ov.insertAdjacentHTML("beforeend", `<div class="er-news"><img class="paper" src="${paper}" alt=""><div class="er-n-top"><div class="er-n-mast">서초일보</div><div class="er-n-date">${monthLabel(S.day)}</div><div class="er-n-head"${end.head.length > 24 ? ' style="font-size:min(5.6vw,3.1vh)"' : ""}>${esc(end.head)}</div></div><img class="photo" src="${scene}" alt=""><div class="er-n-body">${esc(end.body)}</div></div>${tap}${skipBtn}`);
       bindSkip();
       return;
     }
@@ -35047,6 +35071,8 @@ function renderHud() {
     <div class="rk" style="display:flex;align-items:center;gap:8px"><span style="flex:1;min-width:0">${isOps() ? opsHudLine() : `${S.name ? esc(S.name) + " · " : ""}${esc(rankOf(S.rep))} · 승률 ${trials() ? winRate() + "%" : "—"}`}</span>${isPC() ? "" : '<button class="gmenu-b" type="button" style="flex:0 0 auto;border:1px solid var(--brass);background:#0b0806cc;color:var(--brass);border-radius:8px;font-size:calc(12px * var(--pcf));padding:3px 10px">≡ 메뉴</button>'}</div>`;
   hud.querySelectorAll(".gmenu-b").forEach(b => b.onclick = e => { e.stopPropagation(); gameMenu(); });
   // 12-03: 위쪽 표시줄 높이를 CSS에 알려 준다(운영 모드는 두 줄이라 판결 화면 위쪽을 가렸다)
+  // 12-30: 돈이 길고 명성 상한이 붙으면 "수임 18/23" 끝이 메뉴 단추에 가렸다 → 들어갈 때까지 글자를 조금씩 줄인다
+  { const b = hud.querySelector(".gmenu-b"), q = hud.querySelector(".pill.r"); if (b && q && !isPC()) for (let z = 1; z > .74; z -= .04) { const g = document.createRange(); g.selectNodeContents(q); if (g.getBoundingClientRect().right <= b.getBoundingClientRect().left - 5) break; hud.querySelectorAll(".pill").forEach(e => { e.style.zoom = z - .04; }); } }
   document.body.style.setProperty("--hudh", hud.offsetHeight + "px");
 }
 // 휴대폰: 증거·대화 기록 서랍이 열려 있을 때 서랍 밖(아래 탭 제외)을 누르면 닫힌다
@@ -35069,7 +35095,7 @@ function renderTabs() {
     }
     if (k === "ev" || k === "log") { app.classList.toggle("show-ev", showEv); app.classList.toggle("show-logd", showLog); if (tutOn()) setTimeout(tutRefresh, 0); }
     // 게임 방법처럼 게임 밖 화면에서 열었으면 그 화면으로, 게임 중이면 하던 단계로 돌아간다(운영 모드는 배정·메뉴·결과·정산)
-    const back = screenBack || (() => !S ? screenCover() : isOps() ? opsResume() : monthDone() ? screenDayEnd() : screenDayIntro());
+    const back = S && S.gameover ? screenBankrupt : screenBack || (() => !S ? screenCover() : isOps() ? opsResume() : monthDone() ? screenDayEnd() : screenDayIntro());
     if (k === "arc") return screenArchive(back);
     if (k === "ofc") { officeBack = back; return screenOffice(); }
     if (k === "snd") toggleSound();
@@ -35667,7 +35693,7 @@ h1-eom 2,48 h1-evid 3,55 h1-shim 1,47 h1-pharmacist 1,50 h1-ko 2,45 h1-tak 1,51 
     if (document.documentElement.classList.contains("pc")) return;
     const face = innerWidth >= 600 ? 200 : Math.min(176, innerWidth * .43), mid = face * .56, gap = face * .3; // 얼굴 길이, 얼굴 가운데 자리, 턱에서 대화창까지
     document.querySelectorAll("#app:not(.court) > .stage > img.who, .kscene .ks-stage img.who").forEach(im => {
-      const k = key(im.getAttribute("src")); if (!k || /^judge$|silhouette/.test(k)) { if (im.dataset.nlF) { im.dataset.nlF = ""; im.removeAttribute("style"); } return; }
+      const k = key(im.getAttribute("src")); if (!k || /^judge2?$|silhouette/.test(k)) { if (im.dataset.nlF) { im.dataset.nlF = ""; im.removeAttribute("style"); } return; }
       const id = k + innerWidth; if (im.dataset.nlF === id) return; im.dataset.nlF = id;
       const [a, b] = geo(k), s = face / (b - a) * 100, rt = im.classList.contains("rt"), set = (p, v) => im.style.setProperty(p, v, "important");
       set("width", s + "px"); set("height", s + "px"); set("max-height", "none"); set("max-width", "none"); set("position", "absolute"); set("margin", "0");

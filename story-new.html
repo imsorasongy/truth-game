@@ -42,7 +42,7 @@ body:has(.pop) .panel .hint { visibility: hidden; }
 .pop-pic.big { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; background: #000; }
 .zoomv { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; overflow: hidden; background: #000e; animation: popin .2s; }
 .zoomv .zw { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
-.zoomv img { display: block; width: 100vw; height: auto; max-height: calc(100vh - 80px); object-fit: contain; }
+.zoomv img { display: block; width: 100vw; height: auto; max-height: calc(100vh - 80px); object-fit: contain; } .zoomv .zw:has(.evfoot-pic) img { max-height: calc(100dvh - 190px); }
 .pop-pic.zm { cursor: zoom-in; }
 .zoomv.pick { animation: none; }
 .zoomv.pick img { max-height: calc(100dvh - 110px); } .zoomv.pick .evdoc { max-height: calc(100dvh - 110px); } .zoomv.pick .zw:has(.evfoot-pic) img { max-height: calc(100dvh - 220px); }
@@ -849,6 +849,9 @@ html:not(.pc) body .k-pop .sub[style*="--lose"] { color: #ff8a7a !important; }
 html:not(.pc) body .k-pop .row2.go3 > .btn.btn { font-size: 15px !important; padding: 4px 4px !important; }
 html:not(.pc) body .k-pop .row2 > .btn.btn { white-space: normal !important; line-height: 1.25 !important; }
 
+/* 12-30 검수: 작은 폰에서 이전 창 단추가 화면 밖으로 나갔다 → 창을 화면에 들어오게 줄인다 */
+@media (max-height: 715px) and (max-width: 599px) { html:not(.pc) body .staff-pop .sp-card.mv-card.mv-card { zoom: .84; width: min(calc((100vw - 16px) / .84), 420px) !important; padding: 22px 26px 20px !important; gap: 2px !important; } }
+
 /* ══ 12-16 작가: 버튼 통일(일반사건·스토리 공용, btn.css + btn.js). 버튼은 전부 살짝 볼록한 조금 어두운 노랑(입체 초안 1안), 선택지는 같은 모양의 갈색. 그림 파일 없이 여기서 그린다. 다른 모양을 새로 만들지 않는다 ══ */
 html:not(.pc) body .nb:not(#a#a#a#a#a#a#a) { box-sizing: border-box !important; min-height: 42px !important; border: 0 !important; border-radius: 13px !important; border-image: none !important; background: linear-gradient(#e6bf52, #d8ab38 50%, #c79829) !important; box-shadow: inset 0 1px 0 #fbe6a3, inset 0 -2px 2px #8a611080, 0 2px 4px #000a !important; filter: none !important; opacity: 1 !important; color: #2a1a08 !important; -webkit-text-fill-color: #2a1a08 !important; font-family: Pretendard, sans-serif !important; font-weight: 700 !important; font-size: 16px !important; line-height: 1.25 !important; letter-spacing: 0 !important; text-shadow: none !important; text-align: center !important; padding: 7px 13px !important; }
 html:not(.pc) body .nb:not(#a#a#a#a#a#a#a):not([data-a])::before, html:not(.pc) body .nb:not(#a#a#a#a#a#a#a)::after { display: none !important; }
@@ -1006,7 +1009,7 @@ html:not(.pc) body .pop:not(.smenu-pop) .pop-card.nl-where .pop-btns>.ch.pi.pi2:
 .evdoc .evfoot { background: #000c; color: #e8dcc0; font-family: Pretendard, sans-serif; font-size: 13.5px; line-height: 1.5; margin: 8px 0 0; padding: 8px 12px; border-left: 3px solid #c9a24a; } /* 12-20 덧붙임 줄 */
 .zoomv .evfoot-pic { max-width: min(94vw, 520px); margin: 8px auto 0; text-align: left; }
 
-.zoomv .evdoc img.evpic { width: 100%; max-height: none; display: block; margin: 0; }
+.zoomv .evdoc img.evpic { width: 100%; max-height: 34dvh; object-fit: contain; background: #17100b; display: block; margin: 0; } /* 12-30: 그림이 화면을 다 차지해 아래 서류 글이 안 보였다 → 그림은 화면의 3분의 1까지 */
 
 </style>
 </head><body><div id="bg"></div>
@@ -1974,7 +1977,7 @@ function missed(line, then) {
 }
 function leaveCase() {
   bgm("sad", true);
-  const c = G.c, lines = (c.ending.left || [[c.client.n, "저를 못 믿으시는 분께 사건을 맡길 수는 없겠습니다."], "의뢰인은 선임 계약을 해지하고 사무실을 나갔다."]).map(nameLine);
+  const c = G.c, lines = (c.ending.left || [[c.client.n, "저를 못 믿으시는 분께 사건을 맡길 수는 없겠습니다."], "의뢰인은 선임 계약을 해지하고 사무실을 나갔다."]).flatMap(fx).map(nameLine);
   playScenes([{ bg: homeBg(), lines }], () => finish("left", "left"));
 }
 // 의뢰인을 믿기로 한 경우. 거짓말·숨김 사건이면 모른 채 재판으로 간다
@@ -11043,7 +11046,7 @@ h1-eom 2,48 h1-evid 3,55 h1-shim 1,47 h1-pharmacist 1,50 h1-ko 2,45 h1-tak 1,51 
     if (document.documentElement.classList.contains("pc")) return;
     const face = innerWidth >= 600 ? 200 : Math.min(176, innerWidth * .43), mid = face * .56, gap = face * .3; // 얼굴 길이, 얼굴 가운데 자리, 턱에서 대화창까지
     document.querySelectorAll("#app:not(.court) > .stage > img.who, .kscene .ks-stage img.who").forEach(im => {
-      const k = key(im.getAttribute("src")); if (!k || /^judge$|silhouette/.test(k)) { if (im.dataset.nlF) { im.dataset.nlF = ""; im.removeAttribute("style"); } return; }
+      const k = key(im.getAttribute("src")); if (!k || /^judge2?$|silhouette/.test(k)) { if (im.dataset.nlF) { im.dataset.nlF = ""; im.removeAttribute("style"); } return; }
       const id = k + innerWidth; if (im.dataset.nlF === id) return; im.dataset.nlF = id;
       const [a, b] = geo(k), s = face / (b - a) * 100, rt = im.classList.contains("rt"), set = (p, v) => im.style.setProperty(p, v, "important");
       set("width", s + "px"); set("height", s + "px"); set("max-height", "none"); set("max-width", "none"); set("position", "absolute"); set("margin", "0");
@@ -11189,8 +11192,6 @@ const EV_DOC = {
     "f2|f2-lect.webp": P("강 의 안", sm("비매품") + p("은닉은 발견을 어렵게 하려는 뜻이 있어야 한다. 수사기관에 넘기려는 행위에는 그런 뜻이 있을 수 없다.") + `<p class="hand r">대법원 2011. 2. 30. 선고</p>`),
     // 남주 3장
     "m3|m3-base.webp": P("소 장 (초안)", sm("국가배상") + p("건축허가 과정에서 담당 공무원이 위법하게 직무를 집행하였다.")),
-    "m3|m3-base.webp": "아직 증거는 없다.",
-    "f3|f3-opin3.webp": "전무가 받아 온 자문.",
     "m3|m3-bore.webp": P("지반조사 용역 정산서", KV([["지급", "해성개발"], ["용역사", "대양지질"], ["수량", "시추공 24개"]]) + sm("첨부: 시추 위치도 1장")),
     "m3|m3-ruling.webp": () => { const c = sawIn("m1", "lamp") ? (sawIn("m1", "drink") ? "야간, 음주, 고장 난 가로등, 약 128미터" : "야간, 고장 난 가로등, 약 128미터") : sawIn("m1", "drink") ? "야간, 음주" : "야간, 소리를 듣고 뒤돌아봄"; return P("판 결", sm("2030고단1187 · 이유 중") + p("증인 정한별의 진술은 '" + c + "'이라는 목격 조건에 비추어 믿기 어렵다.")); }, // 원고 카드와 같은 조건(남주 1장에서 밝힌 것)
     "m3|m3-anon.webp": `<div class="paper" style="font-family:monospace">${p("오명환: 15개는 빼고 올려.")}${sm("(보낸 사람 이름 없음)")}</div>`,
@@ -11289,6 +11290,8 @@ const EV_DOC = {
     "h1|h1-dispatch.webp": NT(["2. 17.(월) 21:00 청장차 목멱 지하 2층.", "운전 탁. 탑승 없음(청장 지시).", "21:50 청장 공관.", "22:40 반납."]),
   });
   Object.assign(EV_FOOT, {
+    "m3|m3-base.webp": "아직 증거는 없다.",
+    "f3|f3-opin3.webp": "전무가 받아 온 자문.",
     "m1|m1-receipt.webp": "식당 사장 말로는 안경 쓴 직원이 끝까지 과장 옆에서 함께 마셨다.",
     "m2|m2-judg.webp": "회사가 다투지 않아 확정됐다.",
     "m2|m2-dowon.webp": "남은 결과물은 거의 없다.",
