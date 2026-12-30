@@ -659,7 +659,7 @@ html:not(.pc) body #app .evlist:has(.ev.pick) > .ev.pick .ev-name { width: auto 
 /* 이름은 두 줄까지(도장 자리만 비움), 설명은 남는 칸만큼. 카드 크기는 그대로 같게 */
 html:not(.pc) body #app .evlist:has(.ev.pick) { grid-auto-rows: 108px !important; }
 html:not(.pc) body #app .evlist:has(.ev.pick) > .ev.pick { height: 108px !important; min-height: 108px !important; max-height: 108px !important; padding: 8px 12px 14px 14px !important; }
-html:not(.pc) body #app .evlist:has(.ev.pick) > .ev.pick .ev-name { white-space: normal !important; display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-overflow: clip !important; max-width: calc(100% - 30px) !important; font-size: 14px !important; line-height: 1.3 !important; padding-bottom: 3px !important; }
+html:not(.pc) body #app .evlist:has(.ev.pick) > .ev.pick .ev-name { white-space: normal !important; display: -webkit-box !important; -webkit-line-clamp: 3; -webkit-box-orient: vertical; text-overflow: clip !important; max-width: calc(100% - 30px) !important; font-size: 14px !important; line-height: 1.3 !important; padding-bottom: 3px !important; }
 html:not(.pc) body #app .evlist:has(.ev.pick) > .ev.pick .ev-desc { -webkit-line-clamp: 2; margin-top: 3px !important; }
 
 /* ══ 12-16 일반사건 재판: 두 사람 크기·자리를 스토리모드 재판과 똑같이(story-layout.css의 .side와 같은 식), 위쪽 사건 정보도 같은 두 줄 ══ */
@@ -33294,12 +33294,14 @@ function opsAssign() {
   // 달 시작 인사: 직원이 있으면 직원이, 없으면 대표 혼잣말
   const ik = ["mgr", "sec", "inv"].find(r => crewOf(r).length), iw = ik ? pickPerson(ik, crewOf(ik)[0]) : null;
   const hello = iw ? staffSayP(iw, `대표님, 이번 달에는 손님이 ${kCount(S.list.length)} 찾아왔습니다. 누구에게 사건을 맡기시겠습니까?`)
-    : `<div class="sec staff-say"><div class="sf"><img src="${heroOf().img}" alt=""></div><div><div class="who">${esc(S.name || heroOf().name)}</div>"이번 달에는 ${kCount(S.list.length)}의 손님이 왔다. 사건들을 맡을지 결정해 보자."</div></div>`;
+    : `<div class="sec staff-say"><div class="sf"><img src="${heroOf().img}" alt=""></div><div><div class="who">${esc(S.name || heroOf().name)}</div>"이번 달에는 손님이 ${kCount(S.list.length)} 왔다. 어떤 사건을 맡을까?"</div></div>`;
   show(`${hello}<div class="k-head"><h2>${monthLabel(S.day)} 의뢰인 ${S.list.length}명</h2><div class="k-cap">${capHtml()}</div></div>
     <div class="k-list">${S.list.map(card).join("")}</div>`,
     `<div class="row2"><button class="btn" id="asAuto">자동 배정</button><button class="btn ghost" id="asDone">이대로 맡기기</button></div>`);
   opsMonthPops();
-  opsGuide("assign", "사건마다 얼굴 칸을 누르면 그 사람에게 맡긴다. 아무에게도 맡기지 않은 의뢰인은 돌려보낸다." + (S.assocs.length ? "" : ` 지금은 변호사가 나 혼자라 이번 달에는 ${opsMeCap()}건까지만 맡을 수 있다.` + (S.list.length > opsMeCap() ? " 맡을 사람이 없는 사건은 돌려보낼 수밖에 없다." : "")));
+  opsGuide("assign", S.assocs.length ? "이번 달 사건을 누구한테 맡길지 정하자. 맡길 변호사의 얼굴을 누르면 된다. 아무도 맡지 않은 의뢰인은 돌려보내야 한다."
+    : S.list.length > opsMeCap() ? `변호사가 아직 나뿐이라 이번 달에는 ${opsMeCap()}건밖에 못 맡는다. 나머지는 돌려보내야 한다. 맡을 사건을 바꾸려면 내 얼굴을 눌러서 빼거나 넣자.`
+    : "변호사가 아직 나뿐이니 이번 달 사건은 다 내가 맡아야 한다. 맡기 싫은 사건이 있으면 그 사건에 있는 내 얼굴을 눌러서 빼자.");
   // 자동 배정: 아직 안 정한 사건만. 분야 맞는 사건은 그 변호사에게, 큰 사건 두 건은 대표, 나머지는 고용 변호사 → 남으면 대표
   // 12-03: 자동으로 정했던 사건은 풀고 새로 뽑은 변호사까지 넣어 다시 나눈다. 손으로 정한 사건은 그대로 둔다
   on("#asAuto", () => {
@@ -33364,7 +33366,7 @@ function opsHub() {
   const myWait = S.today.filter(t => t.status === "wait" || t.status === "deal").length;
   const rep = S.reports.filter(r => r.status === "pending").length;
   const repAny = S.reports.filter(opsRepValid).length; // 12-18: 0건이면 눌러도 빈 화면이라 미리 흐리게
-  const hubG = () => opsGuide("hub", "내가 맡은 사건은 '내 의뢰인 상담'에서 직접 진행한다. 손님이 대표 혼자 맡을 수 있는 수(한 달 5건)보다 많아지면 '사무실 관리'에서 변호사를 뽑자. 손님을 늘리려면 광고를 켜야 한다.");
+  const hubG = () => opsGuide("hub", "이제 '내 의뢰인 상담'에서 이번 달 의뢰인들을 만나 보자. 손님이 더 늘면 혼자서는 다 못 맡는다. 그때는 '사무실 관리'에서 변호사를 뽑아야겠다.");
   if (isPC()) { opsHubPC(myWait, rep); return hubG(); }
   show(`<div class="ofc-banner" style="background-image:url('${sceneImage("office")}')"><div class="ofc-name">${esc(S.firm)}<small>${monthLabel(S.day)} · ${opsYear()}년차</small></div>${opsSeats()}</div>
     <div class="note" style="text-align:center;margin:4px 0">${esc(opsGoalTxt())}</div>
@@ -33654,7 +33656,7 @@ function opsReports() {
   S.reports = S.reports || [];
   // 컴퓨터: 목록 화면 없이 검토 전 보고서를 바로 연다(목록은 보고서 화면 오른쪽에 있다)
   const valid = S.reports.map((r, i) => ({ r, i })).filter(({ r }) => opsRepValid(r));
-  const repG = () => valid.length && opsGuide("rep", "고용 변호사가 맡은 사건은 보고서로 올라온다. 변호사가 의뢰인이 진실을 말했는지 잘못 판단했으면 여기서 바로잡는다. 검토가 얼마나 정확했는지는 3년 뒤 결과에도 반영된다.");
+  const repG = () => valid.length && opsGuide("rep", "우리 변호사가 상담을 마치고 보고서를 올렸다. 의뢰인 말을 제대로 판단했는지 내가 확인하고, 틀렸으면 고쳐 줘야 한다. 3년 뒤 법인 평가에는 내가 보고서를 얼마나 정확히 검토했는지도 들어간다.");
   if (isPC() && valid.length) { const k = valid.find(({ r }) => r.status === "pending"); opsReport(k ? k.i : valid[0].i); return repG(); }
   // 검토 전 사건을 위로, 끝낸 사건은 뒤로
   const rows = valid.sort((a, b) => (a.r.status !== "pending") - (b.r.status !== "pending") || a.i - b.i).map(({ r, i }) => {
