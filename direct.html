@@ -1229,6 +1229,7 @@ html:not(.pc) body :is(.smenu-pop, .staff-pop) .btn.btn[data-a="ency"]::before {
 html:not(.pc) body :is(.smenu-pop, .staff-pop) .btn.btn[data-a="snd"]::before { background-image: url("_기획/새화면/img/icons/menu_snd.webp"); }
 html:not(.pc) body :is(.smenu-pop, .staff-pop) .btn.btn[data-a="home"]::before { background-image: url("_기획/새화면/img/icons/menu_home.webp"); }
 html:not(.pc) body :is(.smenu-pop, .staff-pop) .btn.btn[data-a="io"]::before { background-image: url("_기획/새화면/img/icons/menu_io.webp"); }
+html:not(.pc) body :is(.smenu-pop, .staff-pop) .btn.btn:is([data-a="full"], [data-a="restore"])::before { background-image: url("_기획/새화면/img/icons/menu_full.webp"); }
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card, .staff-pop:has([data-a], [data-y]) .sp-card.sp-card) > .btn.btn[data-x] { align-self: center !important; width: 168px !important; min-height: 42px !important; margin: 7px 0 0 !important; padding: 4px 24px !important; border: 0 !important; background: url("_기획/새화면/img/btn_brass.webp") center / 100% 100% no-repeat !important; box-shadow: none !important; color: #2b1a08 !important; font-size: 16px !important; font-weight: 800 !important; text-shadow: 0 1px 0 #ffe9b088; }
 html:not(.pc) body :is(.pop.smenu-pop .pop-card.pop-card > :is(p, .pop-b), .staff-pop:has([data-y]) .sp-card.sp-card > .sp-row) { padding: 0 2px 6px !important; text-align: center !important; color: #f0e2c6 !important; font-size: 15px !important; line-height: 1.6 !important; border: 0 !important; background: none !important; }
 html:not(.pc) body :is(.smenu-pop, .staff-pop) .btn.btn[data-y] { color: #2b1a08 !important; text-shadow: none !important; background: linear-gradient(#efcf86, #c99a45) !important; border-color: #f0d48c !important; box-shadow: 0 3px 6px #0009 !important; }
@@ -1989,7 +1990,7 @@ html:not(.pc) #app.panel::after { content: ""; display: block; flex: none; heigh
 @keyframes tutshake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
 .field.need input { border-color: var(--lose) !important; box-shadow: 0 0 0 2px #c0503a55; }
 .tut-dim { opacity: .35; filter: grayscale(.5); transition: opacity .2s; }
-.tut-wrong { outline: 2px solid #c0573f !important; outline-offset: 2px; }
+.tut-wrong { outline: 2px solid #c0573f !important; outline-offset: -2px; }
 .tut-glow { position: relative; animation: tutglow 1.3s ease-in-out infinite; border-radius: 8px; }
 @keyframes tutglow { 0%, 100% { box-shadow: 0 0 0 2px #e8c36a, 0 0 10px 2px #e8c36a66; } 50% { box-shadow: 0 0 0 3px #ffe08a, 0 0 22px 6px #ffd76a99; } }
 .cutin { position: fixed; inset: 0; z-index: 25; display: flex; align-items: center; pointer-events: none; }
@@ -28035,6 +28036,7 @@ const SPEED = CASES.filter(c => !c.ops);
 const TUT_ID = "t00";
 BY_ID[TUT_ID] = {
   id: TUT_ID, kind: "civil", category: "대여금", tier: 1, truth: "hiding",
+  indict: "원고는 작년 1월 고등학교 동창인 피고에게 500만 원을 빌려주면서 3월 31일까지 갚기로 약속받았고, 피고는 차용증도 써 주었습니다. 그런데 피고는 갚기로 한 날이 지나도록 돈을 다 갚지 않고 있습니다.",
   client: { name: "배수철", age: 44, job: "분식집 운영", face: "c3" },
   fee: 30, bonus: 30, stake: 500, stakeTrue: 300,
   opening: "고등학교 동창한테 500만 원을 빌려줬어요. 석 달 뒤에 갚는다더니 1년이 넘도록 감감무소식입니다. 이젠 전화도 안 받아요.",
@@ -31166,7 +31168,7 @@ function runDirect() {
   // 여기서는 사건 자료로 공격 순서와 막는 규칙을 정하고, 카드판은 보여 주기만 한다
   const theirsOpen = c.indictSide ? c.indictSide === "theirs" : defense, first = !theirsOpen;
   const ourClaim = (c.indictBy && c.indictBy[C.arg]) || c.indict, claimIsArg = claimCovers || ourAppealDef;
-  const lost = new Set(), played = new Set(first ? [C.arg] : []); if (claimCovers) played.add("k");
+  let put = false; const lost = new Set(), played = new Set(first ? [C.arg] : []); if (claimCovers) played.add("k");
   const crim = isCrim(c), lawyer = crim ? "변호인" : "대리인", ext = (window.DIRECT_EXT || {})[c.id] || {};
   // 재판을 여는 쪽을 부르는 말: 가사 심판은 청구인, 가처분·간접강제는 채권자·채무자, 나머지는 원고
   const party = /^채권자와 채무자는/.test(c.indict || "") ? "채권자" : /^채무자는/.test(c.indict || "") ? "채무자" : /청구인/.test(c.indict || "") && !/원고/.test(c.indict || "") ? "청구인" : "원고";
@@ -31246,7 +31248,7 @@ function runDirect() {
       const cs = o.counters || [], h = o.half || [], k = needK(o), p = powerOf(o), kWas = played.has("k"), argWas = played.has(C.arg), x = id && G.hand.find(q => q.id === id);
       const can = i => k ? (i === "k" ? fits(o) : i === C.arg && fits(o) && (kWas || !!o.argOk)) : cs.includes(i);
       const had = G.hand.filter(q => !played.has(q.id) && can(q.id)).map(q => q.id);
-      if (id) played.add(id);
+      if (id) { played.add(id); put = true; }
       const ok = !!id && can(id);
       const half = !ok && ((id && h.includes(id)) || (first && h.includes(C.arg)));
       const e = c.evidence.find(q => q.id === id), kNow = id === "k";
@@ -31267,6 +31269,7 @@ function runDirect() {
     last: x => x.a ? formal(arg.text) + "." : x.k ? kLine(played.has(C.arg)) : `「${x.n}」도 제출합니다.`,
     done: score => {
       if (gone()) return;
+      C.noCard = !put && lost.size > 0; // 막을 카드가 있었는데 한 장도 안 냄(판결 뒤 첫마디)
       courtVerdict(REDUCED, () => vdLabel(score), () => { if (gone()) return; fr.remove(); verdict(score); }, { rest: 500, hold: 900, tap: 700 });
     }
   };
@@ -31412,11 +31415,11 @@ function monoOpener(c, res) {
     hiding: {
       win: caught ? `${who}는 ${fact} 숨겼다. 상담 때 그걸 알아낸 덕에 미리 대비할 수 있었다.` : `${who}는 ${fact} 끝까지 말하지 않았다. 법정에서 드러나지 않아 이겼을 뿐이다.`,
       partial: caught ? `${who}가 ${fact} 숨긴 건 알아냈지만, ${(C.oppMiss || []).length ? `상대의 '${C.oppMiss[0]}'까지` : "그 부분까지 다"} 막지는 못했다.` : `${who}는 ${fact} 숨기고 있었다. 그게 법정에서 드러나는 바람에 다 이기지 못했다.`,
-      lose: caught ? `${who}가 ${fact} 숨긴 건 알았다. 그런데도 졌다. 증거를 잘못 골랐다.` : `${who}는 ${fact} 숨기고 있었다. 상담 때 알아냈어야 했다.` },
+      lose: caught ? `${who}가 ${fact} 숨긴 건 알았다. 그런데도 졌다. ${C.noCard ? "낼 수 있는 증거를 내지 않았다." : "증거를 잘못 골랐다."}` : `${who}는 ${fact} 숨기고 있었다. 상담 때 알아냈어야 했다.` },
     liar: {
       win: caught ? `${who}가 ${lie}은 거짓말이었다. 상담 때 그걸 알아내고 사실대로 다툰 덕에 이겼다.` : `${who}가 ${lie}은 거짓말이었다. 그것도 모르고 이겼으니 마음이 편치 않다.`,
       partial: `${who}가 ${lie}은 거짓말이었다. 그걸 생각하면 이만큼 이긴 것도 다행이다.`,
-      lose: caught ? `${who}가 ${lie}이 거짓말인 걸 알아냈다. 그런데도 졌다. 증거나 주장을 잘못 골랐다.` : `${who}가 ${lie}은 처음부터 거짓말이었다. 그걸 알아채지 못한 내 잘못이다.` }
+      lose: caught ? `${who}가 ${lie}이 거짓말인 걸 알아냈다. 그런데도 졌다. ${C.noCard ? "낼 수 있는 증거를 내지 않았다." : "증거나 주장을 잘못 골랐다."}` : `${who}가 ${lie}은 처음부터 거짓말이었다. 그걸 알아채지 못한 내 잘못이다.` }
   };
   return L[c.truth][res];
 }
